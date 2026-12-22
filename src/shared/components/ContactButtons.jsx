@@ -6,7 +6,7 @@ import { useIcons } from '../../theme/LookContext';
 
 // WhatsApp needs the country code; Indian 10-digit mobile numbers get +91.
 export const waNumber = (phone = '') => {
-  const digits = phone.replace(/\D/g, '');
+  const digits = (phone || '').replace(/\D/g, '').replace(/^0+/, '');
   return digits.length === 10 ? `91${digits}` : digits;
 };
 

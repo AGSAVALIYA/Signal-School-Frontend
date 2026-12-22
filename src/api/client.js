@@ -8,7 +8,7 @@ export const http = axios.create({ baseURL: API_BASE, timeout: 30000 });
 http.interceptors.request.use((config) => {
   const s = session.get();
   if (s.accessToken) config.headers.Authorization = `Bearer ${s.accessToken}`;
-  if (s.schoolId) config.headers['X-School-Id'] = s.schoolId;
+  if (s.schoolId && !config.headers['X-School-Id']) config.headers['X-School-Id'] = s.schoolId;
   if (s.yearId && !config.headers['X-Academic-Year']) config.headers['X-Academic-Year'] = s.yearId;
   if (s.language) config.headers['Accept-Language'] = s.language;
   return config;
@@ -18,31 +18,43 @@ http.interceptors.request.use((config) => {
 let refreshing = null;
 async function refreshTokens() {
   const { refreshToken } = session.get();
-  if (!refreshToken) throw new Error('no refresh token');
-  const { data } = await axios.post(`${API_BASE}/auth/refresh`, { refreshToken });
-  session.set({ accessToken: data.data.accessToken, refreshToken: data.data.refreshToken });
+  const { data } = await axios.post(`${API_BASE}/auth/refresh`, { refreshToken }, { timeout: 30000 });
+  // Logged out while the answer was on its way: do not log in again.
+  if (session.get().refreshToken === refreshToken) session.set({ accessToken: data.data.accessToken, refreshToken: data.data.refreshToken });
 }
 
 http.interceptors.response.use(
   (res) => res,
   async (error) => {
     const { response, config } = error;
-    if (response?.status === 401 && !config._retried && session.get().refreshToken) {
-      config._retried = true;
-      const before = session.get().refreshToken;
-      try {
-        refreshing = refreshing || refreshTokens().finally(() => (refreshing = null));
-        await refreshing;
-        return http(config);
-      } catch {
-        // Another tab may have refreshed at the same moment: use its new tokens instead of logging out.
-        if (session.get().refreshToken && session.get().refreshToken !== before) return http(config);
-        session.clear('SESSION_EXPIRED');
-      }
-    } else if (response?.status === 401 && session.get().accessToken) {
+    // A refused file download carries its error code inside a file.
+    if (response?.data instanceof Blob)
+      response.data = await response.data
+        .text()
+        .then(JSON.parse)
+        .catch(() => null);
+    const { accessToken, refreshToken } = session.get();
+    if (response?.status !== 401 || !accessToken) return Promise.reject(normalize(error));
+    if (config._retried || !refreshToken) {
       session.clear('SESSION_EXPIRED');
+      return Promise.reject(normalize(error));
     }
-    return Promise.reject(normalize(error));
+    config._retried = true;
+    try {
+      refreshing = refreshing || refreshTokens().finally(() => (refreshing = null));
+      await refreshing;
+    } catch (err) {
+      // Only a clear "no" from the server ends the session. When the connection drops or the server restarts, the
+      // user stays logged in and sees "no internet, try again".
+      const refused = err.response && err.response.status < 500 && err.response.status !== 429;
+      // Another tab may have refreshed at the same moment: use its new tokens.
+      const renewed = session.get().refreshToken && session.get().refreshToken !== refreshToken;
+      if (!renewed) {
+        if (refused) session.clear('SESSION_EXPIRED');
+        return Promise.reject(refused ? normalize(error) : normalize(err));
+      }
+    }
+    return http(config);
   },
 );
 
@@ -50,27 +62,33 @@ http.interceptors.response.use(
 export function normalize(error) {
   const e = new Error(error.message);
   const body = error.response?.data?.error;
+  // A proxy in front of a server that is restarting answers 502–504: to the user that is a connection problem.
+  const unreachable = !error.response || (!body && [502, 503, 504].includes(error.response.status));
   e.status = error.response?.status ?? 0;
-  e.code = body?.code || (error.response ? 'INTERNAL' : 'NETWORK');
+  e.code = body?.code || (unreachable ? 'NETWORK' : 'INTERNAL');
   e.params = body?.params || {};
   e.fields = body?.fields || {};
   return e;
 }
 
+// Photos and Excel files need longer than 30 s on a slow connection.
+const forBody = (body, config) => (body instanceof FormData ? { timeout: 120000, ...config } : config);
+
 export const api = {
   get: (url, params) => http.get(url, { params }).then((r) => r.data),
-  post: (url, body, config) => http.post(url, body, config).then((r) => r.data),
-  put: (url, body, config) => http.put(url, body, config).then((r) => r.data),
+  post: (url, body, config) => http.post(url, body, forBody(body, config)).then((r) => r.data),
+  put: (url, body, config) => http.put(url, body, forBody(body, config)).then((r) => r.data),
   patch: (url, body) => http.patch(url, body).then((r) => r.data),
   delete: (url) => http.delete(url).then((r) => r.data),
   // Authenticated file download (Excel exports).
   async download(url, params, filename) {
-    const res = await http.get(url, { params, responseType: 'blob' });
+    const res = await http.get(url, { params, responseType: 'blob', timeout: 120000 });
     const href = URL.createObjectURL(res.data);
     const a = Object.assign(document.createElement('a'), { href, download: filename });
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(href);
+    // Some phones start reading the file only after this function has returned.
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
   },
 };

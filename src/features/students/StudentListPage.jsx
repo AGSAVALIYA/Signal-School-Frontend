@@ -1,4 +1,3 @@
-import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import {
@@ -20,20 +19,18 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { useGet, useSend } from '../../api/hooks';
+import { useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
-import { EmptyState, ListSkeleton, PageHeader, Query, StatusChip } from '../../shared/components/ui';
+import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore, StatusChip } from '../../shared/components/ui';
 import { useIcons } from '../../theme/LookContext';
 import SectionSelect from '../../shared/components/SectionSelect';
 import useDebounce from '../../shared/hooks/useDebounce';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { initials } from '../../shared/utils/format';
 import StudentForm from './StudentForm';
-
-const PAGE = 50;
 
 export default function StudentListPage() {
   const { t } = useTranslation();
@@ -53,16 +50,11 @@ export default function StudentListPage() {
     if (on && status === 'active') setStatus('all');
     if (!on && status === 'all') setStatus('active');
   };
-  const [pageSize, setPageSize] = useState(PAGE);
   const [adding, setAdding] = useState(false);
   const search = useDebounce(q);
   const run = useAction();
   // Keep the current rows on screen while "show more" or a new search loads (no spinner, scroll position kept).
-  const query = useGet(
-    '/students',
-    { sectionId: sectionId || undefined, q: search || undefined, status, allYears: String(allYears), pageSize },
-    { placeholderData: keepPreviousData },
-  );
+  const query = useGetPages('/students', { sectionId: sectionId || undefined, q: search || undefined, status, allYears: String(allYears) });
   const canAdd = can(role, 'students.write') && !readOnly;
   const create = useSend((body) => api.post('/students', body), { invalidate: ['/students', '/sections', '/today'] });
 
@@ -132,7 +124,7 @@ export default function StudentListPage() {
         </Grid>
       </Grid>
       <Query q={query} loading={<ListSkeleton />}>
-        {({ data, meta }) =>
+        {({ data }) =>
           data.length ? (
             <Card>
               <List component="div" disablePadding>
@@ -165,11 +157,7 @@ export default function StudentListPage() {
                   </ListItemButton>
                 ))}
               </List>
-              {meta.total > data.length && (
-                <Box sx={{ p: 2, textAlign: 'center' }}>
-                  <Button onClick={() => setPageSize((p) => p + PAGE)}>{t('common.showMore', { shown: data.length, total: meta.total })}</Button>
-                </Box>
-              )}
+              <ShowMore q={query} />
             </Card>
           ) : (
             <EmptyState

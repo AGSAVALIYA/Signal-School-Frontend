@@ -49,7 +49,7 @@ export function buildTheme(id, icons) {
         styleOverrides: {
           root: { minHeight: 44, borderRadius: look.buttonRadius, paddingInline: 18 },
           sizeLarge: { minHeight: 52, fontSize: '1.05rem' },
-          sizeSmall: { minHeight: 36 },
+          sizeSmall: { minHeight: 44, paddingInline: 14, fontSize: '0.95rem' },
           outlined: bold ? { borderWidth: 2, borderColor: '#000', '&:hover': { borderWidth: 2 } } : { borderColor: alpha(p.primary.main, 0.45) },
           contained: soft ? { boxShadow: `0 4px 14px ${alpha(p.primary.main, 0.25)}` } : {},
         },

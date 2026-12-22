@@ -51,13 +51,15 @@ test('teacher takes attendance for the class in a few taps', async ({ page }) =>
     .getByRole('link', { name: /Take attendance|Change attendance/ })
     .first()
     .click();
-  const absent = page.getByRole('button', { name: /: Absent$/ });
-  await expect(absent.first()).toBeVisible();
-  await absent.first().click(); // one tap: Absent
-  await expect(absent.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Absent: 1')).toBeVisible();
+  const absent = page.getByRole('button', { name: /: Absent$/ }).first();
+  await expect(absent).toBeVisible();
+  // One tap per child. (On a sheet that an earlier run saved with this child absent, tap Leave instead.)
+  const tap = (await absent.getAttribute('aria-pressed')) === 'true' ? page.getByRole('button', { name: /: Leave$/ }).first() : absent;
+  await tap.click();
+  await expect(tap).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /Save attendance/i }).click();
   await expect(page.getByText(/Saved at/i)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
   expect(errors).toEqual([]);
 });
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import {
   Alert,
   AppBar,
@@ -7,6 +7,7 @@ import {
   BottomNavigation,
   BottomNavigationAction,
   Box,
+  Button,
   ButtonBase,
   Drawer,
   IconButton,
@@ -30,6 +31,7 @@ import { YearBanner } from '../shared/components/ui';
 import { dismissFailures, useQueue } from '../features/attendance/offlineQueue';
 import { fmtDate, initials } from '../shared/utils/format';
 import useOnline from '../shared/hooks/useOnline';
+import { useMayLeave } from '../shared/hooks/useUnsaved';
 import { useIcons } from '../theme/LookContext';
 
 const DRAWER = 264;
@@ -60,6 +62,7 @@ const isActive = (pathname, to) => (to === '/' ? pathname === '/' : pathname ===
 function YearSwitcher() {
   const { t } = useTranslation();
   const { years, selected, setYear } = useYear();
+  const mayLeave = useMayLeave();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
   if (!years.length) return null;
@@ -71,7 +74,10 @@ function YearSwitcher() {
       label={phone ? undefined : t('year.label')}
       slotProps={{ htmlInput: { 'aria-label': t('year.label') }, inputLabel: { sx: { bgcolor: 'background.paper', px: 0.5, borderRadius: 1 } } }}
       value={selected?.id ?? ''}
-      onChange={(e) => setYear(Number(e.target.value))}
+      onChange={async (e) => {
+        const id = Number(e.target.value);
+        if (await mayLeave()) setYear(id);
+      }}
       sx={{ minWidth: phone ? 0 : 150, flexShrink: 0, '& .MuiInputBase-root': { bgcolor: 'background.paper', color: 'text.primary' } }}
     >
       {years.map((y) => (
@@ -235,6 +241,21 @@ export default function AppLayout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100%' }}>
+      {/* A new page starts at the top; going back returns to where the user was in the list. */}
+      <ScrollRestoration />
+      {/* For keyboards and screen readers: the first stop jumps over the menus. */}
+      <Button
+        component="a"
+        href="#content"
+        variant="contained"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('content').focus();
+        }}
+        sx={{ position: 'fixed', top: 8, left: 8, zIndex: 'tooltip', transform: 'translateY(-200%)', '&:focus': { transform: 'none' } }}
+      >
+        {t('common.skipToContent')}
+      </Button>
       <AppBar
         position="fixed"
         elevation={0}
@@ -267,7 +288,10 @@ export default function AppLayout() {
             </Typography>
           </Box>
           {(!online || pending > 0) && (
-            <I.offline sx={{ color: look.bar.bg === '#FFFFFF' ? 'warning.main' : 'inherit' }} titleAccess={t('attendance.pendingSync', { count: pending })} />
+            <I.offline
+              sx={{ color: look.bar.bg === '#FFFFFF' ? 'warning.main' : 'inherit' }}
+              titleAccess={pending ? t('attendance.pendingSync', { count: pending }) : t('common.offlineShort')}
+            />
           )}
           <YearSwitcher />
           <IconButton component={Link} to="/me" aria-label={t('nav.me')} sx={{ p: 0.5, display: { xs: 'none', md: 'inline-flex' } }}>
@@ -295,7 +319,10 @@ export default function AppLayout() {
 
       <Box
         component="main"
+        id="content"
+        tabIndex={-1}
         sx={{
+          outline: 'none',
           flex: 1,
           minWidth: 0,
           px: { xs: 2, md: 4 },
@@ -306,6 +333,11 @@ export default function AppLayout() {
           width: '100%',
         }}
       >
+        {!online && (
+          <Alert severity="warning" icon={<I.offline fontSize="inherit" />} sx={{ mb: 2 }}>
+            {can(role, 'attendance.write') ? t('common.offline') : t('common.offlineShort')}
+          </Alert>
+        )}
         {pending > 0 && (
           <Alert severity="warning" sx={{ mb: 2 }}>
             {t('attendance.pendingSync', { count: pending })}
@@ -317,8 +349,8 @@ export default function AppLayout() {
             <Box component="ul" sx={{ m: 0, pl: 2 }}>
               {failed.map((f) => (
                 <li key={`${f.sectionId}-${f.date}`}>
-                  {f.sectionName ? `${f.sectionName}, ` : ''}
-                  {fmtDate(f.date)}: {t(`errors.${f.code}`, { defaultValue: t('errors.INTERNAL') })}
+                  <Link to={`/attendance/${f.sectionId}?date=${f.date}`}>{[f.sectionName, fmtDate(f.date)].filter(Boolean).join(', ')}</Link>:{' '}
+                  {t(`errors.${f.code}`, { defaultValue: t('errors.INTERNAL') })}
                 </li>
               ))}
             </Box>

@@ -1,7 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { QueryClientProvider } from '@tanstack/react-query';
 import './theme/fonts';
 import { i18nReady } from './i18n';
 import './styles.css';
@@ -13,15 +14,31 @@ import App from './app/App';
 import ErrorBoundary from './app/ErrorBoundary';
 import { startQueue } from './features/attendance/offlineQueue';
 import { applyTextSize } from './shared/hooks/useTextSize';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 30000, retry: (count, err) => err?.code === 'NETWORK' && count < 2, refetchOnWindowFocus: false },
-  },
-});
+import { LeaveGuard } from './shared/hooks/useUnsaved';
+import { queryClient } from './api/queryClient';
 
 startQueue();
 applyTextSize();
+
+// One route that holds the whole app (App.jsx has the pages). It is a data router because only that can ask before
+// unsaved work is left (LeaveGuard).
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: (
+      <NotifyProvider>
+        <ConfirmProvider>
+          <LeaveGuard />
+          <AuthProvider>
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
+          </AuthProvider>
+        </ConfirmProvider>
+      </NotifyProvider>
+    ),
+  },
+]);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 // Render once the starting language and look are loaded (instant from the offline cache; English and plain icons on error).
@@ -30,17 +47,7 @@ Promise.allSettled([i18nReady, lookReady]).then(() =>
     <React.StrictMode>
       <LookProvider>
         <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <NotifyProvider>
-              <ConfirmProvider>
-                <AuthProvider>
-                  <ErrorBoundary>
-                    <App />
-                  </ErrorBoundary>
-                </AuthProvider>
-              </ConfirmProvider>
-            </NotifyProvider>
-          </BrowserRouter>
+          <RouterProvider router={router} />
         </QueryClientProvider>
       </LookProvider>
     </React.StrictMode>,

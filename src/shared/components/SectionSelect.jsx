@@ -15,7 +15,8 @@ export default function SectionSelect({ value, onChange, label, allowAll, filter
     <TextField
       select
       label={label || t('students.fields.class')}
-      value={value ?? ''}
+      // A class of another year (or one still loading) is not in the list.
+      value={sections.some((s) => s.id === value) ? value : ''}
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
       {...rest}
     >

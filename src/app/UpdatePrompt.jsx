@@ -10,7 +10,11 @@ export default function UpdatePrompt() {
     updateServiceWorker,
   } = useRegisterSW();
   return (
-    <Snackbar open={needRefresh} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+    <Snackbar
+      open={needRefresh}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      sx={{ bottom: { xs: 'calc(84px + env(safe-area-inset-bottom, 0px))', md: 24 } }}
+    >
       <Alert
         severity="info"
         action={

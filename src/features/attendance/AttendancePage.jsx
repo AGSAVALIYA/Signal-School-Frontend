@@ -1,5 +1,5 @@
 import { Link as RouterLink } from 'react-router';
-import { Alert, Box, Button, Card, CardActionArea, Grid, Stack, Typography } from '@mui/material';
+import { Box, Button, Card, CardActionArea, Grid, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
@@ -7,7 +7,7 @@ import { isStaff } from '../../shared/utils/permissions';
 import { EmptyState, IconTile, PageHeader, PersonRow, Query, SectionTitle, Stat, StatGrid, percentTone } from '../../shared/components/ui';
 import { useIcons } from '../../theme/LookContext';
 import { fmtDate } from '../../shared/utils/format';
-import { SectionCard } from '../today/TodayPage';
+import { HolidayNote, SectionCard } from '../today/TodayPage';
 import ContactButtons from '../../shared/components/ContactButtons';
 
 // Staff see the whole school's status today; teachers see their own classes.
@@ -36,13 +36,16 @@ export default function AttendancePage() {
         {({ data }) => {
           if (!staff)
             return data.sections.length ? (
-              <Grid container spacing={2}>
-                {data.sections.map((s) => (
-                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={s.id}>
-                    <SectionCard s={s} />
-                  </Grid>
-                ))}
-              </Grid>
+              <Stack sx={{ gap: 2 }}>
+                <HolidayNote holiday={data.holiday} />
+                <Grid container spacing={2}>
+                  {data.sections.map((s) => (
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={s.id}>
+                      <SectionCard s={s} />
+                    </Grid>
+                  ))}
+                </Grid>
+              </Stack>
             ) : (
               <EmptyState icon="classes" title={t('today.noClasses')} text={t('today.noClassesText')} />
             );
@@ -52,7 +55,7 @@ export default function AttendancePage() {
           const rate = marked ? Math.round((100 * present) / marked) : 0;
           return (
             <Stack sx={{ gap: 3 }}>
-              {data.holiday && <Alert severity="info">{data.holiday.name || t('today.weeklyOff')}</Alert>}
+              <HolidayNote holiday={data.holiday} />
               <StatGrid>
                 <Stat
                   icon="attendance"

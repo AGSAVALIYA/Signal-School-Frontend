@@ -5,8 +5,8 @@ import { alpha } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
-import { EmptyState, HelpTip, IconTile, ProgressBar, Query, SectionTitle } from '../../shared/components/ui';
-import { fmtDate, fmtTime } from '../../shared/utils/format';
+import { EmptyState, HelpTip, IconTile, ProgressBar, Query, SectionTitle, useTitle } from '../../shared/components/ui';
+import { fmtDate, fmtTime, isDayOff } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
 import ClassNoteDialog from '../diary/ClassNoteDialog';
 
@@ -52,12 +52,21 @@ export function SectionCard({ s, onNote }) {
   );
 }
 
+// What the school calendar says about today.
+export function HolidayNote({ holiday }) {
+  const { t } = useTranslation();
+  if (!holiday) return null;
+  const text = holiday.type === 'weekly_off' ? t('today.weeklyOff') : t(isDayOff(holiday) ? 'today.holiday' : 'today.eventDay', { name: holiday.name });
+  return <Alert severity="info">{text}</Alert>;
+}
+
 // The teacher's home: what to do today, then the syllabus they teach.
 export default function TodayPage() {
   const { t } = useTranslation();
   const { me } = useAuth();
   const q = useGet('/today');
   const [note, setNote] = useState(null);
+  useTitle(t('nav.today'));
   return (
     <Query q={q}>
       {({ data }) => {
@@ -79,7 +88,7 @@ export default function TodayPage() {
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="h1">{t('today.greeting', { name: me.name.split(' ')[0] })}</Typography>
                 <Typography sx={{ color: 'text.secondary' }}>{fmtDate(data.date)}</Typography>
-                {data.year && data.sections.length > 0 && !data.holiday && (
+                {data.year && data.sections.length > 0 && !isDayOff(data.holiday) && (
                   <Typography sx={{ mt: 1, fontWeight: 600, color: pending ? 'warning.main' : 'success.main' }}>
                     {pending ? t('today.pendingSummary', { count: pending }) : t('today.allDoneSummary')}
                   </Typography>
@@ -88,9 +97,7 @@ export default function TodayPage() {
               <IconTile name="today" size={64} sx={{ display: { xs: 'none', sm: 'grid' } }} />
               <HelpTip text={t('help.today')} />
             </Card>
-            {data.holiday && (
-              <Alert severity="info">{data.holiday.type === 'weekly_off' ? t('today.weeklyOff') : t('today.holiday', { name: data.holiday.name })}</Alert>
-            )}
+            <HolidayNote holiday={data.holiday} />
             {!data.year ? (
               <EmptyState icon="years" title={t('today.noYear')} />
             ) : (

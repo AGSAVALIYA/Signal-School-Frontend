@@ -3,7 +3,7 @@ import { Checkbox, FormControlLabel, MenuItem, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
 // TextField bound to react-hook-form; error codes (client or server) are translated.
-export function Field({ control, name, label, select, options = [], type = 'text', required, slotProps, ...rest }) {
+export function Field({ control, name, label, select, options = [], type = 'text', required, helperText, slotProps, ...rest }) {
   const { t } = useTranslation();
   return (
     <Controller
@@ -18,9 +18,13 @@ export function Field({ control, name, label, select, options = [], type = 'text
           type={type}
           select={select}
           error={Boolean(fieldState.error)}
-          helperText={fieldState.error ? t(`fieldErrors.${fieldState.error.message}`, { defaultValue: t('fieldErrors.INVALID') }) : rest.helperText}
+          helperText={fieldState.error ? t(`fieldErrors.${fieldState.error.message}`, { defaultValue: t('fieldErrors.INVALID') }) : helperText}
           {...rest}
-          slotProps={{ ...slotProps, inputLabel: type === 'date' ? { shrink: true, ...slotProps?.inputLabel } : slotProps?.inputLabel }}
+          slotProps={{
+            ...slotProps,
+            htmlInput: { ...(required && { 'aria-required': true }), ...slotProps?.htmlInput },
+            inputLabel: type === 'date' ? { shrink: true, ...slotProps?.inputLabel } : slotProps?.inputLabel,
+          }}
         >
           {select &&
             options.map((o) => (

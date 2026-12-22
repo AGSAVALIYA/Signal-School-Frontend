@@ -34,9 +34,31 @@ export default defineConfig({
           },
           {
             // Lets a teacher reopen today's attendance sheet without network.
-            urlPattern: ({ url }) => /\/api\/v1\/(today|me|attendance\/sections|sections|academic-years)/.test(url.pathname),
+            urlPattern: ({ url }) => /\/api\/v1\/(today|me|attendance\/today|attendance\/sections\/.+|sections|academic-years)$/.test(url.pathname),
             handler: 'NetworkFirst',
-            options: { cacheName: 'api-read', networkTimeoutSeconds: 5, expiration: { maxEntries: 200, maxAgeSeconds: 7 * 86400 } },
+            options: {
+              cacheName: 'api-read',
+              networkTimeoutSeconds: 8,
+              expiration: { maxEntries: 200, maxAgeSeconds: 7 * 86400 },
+              plugins: [
+                {
+                  // The same address answers differently per user, school and year: they are part of the cache key.
+                  // (This function is copied into the service worker as text: it cannot use anything from this file.)
+                  cacheKeyWillBeUsed: async ({ request }) => {
+                    const h = (name) => request.headers.get(name) || '';
+                    let user = '';
+                    try {
+                      user = JSON.parse(atob(h('Authorization').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub;
+                    } catch {
+                      /* not logged in */
+                    }
+                    const url = new URL(request.url);
+                    url.searchParams.set('_for', [user, h('X-School-Id'), h('X-Academic-Year')].join('.'));
+                    return url.href;
+                  },
+                },
+              ],
+            },
           },
         ],
       },

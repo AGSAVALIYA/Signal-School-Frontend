@@ -1,7 +1,7 @@
 import { Alert, Avatar, Box, Button, Card, Chip, CircularProgress, IconButton, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
-import { useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useYear } from '../../app/YearContext';
 import { useIcons } from '../../theme/LookContext';
@@ -40,10 +40,14 @@ export function PageHeader({ title, subtitle, back, actions, help, icon }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const I = useIcons();
+  const { key } = useLocation();
+  useTitle(typeof title === 'string' ? title : undefined);
+  // Opened from a link or a new tab, there is no page to go back to inside the app.
+  const goBack = () => (typeof back === 'string' ? navigate(back) : key === 'default' ? navigate('/') : navigate(-1));
   return (
     <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: 2, sm: 3 } }}>
       {back && (
-        <IconButton aria-label={t('common.back')} onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))} edge="start">
+        <IconButton aria-label={t('common.back')} onClick={goBack} edge="start">
           <I.back />
         </IconButton>
       )}
@@ -147,11 +151,58 @@ export function ErrorState({ error, onRetry }) {
   );
 }
 
-// Renders loading / error / content for a react-query result.
+// Renders loading / error / content for a react-query result. When a refresh fails, what is on screen stays (with
+// everything typed into it) and a note says that it may be old.
 export function Query({ q, children, loading }) {
-  if (q.isLoading) return loading || <Loading />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-  return children(q.data);
+  const { t } = useTranslation();
+  if (q.data === undefined) return q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : loading || <Loading />;
+  return (
+    <>
+      {q.isError && (
+        <Alert
+          severity="warning"
+          sx={{ mb: 2 }}
+          action={
+            <Button color="inherit" onClick={() => q.refetch()}>
+              {t('common.retry')}
+            </Button>
+          }
+        >
+          {t('common.staleData')}
+        </Alert>
+      )}
+      {children(q.data)}
+    </>
+  );
+}
+
+// Under a list loaded with useGetPages: how many rows are shown, and a button for the next ones.
+export function ShowMore({ q }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(null);
+  if (!q.hasNextPage) return null;
+  const more = async () => {
+    setFailed(null);
+    const r = await q.fetchNextPage();
+    if (r.isFetchNextPageError) setFailed(r.error);
+  };
+  return (
+    <Stack sx={{ p: 2, gap: 1, alignItems: 'center' }}>
+      {failed && <ErrorState error={failed} />}
+      <Button variant="outlined" onClick={more} disabled={q.isFetchingNextPage}>
+        {q.isFetchingNextPage ? t('common.loading') : t('common.showMore', { shown: q.data.data.length, total: q.data.meta.total })}
+      </Button>
+    </Stack>
+  );
+}
+
+// The browser tab and the phone's app switcher show which screen this is.
+export function useTitle(title) {
+  const { t } = useTranslation();
+  const app = t('common.appName');
+  useEffect(() => {
+    document.title = title ? `${title} · ${app}` : app;
+  }, [title, app]);
 }
 
 export function EmptyState({ title, text, action, icon = 'info' }) {

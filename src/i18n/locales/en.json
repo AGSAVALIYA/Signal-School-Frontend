@@ -43,7 +43,17 @@
     "older": "Older",
     "pageOf": "Page {{page}} of {{pages}}",
     "percentDone": "{{percent}}% done",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "unsavedTitle": "Your changes are not saved",
+    "unsavedText": "If you leave now, what you entered will be lost.",
+    "leaveUnsaved": "Leave without saving",
+    "stay": "Stay here",
+    "staleData": "Could not load the newest information. You see what was loaded before.",
+    "offline": "No internet. You can still take attendance: it is kept on this phone and sent later.",
+    "offlineShort": "No internet. You see what was loaded before.",
+    "skipToContent": "Skip to the page",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose from phone"
   },
   "lang": {
     "choose": "Choose your language"
@@ -122,7 +132,8 @@
     "noClassesText": "Ask the school office to assign your class.",
     "pendingSummary_one": "Attendance is waiting in {{count}} class",
     "pendingSummary_other": "Attendance is waiting in {{count}} classes",
-    "allDoneSummary": "All attendance is done for today. Well done!"
+    "allDoneSummary": "All attendance is done for today. Well done!",
+    "eventDay": "Today: {{name}}"
   },
   "attendance": {
     "title": "Attendance · {{name}}",
@@ -157,7 +168,14 @@
     "syncFailed_other": "{{count}} attendances could not be saved. Please take them again:",
     "unsaved": "You changed some marks. Press \"Save attendance\" to keep them.",
     "byClass": "Classes",
-    "classSummary": "{{present}} present · {{absent}} absent"
+    "classSummary": "{{present}} present · {{absent}} absent",
+    "queueFailed": "No internet, and this phone could not store the attendance. Stay on this page and press \"Save attendance\" again.",
+    "search": "Find a child in this class",
+    "noMatch": "No child with this name in this class",
+    "dayOff": "This day is a holiday: {{name}}",
+    "weeklyOff": "This day is a weekly holiday",
+    "eventDay": "On this day: {{name}}",
+    "takeAgain": "Open"
   },
   "students": {
     "add": "Add student",
@@ -648,7 +666,9 @@
     "RATE_LIMITED": "Too many attempts. Please wait a moment.",
     "INTERNAL": "Something went wrong. Please try again.",
     "crashTitle": "Something went wrong on this screen",
-    "crashText": "Your saved work is safe. Please reload the page. If it happens again, tell the school office."
+    "crashText": "Your saved work is safe. Please reload the page. If it happens again, tell the school office.",
+    "LAST_SCHOOL": "This is the only active school, so it cannot be archived.",
+    "TOO_MANY_ROWS": "The file has too many rows. Import at most 2,000 children at a time."
   },
   "fieldErrors": {
     "REQUIRED": "Required",
@@ -667,7 +687,9 @@
     "INVALID_FORMAT": "Wrong format",
     "INVALID_VALUE": "Please choose a valid option",
     "CUSTOM": "Please check this",
-    "MORE_THAN_MAX": "More than maximum marks"
+    "MORE_THAN_MAX": "More than maximum marks",
+    "DATE_IN_FUTURE": "The date cannot be in the future",
+    "END_BEFORE_START": "The last day is before the first day"
   },
   "contact": {
     "call": "Call",

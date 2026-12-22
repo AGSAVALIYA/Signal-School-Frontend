@@ -1,5 +1,5 @@
-import { useCallback, useId, useState } from 'react';
-import { Avatar, Box, Button, CircularProgress, IconButton } from '@mui/material';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { Avatar, Box, Button, CircularProgress, IconButton, ListItemIcon, Menu, MenuItem } from '@mui/material';
 import imageCompression from 'browser-image-compression';
 import { useTranslation } from 'react-i18next';
 import { initials } from '../utils/format';
@@ -9,20 +9,44 @@ import { useIcons } from '../../theme/LookContext';
 export const compressImage = (file) =>
   imageCompression(file, { maxSizeMB: 0.2, maxWidthOrHeight: 1280, useWebWorker: true, fileType: 'image/jpeg' }).catch(() => file);
 
+// Phones get the choice between camera and gallery (many Android versions show only one of them otherwise).
+const touch = () => window.matchMedia?.('(pointer: coarse)').matches;
+
 export function PhotoInput({ onFile, children }) {
+  const { t } = useTranslation();
+  const I = useIcons();
   const id = useId();
-  const open = useCallback(() => document.getElementById(id)?.click(), [id]);
+  const [anchor, setAnchor] = useState(null);
+  const choose = (source) => {
+    setAnchor(null);
+    document.getElementById(`${id}${source}`).click();
+  };
+  const open = (e) => (touch() ? setAnchor(e.currentTarget) : choose('gallery'));
+  const picked = async (e) => {
+    const [file] = e.target.files;
+    // Choosing the same photo again (after an error, or after removing it) must work too.
+    e.target.value = '';
+    if (file) onFile(await compressImage(file));
+  };
   return (
     <>
-      <input
-        id={id}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        hidden
-        onChange={async (e) => e.target.files[0] && onFile(await compressImage(e.target.files[0]))}
-      />
+      <input id={`${id}camera`} type="file" accept="image/*" capture="environment" hidden onChange={picked} />
+      <input id={`${id}gallery`} type="file" accept="image/*" hidden onChange={picked} />
       {children(open)}
+      <Menu open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)}>
+        <MenuItem onClick={() => choose('camera')} sx={{ minHeight: 48 }}>
+          <ListItemIcon>
+            <I.camera />
+          </ListItemIcon>
+          {t('common.takePhoto')}
+        </MenuItem>
+        <MenuItem onClick={() => choose('gallery')} sx={{ minHeight: 48 }}>
+          <ListItemIcon>
+            <I.upload />
+          </ListItemIcon>
+          {t('common.choosePhoto')}
+        </MenuItem>
+      </Menu>
     </>
   );
 }
@@ -53,6 +77,7 @@ export default function PhotoPicker({ url, name, onUpload, size = 96, disabled }
               size="small"
               aria-label={t('common.changePhoto')}
               onClick={open}
+              disabled={busy}
               sx={{
                 position: 'absolute',
                 right: -4,
@@ -76,6 +101,8 @@ export default function PhotoPicker({ url, name, onUpload, size = 96, disabled }
 export function PhotoField({ file, onChange }) {
   const { t } = useTranslation();
   const I = useIcons();
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
   return (
     <PhotoInput onFile={onChange}>
       {(open) => (
@@ -83,7 +110,7 @@ export function PhotoField({ file, onChange }) {
           <Button variant="outlined" startIcon={<I.camera />} onClick={open}>
             {file ? t('common.changePhoto') : t('common.addPhoto')}
           </Button>
-          {file && <Box component="img" src={URL.createObjectURL(file)} alt="" sx={{ height: 64, borderRadius: 1 }} />}
+          {file && <Box component="img" src={preview} alt="" sx={{ height: 64, borderRadius: 1 }} />}
           {file && <Button onClick={() => onChange(null)}>{t('common.removePhoto')}</Button>}
         </Box>
       )}

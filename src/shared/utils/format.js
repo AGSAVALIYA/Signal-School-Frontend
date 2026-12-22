@@ -15,3 +15,6 @@ const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segme
 const firstLetter = (word) => (segmenter ? segmenter.segment(word)[Symbol.iterator]().next().value?.segment : Array.from(word)[0]) || '';
 
 export const initials = (name = '') => (name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(firstLetter).join('').toUpperCase();
+
+// Exam and event days are in the school calendar too, but the school is open on them.
+export const isDayOff = (holiday) => Boolean(holiday) && ['holiday', 'weekly_off'].includes(holiday.type);

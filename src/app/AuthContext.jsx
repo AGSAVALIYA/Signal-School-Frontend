@@ -1,26 +1,35 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import i18n from '../i18n';
 import { api } from '../api/client';
+import { queryClient } from '../api/queryClient';
 import { session } from '../api/session';
 import { useSession } from '../api/hooks';
 import { clearQueue } from '../features/attendance/offlineQueue';
+import { clearSheetDrafts } from '../features/attendance/sheetDraft';
 import { useLook } from '../theme/LookContext';
 
 const AuthContext = createContext(null);
 
+// Shared phones: nothing of one user's school stays readable for the next one.
+const forgetData = () => {
+  queryClient.clear();
+  if (typeof caches !== 'undefined') caches.delete('api-read').catch(() => {});
+};
+
 export function AuthProvider({ children }) {
   const s = useSession();
-  const qc = useQueryClient();
-  const [me, setMe] = useState(null);
-  const [loading, setLoading] = useState(Boolean(s.accessToken));
+  const [loaded, setMe] = useState(null);
+  const [error, setError] = useState(null);
   const { setLook } = useLook();
+  // Another tab may have logged out, or logged in as somebody else: this tab's profile no longer counts.
+  const me = s.accessToken && loaded && (!s.userId || loaded.id === s.userId) ? loaded : null;
 
   const applyMe = useCallback(
     (user) => {
       setMe(user);
+      setError(null);
       const current = user.schools.find((x) => x.id === session.get().schoolId) || user.schools.find((x) => x.isDefault) || user.schools[0];
-      session.set({ schoolId: current?.id ?? null });
+      session.set({ userId: user.id, schoolId: current?.id ?? null });
       // Everyone in a school sees the look the principal chose.
       if (current?.theme) setLook(current.theme);
       const lng = user.preferredLanguage || session.get().language || current?.defaultLanguage;
@@ -30,20 +39,23 @@ export function AuthProvider({ children }) {
   );
 
   const refreshMe = useCallback(async () => {
-    const { data } = await api.get('/me');
-    applyMe(data);
-    return data;
+    setError(null);
+    try {
+      const { data } = await api.get('/me');
+      applyMe(data);
+      return data;
+    } catch (err) {
+      setError(err);
+      return null;
+    }
   }, [applyMe]);
 
-  // Load the profile once per token; a missing token (logout/expiry) is derived below, not stored.
+  const missing = Boolean(s.accessToken) && !me;
   useEffect(() => {
-    if (!s.accessToken || me) return;
-    api
-      .get('/me')
-      .then(({ data }) => applyMe(data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [s.accessToken]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Not logged in (any more), or a user whose profile is not loaded yet.
+    if (!s.accessToken) forgetData();
+    else if (missing) api.get('/me').then(({ data }) => applyMe(data), setError);
+  }, [s.accessToken, missing, applyMe]);
 
   const login = useCallback(
     async (identifier, password) => {
@@ -64,29 +76,26 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     const { refreshToken } = session.get();
     api.post('/auth/logout', { refreshToken }).catch(() => {});
-    session.clear();
-    qc.clear();
-    setMe(null);
-    // Shared phones: remove children's data kept for offline use.
+    clearSheetDrafts();
     await clearQueue();
-    if (typeof caches !== 'undefined') await caches.delete('api-read').catch(() => {});
-  }, [qc]);
+    session.clear();
+    setMe(null);
+  }, []);
 
   const switchSchool = useCallback(
     (schoolId) => {
       session.set({ schoolId, yearId: null });
-      qc.clear();
+      queryClient.clear();
       const next = me?.schools.find((x) => x.id === schoolId);
       if (next?.theme) setLook(next.theme);
     },
-    [qc, me, setLook],
+    [me, setLook],
   );
 
   const value = useMemo(() => {
-    const user = s.accessToken ? me : null;
-    const school = user?.schools.find((x) => x.id === s.schoolId) || null;
-    return { me: user, school, role: school?.role, loading: Boolean(s.accessToken) && !me && loading, login, logout, refreshMe, applyMe, switchSchool };
-  }, [me, s.accessToken, s.schoolId, loading, login, logout, refreshMe, applyMe, switchSchool]);
+    const school = me?.schools.find((x) => x.id === s.schoolId) || null;
+    return { me, school, role: school?.role, loading: missing && !error, error: missing ? error : null, login, logout, refreshMe, applyMe, switchSchool };
+  }, [me, s.schoolId, missing, error, login, logout, refreshMe, applyMe, switchSchool]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

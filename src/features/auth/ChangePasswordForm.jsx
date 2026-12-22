@@ -16,8 +16,8 @@ const schema = z
 export default function ChangePasswordForm({ onDone }) {
   const { t } = useTranslation();
   const notify = useNotify();
-  const { refreshMe } = useAuth();
-  const { control, handleSubmit, setError, formState } = useForm({
+  const { me, applyMe } = useAuth();
+  const { control, handleSubmit, reset, setError, formState } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { currentPassword: '', newPassword: '', confirm: '' },
   });
@@ -25,7 +25,8 @@ export default function ChangePasswordForm({ onDone }) {
     try {
       const { data } = await api.post('/me/password', { currentPassword, newPassword });
       session.set({ accessToken: data.accessToken, refreshToken: data.refreshToken });
-      await refreshMe();
+      reset();
+      applyMe({ ...me, mustChangePassword: false });
       notify.success(t('auth.passwordChanged'));
       onDone?.();
     } catch (err) {
