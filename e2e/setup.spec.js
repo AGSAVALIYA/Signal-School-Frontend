@@ -28,6 +28,14 @@ const change = (page, url, edit) =>
     return route.fulfill({ response, json: edit(body) ?? body });
   });
 
+const openYear = async (page, name) => {
+  await page.goto('/years');
+  const card = main(page)
+    .locator('.MuiCard-root')
+    .filter({ has: page.getByRole('heading', { name }) });
+  await card.getByRole('button', { name: 'Open this year' }).click();
+};
+
 let errors;
 test.beforeEach(({ page }) => {
   errors = watchErrors(page);
@@ -340,11 +348,63 @@ test.describe('holidays', () => {
 
   test('a closed year shows its holidays but no form', async ({ page }) => {
     await login(page, 'principal@demo.test');
-    await page.goto('/holidays');
-    await page.getByRole('combobox', { name: /Academic year/ }).click();
-    await page.getByRole('option', { name: /2025-26/ }).click();
+    await openYear(page, '2025-26');
+    if (phone()) await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('link', { name: 'Holidays' }).click();
+    await expect(page.getByRole('heading', { name: 'Holidays', level: 1 })).toBeVisible();
     await expect(main(page).getByRole('button', { name: /^Delete/ })).toHaveCount(0);
     await expect(page.getByLabel('Holiday name')).toHaveCount(0);
+  });
+});
+
+test.describe('another academic year', () => {
+  const banner = (page) =>
+    main(page)
+      .getByText(/2025-26/)
+      .first();
+
+  test('opens under Academic years, says so on every screen, and one tap leads back', async ({ page, context }) => {
+    await login(page, 'principal@demo.test');
+    await expect(page.locator('header').getByRole('combobox')).toHaveCount(0);
+    await openYear(page, '2025-26');
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(main(page).getByText('You are looking at 2025-26.', { exact: false })).toBeVisible();
+    await page.reload();
+    await expect(banner(page)).toBeVisible();
+
+    // A class belongs to its year: the way back leads to the classes of the current year.
+    await page.getByRole('link', { name: 'Attendance', exact: true }).click();
+    await main(page).locator('a[href^="/attendance/"]:not([href$="register"])').first().click();
+    await expect(page).toHaveURL(/\/attendance\/\d+/);
+    await expectNoHorizontalScroll(page);
+
+    // Whoever starts the app anew is in the current year.
+    const anew = await context.newPage();
+    await anew.goto('/dashboard');
+    await expect(anew.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    await expect(anew.getByText(/You are looking at/)).toHaveCount(0);
+    await anew.close();
+
+    await page.getByRole('button', { name: 'Back to 2026-27' }).click();
+    await expect(page).toHaveURL(/\/attendance$/);
+    await expect(main(page).getByText(/You are looking at/)).toHaveCount(0);
+  });
+
+  test('a planned year opens at its classes; a year that is gone does not lock anyone in', async ({ page }) => {
+    let gone = false;
+    await change(page, '**/api/v1/academic-years', (b) => {
+      const other = b.data.find((y) => y.name === '2025-26');
+      if (gone) b.data.splice(b.data.indexOf(other), 1);
+      else other.status = 'planned';
+    });
+    await login(page, 'principal@demo.test');
+    await openYear(page, '2025-26');
+    await expect(page).toHaveURL(/\/classes$/);
+    await expect(main(page).getByText('You are in 2025-26, the year being prepared.', { exact: false })).toBeVisible();
+    gone = true;
+    await page.reload();
+    await expect(main(page).getByText('Std 1 A').first()).toBeVisible();
+    await expect(main(page).getByText(/the year being prepared/)).toHaveCount(0);
   });
 });
 

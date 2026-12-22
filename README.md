@@ -97,7 +97,9 @@ e2e/          Playwright smoke tests and journeys
 ## Conventions
 
 - **Data:** `useGet(url, params)` / `useSend(fn, { invalidate })`. Query keys include school + academic year, so switching either refetches automatically.
-- **Academic year:** the header switcher sets `X-Academic-Year`; past years render read-only (`useYear().readOnly`).
+- **Academic year:** everyone works in the current one, so there is no picker. Another year is opened under Academic years or on
+  a child's "Past years" tab: `useYear().setYear()` sets `X-Academic-Year` for this tab and visit, `YearBanner` says so and leads
+  back. Past years render read-only (`useYear().readOnly`).
 - **Permissions:** `can(role, 'perm')` in `shared/utils/permissions.js` mirrors the backend matrix (server stays the authority).
 - **Text:** no literal UI strings. Add the key to `en.json` and the other three locales; `npm test` fails if any locale misses a key/placeholder or code uses an unknown key. Plurals use `_one` / `_other`. Use the words teachers use, not technical ones.
 - **Layout:** MUI 9 — layout props go in `sx` (`<Stack sx={{ gap: 1 }}>`), Grid uses `size={{ xs: 12, md: 6 }}`, inputs use `slotProps`. Everything must work at 360 px wide with 44 px touch targets; wide tables scroll inside their card.

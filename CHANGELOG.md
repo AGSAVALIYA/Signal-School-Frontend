@@ -21,6 +21,9 @@ versions: [Semantic Versioning](https://semver.org/).
 - **Install with one tap**: a card on the start page and under Me puts the app on the phone (iPhones get the two steps in
   words). No Play Store needed.
 - **Updates arrive by themselves** when the app is opened or after a break, never in the middle of unsaved work.
+- **No academic year box in the top bar**: nobody needs it in daily work, and a wrong tap put the whole app into last year.
+  The principal opens another year with "Open this year" under Academic years, everyone else on a child's Past years tab. A
+  yellow line says which year is open and leads back; starting the app anew always starts in the current year.
 - **Students** on a phone: search and class first, the other filters behind one button. **Marks**: the remark box opens on
   demand, so twice as many children fit. **Syllabus**: one line per subject, classes side by side on a computer.
 

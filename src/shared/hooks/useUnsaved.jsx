@@ -10,6 +10,9 @@ const dialogs = [];
 // Would a reload lose something that this person is doing?
 export const isBusy = () => unsaved.size > 0 || dialogs.length > 0;
 
+// The person agreed to lose it and the screen is about to go: LeaveGuard must not ask again.
+export const discardUnsaved = () => unsaved.clear();
+
 // Asks before a screen's unsaved work is lost: closing the tab, following a link, choosing another class or date.
 export function useUnsaved(isUnsaved) {
   const id = useId();

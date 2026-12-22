@@ -16,8 +16,6 @@ import {
   ListItemIcon,
   ListItemText,
   ListSubheader,
-  MenuItem,
-  TextField,
   Toolbar,
   Typography,
   useMediaQuery,
@@ -25,13 +23,11 @@ import {
 import { alpha, useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
-import { useYear } from './YearContext';
 import { can, isStaff } from '../shared/utils/permissions';
-import { YearBanner } from '../shared/components/ui';
+import YearBanner from './YearBanner';
 import { dismissFailures, useQueue } from '../features/attendance/offlineQueue';
 import { fmtDate, initials } from '../shared/utils/format';
 import useOnline from '../shared/hooks/useOnline';
-import { useMayLeave } from '../shared/hooks/useUnsaved';
 import { useIcons } from '../theme/LookContext';
 import { pageArrived } from '../shared/motion/motion';
 
@@ -60,36 +56,6 @@ const GROUPS = ['daily', 'setup', 'other'];
 const TABS = 4;
 
 const isActive = (pathname, to) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
-
-function YearSwitcher() {
-  const { t } = useTranslation();
-  const { years, selected, setYear } = useYear();
-  const mayLeave = useMayLeave();
-  const theme = useTheme();
-  const phone = useMediaQuery(theme.breakpoints.down('sm'));
-  if (!years.length) return null;
-  return (
-    <TextField
-      select
-      size="small"
-      fullWidth={false}
-      label={phone ? undefined : t('year.label')}
-      slotProps={{ htmlInput: { 'aria-label': t('year.label') }, inputLabel: { sx: { bgcolor: 'background.paper', px: 0.5, borderRadius: 1 } } }}
-      value={selected?.id ?? ''}
-      onChange={async (e) => {
-        const id = Number(e.target.value);
-        if (await mayLeave()) setYear(id);
-      }}
-      sx={{ minWidth: phone ? 0 : 150, flexShrink: 0, '& .MuiInputBase-root': { bgcolor: 'background.paper', color: 'text.primary' } }}
-    >
-      {years.map((y) => (
-        <MenuItem key={y.id} value={y.id}>
-          {phone ? y.name : `${y.name} · ${t(`year.status.${y.status}`)}`}
-        </MenuItem>
-      ))}
-    </TextField>
-  );
-}
 
 // Side-menu item styled by the look: a filled pill, a bar on the left, or a solid tab.
 function navItemSx(theme) {
@@ -297,7 +263,6 @@ export default function AppLayout() {
               titleAccess={pending ? t('attendance.pendingSync', { count: pending }) : t('common.offlineShort')}
             />
           )}
-          <YearSwitcher />
           <IconButton component={Link} to="/me" aria-label={t('nav.me')} sx={{ p: 0.5, display: { xs: 'none', md: 'inline-flex' } }}>
             <Avatar src={me?.thumbUrl || undefined} alt="" sx={{ width: 36, height: 36, fontSize: '0.95rem', border: `2px solid ${alpha(onBar, 0.35)}` }}>
               {initials(me?.name || '')}

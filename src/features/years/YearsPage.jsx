@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink } from 'react-router';
+import { Link as RouterLink, useNavigate } from 'react-router';
 import { Alert, Button, Card, CardContent, Chip, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
@@ -94,7 +94,7 @@ function UnlockDialog({ year, saving, onClose, onSave }) {
   );
 }
 
-function YearCard({ y, current, action, remove, onEdit, onUnlock }) {
+function YearCard({ y, current, opened, onOpen, action, remove, onEdit, onUnlock }) {
   const { t } = useTranslation();
   const run = useAction();
   const confirm = useConfirm();
@@ -118,7 +118,12 @@ function YearCard({ y, current, action, remove, onEdit, onUnlock }) {
           <Chip color="warning" sx={{ justifySelf: 'start', maxWidth: '100%' }} label={t('years.unlockedUntil', { time: fmtDateTime(y.unlockedUntil) })} />
         )}
         <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
-          <Button size="small" variant="outlined" disabled={busy} onClick={onEdit}>
+          {y.status !== 'active' && !opened && (
+            <Button size="small" variant="outlined" disabled={busy} onClick={onOpen}>
+              {t('students.viewYear')}
+            </Button>
+          )}
+          <Button size="small" disabled={busy} onClick={onEdit}>
             {t('common.edit')}
           </Button>
           {y.status !== 'active' && (
@@ -181,7 +186,13 @@ function YearCard({ y, current, action, remove, onEdit, onUnlock }) {
 export default function YearsPage() {
   const { t } = useTranslation();
   const I = useIcons();
-  const { current } = useYear();
+  const { current, selected, setYear } = useYear();
+  const navigate = useNavigate();
+  // An old year is there to be looked at; a planned one to get its classes and subjects ready.
+  const open = (y) => {
+    setYear(y.id);
+    navigate(y.status === 'planned' ? '/classes' : '/dashboard');
+  };
   const q = useGet('/academic-years', undefined, { staleTime: 60000 });
   const run = useAction();
   const [editing, setEditing] = useState(null);
@@ -219,7 +230,16 @@ export default function YearsPage() {
                 <Grid container spacing={2}>
                   {years.map((y) => (
                     <Grid size={{ xs: 12, md: 6 }} key={y.id}>
-                      <YearCard y={y} current={current} action={action} remove={remove} onEdit={() => setEditing(y)} onUnlock={() => setUnlocking(y)} />
+                      <YearCard
+                        y={y}
+                        current={current}
+                        opened={y.id === selected?.id}
+                        onOpen={() => open(y)}
+                        action={action}
+                        remove={remove}
+                        onEdit={() => setEditing(y)}
+                        onUnlock={() => setUnlocking(y)}
+                      />
                     </Grid>
                   ))}
                 </Grid>

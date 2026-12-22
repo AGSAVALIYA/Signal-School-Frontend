@@ -269,16 +269,18 @@ export default function DashboardPage() {
                 </Tiles>
               </Box>
               <Grid container spacing={2}>
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <Card component="section" sx={{ height: '100%' }}>
-                    <CardContent>
-                      <Typography variant="h3" component="h2" gutterBottom>
-                        {t('dashboard.trend')}
-                      </Typography>
-                      <Trend rows={data.trend} />
-                    </CardContent>
-                  </Card>
-                </Grid>
+                {(!isPast || data.trend.length > 0) && (
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Card component="section" sx={{ height: '100%' }}>
+                      <CardContent>
+                        <Typography variant="h3" component="h2" gutterBottom>
+                          {t('dashboard.trend')}
+                        </Typography>
+                        <Trend rows={data.trend} />
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                )}
                 <Grid size={{ xs: 12, md: 6 }}>
                   <Card component="section" sx={{ height: '100%' }}>
                     <CardContent>
