@@ -1,13 +1,13 @@
 // Prints scripts/manual-qa/guide.html to manual-qa/Signal-School-QA-Guide.pdf with Playwright's Chromium.
 //   node scripts/manual-qa/build-guide.mjs
-// Screenshots in img/ come from the app running on the QA seed of the API (`npm run db:seed:qa`).
+// The pictures in img/ come from screenshots.mjs.
 import { chromium } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = fileURLToPath(new URL('../../manual-qa/Signal-School-QA-Guide.pdf', import.meta.url));
-const localChromium = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const localChromium = '/opt/pw-browsers/chromium';
 const browser = await chromium.launch(existsSync(localChromium) ? { executablePath: localChromium } : {});
 const page = await browser.newPage();
 await page.goto(pathToFileURL(`${here}guide.html`).href, { waitUntil: 'networkidle' });

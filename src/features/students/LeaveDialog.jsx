@@ -1,51 +1,78 @@
 import { useState } from 'react';
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import AppDialog from '../../shared/components/AppDialog';
 import { todayISO } from '../../shared/utils/format';
 
 const REASONS = ['migrated', 'dropped_out', 'transferred', 'tc_issued', 'other'];
 
 export default function LeaveDialog({ name, onSubmit, onClose }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ date: todayISO(), reason: 'migrated', note: '', toSchool: '' });
+  // No reason is chosen in advance: the reports on why children leave are only useful when somebody chose it.
+  const [form, setForm] = useState({ date: todayISO(), reason: '', note: '', toSchool: '' });
+  const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const asksSchool = ['transferred', 'tc_issued'].includes(form.reason);
+  const problem = {
+    date: !form.date ? 'REQUIRED' : form.date > todayISO() ? 'DATE_IN_FUTURE' : null,
+    reason: !form.reason,
+  };
   const submit = async () => {
+    setTried(true);
+    if (problem.date || problem.reason) return;
     setBusy(true);
-    if (await onSubmit({ ...form, toSchool: form.toSchool.trim() || null, note: form.note.trim() || null })) onClose();
+    const ok = await onSubmit({ ...form, toSchool: (asksSchool && form.toSchool.trim()) || null, note: form.note.trim() || null });
     setBusy(false);
+    if (ok) onClose();
   };
   return (
-    <Dialog open onClose={onClose}>
-      <DialogTitle>{t('students.leaveTitle', { name })}</DialogTitle>
+    <AppDialog onClose={onClose} unsaved={Boolean(form.reason || form.note || form.toSchool)} aria-labelledby="leave-title">
+      <DialogTitle id="leave-title">{t('students.leaveTitle', { name })}</DialogTitle>
       <DialogContent>
         <Stack sx={{ gap: 2, pt: 1 }}>
           <Typography sx={{ color: 'text.secondary' }}>{t('students.leaveText')}</Typography>
           <TextField
             type="date"
-            label={t('common.date')}
+            label={t('certificate.leftOn')}
             value={form.date}
-            onChange={(e) => setForm({ ...form, date: e.target.value })}
-            slotProps={{ inputLabel: { shrink: true } }}
+            onChange={set('date')}
+            error={Boolean(problem.date)}
+            helperText={problem.date && t(`fieldErrors.${problem.date}`)}
+            slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: todayISO() } }}
           />
-          <TextField select label={t('students.leaveReason')} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })}>
+          <TextField
+            select
+            label={t('students.leaveReason')}
+            value={form.reason}
+            onChange={set('reason')}
+            error={tried && problem.reason}
+            helperText={tried && problem.reason ? t('students.chooseReason') : undefined}
+          >
             {REASONS.map((r) => (
               <MenuItem key={r} value={r}>
                 {t(`students.reasons.${r}`)}
               </MenuItem>
             ))}
           </TextField>
-          {['transferred', 'tc_issued'].includes(form.reason) && (
-            <TextField label={t('certificate.toSchool')} value={form.toSchool} onChange={(e) => setForm({ ...form, toSchool: e.target.value })} />
-          )}
-          <TextField label={t('common.notes')} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} multiline minRows={2} />
+          {asksSchool && <TextField label={t('certificate.toSchool')} value={form.toSchool} onChange={set('toSchool')} />}
+          <TextField
+            label={t('common.notes')}
+            value={form.note}
+            onChange={set('note')}
+            helperText={t('students.leaveNoteHint')}
+            multiline
+            minRows={2}
+            slotProps={{ htmlInput: { maxLength: 500 } }}
+          />
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ p: 2 }}>
+      <DialogActions sx={{ p: 2, gap: 1, flexWrap: 'wrap' }}>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
         <Button variant="contained" color="warning" onClick={submit} disabled={busy}>
-          {t('students.markLeft')}
+          {busy ? t('common.saving') : t('students.markLeft')}
         </Button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 }

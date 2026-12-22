@@ -1,19 +1,18 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { useSession } from '../../api/hooks';
 import LanguagePicker from '../../shared/components/LanguagePicker';
-import { useIcons } from '../../theme/LookContext';
+import useShowPassword from '../../shared/hooks/useShowPassword';
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { login } = useAuth();
   const { logoutReason } = useSession();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
+  const { type, eye } = useShowPassword();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -83,22 +82,12 @@ export default function LoginPage() {
               />
               <TextField
                 label={t('auth.password')}
-                type={show ? 'text' : 'password'}
+                type={type}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 required
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')} onClick={() => setShow((s) => !s)} edge="end">
-                          {show ? <I.hide /> : <I.show />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
+                slotProps={{ input: { endAdornment: eye }, htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
               />
               <Button type="submit" size="large" variant="contained" disabled={busy}>
                 {busy ? t('auth.loggingIn') : t('auth.login')}

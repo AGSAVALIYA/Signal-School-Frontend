@@ -105,9 +105,10 @@ export async function dismissFailures() {
   await publish();
 }
 
-// Logout: forget the queued and failed items of this user (call it before the session is cleared).
+// Logout: forget the queued and failed items of this user. Call it before the session is cleared; it need not be awaited.
 export async function clearQueue() {
-  const others = (items) => items.filter((i) => !mine(i));
+  const user = me();
+  const others = (items) => items.filter((i) => (i.userId ?? null) !== user);
   await Promise.all([change(KEY, others), change(FAILED_KEY, others)].map((p) => p.catch(() => {})));
   await publish();
 }

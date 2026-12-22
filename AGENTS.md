@@ -16,7 +16,8 @@ npm run dev            # http://localhost:5173 — proxies /api and /files to th
 npm run lint           # ESLint 9 flat config, incl. i18next/no-literal-string
 npm test               # Vitest unit tests (locale parity, offline queue, components, utils)
 npm run build          # production build + service worker
-npx playwright test    # e2e at 360×740 and 1280×800; needs the API running with `npm run db:seed` data
+npx playwright test    # e2e at 360×740 and 1280×800; needs the API running with `npm run db:seed` data and LOGIN_RATE_LIMIT=1000
+PWA_URL=http://localhost:4173 npx playwright test e2e/offline.spec.js   # offline start; needs `npm run build && npm run preview`
 npm run screenshots    # refresh docs/screenshots (same requirement)
 npm run icons          # regenerate src/theme/icons/<look>.js after editing scripts/icons.mjs
 E2E_BASE_URL=http://localhost:18080 npx playwright test  # e2e against the Docker stack (`npm run stack -- demo` in the API repo)
@@ -28,13 +29,13 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 ## Map
 | Path | What |
 |---|---|
-| `src/api/` | `client.js` (axios, token refresh, errors → `{ code, fields }`), `hooks.js` (`useGet`, `useSend`), `session.js` (shared across tabs) |
+| `src/api/` | `client.js` (axios, token refresh, errors → `{ code, fields }`), `hooks.js` (`useGet`, `useGetPages`, `useSend`), `queryClient.js` (network rules, `invalidate`), `session.js` (shared across tabs) |
 | `src/app/` | `App.jsx`, `routes.jsx` (lazy + `perm`), `AppLayout.jsx` (`NAV`, side menu, phone bottom tabs + "More" sheet), `AuthContext`, `YearContext`, `ErrorBoundary` |
 | `src/theme/` | School looks: `looks.js` (tokens per look), `build.jsx` (MUI theme from a look), `LookContext.jsx` (`useLook`, `useIcons`), `fonts.js`, `icons/<look>.js` (generated) |
 | `src/features/<area>/` | One folder per screen area (today, attendance, students, diary, syllabus, marks, health, classes, staff, years, holidays, school, dashboard, audit, profile, auth) |
-| `src/shared/` | `components/` (ui, fields, PhotoPicker, SectionSelect, ContactButtons), `hooks/` (useNotify/useAction, useConfirm, useDraft, useTextSize…), `utils/` (format, permissions) |
+| `src/shared/` | `components/` (ui, fields, AppDialog, PhotoPicker, SectionSelect, ContactButtons), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useTextSize…), `utils/` (format, permissions) |
 | `src/i18n/locales/{en,hi,mr,gu}.json` | Every visible string |
-| `e2e/` | Playwright: `smoke.spec.js` (all pages × roles, journeys), `a11y.spec.js` (axe WCAG 2.1 AA scan of every screen), `screenshots.spec.js` |
+| `e2e/` | Playwright: `smoke` (all pages × roles, journeys), `students` and `setup` (office and principal journeys), `network` (lost answers, slow and broken connections), `offline` (installed app without internet), `a11y` (axe WCAG 2.1 AA scan of every screen), `looks`, `screenshots` |
 | `manual-qa/` | Hand-testing pack for non-technical testers (PDF guide, Excel test cases, upload files). Built by `scripts/manual-qa/`; names the API's QA seed data (`npm run db:seed:qa`, its `scripts/demo/qa.js`). When a screen, label or flow changes, update the test cases and rebuild |
 
 ## Invariants — do not break
@@ -50,10 +51,17 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 4. **Server is the authority.** `can(role, perm)` only hides UI; keep `shared/utils/permissions.js` in sync with the API's matrix.
 5. **Errors:** show `t('errors.' + err.code)` (via `useAction`/`useNotify`/`ErrorState`), keep the user's input, map field errors with `applyServerErrors`.
 6. **Data:** fetch with `useGet(url, params)`; mutate with `useSend(fn, { invalidate: ['/prefix'] })`. Query keys include school and year.
+   Lists that can grow use `useGetPages` with `<ShowMore>` and show how many there are (`meta.total`): the API returns at
+   most 100 rows, so a list read with `useGet` ends there without a word.
 7. **Past years are read-only:** hide write actions when `useYear().readOnly`.
-8. **Offline attendance** goes through `features/attendance/offlineQueue.js`: temporary errors keep the item, refusals are shown; logout clears it.
+8. **Offline attendance** goes through `features/attendance/offlineQueue.js`: temporary errors keep the item, refusals are
+   shown, each user sees and sends only their own items, and logout clears that user's. Marks tapped but not saved are kept
+   for the tab in `sheetDraft.js` (ids and P/A/L only).
 9. **Children's data:** never log it, never send it to third parties; WhatsApp/call links only open the user's own apps.
-10. **Looks (themes):** never import from `@mui/icons-material` in screens; use `const I = useIcons(); <I.attendance />`
+10. **Typed work is never lost.** Edit server data through `useDraft`, call `useUnsaved(changed)` on screens with a form or
+    grid, and put forms in `AppDialog` (`unsaved` when something was typed), not MUI's `Dialog`: a tap beside it, the
+    phone's back button or a background refresh would throw the text away.
+11. **Looks (themes):** never import from `@mui/icons-material` in screens; use `const I = useIcons(); <I.attendance />`
     (meanings listed in `scripts/icons.mjs`; add one there for every look, then `npm run icons`). Colours come from the
     palette (`primary.main`, `success.main`…), never hex values in screens. A new look goes in `looks.js` (and its id in
     the API's `src/modules/schools/themes.js`), must pass `looks.test.js` (contrast) and `e2e/looks.spec.js`. No dark looks.
@@ -67,8 +75,11 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 - [ ] `CHANGELOG.md` entry; update screenshots if the screen is in the README.
 
 ## Gotchas
-- `useDraft(source)` resets local edits when the server object changes; don't copy server data into `useState` by hand.
-- The service worker caches some GET endpoints (see `vite.config.js`); logout deletes that cache.
+- `useDraft(source)` follows the server until the user edits, then keeps the edits through any refetch; call `commit(saved)`
+  after a save. Give the component a `key` when the draft is for another class, date or subject.
+- The service worker caches some GET endpoints per user, school and year (see `vite.config.js`); logout deletes that cache.
+- `navigator.onLine` is only a hint: phones report "online" without working internet. Requests are always tried and fail
+  with `NETWORK`; don't disable a button because the phone says it is offline.
 - `useIcons()` works outside a `LookProvider` (blank icons), so component tests need no theme wrapper.
 - The look is cached per device (`localStorage['ss.look']`) and replaced by the school's look from `/me` after login.
 - Lists with one input per child (attendance, marks, rollover) use memoised rows with stable callbacks
@@ -77,4 +88,4 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
   (e.g. a WhatsApp message in the guardian's language) call `loadLanguage(lng)` first.
 - List avatars use `thumbUrl` (160 px) with `loading: 'lazy'`; `photoUrl` is the full photo, only for profile pages.
 - `Intl.Segmenter` is used for initials (Indic grapheme clusters); there is a code-point fallback.
-- Playwright uses the preinstalled Chromium at `/opt/pw-browsers/...` when present (see `playwright.config.js`).
+- Playwright uses the preinstalled Chromium at `/opt/pw-browsers/chromium` when present (see `playwright.config.js`).

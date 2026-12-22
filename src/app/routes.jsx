@@ -7,6 +7,7 @@ const page = (load) => lazy(load);
 const P = {
   Today: page(() => import('../features/today/TodayPage')),
   Dashboard: page(() => import('../features/dashboard/DashboardPage')),
+  FollowUps: page(() => import('../features/dashboard/FollowUpsPage')),
   Attendance: page(() => import('../features/attendance/AttendancePage')),
   TakeAttendance: page(() => import('../features/attendance/TakeAttendancePage')),
   Register: page(() => import('../features/attendance/RegisterPage')),
@@ -33,6 +34,7 @@ export const routes = (role) =>
   [
     { path: '/', element: isStaff(role) || role === 'clerk' ? <Navigate to="/dashboard" replace /> : <P.Today /> },
     { path: '/dashboard', element: <P.Dashboard />, perm: 'reports.view' },
+    { path: '/follow-ups', element: <P.FollowUps />, perm: 'reports.view' },
     { path: '/attendance', element: <P.Attendance /> },
     { path: '/attendance/register', element: <P.Register />, perm: 'reports.view' },
     { path: '/attendance/:sectionId', element: <P.TakeAttendance /> },

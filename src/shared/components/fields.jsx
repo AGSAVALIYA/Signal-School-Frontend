@@ -9,9 +9,10 @@ export function Field({ control, name, label, select, options = [], type = 'text
     <Controller
       control={control}
       name={name}
-      render={({ field, fieldState }) => (
+      render={({ field: { ref, ...field }, fieldState }) => (
         <TextField
           {...field}
+          inputRef={ref} // the box itself, so that a wrong field gets the cursor
           value={field.value ?? ''}
           onChange={(e) => field.onChange(type === 'number' ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value)}
           label={required ? `${label} *` : label}

@@ -232,18 +232,16 @@ export function YearBanner() {
   const { isPast, selected, current, setYear } = useYear() || {};
   if (!isPast || !selected) return null;
   return (
-    <Alert
-      severity="warning"
-      sx={{ mb: 2, position: 'sticky', top: { xs: 64, sm: 72 }, zIndex: 5 }}
-      action={
-        current && (
-          <Button color="inherit" onClick={() => setYear(null)}>
+    <Alert severity="warning" sx={{ mb: 2, position: 'sticky', top: { xs: 64, sm: 72 }, zIndex: 5, '& .MuiAlert-message': { flex: 1 } }}>
+      {/* On a phone the button goes under the text instead of squeezing it. */}
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
+        <Box sx={{ flex: '1 1 220px' }}>{t('year.viewing', { name: selected.name })}</Box>
+        {current && (
+          <Button color="inherit" variant="outlined" size="small" onClick={() => setYear(null)}>
             {t('year.backToCurrent', { name: current.name })}
           </Button>
-        )
-      }
-    >
-      {t('year.viewing', { name: selected.name })}
+        )}
+      </Box>
     </Alert>
   );
 }

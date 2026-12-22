@@ -15,7 +15,15 @@ export default function LanguagePicker({ size = 'medium' }) {
   return (
     <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
       {LANGUAGES.map((l) => (
-        <Button key={l.code} size={size} variant={i18n.language === l.code ? 'contained' : 'outlined'} onClick={() => change(l.code)} lang={l.code}>
+        <Button
+          key={l.code}
+          size={size}
+          variant={i18n.language === l.code ? 'contained' : 'outlined'}
+          onClick={() => change(l.code)}
+          lang={l.code}
+          // The phone's own letters: the web fonts for these three names would be 90 KB more before the first login.
+          sx={{ px: 1.5, minWidth: 0, fontFamily: 'system-ui, sans-serif' }}
+        >
           {l.native}
         </Button>
       ))}

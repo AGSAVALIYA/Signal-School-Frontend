@@ -1,9 +1,10 @@
-import { Link as RouterLink } from 'react-router';
+import { Link as RouterLink, useSearchParams } from 'react-router';
 import { Box, Card, CardActionArea, CardContent, Grid, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
-import { EmptyState, PageHeader, ProgressBar, Query } from '../../shared/components/ui';
+import SectionSelect from '../../shared/components/SectionSelect';
+import { EmptyState, ListSkeleton, PageHeader, ProgressBar, Query } from '../../shared/components/ui';
 import { fmtDate } from '../../shared/utils/format';
 
 // Teachers see their own subjects first; everyone can open any subject of the school.
@@ -13,11 +14,21 @@ export default function SyllabusPage() {
   const progress = useGet('/syllabus/progress');
   const mine = useGet(role === 'teacher' ? '/today' : null);
   const mineIds = new Set((mine.data?.data.subjects || []).map((s) => s.id));
+  const [params, setParams] = useSearchParams();
+  const sectionId = Number(params.get('sectionId')) || null;
   return (
     <>
       <PageHeader icon="syllabus" title={t('nav.syllabus')} help={t('help.syllabus')} />
-      <Query q={progress}>
-        {({ data }) => {
+      <SectionSelect
+        allowAll
+        value={sectionId}
+        onChange={(v) => setParams(v ? { sectionId: String(v) } : {}, { replace: true })}
+        sx={{ mb: 2, maxWidth: { sm: 280 } }}
+      />
+      <Query q={progress} loading={<ListSkeleton />}>
+        {({ data: all }) => {
+          if (role === 'teacher' && mine.isLoading) return <ListSkeleton />; // own subjects come first, without jumping there later
+          const data = sectionId ? all.filter((r) => r.sectionId === sectionId) : all;
           if (!data.length) return <EmptyState icon="syllabus" title={t('syllabus.noSubjects')} />;
           const groups = [];
           const sorted = role === 'teacher' ? [...data].sort((a, b) => Number(mineIds.has(b.subjectId)) - Number(mineIds.has(a.subjectId))) : data;

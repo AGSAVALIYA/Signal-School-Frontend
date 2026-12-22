@@ -166,26 +166,20 @@ function Sheet({ sheet, sectionId, date }) {
       {!sheet.editable && <Alert severity="warning">{t(`errors.${sheet.lockReason}`)}</Alert>}
       {queued && !unsaved && <Alert severity="warning">{t('attendance.offlineQueued')}</Alert>}
       {savedAt && !unsaved && !queued && (
-        <Alert severity="success">
-          {t('attendance.savedAt', { time: fmtTime(savedAt) })}
-          {/* Next step after attendance: one note for every child who was not absent. */}
-          {can(role, 'diary.write') && sheet.editable && (
-            <Box sx={{ mt: 1 }}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                {t('attendance.classNoteHint')}
-              </Typography>
-              <Button
-                variant="outlined"
-                color="success"
-                size="small"
-                startIcon={<I.note />}
-                onClick={() => setNoting(true)}
-                sx={{ bgcolor: 'background.paper', '&:hover': { bgcolor: 'background.paper' } }}
-              >
-                {t('attendance.writeClassNote')}
+        <Alert
+          severity="success"
+          sx={{ alignItems: 'center', py: 0.5, '& .MuiAlert-action': { pt: 0 } }}
+          // Next step after attendance: one note for every child who was not absent.
+          action={
+            can(role, 'diary.write') &&
+            sheet.editable && (
+              <Button color="inherit" size="small" startIcon={<I.note />} onClick={() => setNoting(true)}>
+                {t('today.classNote')}
               </Button>
-            </Box>
-          )}
+            )
+          }
+        >
+          {t(sheet.editable ? 'attendance.savedAt' : 'attendance.savedAtLocked', { time: fmtTime(savedAt) })}
         </Alert>
       )}
       {noting && <ClassNoteDialog section={sheet.section} date={date} onClose={() => setNoting(false)} />}
@@ -212,7 +206,7 @@ function Sheet({ sheet, sectionId, date }) {
           </Button>
         )}
       </Paper>
-      {sheet.rows.length > 10 && (
+      {sheet.rows.length > 20 && (
         <TextField
           type="search"
           placeholder={t('attendance.search')}
@@ -238,18 +232,18 @@ function Sheet({ sheet, sectionId, date }) {
           <Typography sx={{ color: 'text.secondary', p: 3 }}>{t(sheet.rows.length ? 'attendance.noMatch' : 'attendance.noStudents')}</Typography>
         )}
       </Paper>
-      {sheet.editable && sheet.rows.length > 0 && (
+      {sheet.editable && sheet.rows.length > 0 && (!taken || unsaved || saving) && (
         <Box sx={{ position: 'sticky', bottom: { xs: 'calc(80px + env(safe-area-inset-bottom, 0px))', md: 16 }, zIndex: 5 }}>
           <Button
             fullWidth
             size="large"
             variant="contained"
-            startIcon={taken && !unsaved ? <I.done /> : <I.save />}
+            startIcon={<I.save />}
             onClick={save}
-            disabled={saving || (taken && !unsaved)}
-            sx={{ minHeight: 56, fontSize: '1.1rem', boxShadow: 4, '&.Mui-disabled': { bgcolor: 'background.paper', color: 'text.secondary', opacity: 1 } }}
+            disabled={saving}
+            sx={{ minHeight: 56, fontSize: '1.1rem', boxShadow: 4, '&.Mui-disabled': { bgcolor: 'background.paper', color: 'text.secondary' } }}
           >
-            {saving ? t('common.saving') : taken && !unsaved ? t('common.saved') : t('attendance.save')}
+            {saving ? t('common.saving') : t('attendance.save')}
           </Button>
         </Box>
       )}

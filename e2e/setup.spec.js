@@ -1,0 +1,485 @@
+import { expect, test } from '@playwright/test';
+import { expectNoHorizontalScroll, login, watchErrors } from './helpers.js';
+
+// The office and setup screens. Records these tests add are named "Fork B …" and are deleted again; what cannot be deleted
+// (a new person, a new academic year, a closed school) is answered by the test itself, so the database stays as it is.
+const dialog = (page) => page.getByRole('dialog');
+const main = (page) => page.locator('main');
+const phone = () => test.info().project.name === 'phone';
+const newName = (what) => `Fork B ${what} ${Date.now().toString(36)}`;
+
+// A tap beside a dialog: it must stay open.
+const tapBeside = async (page) => {
+  await page.mouse.click(4, 4);
+  await page.waitForTimeout(300);
+};
+
+const choose = async (page, scope, label, option) => {
+  await scope.getByRole('combobox', { name: label }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+};
+
+// A real answer of the API, changed on its way to the page.
+const change = (page, url, edit) =>
+  page.route(url, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    const body = await response.json();
+    return route.fulfill({ response, json: edit(body) ?? body });
+  });
+
+let errors;
+test.beforeEach(({ page }) => {
+  errors = watchErrors(page);
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+test.describe('dashboard', () => {
+  test('the health alert opens the list of children, and a child opens at its health tab', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.getByRole('link', { name: 'See the list' }).click();
+    await expect(page).toHaveURL(/\/follow-ups$/);
+    const rows = main(page).locator('a[href*="tab=health"]');
+    await expect(rows.first()).toBeVisible();
+    expect(await rows.count()).toBeGreaterThan(3);
+    await expect(main(page).getByRole('link', { name: /call/i }).first()).toHaveAttribute('href', /^tel:/);
+    await expect(main(page).locator('a[href^="https://wa.me/"]').first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await rows.first().click();
+    await expect(page).toHaveURL(/\/students\/\d+\?tab=health$/);
+    await expect(page.getByRole('tab', { name: 'Health' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the office clerk only gets links that open', async ({ page }) => {
+    await login(page, 'clerk@demo.test');
+    await expect(main(page).getByRole('heading', { name: 'Your school' })).toBeVisible();
+    for (const to of ['/staff', '/classes', '/years']) await expect(main(page).locator(`a[href^="${to}"]`)).toHaveCount(0);
+    await main(page)
+      .getByRole('link', { name: /^Students/ })
+      .click();
+    await expect(page).toHaveURL(/\/students$/);
+  });
+
+  test('a day off is not shown as missing attendance', async ({ page }) => {
+    await change(page, '**/api/v1/dashboard*', (b) => {
+      b.data.today.holiday = { name: null, type: 'weekly_off' };
+      b.data.today.sections.forEach((s) => (s.submittedAt = null));
+    });
+    await login(page, 'principal@demo.test');
+    await expect(
+      main(page)
+        .getByText(/No attendance is needed today|closed today/i)
+        .first(),
+    ).toBeVisible();
+    await expect(main(page).getByText('Attendance not taken')).toHaveCount(0);
+  });
+
+  test('says when the current year is over', async ({ page }) => {
+    await change(page, '**/api/v1/dashboard*', (b) => void (b.data.year.endDate = '2026-01-31'));
+    await login(page, 'principal@demo.test');
+    await expect(main(page).getByText(/2026-27 .*31 Jan 2026/)).toBeVisible();
+  });
+});
+
+test.describe('teachers and staff', () => {
+  test('one person is found by mobile number and opened', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/staff');
+    await page.getByLabel('Search', { exact: true }).fill('9820000003');
+    await expect(main(page).getByText('1 person')).toBeVisible();
+    await main(page)
+      .getByRole('link', { name: /Ganesh Pawar/ })
+      .click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ganesh Pawar' })).toBeVisible();
+    await expect(page.getByLabel('Mobile number')).toHaveValue('9820000003');
+    await page.getByRole('tab', { name: 'Activity' }).click();
+    await expect(page).toHaveURL(/tab=activity/);
+    await expect(main(page).getByText('Something went wrong')).toHaveCount(0);
+  });
+
+  test('a mobile number in use is explained, and a tap beside the form keeps what was typed', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/staff');
+    await page.getByRole('button', { name: 'Add teacher or staff' }).click();
+    await dialog(page).getByLabel(/^Name/).fill('Fork B Person');
+    await dialog(page).getByLabel('Mobile number').fill('9820000003');
+    await tapBeside(page);
+    await expect(dialog(page).getByLabel(/^Name/)).toHaveValue('Fork B Person');
+    await dialog(page).getByRole('button', { name: 'Add' }).click();
+    await expect(dialog(page).getByText(/already uses this mobile number/)).toBeVisible();
+    await expect(dialog(page).getByLabel(/^Name/)).toHaveValue('Fork B Person');
+    await expect(dialog(page).getByLabel('Mobile number')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Stay here' }).click();
+    await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
+  test('the temporary password stays until it is shared', async ({ page }) => {
+    await page.route('**/api/v1/users', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({
+            status: 201,
+            json: { data: { user: { id: 999999, name: 'Fork B Person', phone: '9822200000', email: null, role: 'teacher' }, tempPassword: 'Mango-4821' } },
+          })
+        : route.fallback(),
+    );
+    await login(page, 'principal@demo.test');
+    await page.goto('/staff');
+    await page.getByRole('button', { name: 'Add teacher or staff' }).click();
+    await dialog(page).getByLabel(/^Name/).fill('Fork B Person');
+    await dialog(page).getByLabel('Mobile number').fill('9822200000');
+    await dialog(page).getByRole('button', { name: 'Add' }).click();
+    await expect(dialog(page).getByText('Mango-4821')).toBeVisible();
+    await tapBeside(page);
+    await expect(dialog(page).getByText('Mango-4821')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Have you shared the password?')).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).last().click();
+    await expect(dialog(page).getByText('Mango-4821')).toBeVisible();
+    await expect(dialog(page).getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute('href', /wa\.me\/919822200000\?text=.*Mango-4821/);
+  });
+
+  test('a principal cannot change a trust owner or their own role', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/staff');
+    await main(page)
+      .getByRole('link', { name: /Meera Kulkarni/ })
+      .click();
+    await expect(main(page).getByText('Only a trust owner can change this account.')).toBeVisible();
+    await expect(page.getByLabel(/^Name/)).toBeDisabled();
+    for (const name of ['Reset password', 'Make inactive']) await expect(main(page).getByRole('button', { name })).toHaveCount(0);
+    await page.goto('/staff');
+    await main(page)
+      .getByRole('link', { name: /Anita Deshmukh/ })
+      .click();
+    await expect(main(page).getByText('You cannot change your own role')).toBeVisible();
+    await expect(main(page).getByRole('button', { name: 'Make inactive' })).toHaveCount(0);
+  });
+
+  test('leaving a changed profile asks first', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/staff');
+    await main(page)
+      .getByRole('link', { name: /Rahul Verma/ })
+      .click();
+    await page.getByLabel(/^Name/).fill('Fork B not saved');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByText('Your changes are not saved')).toBeVisible();
+    await page.getByRole('button', { name: 'Stay here' }).click();
+    await expect(page.getByLabel(/^Name/)).toHaveValue('Fork B not saved');
+  });
+});
+
+// Classes left behind by a test that failed half way.
+const removeClass = async (page, name) => {
+  await page.goto('/classes');
+  await main(page)
+    .getByRole('button', { name: `Delete: ${name}` })
+    .click();
+  await dialog(page).getByRole('button', { name: 'Delete' }).click();
+  await expect(main(page).getByText(name, { exact: true })).toHaveCount(0);
+};
+const addClass = async (page, name, subjects) => {
+  await page.goto('/classes');
+  await choose(page, main(page), 'Class level', 'Std 7');
+  await page.getByLabel(/^Class name/).fill(name);
+  await main(page).getByRole('button', { name: 'Add' }).first().click();
+  const card = main(page).locator('.MuiCard-root', { has: page.getByText(name, { exact: true }) });
+  await expect(card).toBeVisible();
+  await card.getByLabel('New subjects').fill(subjects);
+  await card.getByRole('button', { name: 'Add' }).click();
+  for (const subject of subjects.split(', ')) await expect(card.getByRole('button', { name: subject }).first()).toBeVisible();
+  return card;
+};
+
+test.describe('classes and activities', () => {
+  test('a class without a level, and a class with children, explain themselves', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/classes');
+    await page.getByLabel(/^Class name/).fill('Fork B class');
+    await main(page).getByRole('button', { name: 'Add' }).first().click();
+    await expect(main(page).getByText('Choose the class level first')).toBeVisible();
+    await expect(page.getByLabel(/^Class name/)).toHaveValue('Fork B class');
+    await main(page)
+      .getByRole('button', { name: /^Delete: Std 1 A$/ })
+      .click();
+    await expect(dialog(page).getByText('Std 1 A cannot be deleted yet')).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Show the students' }).click();
+    await expect(page).toHaveURL(/\/students\?.*sectionId=\d+/);
+  });
+
+  test('a class can be added, given subjects, renamed and deleted', async ({ page }) => {
+    const name = newName('class');
+    await login(page, 'principal@demo.test');
+    const card = await addClass(page, name, 'Hindi, Maths');
+    await card.getByRole('button', { name: 'Maths' }).first().click();
+    await dialog(page).getByRole('textbox').fill('Hindi');
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect(dialog(page).getByText('This name is already used')).toBeVisible();
+    await dialog(page).getByRole('textbox').fill('Science');
+    await dialog(page).getByRole('textbox').press('Enter');
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'Science' }).first()).toBeVisible();
+    await card.getByRole('button', { name: `Change the name of ${name}` }).click();
+    await dialog(page).getByRole('textbox').fill(`${name} B`);
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await removeClass(page, `${name} B`);
+  });
+
+  test('a new class gets a teacher and a syllabus, and a topic is marked as taught', async ({ page }) => {
+    const name = newName('syllabus');
+    await login(page, 'principal@demo.test');
+    const card = await addClass(page, name, 'Maths');
+    await choose(page, card, 'Class teacher', 'Farida Shaikh');
+    await expect(page.getByText('Saved')).toBeVisible();
+
+    await page.goto('/staff');
+    await main(page)
+      .getByRole('link', { name: /Farida Shaikh/ })
+      .click();
+    await page.getByRole('tab', { name: 'Classes' }).click();
+    await expect(main(page).getByText(name)).toHaveCount(1);
+    await choose(page, main(page), 'Class', name);
+    await choose(page, main(page), 'Subject', 'Maths');
+    await main(page).getByRole('button', { name: 'Add' }).click();
+    await expect(main(page).getByRole('button', { name: new RegExp(`Take away.*${name}`) })).toHaveCount(2);
+    await main(page)
+      .getByRole('button', { name: new RegExp(`Take away.*${name}`) })
+      .first()
+      .click();
+    await dialog(page).getByRole('button', { name: 'Take away' }).click();
+    await expect(main(page).getByRole('button', { name: new RegExp(`Take away.*${name}`) })).toHaveCount(1);
+
+    await page.goto('/syllabus');
+    await choose(page, main(page), 'Class', name);
+    await expect(main(page).getByRole('link', { name: /Maths/ })).toHaveCount(1);
+    await main(page).getByRole('link', { name: /Maths/ }).click();
+    await main(page).getByRole('button', { name: 'Add chapter' }).click();
+    await page.getByLabel('Add topics').fill('Counting\nAdding');
+    await main(page).getByRole('button', { name: 'Save' }).click();
+    await expect(main(page).getByText(/Give this chapter a name/)).toBeVisible();
+    await page.getByLabel(/^Chapter name/).fill('Numbers');
+    // Topics still in the box are saved too.
+    await main(page).getByRole('button', { name: 'Save' }).click();
+    await expect(main(page).getByText('0 of 2 topics taught (0%)')).toBeVisible();
+    await main(page)
+      .getByRole('button', { name: /Mark as taught/ })
+      .first()
+      .click();
+    await expect(main(page).getByText('1 of 2 topics taught (50%)')).toBeVisible();
+    await removeClass(page, name);
+  });
+
+  test('children of every class can be chosen for an activity', async ({ page }) => {
+    const name = newName('activity');
+    const box = dialog(page);
+    const members = (count) => main(page).getByRole('button', { name: `${name}: ${count}` });
+    await login(page, 'principal@demo.test');
+    await page.goto('/classes?tab=activities');
+    await page.getByLabel('New activity').fill(name);
+    await main(page).getByRole('button', { name: 'Add' }).first().click();
+    await members('0 members').click();
+    await expect(box.getByRole('checkbox')).toHaveCount(50);
+    const first = await box.getByRole('checkbox').first().locator('xpath=ancestor::label').textContent();
+    await box.getByRole('checkbox').first().check();
+    await box.getByRole('button', { name: /^Show more/ }).click();
+    await expect(box.getByRole('checkbox')).toHaveCount(100);
+
+    // Another list does not lose the child chosen before.
+    await choose(page, box, 'Class', 'Std 7 A');
+    await expect(box.getByRole('checkbox').first().locator('xpath=ancestor::label')).toContainText('Std 7 A');
+    await box.getByRole('checkbox').first().check();
+    await expect(box.getByText('2 children chosen')).toBeVisible();
+    await tapBeside(page);
+    await box.getByRole('button', { name: 'Save' }).click();
+    await expect(box).toHaveCount(0, { timeout: 15000 });
+
+    await members('2 members').click();
+    await expect(box.getByText('2 children chosen')).toBeVisible();
+    await expect(box.getByRole('checkbox', { name: first, exact: true })).toBeChecked();
+    await box.getByRole('button', { name: 'Cancel' }).click();
+    await main(page)
+      .getByRole('button', { name: `Delete: ${name}` })
+      .click();
+    await expect(box.getByText(/2 members/)).toBeVisible();
+    await box.getByRole('button', { name: 'Delete' }).click();
+    await expect(main(page).getByText(name)).toHaveCount(0, { timeout: 15000 });
+  });
+});
+
+test.describe('holidays', () => {
+  test('several days are added, shown and deleted as one entry', async ({ page }) => {
+    const [from, to] = phone() ? ['2027-03-02', '2027-03-04'] : ['2027-03-08', '2027-03-10'];
+    const name = newName('days');
+    await login(page, 'principal@demo.test');
+    await page.goto('/holidays');
+    await page.getByLabel(/^First day/).fill(to);
+    await page.getByLabel(/^Last day/).fill(from);
+    await page.getByLabel('Holiday name').fill(name);
+    await main(page).getByRole('button', { name: 'Add' }).click();
+    await expect(main(page).getByText('The last day is before the first day')).toBeVisible();
+    await page.getByLabel(/^First day/).fill(from);
+    await page.getByLabel(/^Last day/).fill(to);
+    await main(page).getByRole('button', { name: 'Add' }).click();
+    await expect(page.getByText('3 days added')).toBeVisible();
+    await expect(main(page).getByText(name)).toHaveCount(1);
+    await expect(
+      main(page)
+        .getByText(/3 days/)
+        .first(),
+    ).toBeVisible();
+    await main(page)
+      .getByRole('button', { name: new RegExp(`Delete.*${name}`) })
+      .click();
+    await expect(dialog(page).getByText(/All 3 days are deleted/)).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Delete' }).click();
+    await expect(main(page).getByText(name)).toHaveCount(0);
+  });
+
+  test('a closed year shows its holidays but no form', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/holidays');
+    await page.getByRole('combobox', { name: /Academic year/ }).click();
+    await page.getByRole('option', { name: /2025-26/ }).click();
+    await expect(main(page).getByRole('button', { name: /^Delete/ })).toHaveCount(0);
+    await expect(page.getByLabel('Holiday name')).toHaveCount(0);
+  });
+});
+
+test.describe('new academic year', () => {
+  test('choices survive going back, and nothing is lost by leaving', async ({ page }) => {
+    let sent;
+    await page.route('**/api/v1/academic-years/rollover', (route) => {
+      sent = route.request().postDataJSON();
+      return route.fulfill({ status: 400, json: { error: { code: 'YEAR_OVERLAP', message: 'overlap' } } });
+    });
+    await login(page, 'principal@demo.test');
+    await page.goto('/years/new');
+    const next = page.getByRole('button', { name: 'Next' });
+    await next.click();
+    await page.getByRole('checkbox', { name: 'Create Std 7 A' }).uncheck();
+    await next.click();
+    await next.click();
+    await expect(next).toBeDisabled();
+    await expect(
+      main(page)
+        .getByText(/needs? a new class chosen/)
+        .first(),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).last().click();
+    await page.getByRole('button', { name: 'Back' }).last().click();
+    await expect(page.getByRole('checkbox', { name: 'Create Std 7 A' })).not.toBeChecked();
+    await page.getByRole('checkbox', { name: 'Create Std 7 A' }).check();
+    // Correcting the first step keeps the later ones.
+    await page.getByRole('button', { name: 'Back' }).last().click();
+    await page.getByLabel(/^Name/).fill('2027-28 test');
+    await next.click();
+    await next.click();
+    await next.click();
+    await next.click();
+    await expect(main(page).getByText('2027-28 test')).toBeVisible();
+    await page.getByRole('button', { name: 'Create the new year' }).click();
+    // The refusal is about the dates: the wizard is back where they can be changed.
+    await expect(page.getByLabel(/^Name/)).toHaveValue('2027-28 test');
+    expect(sent.plan.name).toBe('2027-28 test');
+    expect(sent.plan.activate).toBe(false);
+    if (phone()) await page.getByRole('button', { name: 'Back' }).first().click();
+    else await page.getByRole('link', { name: 'Holidays' }).click();
+    await expect(page.getByText('Your changes are not saved')).toBeVisible();
+    await page.getByRole('button', { name: 'Leave without saving' }).click();
+    await expect(page).not.toHaveURL(/years\/new/);
+  });
+});
+
+test.describe('school settings', () => {
+  test('the number of days can be emptied, and leaving asks first', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/school');
+    const days = page.getByLabel('Days teachers can change old attendance');
+    await days.fill('');
+    await expect(days).toHaveValue('');
+    await main(page).getByRole('button', { name: 'Save' }).click();
+    await expect(main(page).getByText('Enter a number from 0 to 60')).toBeVisible();
+    await page.getByRole('link', { name: 'Dashboard' }).click();
+    await page.getByRole('button', { name: 'Leave without saving' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+
+  test('a closed school can be opened again, and missing numbers show as a dash', async ({ page }) => {
+    let restored = false;
+    await change(page, '**/api/v1/organization/summary', (b) => {
+      b.data.push({
+        ...b.data[0],
+        id: 999999,
+        name: 'Fork B school',
+        status: restored ? 'active' : 'archived',
+        students: 0,
+        teachers: 0,
+        attendancePercent: null,
+        syllabusPercent: null,
+      });
+    });
+    await page.route('**/api/v1/schools/999999/restore', (route) => {
+      restored = true;
+      return route.fulfill({ json: { data: { id: 999999, name: 'Fork B school', status: 'active' } } });
+    });
+    await login(page, 'owner@demo.test');
+    await page.goto('/school?tab=organization');
+    await expect(main(page).getByText('Fork B school')).toBeVisible();
+    await expect(main(page).getByText('–%')).toHaveCount(0);
+    await main(page).getByRole('button', { name: 'Open again' }).click();
+    await expect(page.getByText('Fork B school is open again')).toBeVisible();
+    await expect(main(page).getByRole('button', { name: 'Open again' })).toHaveCount(0);
+  });
+});
+
+// One run at a time: both sizes would rename the same school.
+test('a changed school name is shown in the bar at once', async ({ page }) => {
+  test.skip(phone(), 'runs once, on the desktop size');
+  await login(page, 'owner@demo.test');
+  await page.goto('/school?tab=organization');
+  await main(page).getByRole('button', { name: 'Work in this school' }).click();
+  const bar = page.locator('header');
+  await expect(bar.getByText('Signal Shala, Nerul')).toBeVisible();
+  await page.goto('/school');
+  const rename = async (name) => {
+    await page.getByLabel('School name').fill(name);
+    await main(page).getByRole('button', { name: 'Save' }).click();
+    await expect(bar.getByText(name, { exact: true })).toBeVisible();
+    await expect(main(page).getByRole('button', { name: 'Save' })).toBeDisabled();
+  };
+  await rename('Fork B school');
+  await rename('Signal Shala, Nerul');
+});
+
+test.describe('syllabus', () => {
+  test('typed chapters are not lost by leaving the page', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/syllabus');
+    await main(page).getByRole('link', { name: /Maths/ }).first().click();
+    await main(page)
+      .getByRole('link', { name: 'Edit chapters' })
+      .or(main(page).getByRole('button', { name: 'Edit chapters' }))
+      .click();
+    await page.getByRole('button', { name: 'Add chapter' }).click();
+    await page
+      .getByLabel(/^Chapter name/)
+      .last()
+      .fill('Fork B chapter');
+    await page.getByRole('button', { name: 'Back' }).first().click();
+    await page.getByRole('button', { name: 'Stay here' }).click();
+    await expect(page.getByLabel(/^Chapter name/).last()).toHaveValue('Fork B chapter');
+    await page.getByRole('button', { name: 'Back' }).first().click();
+    await page.getByRole('button', { name: 'Leave without saving' }).click();
+    await expect(page.getByLabel(/^Chapter name/)).toHaveCount(0);
+  });
+});
+
+test('every entry of the activity log is written in words', async ({ page }) => {
+  await login(page, 'principal@demo.test');
+  await page.goto('/audit');
+  await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(main(page).getByText(/audit\.actions|\b(grade|section|subject|activity|holiday|school|user)\.[a-z_]+/)).toHaveCount(0);
+});

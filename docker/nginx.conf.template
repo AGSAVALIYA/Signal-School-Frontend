@@ -1,7 +1,12 @@
 # Rendered by the nginx image at start-up (envsubst): ${API_UPSTREAM}, ${REAL_IP_FROM} and ${REAL_IP_HEADER} come from
 # the environment (defaults in the Dockerfile).
+
+# Addresses hold searched names of children and signatures of photo links, so the log keeps only the path ($uri).
+log_format private '$remote_addr [$time_iso8601] "$request_method $uri" $status $body_bytes_sent $request_time';
+
 server {
   listen 8080;
+  access_log /var/log/nginx/access.log private;
   server_name _;
   root /usr/share/nginx/html;
   server_tokens off;

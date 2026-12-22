@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
 import { useBlocker } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useConfirm } from './useConfirm';
@@ -27,10 +27,16 @@ export function useUnsaved(isUnsaved) {
 
 // The phone's back button closes the open dialog (as in every phone app) instead of leaving the page behind it.
 export function useBackCloses(onClose) {
+  const latest = useRef(onClose);
   useEffect(() => {
-    dialogs.push(onClose);
-    return () => void dialogs.splice(dialogs.lastIndexOf(onClose), 1);
-  }, [onClose]);
+    latest.current = onClose;
+  });
+  // Registered once: a dialog that signed off and on again at every render could be missing when Back is pressed.
+  useEffect(() => {
+    const close = () => latest.current();
+    dialogs.push(close);
+    return () => void dialogs.splice(dialogs.indexOf(close), 1);
+  }, []);
 }
 
 // const mayLeave = useMayLeave(); if (await mayLeave()) … for changes that are not a navigation (another year).

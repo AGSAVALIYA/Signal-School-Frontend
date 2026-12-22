@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Box, Button, Card, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
@@ -8,15 +8,21 @@ import SectionSelect, { useSections } from '../../shared/components/SectionSelec
 import { monthISO } from '../../shared/utils/format';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useIcons } from '../../theme/LookContext';
+import useMyClasses from '../students/useMyClasses';
 
 // Monthly register (students × days). Printing uses the browser, so every script prints correctly.
 export default function RegisterPage() {
   const { t } = useTranslation();
   const I = useIcons();
-  const { sections, isLoading: sectionsLoading } = useSections();
-  const [sectionId, setSectionId] = useState(null);
-  const [month, setMonth] = useState(monthISO());
-  const section = sectionId ?? sections[0]?.id;
+  const { sections, isLoading } = useSections();
+  const { mine, loading: mineLoading } = useMyClasses();
+  const sectionsLoading = isLoading || mineLoading;
+  // Class and month live in the address, so Back and a shared link show the same register.
+  const [params, setParams] = useSearchParams();
+  const set = (key, value) => setParams((p) => (p.set(key, value), p), { replace: true });
+  const month = /^\d{4}-\d{2}$/.test(params.get('month')) ? params.get('month') : monthISO();
+  // Teachers start on their own class.
+  const section = Number(params.get('section')) || (sectionsLoading ? null : (sections.find((s) => mine(s.id)) ?? sections[0])?.id);
   const q = useGet(section ? '/attendance/register' : null, { sectionId: section, month });
   const run = useAction();
   return (
@@ -42,12 +48,12 @@ export default function RegisterPage() {
         }
       />
       <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap', mb: 2 }} className="no-print">
-        <SectionSelect value={section} onChange={setSectionId} sx={{ maxWidth: 260 }} />
+        <SectionSelect value={section} onChange={(id) => id && set('section', id)} sx={{ maxWidth: 260 }} />
         <TextField
           type="month"
           label={t('attendance.month')}
           value={month}
-          onChange={(e) => e.target.value && setMonth(e.target.value)}
+          onChange={(e) => e.target.value && set('month', e.target.value)}
           sx={{ maxWidth: 200 }}
           slotProps={{ inputLabel: { shrink: true } }}
         />
@@ -68,7 +74,19 @@ export default function RegisterPage() {
                 size="small"
                 sx={{
                   '& td, & th': { px: 0.5, py: 0.5, textAlign: 'center', whiteSpace: 'nowrap' },
-                  '& td:nth-of-type(2), & th:nth-of-type(2)': { textAlign: 'left' },
+                  // The name stays in view while the days scroll under it.
+                  '& td:nth-of-type(2), & th:nth-of-type(2)': {
+                    textAlign: 'left',
+                    position: 'sticky',
+                    left: 0,
+                    zIndex: 1,
+                    bgcolor: 'background.paper',
+                    pr: 1,
+                    maxWidth: { xs: 140, sm: 'none' },
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    '@media print': { position: 'static', maxWidth: 'none' },
+                  },
                 }}
               >
                 <TableHead>

@@ -126,3 +126,14 @@ test('a school with more than 100 children can be scrolled to the last one', asy
   await page.getByRole('button', { name: /Show more/ }).click();
   await expect(rows).toHaveCount(150);
 });
+
+test('logging out ends the session at once, even when the phone storage does not answer', async ({ page }) => {
+  // IndexedDB that never answers (full or damaged storage); it used to keep the person logged in on a shared phone.
+  await page.addInitScript(() => (IDBFactory.prototype.open = () => ({})));
+  await login(page, 'sunita@demo.test');
+  await page.goto('/me');
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
+});

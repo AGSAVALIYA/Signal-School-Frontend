@@ -5,21 +5,66 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Reliability on bad networks and shared phones
+
+- Attendance, marks, notes and forms that were typed but not saved are never thrown away: not by a refresh in the
+  background, a failed request, a tap beside a dialog, the phone's back button or another date or year. Leaving asks first.
+- Attendance saved without internet is shown again when the sheet is reopened (it came back as "everyone present"), and a
+  sheet saved again while the first is being sent is no longer dropped.
+- A dropped connection or starting the app offline no longer logs people out; screens that cannot load say so and offer to
+  try again instead of waiting for ever.
+- Logging out ends the session at once; closing the app right after the tap, or a phone with damaged storage, kept the
+  person logged in.
+- On a shared phone every teacher sees and sends only their own waiting attendance; stored answers are kept apart per
+  user, school and year.
+- Adding a child or importing a file again after the connection broke cannot create a child twice.
+
+### Easier screens
+
+- **First login** asks only for the new password, not for the temporary one again; every password box can be shown.
+- **Import**: the file is checked at once, problems come first and name the box, long files show their progress, rows that
+  failed stay listed, and a corrected file can be chosen whole again: children already in the class are left out.
+- **Child's page**: one class note per day that can be continued, months chosen with arrows, height and weight checked for
+  typing mistakes, leaving asks for a reason (printed on the certificate), re-admission keeps the old record, and a child
+  who leaves at the end of the year shows until when.
+- **Marks**: Enter goes to the next child, too high marks are shown at the box, and changing class asks before typed marks
+  are lost.
+- **Dashboard** starts with today: classes done, absent children, meals; numbers open the page behind them; a new school
+  sees which setup step comes next.
+- **Health follow-ups** (new page): every child who needs to see a doctor again, oldest first, with call and WhatsApp.
+- **Holidays**: a vacation is entered with its first and last day and deleted as one entry.
+- **Classes**: several subjects at once ("Marathi, Hindi, Maths"), names corrected in place, a class with children says
+  why it cannot be deleted. **Activities**: members are found by search and class without losing earlier ticks.
+- **Staff**: search, "Send on WhatsApp" for new passwords, the password box stays until it was shared, mistakes are shown at
+  the box they belong to.
+- **New academic year**: works class by class on a phone, single children only when needed, and says what is still missing.
+- **All schools** (owner): cards with "Work in this school"; schools can be closed and opened again.
+- **Syllabus**: filter by class; only the chapter being taught is unfolded; teachers see buttons only for their own subjects.
+- Lists load page by page and say how many there are (the student list stopped at 100 children without a word).
+- Photos can be taken with the camera or chosen from the gallery.
+
+### Tests
+
+- `e2e/students`, `e2e/setup`, `e2e/network` and `e2e/offline`; CI runs every browser test on phone and desktop size
+  against the API's branch of the same name.
+
 ### Added
+
 - **School looks (themes)**, chosen by the principal under School settings → Look and applied to everyone in the
-  school: *Signal Shala* (default, the school website's red and traffic-light colours, DM Sans / Radio Canada Big),
-  *Blackboard*, *Notebook*, *Marigold*, *Calm teal* (the previous look) and *Easy to read* (high contrast, larger
+  school: _Signal Shala_ (default, the school website's red and traffic-light colours, DM Sans / Radio Canada Big),
+  _Blackboard_, _Notebook_, _Marigold_, _Calm teal_ (the previous look) and _Easy to read_ (high contrast, larger
   letters). Each has its own colours, fonts, shapes, surfaces and icon set; there is no dark look. "Try it" previews a
   look on the principal's screen only until it is saved. Contrast is checked by unit tests and every look passes the
   axe scan (`e2e/looks.spec.js`).
-- "Write class diary" right after saving attendance (same date); the note reaches every child who was not absent.
+- "Class diary" right after saving attendance (same date); the note reaches every child who was not absent.
 - Bottom tabs on phones for every role (the four daily screens plus "More" with large tiles); the side menu on wider
   screens is grouped into daily work, school setup and other.
-- `manual-qa/`: a testing guide (PDF), 118 test cases for teachers, office, principal, owner, looks and phones (Excel
+- `manual-qa/`: a testing guide (PDF), 119 test cases for teachers, office, principal, owner, looks and phones (Excel
   with status, comments, a bug sheet and a summary) and files to upload, all matching the API's QA data
   (`npm run db:seed:qa`). Built from `scripts/manual-qa/`.
 
 ### Changed
+
 - Redesigned for teachers: a greeting card with today's to-do on the teacher home, class cards with clear done /
   not-done state, stat cards with icons, children shown with their faces and call / WhatsApp buttons in one row,
   classes as cards instead of a table on the attendance overview, absent rows tinted on the attendance sheet with the
@@ -32,8 +77,9 @@ versions: [Semantic Versioning](https://semver.org/).
   downloading every full photo.
 - Faster on cheap phones (measured with the CPU slowed 4×): one attendance tap 141 → 16 ms, one keystroke in marks
   188 → 17 ms, one change in the new-year wizard with 1,200 children 5.5 s → 0.14 s (memoised rows).
-- First download 313 → 244 KB (gzip): other languages, the form libraries and unused font subsets load only when
-  needed; the offline cache on first visit is 1.4 MB instead of 2.0 MB.
+- First visit: 313 → 268 KB of script (gzip), because other languages and the form libraries load only when needed, and
+  90 KB fewer fonts, because the language buttons use the phone's own letters. The offline cache is 1.6 MB instead of
+  2.0 MB.
 - Student list and activity log keep the current rows on screen while more rows, a search or the next page load.
 - Student list: ticking "Search all years" also shows children who left or finished school (it was limited to those
   studying, so a former student could not be found); one "Add student" button on phones when the list is empty.
@@ -41,6 +87,7 @@ versions: [Semantic Versioning](https://semver.org/).
 - Import problems name the field as on the form ("Date of birth: …") instead of the sheet column ("date_of_birth: …").
 
 ### Added
+
 - `Dockerfile` (Vite build served by nginx with the API proxied under `/api` and `/files`); CI builds it.
 - Text size setting (Normal / Large / Extra large) under Me (#4).
 - Activity log filters by person and kind of change, with paging (#5).
@@ -52,6 +99,7 @@ versions: [Semantic Versioning](https://semver.org/).
   `CF-Connecting-IP`), so the API's rate limits count each visitor.
 
 ### Fixed
+
 - The floating "Add student" button on phones was an oval in the default look and covered the last child in the list.
 - Photos stored in Cloudflare R2 were blocked by the content security policy (only AWS S3 was allowed).
 - Vercel previews/deploys: `vercel.json` declares the Vite build (`dist/`), SPA routing and security headers

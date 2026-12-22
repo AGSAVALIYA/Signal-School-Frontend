@@ -15,7 +15,7 @@ const AREAS = {
   health: ['health'],
   staff: ['user', 'assignment'],
   years: ['year'],
-  setup: ['school', 'organization', 'section', 'subject', 'grade', 'holiday'],
+  setup: ['school', 'organization', 'section', 'subject', 'grade', 'activity', 'holiday'],
 };
 
 export default function AuditPage() {
@@ -29,6 +29,10 @@ export default function AuditPage() {
     { pageSize: PAGE, page, userId: userId || undefined, areas: area ? AREAS[area].join(',') : undefined },
     { placeholderData: keepPreviousData },
   );
+  const turn = (to) => {
+    setPage(to);
+    window.scrollTo({ top: 0 });
+  };
   const filter = (set) => (e) => {
     set(e.target.value);
     setPage(1);
@@ -69,24 +73,25 @@ export default function AuditPage() {
                         </Typography>
                       }
                       secondary={`${fmtDateTime(l.createdAt)}${l.summary ? ` · ${l.summary}` : ''}`}
+                      slotProps={{ secondary: { sx: { overflowWrap: 'anywhere' } } }}
                     />
                   </ListItem>
                 ))}
               </List>
               {pages > 1 && (
                 <Stack direction="row" sx={{ p: 2, gap: 1, alignItems: 'center', justifyContent: 'center' }}>
-                  <Button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                  <Button disabled={page <= 1} onClick={() => turn(page - 1)}>
                     {t('common.newer')}
                   </Button>
                   <Box sx={{ color: 'text.secondary' }}>{t('common.pageOf', { page, pages })}</Box>
-                  <Button disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+                  <Button disabled={page >= pages} onClick={() => turn(page + 1)}>
                     {t('common.older')}
                   </Button>
                 </Stack>
               )}
             </Card>
           ) : (
-            <EmptyState icon="audit" title={t('audit.none')} />
+            <EmptyState icon="audit" title={t('audit.none')} text={userId || area ? t('audit.noneText') : undefined} />
           );
         }}
       </Query>

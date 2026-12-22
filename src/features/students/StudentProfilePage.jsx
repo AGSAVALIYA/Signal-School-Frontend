@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink, useParams } from 'react-router';
+import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { Alert, Box, Button, Card, CardContent, Chip, Grid, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
@@ -7,23 +7,26 @@ import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
-import { PageHeader, Query } from '../../shared/components/ui';
+import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import PhotoPicker from '../../shared/components/PhotoPicker';
-import SectionSelect from '../../shared/components/SectionSelect';
-import { useAction } from '../../shared/hooks/useNotify';
-import { fmtDate, localName } from '../../shared/utils/format';
+import { useAction, useNotify } from '../../shared/hooks/useNotify';
+import { LANGUAGES } from '../../i18n';
+import { fmtDate, localName, todayISO } from '../../shared/utils/format';
 import StudentForm from './StudentForm';
 import LeaveDialog from './LeaveDialog';
 import DiaryList from '../diary/DiaryList';
 import HealthTab from '../health/HealthTab';
-import MonthAttendance from './MonthAttendance';
+import HistoryTab from './HistoryTab';
+import ReadmitDialog from './ReadmitDialog';
+import useMyClasses from './useMyClasses';
+import { TERMS } from '../marks/marks';
 import ContactButtons from '../../shared/components/ContactButtons';
 import { useIcons } from '../../theme/LookContext';
 
-function Info({ label, value }) {
+function Info({ label, value, half }) {
   if (value === null || value === undefined || value === '') return null;
   return (
-    <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+    <Grid size={{ xs: half ? 6 : 12, sm: 6, md: 4 }}>
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {label}
       </Typography>
@@ -44,15 +47,15 @@ function Details({ s }) {
             {t('students.sections.child')}
           </Typography>
           <Grid container spacing={2}>
-            <Info label={f('grNumber')} value={s.grNumber} />
-            <Info label={f('class')} value={s.enrollment?.sectionName} />
-            <Info label={f('rollNumber')} value={s.enrollment?.rollNumber} />
-            <Info label={f('gender')} value={s.gender && t(`students.gender.${s.gender}`)} />
-            <Info label={f('dob')} value={fmtDate(s.dob)} />
-            <Info label={t('students.age')} value={ageText} />
-            <Info label={f('admissionDate')} value={fmtDate(s.admissionDate)} />
-            <Info label={f('bloodGroup')} value={s.bloodGroup} />
-            <Info label={f('aadhaarLast4')} value={s.aadhaarLast4 && `XXXX-XXXX-${s.aadhaarLast4}`} />
+            <Info half label={f('grNumber')} value={s.grNumber} />
+            <Info half label={f('class')} value={s.enrollment?.sectionName} />
+            <Info half label={f('rollNumber')} value={s.enrollment?.rollNumber} />
+            <Info half label={f('gender')} value={s.gender && t(`students.gender.${s.gender}`)} />
+            <Info half label={f('dob')} value={fmtDate(s.dob)} />
+            <Info half label={t('students.age')} value={ageText} />
+            <Info half label={f('admissionDate')} value={fmtDate(s.admissionDate)} />
+            <Info half label={f('bloodGroup')} value={s.bloodGroup} />
+            <Info half label={f('aadhaarLast4')} value={s.aadhaarLast4 && `XXXX-XXXX-${s.aadhaarLast4}`} />
           </Grid>
           {s.activities?.length > 0 && (
             <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 2 }}>
@@ -72,57 +75,16 @@ function Details({ s }) {
             <Info label={f('guardianName')} value={s.guardianName} />
             <Info label={f('guardianRelation')} value={s.guardianRelation} />
             <Info label={f('guardianPhone')} value={s.guardianPhone && <a href={`tel:${s.guardianPhone}`}>{s.guardianPhone}</a>} />
-            <Info label={f('guardianPhone2')} value={s.guardianPhone2} />
+            <Info label={f('guardianPhone2')} value={s.guardianPhone2 && <a href={`tel:${s.guardianPhone2}`}>{s.guardianPhone2}</a>} />
+            <Info label={f('guardianLanguage')} value={LANGUAGES.find((l) => l.code === s.guardianLanguage)?.native} />
             <Info label={f('fatherName')} value={s.fatherName} />
             <Info label={f('motherName')} value={s.motherName} />
             <Info label={f('address')} value={s.address} />
+            <Info label={f('consentPhoto')} value={s.consentPhoto ? t('common.yes') : t('common.no')} />
           </Grid>
         </CardContent>
       </Card>
     </Stack>
-  );
-}
-
-function History({ id }) {
-  const { t } = useTranslation();
-  const q = useGet(`/students/${id}/history`);
-  const { setYear } = useYear();
-  return (
-    <Query q={q}>
-      {({ data }) => (
-        <Stack sx={{ gap: 2 }}>
-          <MonthAttendance studentId={id} />
-          {data.map((h) => {
-            const marked = h.present + h.absent + h.leave;
-            return (
-              <Card key={h.enrollmentId}>
-                <CardContent>
-                  <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-                    <Typography variant="h3">
-                      {h.yearName} · {h.sectionName}
-                    </Typography>
-                    <Chip label={t(`students.enrollmentStatus.${h.status}`)} />
-                  </Stack>
-                  <Typography sx={{ mt: 1 }}>
-                    {marked
-                      ? t('students.historyAttendance', { present: h.present, total: marked, percent: Math.round((100 * h.present) / marked) })
-                      : t('students.noAttendance')}
-                  </Typography>
-                  {h.reports?.length > 0 && (
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-                      {h.reports.map((r) => `${r.subject} (${t(`marks.terms.${r.term}`)}): ${r.grade || r.marks || '–'}`).join(' · ')}
-                    </Typography>
-                  )}
-                  <Button size="small" sx={{ mt: 1 }} onClick={() => setYear(h.academicYearId)}>
-                    {t('students.viewYear')}
-                  </Button>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </Stack>
-      )}
-    </Query>
   );
 }
 
@@ -132,7 +94,7 @@ function ReportCardLink({ id }) {
   return (
     <Stack direction="row" sx={{ gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
       <TextField select label={t('marks.term')} value={term} onChange={(e) => setTerm(e.target.value)} sx={{ maxWidth: 200 }}>
-        {['S1', 'S2', 'ANNUAL'].map((x) => (
+        {TERMS.map((x) => (
           <MenuItem key={x} value={x}>
             {t(`marks.terms.${x}`)}
           </MenuItem>
@@ -145,141 +107,182 @@ function ReportCardLink({ id }) {
   );
 }
 
+const TABS = ['details', 'diary', 'history', 'reportCard', 'health'];
+
 export default function StudentProfilePage() {
   const { t } = useTranslation();
   const I = useIcons();
   const { id } = useParams();
   const { role } = useAuth();
-  const { readOnly } = useYear();
-  const [tab, setTab] = useState(0);
-  const [editing, setEditing] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const [readmitting, setReadmitting] = useState(false);
-  const [readmitTo, setReadmitTo] = useState(null);
+  const { readOnly, selected, setYear } = useYear();
+  const { mine } = useMyClasses();
+  const notify = useNotify();
   const run = useAction();
+  // The open tab is part of the address: back, reload and shared links come back to it.
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'details';
+  const setTab = (v) => setParams(v === 'details' ? {} : { tab: v }, { replace: true, preventScrollReset: true });
+  const [open, setOpen] = useState(null); // 'edit' | 'leave' | 'readmit'
+  const close = () => setOpen(null);
   const q = useGet(`/students/${id}`);
-  const inv = ['/students', '/today', '/sections'];
-  const update = useSend((body) => api.patch(`/students/${id}`, body), { invalidate: inv });
-  const photo = useSend(
-    (file) => {
-      const fd = new FormData();
-      fd.append('photo', file);
-      return api.post(`/students/${id}/photo`, fd);
-    },
-    { invalidate: inv },
-  );
-  const leave = useSend((body) => api.post(`/students/${id}/leave`, body), { invalidate: inv });
-  const readmit = useSend((classSectionId) => api.post(`/students/${id}/readmit`, { classSectionId }), { invalidate: inv });
-  const canWrite = can(role, 'students.write') && !readOnly;
+  // Every screen that shows this child, their class or how many children there are.
+  const inv = { invalidate: ['/students', '/today', '/attendance', '/dashboard', '/sections', '/marks', '/report-cards', '/health', '/diary'] };
+  const update = useSend((body) => api.patch(`/students/${id}`, body), inv);
+  const photo = useSend((file) => {
+    const fd = new FormData();
+    fd.append('photo', file);
+    return api.post(`/students/${id}/photo`, fd);
+  }, inv);
+  const leave = useSend((body) => api.post(`/students/${id}/leave`, body), inv);
+  const readmit = useSend((classSectionId) => api.post(`/students/${id}/readmit`, { classSectionId }), inv);
 
   return (
-    <Query q={q}>
-      {({ data: s }) => (
-        <>
-          <PageHeader back title={s.name} />
-          {s.status !== 'active' && (
-            <Alert
-              severity="warning"
-              sx={{ mb: 2 }}
-              action={
-                can(role, 'students.leave') && (
-                  <Button
-                    color="inherit"
-                    onClick={() => {
-                      setReadmitTo(s.enrollment?.classSectionId ?? null);
-                      setReadmitting(true);
-                    }}
+    <>
+      {!q.data && <PageHeader back title={t('nav.students')} />}
+      <Query q={q}>
+        {({ data: s }) => {
+          // The new-year wizard notes already in spring who will leave or finish; until that day they are in class.
+          const soon = s.status !== 'active' && s.leftOn > todayISO();
+          const active = s.status === 'active' || soon;
+          const inClass = Boolean(s.enrollment);
+          // A child without a class this year is the office's to change.
+          const own = inClass ? mine(s.enrollment.classSectionId) : role !== 'teacher';
+          const canWrite = can(role, 'students.write') && !readOnly && own;
+          const canLeave = can(role, 'students.leave');
+          return (
+            <>
+              <PageHeader back title={s.name} />
+              {!active && (
+                <Alert severity="warning" sx={{ mb: 2 }}>
+                  <Typography>
+                    {[
+                      t(`students.statuses.${s.status}`),
+                      s.leftOn && fmtDate(s.leftOn),
+                      s.leftReason && t(`students.reasons.${s.leftReason}`),
+                      s.leftToSchool,
+                      s.leftNote,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Typography>
+                  {canLeave && !readOnly && (
+                    <Button variant="contained" sx={{ mt: 1.5 }} onClick={() => setOpen('readmit')}>
+                      {t('students.readmit')}
+                    </Button>
+                  )}
+                </Alert>
+              )}
+              {soon && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  {t('students.studiesUntil', { date: fmtDate(s.leftOn), status: t(`students.statuses.${s.status}`) })}
+                </Alert>
+              )}
+              {active && !inClass && selected && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  {t('students.noClassThisYear', { year: selected.name })}
+                </Alert>
+              )}
+              <Card sx={{ p: { xs: 2, sm: 2.5 }, mb: 2 }}>
+                <Stack direction="row" sx={{ gap: { xs: 2, sm: 3 }, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <PhotoPicker url={s.photoUrl} name={s.name} disabled={!canWrite} onUpload={(file) => run(() => photo.mutateAsync(file), t('common.saved'))} />
+                  <Box sx={{ flex: '1 1 180px', minWidth: 0 }}>
+                    <Stack direction="row" sx={{ gap: 0.75, flexWrap: 'wrap' }}>
+                      {inClass && <Chip color="primary" icon={<I.classes />} label={s.enrollment.sectionName} />}
+                      {s.enrollment?.rollNumber && <Chip variant="outlined" label={`${t('students.fields.rollNumber')} ${s.enrollment.rollNumber}`} />}
+                      <Chip variant="outlined" label={`GR ${s.grNumber}`} />
+                      {s.age !== null && s.age !== undefined && <Chip variant="outlined" label={t('students.ageYears', { count: s.age })} />}
+                    </Stack>
+                  </Box>
+                  {s.guardianPhone && (
+                    <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flex: '1 1 260px', minWidth: 0 }}>
+                      <Typography sx={{ color: 'text.secondary', minWidth: 0, overflowWrap: 'anywhere' }}>
+                        {[s.guardianName, s.guardianRelation].filter(Boolean).join(' · ') || t('students.fields.guardianPhone')}
+                      </Typography>
+                      <ContactButtons phone={s.guardianPhone} language={s.guardianLanguage} />
+                    </Stack>
+                  )}
+                  <Stack
+                    direction="row"
+                    sx={{ gap: 1, flexWrap: 'wrap', width: { xs: '100%', md: 'auto' }, '& > *': { flex: { xs: '1 1 auto', md: '0 0 auto' } } }}
                   >
-                    {t('students.readmit')}
-                  </Button>
-                )
-              }
-            >
-              {t(`students.statuses.${s.status}`)} {s.leftOn && `· ${fmtDate(s.leftOn)}`} {s.leftReason && `· ${t(`students.reasons.${s.leftReason}`)}`}{' '}
-              {s.leftToSchool && `· ${s.leftToSchool}`}
-            </Alert>
-          )}
-          <Card sx={{ p: { xs: 2, sm: 2.5 }, mb: 2 }}>
-            <Stack direction="row" sx={{ gap: { xs: 2, sm: 3 }, alignItems: 'center', flexWrap: 'wrap' }}>
-              <PhotoPicker url={s.photoUrl} name={s.name} disabled={!canWrite} onUpload={(file) => run(() => photo.mutateAsync(file), t('common.saved'))} />
-              <Box sx={{ flex: '1 1 200px', minWidth: 0 }}>
-                <Stack direction="row" sx={{ gap: 0.75, flexWrap: 'wrap', mb: 1 }}>
-                  {s.enrollment?.sectionName && <Chip color="primary" icon={<I.classes />} label={s.enrollment.sectionName} />}
-                  {s.enrollment?.rollNumber && <Chip variant="outlined" label={`${t('students.fields.rollNumber')} ${s.enrollment.rollNumber}`} />}
-                  <Chip variant="outlined" label={`GR ${s.grNumber}`} />
-                  {s.age !== null && s.age !== undefined && <Chip variant="outlined" label={t('students.ageYears', { count: s.age })} />}
-                </Stack>
-                {s.guardianPhone && (
-                  <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <Typography sx={{ color: 'text.secondary' }}>
-                      {[s.guardianName, s.guardianRelation].filter(Boolean).join(' · ') || t('students.fields.guardianPhone')}
-                    </Typography>
-                    <ContactButtons phone={s.guardianPhone} language={s.guardianLanguage} />
+                    {canWrite && (
+                      <Button startIcon={<I.edit />} variant="outlined" onClick={() => setOpen('edit')}>
+                        {t('common.edit')}
+                      </Button>
+                    )}
+                    {canLeave && !active && (
+                      <Button component={RouterLink} to={`/students/${s.id}/certificate`} startIcon={<I.certificate />} variant="outlined">
+                        {t('certificate.open')}
+                      </Button>
+                    )}
+                    {canLeave && active && !readOnly && (
+                      <Button color="warning" onClick={() => setOpen('leave')}>
+                        {t('students.markLeft')}
+                      </Button>
+                    )}
                   </Stack>
-                )}
-              </Box>
-              <Stack
-                direction="row"
-                sx={{ gap: 1, flexWrap: 'wrap', width: { xs: '100%', md: 'auto' }, '& > *': { flex: { xs: '1 1 auto', md: '0 0 auto' } } }}
+                </Stack>
+              </Card>
+              {/* All five are always in sight: sideways-scrolling tabs hid the last ones on a phone. */}
+              <Tabs
+                value={tab}
+                onChange={(_, v) => setTab(v)}
+                sx={{
+                  mb: 2,
+                  '& .MuiTabs-list': { flexWrap: 'wrap', gap: 1 },
+                  '& .MuiTabs-indicator': { display: 'none' },
+                  '& .MuiTab-root': {
+                    minHeight: 44,
+                    minWidth: 0,
+                    px: { xs: 1.5, sm: 2.5 },
+                    py: 0.5,
+                    fontSize: { xs: '0.9rem', sm: '1rem' },
+                    border: 1,
+                    borderColor: 'divider',
+                    borderRadius: 99,
+                    bgcolor: 'background.paper',
+                  },
+                  '& .MuiTab-root.Mui-selected': { bgcolor: 'primary.main', borderColor: 'primary.main', color: 'primary.contrastText' },
+                }}
               >
-                {canWrite && (
-                  <Button startIcon={<I.edit />} variant="outlined" onClick={() => setEditing(true)}>
-                    {t('common.edit')}
-                  </Button>
-                )}
-                {can(role, 'students.leave') && s.status !== 'active' && (
-                  <Button component={RouterLink} to={`/students/${s.id}/certificate`} startIcon={<I.certificate />} variant="outlined">
-                    {t('certificate.open')}
-                  </Button>
-                )}
-                {can(role, 'students.leave') && s.status === 'active' && !readOnly && (
-                  <Button color="warning" onClick={() => setLeaving(true)}>
-                    {t('students.markLeft')}
-                  </Button>
-                )}
-              </Stack>
-            </Stack>
-          </Card>
-          <Tabs
-            value={tab}
-            onChange={(_, v) => setTab(v)}
-            variant="scrollable"
-            scrollButtons="auto"
-            allowScrollButtonsMobile
-            sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
-          >
-            <Tab label={t('students.tabs.details')} />
-            <Tab label={t('students.tabs.diary')} />
-            <Tab label={t('students.tabs.history')} />
-            <Tab label={t('students.tabs.reportCard')} />
-            <Tab label={t('students.tabs.health')} />
-          </Tabs>
-          {tab === 0 && <Details s={s} />}
-          {tab === 1 && <DiaryList studentId={s.id} canWrite={can(role, 'diary.write') && !readOnly && s.status === 'active'} />}
-          {tab === 2 && <History id={s.id} />}
-          {tab === 3 && <ReportCardLink id={s.id} />}
-          {tab === 4 && <HealthTab studentId={s.id} canWrite={can(role, 'health.write') && s.status === 'active'} />}
-          {editing && <StudentForm student={s} onClose={() => setEditing(false)} onSubmit={(body) => update.mutateAsync(body)} />}
-          {leaving && (
-            <LeaveDialog name={s.name} onClose={() => setLeaving(false)} onSubmit={(body) => run(() => leave.mutateAsync(body), t('common.saved'))} />
-          )}
-          {readmitting && (
-            <Card sx={{ p: 2, mt: 2 }}>
-              <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap' }}>
-                <SectionSelect value={readmitTo} onChange={setReadmitTo} sx={{ maxWidth: 260 }} />
-                <Button
-                  variant="contained"
-                  disabled={!readmitTo}
-                  onClick={async () => (await run(() => readmit.mutateAsync(readmitTo), t('common.saved'))) && setReadmitting(false)}
-                >
-                  {t('students.readmit')}
-                </Button>
-                <Button onClick={() => setReadmitting(false)}>{t('common.cancel')}</Button>
-              </Stack>
-            </Card>
-          )}
-        </>
-      )}
-    </Query>
+                {TABS.map((x) => (
+                  <Tab key={x} value={x} label={t(`students.tabs.${x}`)} />
+                ))}
+              </Tabs>
+              {tab === 'details' && <Details s={s} />}
+              {tab === 'diary' && <DiaryList studentId={s.id} canWrite={can(role, 'diary.write') && !readOnly && active && inClass && own} />}
+              {tab === 'history' && (
+                <HistoryTab
+                  id={s.id}
+                  onOpenYear={(yearId) => {
+                    setYear(yearId);
+                    setTab('details');
+                    window.scrollTo({ top: 0 });
+                  }}
+                />
+              )}
+              {tab === 'reportCard' &&
+                (inClass ? <ReportCardLink id={s.id} /> : <EmptyState icon="marks" title={t('students.noClassThisYear', { year: selected?.name })} />)}
+              {tab === 'health' && <HealthTab studentId={s.id} canWrite={can(role, 'health.write') && active && !readOnly && own} />}
+
+              {open === 'edit' && <StudentForm student={s} onClose={close} onSubmit={(body) => update.mutateAsync(body)} />}
+              {open === 'leave' && <LeaveDialog name={s.name} onClose={close} onSubmit={(body) => run(() => leave.mutateAsync(body), t('common.saved'))} />}
+              {open === 'readmit' && (
+                <ReadmitDialog
+                  name={s.name}
+                  sectionId={s.enrollment?.classSectionId}
+                  onClose={close}
+                  onSubmit={async (section) => {
+                    const ok = await run(() => readmit.mutateAsync(section.id));
+                    if (ok) notify.success(t('students.readmitted', { name: s.name, class: section.name }));
+                    return ok;
+                  }}
+                />
+              )}
+            </>
+          );
+        }}
+      </Query>
+    </>
   );
 }

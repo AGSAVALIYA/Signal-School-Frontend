@@ -5,6 +5,7 @@ import { login, watchErrors, expectNoHorizontalScroll } from './helpers';
 const PAGES = {
   'owner@demo.test': [
     '/dashboard',
+    '/follow-ups',
     '/attendance',
     '/attendance/register',
     '/students',
@@ -12,21 +13,25 @@ const PAGES = {
     '/syllabus',
     '/marks',
     '/classes',
+    '/classes?tab=grades',
+    '/classes?tab=activities',
     '/staff',
     '/years',
     '/years/new',
     '/holidays',
     '/school',
+    '/school?tab=organization',
     '/audit',
     '/me',
   ],
   'principal@demo.test': ['/dashboard', '/school?tab=look', '/me'],
-  'clerk@demo.test': ['/dashboard', '/attendance', '/students', '/students/import', '/syllabus', '/me'],
+  'clerk@demo.test': ['/dashboard', '/follow-ups', '/attendance', '/students', '/students/import', '/syllabus', '/me'],
   'sunita@demo.test': ['/', '/attendance', '/students', '/syllabus', '/marks', '/me'],
 };
 
 for (const [user, paths] of Object.entries(PAGES)) {
   test(`${user} can open every page`, async ({ page }) => {
+    test.slow(); // many pages
     const errors = watchErrors(page);
     await login(page, user);
     for (const path of paths) {
@@ -59,7 +64,7 @@ test('teacher takes attendance for the class in a few taps', async ({ page }) =>
   await expect(tap).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /Save attendance/i }).click();
   await expect(page.getByText(/Saved at/i)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Save attendance/i })).toHaveCount(0); // nothing left to save
   expect(errors).toEqual([]);
 });
 

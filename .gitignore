@@ -6,3 +6,5 @@ coverage/
 .DS_Store
 e2e-results/
 playwright-report/
+.api/
+*.log

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
+import { memo, useDeferredValue, useEffect, useRef, useState } from 'react';
+import { Link as RouterLink, useSearchParams } from 'react-router';
 import {
   Avatar,
   Box,
@@ -9,18 +9,23 @@ import {
   Fab,
   FormControlLabel,
   Grid,
+  IconButton,
   InputAdornment,
   List,
   ListItemAvatar,
   ListItemButton,
+  ListItemIcon,
   ListItemText,
+  Menu,
   MenuItem,
+  Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
+import { withKey } from '../../api/once';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
@@ -32,31 +37,163 @@ import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { initials } from '../../shared/utils/format';
 import StudentForm from './StudentForm';
 
+const STATUSES = ['active', 'left', 'graduated', 'all'];
+
+// The address with other filters; what is empty or the default is left out.
+const withFilters = (params, patch) =>
+  new URLSearchParams(Object.entries({ ...Object.fromEntries(params), ...patch }).filter(([k, v]) => v && !(k === 'status' && v === 'active')));
+
+// Excel import and download are office work: buttons on a wide screen, a small menu on a phone (two big buttons
+// pushed the children off the first screen).
+const ExcelButtons = ({ items }) => {
+  const I = useIcons();
+  return items.map(({ key, label, icon, ...props }) => {
+    const Icon = I[icon];
+    return (
+      <Button key={key} startIcon={<Icon />} variant="outlined" sx={{ display: { xs: 'none', sm: 'inline-flex' } }} {...props}>
+        {label}
+      </Button>
+    );
+  });
+};
+
+function ExcelMenu({ items }) {
+  const { t } = useTranslation();
+  const I = useIcons();
+  const [anchor, setAnchor] = useState(null);
+  if (!items.length) return null;
+  return (
+    <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
+      <IconButton aria-label={t('students.excelMenu')} aria-haspopup="menu" onClick={(e) => setAnchor(e.currentTarget)} color="primary">
+        <I.register />
+      </IconButton>
+      <Menu open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)}>
+        {items.map(({ key, label, icon, onClick, ...props }) => {
+          const Icon = I[icon];
+          return (
+            <MenuItem
+              key={key}
+              sx={{ minHeight: 48 }}
+              onClick={() => {
+                setAnchor(null);
+                onClick?.();
+              }}
+              {...props}
+            >
+              <ListItemIcon>
+                <Icon />
+              </ListItemIcon>
+              {label}
+            </MenuItem>
+          );
+        })}
+      </Menu>
+    </Box>
+  );
+}
+
+// `studying`: the list of children in class now. Someone who will finish in spring is still one of them.
+const StudentRow = memo(function StudentRow({ s, showToday, studying }) {
+  const { t } = useTranslation();
+  return (
+    <ListItemButton component={RouterLink} to={`/students/${s.id}`} divider sx={{ gap: 1, py: 1.25 }}>
+      <ListItemAvatar>
+        <Avatar src={s.thumbUrl || undefined} alt="" slotProps={{ img: { loading: 'lazy' } }} sx={{ width: 44, height: 44 }}>
+          {initials(s.name)}
+        </Avatar>
+      </ListItemAvatar>
+      <ListItemText
+        primary={s.name}
+        slotProps={{ primary: { sx: { fontWeight: 600 } } }}
+        secondary={[s.enrollment?.sectionName, s.enrollment?.rollNumber && `${t('students.fields.rollNumber')} ${s.enrollment.rollNumber}`, `GR ${s.grNumber}`]
+          .filter(Boolean)
+          .join(' · ')}
+        sx={{ minWidth: 0 }}
+      />
+      {s.status !== 'active' && !studying ? (
+        <Typography sx={{ color: 'text.secondary', flexShrink: 0 }}>{t(`students.statuses.${s.status}`)}</Typography>
+      ) : (
+        showToday && <StatusChip status={s.todayStatus} />
+      )}
+    </ListItemButton>
+  );
+});
+
 export default function StudentListPage() {
   const { t } = useTranslation();
   const I = useIcons();
-  const navigate = useNavigate();
   const notify = useNotify();
   const { role } = useAuth();
-  const { readOnly } = useYear();
-  const [params, setParams] = useSearchParams();
-  const sectionId = params.get('sectionId') ? Number(params.get('sectionId')) : null;
-  const [q, setQ] = useState('');
-  const [status, setStatus] = useState('active');
-  const [allYears, setAllYears] = useState(false);
-  // Searching all years is mostly for children who left, so it widens the default "Studying" filter (and back).
-  const toggleAllYears = (on) => {
-    setAllYears(on);
-    if (on && status === 'active') setStatus('all');
-    if (!on && status === 'all') setStatus('active');
-  };
-  const [adding, setAdding] = useState(false);
-  const search = useDebounce(q);
+  const { readOnly, isPast } = useYear();
   const run = useAction();
-  // Keep the current rows on screen while "show more" or a new search loads (no spinner, scroll position kept).
-  const query = useGetPages('/students', { sectionId: sectionId || undefined, q: search || undefined, status, allYears: String(allYears) });
+  const [adding, setAdding] = useState(false);
+
+  // The filters live in the address: going back from a child, reloading or sharing the link shows the same list.
+  // A tapped filter answers at once from `tapped`; the router applies the address only after drawing the whole page again.
+  const [address, setAddress] = useSearchParams();
+  const [tapped, setTapped] = useState(null);
+  const params = tapped?.from === address ? tapped.to : address;
+  const sectionId = Number(params.get('sectionId')) || null;
+  const status = STATUSES.includes(params.get('status')) ? params.get('status') : 'active';
+  const allYears = params.get('allYears') === 'true';
+  const search = params.get('q') || '';
+  const show = (to) => setAddress(to, { replace: true, preventScrollReset: true });
+  const change = (patch) => {
+    const to = withFilters(params, patch);
+    setTapped({ from: address, to });
+    show(to);
+  };
+  const [typed, setTyped] = useState(search);
+  const settled = useDebounce(typed.trim());
+  useEffect(() => {
+    if (settled !== search) show(withFilters(params, { q: settled }));
+  }, [settled]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Searching all years is mostly for children who left, so it widens the default "Studying" filter (and back).
+  const toggleAllYears = (on) =>
+    change({ allYears: on ? 'true' : '', status: on && status === 'active' ? 'all' : !on && status === 'all' ? 'active' : status });
+  const filtered = Boolean(search || sectionId || allYears || status !== 'active');
+  const clear = () => {
+    setTyped('');
+    change({ q: '', sectionId: '', status: '', allYears: '' });
+  };
+
+  const query = useGetPages('/students', {
+    sectionId: (!allYears && sectionId) || undefined,
+    q: search || undefined,
+    status,
+    allYears: String(allYears),
+  });
+  // The rows follow the tapped filter a moment later, so that the filter itself answers at once.
+  const showToday = useDeferredValue(!allYears && !isPast);
+  const studying = useDeferredValue(status === 'active');
   const canAdd = can(role, 'students.write') && !readOnly;
-  const create = useSend((body) => api.post('/students', body), { invalidate: ['/students', '/sections', '/today'] });
+  // Sent again after a lost answer, the server returns the child it already added. What was corrected in the form
+  // meanwhile is then saved as a change.
+  const lost = useRef({});
+  const addChild = async ({ body, key }) => {
+    const repeated = lost.current.key === key && lost.current.body !== JSON.stringify(body);
+    try {
+      const added = await api.post('/students', body, withKey(key));
+      const { grNumber, ...rest } = body;
+      return repeated ? await api.patch(`/students/${added.data.id}`, grNumber ? body : rest) : added;
+    } catch (err) {
+      if (err.code === 'NETWORK' && !repeated) lost.current = { key, body: JSON.stringify(body) };
+      throw err;
+    }
+  };
+  const create = useSend(addChild, { invalidate: ['/students', '/sections', '/today', '/attendance', '/dashboard', '/marks'] });
+  const add = { variant: 'contained', startIcon: <I.addPerson />, onClick: () => setAdding(true), children: t('students.add') };
+  // An empty list has its buttons in the middle of the screen; the floating one would cover them.
+  const floating = canAdd && !(query.data && !query.data.data.length);
+  const excel = [
+    can(role, 'students.import') && !readOnly && { key: 'import', icon: 'upload', label: t('import.title'), component: RouterLink, to: '/students/import' },
+    role !== 'teacher' && {
+      key: 'export',
+      icon: 'download',
+      label: t('common.downloadExcel'),
+      onClick: () => run(() => api.download('/students-export', { sectionId: sectionId || undefined }, 'students.xlsx')),
+    },
+  ].filter(Boolean);
 
   return (
     <>
@@ -66,37 +203,23 @@ export default function StudentListPage() {
         subtitle={query.data?.meta ? t('students.count', { count: query.data.meta.total }) : undefined}
         help={t('help.students')}
         actions={
-          <>
-            {canAdd && (
-              <Button variant="contained" startIcon={<I.addPerson />} onClick={() => setAdding(true)} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
-                {t('students.add')}
-              </Button>
-            )}
-            {can(role, 'students.import') && !readOnly && (
-              <Button startIcon={<I.upload />} component={RouterLink} to="/students/import" variant="outlined">
-                {t('import.title')}
-              </Button>
-            )}
-            {role !== 'teacher' && (
-              <Button
-                startIcon={<I.download />}
-                variant="outlined"
-                onClick={() => run(() => api.download('/students-export', { sectionId: sectionId || undefined }, 'students.xlsx'))}
-              >
-                {t('common.downloadExcel')}
-              </Button>
-            )}
-          </>
+          (canAdd || excel.length > 0) && (
+            <>
+              {canAdd && <Button {...add} sx={{ display: { xs: 'none', sm: 'inline-flex' } }} />}
+              <ExcelButtons items={excel} />
+            </>
+          )
         }
       />
       <Grid container spacing={1.5} sx={{ mb: 2, alignItems: 'center' }}>
-        <Grid size={{ xs: 12, md: 5 }}>
+        <Grid size={{ xs: 12, md: 5 }} sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
           <TextField
+            type="search"
             placeholder={t('students.searchPlaceholder')}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
             slotProps={{
-              htmlInput: { 'aria-label': t('common.search') },
+              htmlInput: { 'aria-label': t('common.search'), enterKeyHint: 'search' },
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
@@ -106,13 +229,14 @@ export default function StudentListPage() {
               },
             }}
           />
+          <ExcelMenu items={excel} />
         </Grid>
         <Grid size={{ xs: 6, md: 3 }}>
-          <SectionSelect allowAll value={sectionId} onChange={(v) => setParams(v ? { sectionId: String(v) } : {})} disabled={allYears} />
+          <SectionSelect allowAll value={sectionId} onChange={(v) => change({ sectionId: v ? String(v) : '' })} disabled={allYears} />
         </Grid>
         <Grid size={{ xs: 6, md: 2 }}>
-          <TextField select label={t('common.status')} value={status} onChange={(e) => setStatus(e.target.value)}>
-            {['active', 'left', 'graduated', 'all'].map((s) => (
+          <TextField select label={t('common.status')} value={status} onChange={(e) => change({ status: e.target.value })}>
+            {STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
                 {s === 'all' ? t('common.all') : t(`students.statuses.${s}`)}
               </MenuItem>
@@ -126,60 +250,44 @@ export default function StudentListPage() {
       <Query q={query} loading={<ListSkeleton />}>
         {({ data }) =>
           data.length ? (
-            <Card>
+            // Another filter is loading: the old rows stay, but look (and are) out of reach.
+            <Card sx={query.isPlaceholderData ? { opacity: 0.5, pointerEvents: 'none' } : undefined} aria-busy={query.isPlaceholderData}>
               <List component="div" disablePadding>
                 {data.map((s) => (
-                  <ListItemButton key={s.id} onClick={() => navigate(`/students/${s.id}`)} divider sx={{ gap: 1, py: 1.25 }}>
-                    <ListItemAvatar>
-                      <Avatar src={s.thumbUrl || undefined} alt="" slotProps={{ img: { loading: 'lazy' } }} sx={{ width: 44, height: 44 }}>
-                        {initials(s.name)}
-                      </Avatar>
-                    </ListItemAvatar>
-                    <ListItemText
-                      primary={s.name}
-                      slotProps={{ primary: { sx: { fontWeight: 600 } } }}
-                      secondary={[
-                        s.enrollment?.sectionName,
-                        s.enrollment?.rollNumber && `${t('students.fields.rollNumber')} ${s.enrollment.rollNumber}`,
-                        `GR ${s.grNumber}`,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                      sx={{ minWidth: 0 }}
-                    />
-                    <Box>
-                      {s.status !== 'active' ? (
-                        <Typography sx={{ color: 'text.secondary' }}>{t(`students.statuses.${s.status}`)}</Typography>
-                      ) : (
-                        !allYears && <StatusChip status={s.todayStatus} />
-                      )}
-                    </Box>
-                  </ListItemButton>
+                  <StudentRow key={s.id} s={s} showToday={showToday} studying={studying} />
                 ))}
               </List>
               <ShowMore q={query} />
             </Card>
+          ) : filtered ? (
+            <EmptyState
+              icon="search"
+              title={t('students.noMatch')}
+              text={t('students.noMatchText')}
+              action={
+                <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <Button variant="outlined" onClick={clear}>
+                    {t('students.clearFilters')}
+                  </Button>
+                  {canAdd && <Button {...add} sx={{ display: { sm: 'none' } }} />}
+                </Stack>
+              }
+            />
           ) : (
             <EmptyState
               icon="students"
-              title={t('students.none')}
-              action={
-                canAdd && (
-                  // On phones the floating button is already there.
-                  <Button variant="contained" startIcon={<I.addPerson />} onClick={() => setAdding(true)} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
-                    {t('students.add')}
-                  </Button>
-                )
-              }
+              title={t('students.noneYet')}
+              text={canAdd ? t('students.noneYetText') : undefined}
+              action={canAdd && <Button {...add} sx={{ display: { sm: 'none' } }} />}
             />
           )
         }
       </Query>
-      {canAdd && (
+      {floating && (
         // Room under the last child so the floating button never covers it.
         <Box sx={{ display: { xs: 'block', sm: 'none' }, height: 72 }} />
       )}
-      {canAdd && (
+      {floating && (
         <Fab
           variant="extended"
           color="primary"
@@ -201,8 +309,8 @@ export default function StudentListPage() {
         <StudentForm
           sectionId={sectionId}
           onClose={() => setAdding(false)}
-          onSubmit={async (body) => {
-            const { data } = await create.mutateAsync(body);
+          onSubmit={async (body, key) => {
+            const { data } = await create.mutateAsync({ body, key });
             notify.success(t('students.created', { name: data.name, gr: data.grNumber }));
           }}
         />

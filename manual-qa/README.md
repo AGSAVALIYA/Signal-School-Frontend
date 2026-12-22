@@ -14,5 +14,6 @@ as `newteacher@demo.test`). It is loaded with `npm run db:seed:qa` in the API re
 Docker setup; running it again resets the data for a new round of testing.
 
 For developers: the Excel and the PDF are built from `scripts/manual-qa/` (`python3 scripts/manual-qa/test_cases.py`
-needs `pip install openpyxl`; `node scripts/manual-qa/build-guide.mjs` prints `guide.html`). The QA data is defined in
+needs `pip install openpyxl`; `node scripts/manual-qa/build-guide.mjs` prints `guide.html`, with pictures from
+`screenshots.mjs`). The QA data is defined in
 the API's `scripts/demo/qa.js`; keep the three in step.

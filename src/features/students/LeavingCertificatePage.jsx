@@ -1,8 +1,8 @@
-import { useParams } from 'react-router';
-import { Box, Button, Card, CardContent, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
+import { Link as RouterLink, useParams } from 'react-router';
+import { Alert, Box, Button, Card, CardContent, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
-import { EmptyState, Loading, PageHeader } from '../../shared/components/ui';
+import { ErrorState, Loading, PageHeader, useTitle } from '../../shared/components/ui';
 import { fmtDate, todayISO } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
 
@@ -15,11 +15,54 @@ export default function LeavingCertificatePage() {
   const student = useGet(`/students/${id}`);
   const history = useGet(`/students/${id}/history`);
   const school = useGet('/school');
-  if (student.isLoading || history.isLoading || school.isLoading) return <Loading />;
-  if (!student.data || !school.data) return <EmptyState icon="certificate" title={t('errors.NOT_FOUND')} />;
-  const s = student.data.data;
-  const sc = school.data.data;
-  const last = history.data?.data?.[0];
+  const all = [student, history, school];
+  const ready = all.every((q) => q.data);
+  const failed = all.find((q) => q.isError && !q.data);
+  const s = student.data?.data;
+  // Also the file name when it is saved as PDF.
+  useTitle(s ? `${t('certificate.title')} · ${s.name}` : t('certificate.title'));
+  const left = s && s.status !== 'active';
+  return (
+    <>
+      <Box className="no-print">
+        <PageHeader
+          back
+          title={t('certificate.title')}
+          actions={
+            <Button startIcon={<I.print />} variant="contained" disabled={!ready || !left} onClick={() => window.print()}>
+              {t('common.print')}
+            </Button>
+          }
+        />
+        {s && !left && (
+          <Alert
+            severity="warning"
+            sx={{ mb: 2 }}
+            action={
+              <Button color="inherit" component={RouterLink} to={`/students/${id}`}>
+                {t('certificate.openChild')}
+              </Button>
+            }
+          >
+            {t('certificate.stillActive')}
+          </Alert>
+        )}
+      </Box>
+      {failed ? (
+        <ErrorState error={failed.error} onRetry={() => all.filter((q) => q.isError).forEach((q) => q.refetch())} />
+      ) : ready ? (
+        <Certificate s={s} sc={school.data.data} history={history.data.data} />
+      ) : (
+        <Loading />
+      )}
+    </>
+  );
+}
+
+function Certificate({ s, sc, history }) {
+  const { t } = useTranslation();
+  // The class the child really sat in, not a place prepared for next year.
+  const last = history.find((h) => h.yearStatus !== 'planned') || history[0];
   const rows = [
     [t('students.fields.grNumber'), s.grNumber],
     [t('students.fields.name'), s.name],
@@ -41,51 +84,37 @@ export default function LeavingCertificatePage() {
     [t('common.notes'), s.leftNote],
   ];
   return (
-    <>
-      <Box className="no-print">
-        <PageHeader
-          back
-          title={t('certificate.title')}
-          actions={
-            <Button startIcon={<I.print />} variant="contained" onClick={() => window.print()}>
-              {t('common.print')}
-            </Button>
-          }
-        />
-        {s.status === 'active' && <Typography sx={{ mb: 2, color: 'warning.main' }}>{t('certificate.stillActive')}</Typography>}
-      </Box>
-      <Card className="print-portrait" sx={{ maxWidth: 800, mx: 'auto' }}>
-        <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
-          <Stack direction="row" sx={{ gap: 2, alignItems: 'center', mb: 2 }}>
-            {sc.logoUrl && <Box component="img" src={sc.logoUrl} alt="" sx={{ height: 64 }} />}
-            <Box sx={{ flex: 1 }}>
-              <Typography variant="h1">{sc.name}</Typography>
-              <Typography sx={{ color: 'text.secondary' }}>{[sc.address, sc.udiseCode && `UDISE ${sc.udiseCode}`].filter(Boolean).join(' · ')}</Typography>
-            </Box>
-          </Stack>
-          <Typography variant="h2" sx={{ textAlign: 'center', my: 2, textDecoration: 'underline' }}>
-            {t('certificate.title')}
-          </Typography>
-          <Table size="small">
-            <TableBody>
-              {rows
-                .filter(([, v]) => v)
-                .map(([k, v]) => (
-                  <TableRow key={k}>
-                    <TableCell sx={{ width: '40%', color: 'text.secondary' }}>{k}</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>{v}</TableCell>
-                  </TableRow>
-                ))}
-            </TableBody>
-          </Table>
-          <Typography sx={{ mt: 3 }}>{t('certificate.statement', { name: s.name, school: sc.name })}</Typography>
-          <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
-            <Typography>{t('certificate.date', { date: fmtDate(todayISO()) })}</Typography>
-            <Typography>{t('certificate.clerkSign')}</Typography>
-            <Typography>{t('marks.principalSign')}</Typography>
-          </Stack>
-        </CardContent>
-      </Card>
-    </>
+    <Card className="print-portrait" sx={{ maxWidth: 800, mx: 'auto' }}>
+      <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
+        <Stack direction="row" sx={{ gap: 2, alignItems: 'center', mb: 2 }}>
+          {sc.logoUrl && <Box component="img" src={sc.logoUrl} alt="" sx={{ height: 64 }} />}
+          <Box sx={{ flex: 1 }}>
+            <Typography variant="h1">{sc.name}</Typography>
+            <Typography sx={{ color: 'text.secondary' }}>{[sc.address, sc.udiseCode && `UDISE ${sc.udiseCode}`].filter(Boolean).join(' · ')}</Typography>
+          </Box>
+        </Stack>
+        <Typography variant="h2" sx={{ textAlign: 'center', my: 2, textDecoration: 'underline' }}>
+          {t('certificate.title')}
+        </Typography>
+        <Table size="small">
+          <TableBody>
+            {rows
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <TableRow key={k}>
+                  <TableCell sx={{ width: '40%', color: 'text.secondary' }}>{k}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{v}</TableCell>
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
+        <Typography sx={{ mt: 3 }}>{t('certificate.statement', { name: s.name, school: sc.name })}</Typography>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
+          <Typography>{t('certificate.date', { date: fmtDate(todayISO()) })}</Typography>
+          <Typography>{t('certificate.clerkSign')}</Typography>
+          <Typography>{t('marks.principalSign')}</Typography>
+        </Stack>
+      </CardContent>
+    </Card>
   );
 }

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
 // End-to-end tests run against a real API (seeded with `npm run db:seed` in Signal-School-Backend) and the Vite dev server.
-const localChromium = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const localChromium = '/opt/pw-browsers/chromium';
 const launchOptions = existsSync(localChromium) && !process.env.PW_USE_BUNDLED ? { executablePath: localChromium } : {};
 
 export default defineConfig({

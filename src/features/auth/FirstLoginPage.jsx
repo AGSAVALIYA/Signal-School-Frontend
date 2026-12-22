@@ -16,7 +16,7 @@ export default function FirstLoginPage() {
           <CardContent sx={{ display: 'grid', gap: 2, p: 3 }}>
             <Typography variant="h2">{t('auth.firstLoginTitle', { name: me.name })}</Typography>
             <Typography sx={{ color: 'text.secondary' }}>{t('auth.firstLoginText')}</Typography>
-            <ChangePasswordForm />
+            <ChangePasswordForm first />
             <Button onClick={logout}>{t('auth.logout')}</Button>
           </CardContent>
         </Card>

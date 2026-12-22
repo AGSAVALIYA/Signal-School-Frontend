@@ -7,23 +7,28 @@ import { api } from '../../api/client';
 import { session } from '../../api/session';
 import { Field, applyServerErrors } from '../../shared/components/fields';
 import { useNotify } from '../../shared/hooks/useNotify';
+import useShowPassword from '../../shared/hooks/useShowPassword';
 import { useAuth } from '../../app/AuthContext';
 
-const schema = z
-  .object({ currentPassword: z.string().min(1, 'REQUIRED'), newPassword: z.string().min(8, 'MIN_8'), confirm: z.string() })
-  .refine((v) => v.newPassword === v.confirm, { path: ['confirm'], message: 'PASSWORD_MISMATCH' });
+const schema = (first) =>
+  z
+    .object({ currentPassword: first ? z.string() : z.string().min(1, 'REQUIRED'), newPassword: z.string().min(8, 'MIN_8'), confirm: z.string() })
+    .refine((v) => v.newPassword === v.confirm, { path: ['confirm'], message: 'PASSWORD_MISMATCH' });
 
-export default function ChangePasswordForm({ onDone }) {
+// `first`: the user just logged in with a temporary password, so it is not asked for again.
+export default function ChangePasswordForm({ first = false, onDone }) {
   const { t } = useTranslation();
   const notify = useNotify();
+  const { type, eye } = useShowPassword(); // one eye shows all of them, so the two new ones can be compared
+  const secret = { type, slotProps: { input: { endAdornment: eye }, htmlInput: { autoCapitalize: 'none', spellCheck: false } } };
   const { me, applyMe } = useAuth();
   const { control, handleSubmit, reset, setError, formState } = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema(first)),
     defaultValues: { currentPassword: '', newPassword: '', confirm: '' },
   });
   const submit = handleSubmit(async ({ currentPassword, newPassword }) => {
     try {
-      const { data } = await api.post('/me/password', { currentPassword, newPassword });
+      const { data } = await api.post('/me/password', { currentPassword: first ? undefined : currentPassword, newPassword });
       session.set({ accessToken: data.accessToken, refreshToken: data.refreshToken });
       reset();
       applyMe({ ...me, mustChangePassword: false });
@@ -36,18 +41,18 @@ export default function ChangePasswordForm({ onDone }) {
   });
   return (
     <Stack component="form" onSubmit={submit} sx={{ gap: 2 }}>
-      <Field control={control} name="currentPassword" type="password" label={t('auth.currentPassword')} autoComplete="current-password" />
+      {!first && <Field {...secret} control={control} name="currentPassword" label={t('auth.currentPassword')} autoComplete="current-password" />}
       <Field
+        {...secret}
         control={control}
         name="newPassword"
-        type="password"
         label={t('auth.newPassword')}
         helperText={t('auth.newPasswordHelp')}
         autoComplete="new-password"
       />
-      <Field control={control} name="confirm" type="password" label={t('auth.confirmPassword')} autoComplete="new-password" />
+      <Field {...secret} control={control} name="confirm" label={t('auth.confirmPassword')} autoComplete="new-password" />
       <Button type="submit" variant="contained" size="large" disabled={formState.isSubmitting}>
-        {t('auth.changePassword')}
+        {t(first ? 'auth.setPassword' : 'auth.changePassword')}
       </Button>
     </Stack>
   );

@@ -73,13 +73,15 @@ export function AuthProvider({ children }) {
     [applyMe],
   );
 
-  const logout = useCallback(async () => {
+  // The session ends at once: whoever closes the app right after the tap, or has a phone whose storage is slow or damaged,
+  // must not leave the next person logged in.
+  const logout = useCallback(() => {
     const { refreshToken } = session.get();
-    api.post('/auth/logout', { refreshToken }).catch(() => {});
+    clearQueue();
     clearSheetDrafts();
-    await clearQueue();
     session.clear();
     setMe(null);
+    api.post('/auth/logout', { refreshToken }).catch(() => {});
   }, []);
 
   const switchSchool = useCallback(

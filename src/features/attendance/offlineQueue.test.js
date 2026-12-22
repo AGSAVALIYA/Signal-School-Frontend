@@ -64,7 +64,9 @@ describe('offline attendance queue', () => {
 
   it('clearQueue forgets everything (logout on a shared phone)', async () => {
     await q.enqueue(item(1));
-    await q.clearQueue();
+    const cleared = q.clearQueue();
+    user = {}; // the session ends without waiting for the phone's storage
+    await cleared;
     expect(store.get('attendance-queue')).toEqual([]);
   });
 

@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { Button, Stack, TextField } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { useNotify } from '../../shared/hooks/useNotify';
+import { useIcons } from '../../theme/LookContext';
+
+// One box and an Add button. `onAdd(name)` returns a promise; what was typed stays until it is saved, and a problem is
+// explained under the box. `check()` may return a message about something else that is missing (e.g. no class level).
+export default function AddInline({ label, helperText, onAdd, check, suggestion = '', children }) {
+  const { t } = useTranslation();
+  const I = useIcons();
+  const notify = useNotify();
+  const [typed, setTyped] = useState(null);
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const value = typed ?? suggestion;
+  const submit = async (e) => {
+    e.preventDefault();
+    if (check?.()) return;
+    if (!value.trim()) {
+      setError(t('classes.typeName'));
+      return;
+    }
+    setSaving(true);
+    try {
+      await onAdd(value.trim());
+      setTyped(null);
+    } catch (err) {
+      if (err.code === 'DUPLICATE') setError(t('classes.nameTaken'));
+      else notify.error(err);
+    }
+    setSaving(false);
+  };
+  return (
+    <Stack component="form" direction="row" onSubmit={submit} noValidate sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      {children}
+      <TextField
+        size="small"
+        label={label}
+        value={value}
+        onChange={(e) => {
+          setTyped(e.target.value);
+          setError(null);
+        }}
+        error={Boolean(error)}
+        helperText={error || helperText}
+        sx={{ flex: '1 1 160px' }}
+      />
+      <Button type="submit" startIcon={<I.add />} disabled={saving}>
+        {saving ? t('common.saving') : t('common.add')}
+      </Button>
+    </Stack>
+  );
+}

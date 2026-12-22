@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import {
   Alert,
   AlertTitle,
   Button,
   Collapse,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -15,177 +13,179 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  useMediaQuery,
 } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { useTheme } from '@mui/material/styles';
+import { Link as RouterLink } from 'react-router';
 import { api } from '../../api/client';
+import { newKey } from '../../api/once';
 import { useTranslation } from 'react-i18next';
+import { LANGUAGES } from '../../i18n';
+import AppDialog from '../../shared/components/AppDialog';
 import { CheckField, Field, applyServerErrors } from '../../shared/components/fields';
 import { useSections } from '../../shared/components/SectionSelect';
 import { useNotify } from '../../shared/hooks/useNotify';
+import { todayISO } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
-
-const phone = z
-  .string()
-  .regex(/^\+?[\d\s-]{8,16}$/, 'PHONE')
-  .or(z.literal(''))
-  .nullish();
-const schema = z.object({
-  name: z.string().trim().min(1, 'REQUIRED'),
-  classSectionId: z.number({ error: 'REQUIRED' }),
-  gender: z.string().nullish(),
-  dob: z.string().nullish(),
-  dobUnknown: z.boolean(),
-  approxAge: z.number().min(1, 'INVALID').max(30, 'INVALID').nullish(),
-  guardianName: z.string().nullish(),
-  guardianRelation: z.string().nullish(),
-  guardianPhone: phone,
-  guardianPhone2: phone,
-  fatherName: z.string().nullish(),
-  motherName: z.string().nullish(),
-  address: z.string().nullish(),
-  bloodGroup: z.string().max(5).nullish(),
-  aadhaarLast4: z
-    .string()
-    .regex(/^\d{4}$/, 'AADHAAR4')
-    .or(z.literal(''))
-    .nullish(),
-  grNumber: z.string().nullish(),
-  rollNumber: z.number().int().min(1, 'INVALID').nullish(),
-  admissionDate: z.string().nullish(),
-  consentPhoto: z.boolean(),
-});
-
-const toForm = (s, sectionId) => ({
-  name: s?.name ?? '',
-  classSectionId: s?.enrollment?.classSectionId ?? sectionId ?? null,
-  gender: s?.gender ?? '',
-  dob: s?.dob ?? '',
-  dobUnknown: Boolean(s && !s.dob && s.estimatedBirthYear),
-  approxAge: s?.estimatedBirthYear ? new Date().getFullYear() - s.estimatedBirthYear : null,
-  guardianName: s?.guardianName ?? '',
-  guardianRelation: s?.guardianRelation ?? '',
-  guardianPhone: s?.guardianPhone ?? '',
-  guardianPhone2: s?.guardianPhone2 ?? '',
-  fatherName: s?.fatherName ?? '',
-  motherName: s?.motherName ?? '',
-  address: s?.address ?? '',
-  bloodGroup: s?.bloodGroup ?? '',
-  aadhaarLast4: s?.aadhaarLast4 ?? '',
-  grNumber: s?.grNumber ?? '',
-  rollNumber: s?.enrollment?.rollNumber ?? null,
-  admissionDate: s?.admissionDate ?? '',
-  consentPhoto: s?.consentPhoto ?? false,
-});
-
-const blankToNull = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === '' ? null : v]));
+import { MORE_FIELDS, formErrors, schemaFor, toBody, toForm } from './studentSchema';
+import useMyClasses from './useMyClasses';
 
 // One form for teachers, clerks and admins: essentials first, everything else under "More details".
 export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   const { t } = useTranslation();
   const I = useIcons();
   const notify = useNotify();
+  const theme = useTheme();
+  const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const { sections } = useSections();
+  const { mine, ids } = useMyClasses();
+  const hasClass = !student || Boolean(student.enrollment);
   const [more, setMore] = useState(Boolean(student));
-  const { control, handleSubmit, setError, formState } = useForm({ resolver: zodResolver(schema), defaultValues: toForm(student, sectionId) });
+  const { control, handleSubmit, setError, formState } = useForm({
+    resolver: zodResolver(schemaFor(hasClass)),
+    // The class that is open in the list, or the teacher's only class.
+    defaultValues: toForm(student, sectionId && mine(sectionId) ? sectionId : ids.length === 1 ? ids[0] : null),
+    shouldFocusError: false, // done below: the field may be inside the closed section
+  });
   const dobUnknown = useWatch({ control, name: 'dobUnknown' });
 
-  const navigate = useNavigate();
-  // Returning children (migrant families) should be re-admitted, not added twice: check before the first save.
-  const [matches, setMatches] = useState(null);
+  // Returning children (migrant families) should be re-admitted, not added twice: check before the first save, and
+  // again when the name or phone was changed after the warning.
+  const [matches, setMatches] = useState([]);
+  const checked = useRef(null);
   const warning = useRef(null);
   useEffect(() => {
-    if (matches?.length) warning.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (matches.length) warning.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [matches]);
 
-  const submit = handleSubmit(async ({ dobUnknown: unknown, approxAge, ...values }) => {
-    if (!student && matches === null) {
-      const found = await api
-        .get('/students/possible-duplicates', { name: values.name, guardianPhone: values.guardianPhone || undefined })
-        .then((r) => r.data)
-        .catch(() => []);
-      if (found.length) {
+  const form = useRef(null);
+  const waiting = useRef(false); // the first error is shown when "More details" has finished opening
+  const goToError = () => {
+    waiting.current = false;
+    const input = form.current?.querySelector('[aria-invalid="true"], .Mui-error [role="combobox"]');
+    input?.focus({ preventScroll: true });
+    input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  const showFirstError = (fields) => {
+    if (!more && MORE_FIELDS.some((f) => f in fields)) {
+      waiting.current = true;
+      setMore(true);
+    } else setTimeout(goToError, 50); // when the error texts are on the screen
+  };
+
+  const save = async (values) => {
+    if (!student) {
+      const who = JSON.stringify([values.name, values.guardianPhone]);
+      if (checked.current !== who) {
+        const found = await api
+          .get('/students/possible-duplicates', { name: values.name, guardianPhone: values.guardianPhone || undefined })
+          .then((r) => r.data)
+          .catch(() => []);
+        checked.current = who;
         setMatches(found);
-        return;
+        if (found.length) return;
       }
     }
-    const body = blankToNull({
-      ...values,
-      dob: unknown ? null : values.dob,
-      dobIsApproximate: unknown,
-      estimatedBirthYear: unknown && approxAge ? new Date().getFullYear() - approxAge : null,
-    });
-    if (student && !body.grNumber) delete body.grNumber;
     try {
-      await onSubmit(body);
+      await onSubmit(toBody(values, student), key.current);
       onClose();
-    } catch (err) {
+    } catch (e) {
+      const err = formErrors(e);
       applyServerErrors(err, setError);
-      notify.error(err);
+      notify.error(e);
+      if (Object.keys(err.fields).length) showFirstError(err.fields);
     }
-  });
+  };
+  // One key for this opened form: sent again after a lost answer, the child is still added once.
+  const key = useRef(newKey());
+  // The keyboard's Enter key can send the form a second time while the first save is on its way.
+  const saving = useRef(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (saving.current) return;
+    saving.current = true;
+    try {
+      await handleSubmit(save, showFirstError)(e);
+    } finally {
+      saving.current = false;
+    }
+  };
 
   const g = (name, label, { half = true, ...props } = {}) => (
     <Grid size={{ xs: 12, sm: half ? 6 : 12 }}>
       <Field control={control} name={name} label={label} {...props} />
     </Grid>
   );
+  const max = { slotProps: { htmlInput: { max: todayISO() } } };
 
   return (
-    <Dialog open onClose={onClose} maxWidth="md">
-      <DialogTitle>{student ? t('students.edit') : t('students.add')}</DialogTitle>
+    <AppDialog onClose={onClose} unsaved={formState.isDirty} maxWidth="md" fullScreen={phone} aria-labelledby="student-form-title">
+      <DialogTitle id="student-form-title">{student ? t('students.edit') : t('students.add')}</DialogTitle>
       <DialogContent dividers>
-        {matches?.length > 0 && (
+        {matches.length > 0 && (
           <Alert severity="warning" sx={{ mb: 2 }} ref={warning}>
             <AlertTitle>{t('students.duplicates.title')}</AlertTitle>
             {t('students.duplicates.text')}
             <List component="div" dense disablePadding>
               {matches.map((d) => (
-                <ListItemButton key={d.id} onClick={() => navigate(`/students/${d.id}`)} sx={{ borderRadius: 1 }}>
+                <ListItemButton key={d.id} component={RouterLink} to={`/students/${d.id}`} sx={{ borderRadius: 1 }}>
                   <ListItemText
                     primary={`${d.name} · GR ${d.grNumber}`}
                     secondary={[d.lastClass, t(`students.statuses.${d.status}`), d.guardianName, d.samePhone && t('students.duplicates.samePhone')]
                       .filter(Boolean)
                       .join(' · ')}
                   />
+                  <I.chevron />
                 </ListItemButton>
               ))}
             </List>
           </Alert>
         )}
-        <Grid container spacing={2} component="form" id="student-form" onSubmit={submit}>
-          {g('name', t('students.fields.name'), { required: true, autoFocus: true })}
-          {g('classSectionId', t('students.fields.class'), {
-            required: true,
-            select: true,
-            options: sections.map((s) => ({ value: s.id, label: s.name })),
-            type: 'number',
-          })}
+        <Grid container spacing={2} component="form" id="student-form" ref={form} onSubmit={submit} noValidate>
+          {g('name', t('students.fields.name'), { required: true, autoFocus: !student })}
+          {hasClass &&
+            g('classSectionId', t('students.fields.class'), {
+              required: true,
+              select: true,
+              options: sections.filter((s) => mine(s.id)).map((s) => ({ value: s.id, label: s.name })),
+              type: 'number',
+            })}
           {g('gender', t('students.fields.gender'), { select: true, options: ['F', 'M', 'O'].map((v) => ({ value: v, label: t(`students.gender.${v}`) })) })}
-          {dobUnknown ? g('approxAge', t('students.fields.approxAge'), { type: 'number' }) : g('dob', t('students.fields.dob'), { type: 'date' })}
+          {dobUnknown
+            ? g('approxAge', t('students.fields.approxAge'), { type: 'number', slotProps: { htmlInput: { inputMode: 'numeric' } } })
+            : g('dob', t('students.fields.dob'), { type: 'date', ...max })}
           <Grid size={{ xs: 12 }} sx={{ mt: -1 }}>
             <CheckField control={control} name="dobUnknown" label={t('students.fields.dobUnknown')} />
           </Grid>
           {g('guardianName', t('students.fields.guardianName'))}
           {g('guardianPhone', t('students.fields.guardianPhone'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
           <Grid size={{ xs: 12 }}>
-            <Button onClick={() => setMore((m) => !m)} endIcon={<I.expand sx={{ transform: more ? 'rotate(180deg)' : 'none' }} />}>
+            <Button
+              onClick={() => setMore((m) => !m)}
+              aria-expanded={more}
+              endIcon={<I.expand sx={{ transform: more ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />}
+            >
               {t('students.moreDetails')}
             </Button>
           </Grid>
           <Grid size={{ xs: 12 }}>
-            <Collapse in={more}>
-              <Grid container spacing={2}>
+            <Collapse in={more} onEntered={() => waiting.current && goToError()}>
+              <Grid container spacing={2} sx={{ pt: 1 }}>
                 {g('guardianRelation', t('students.fields.guardianRelation'))}
-                {g('guardianPhone2', t('students.fields.guardianPhone2'), { type: 'tel' })}
+                {g('guardianPhone2', t('students.fields.guardianPhone2'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
+                {g('guardianLanguage', t('students.fields.guardianLanguage'), {
+                  select: true,
+                  options: LANGUAGES.map((l) => ({ value: l.code, label: l.native })),
+                })}
                 {g('fatherName', t('students.fields.fatherName'))}
                 {g('motherName', t('students.fields.motherName'))}
+                {hasClass && g('rollNumber', t('students.fields.rollNumber'), { type: 'number', slotProps: { htmlInput: { inputMode: 'numeric' } } })}
                 {g('address', t('students.fields.address'), { half: false, multiline: true, minRows: 2 })}
-                {g('rollNumber', t('students.fields.rollNumber'), { type: 'number' })}
                 {g('grNumber', t('students.fields.grNumber'), { helperText: student ? undefined : t('students.grAuto') })}
                 {g('admissionDate', t('students.fields.admissionDate'), { type: 'date' })}
                 {g('bloodGroup', t('students.fields.bloodGroup'))}
                 {g('aadhaarLast4', t('students.fields.aadhaarLast4'), { slotProps: { htmlInput: { inputMode: 'numeric', maxLength: 4 } } })}
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={{ xs: 12 }}>
                   <CheckField control={control} name="consentPhoto" label={t('students.fields.consentPhoto')} />
                 </Grid>
               </Grid>
@@ -193,12 +193,12 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ p: 2, gap: 1 }}>
+      <DialogActions sx={{ p: 2, gap: 1, flexWrap: 'wrap' }}>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
         <Button type="submit" form="student-form" variant="contained" size="large" disabled={formState.isSubmitting}>
-          {formState.isSubmitting ? t('common.saving') : matches?.length ? t('students.duplicates.addAnyway') : t('students.save')}
+          {formState.isSubmitting ? t('common.saving') : matches.length ? t('students.duplicates.addAnyway') : t('students.save')}
         </Button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 }

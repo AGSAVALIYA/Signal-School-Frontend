@@ -62,10 +62,10 @@ http.interceptors.response.use(
 export function normalize(error) {
   const e = new Error(error.message);
   const body = error.response?.data?.error;
-  // A proxy in front of a server that is restarting answers 502–504: to the user that is a connection problem.
-  const unreachable = !error.response || (!body && [502, 503, 504].includes(error.response.status));
+  // A server that is restarting, or the proxy in front of it, answers 502–504: to the user that is a connection problem.
+  const unreachable = !error.response || [502, 503, 504].includes(error.response.status);
   e.status = error.response?.status ?? 0;
-  e.code = body?.code || (unreachable ? 'NETWORK' : 'INTERNAL');
+  e.code = unreachable ? 'NETWORK' : body?.code || 'INTERNAL';
   e.params = body?.params || {};
   e.fields = body?.fields || {};
   return e;

@@ -120,7 +120,8 @@ export function buildTheme(id, icons) {
       MuiBottomNavigationAction: {
         styleOverrides: {
           root: { minWidth: 0, padding: '6px 4px', '&.Mui-selected': { color: p.primary.main } },
-          label: { fontSize: '0.78rem', fontWeight: 600, '&.Mui-selected': { fontSize: '0.8rem' } },
+          // Five words share the width of a small phone, also with large text.
+          label: { fontSize: 'min(0.78rem, 3.25vw)', fontWeight: 600, whiteSpace: 'nowrap', '&.Mui-selected': { fontSize: 'min(0.8rem, 3.3vw)' } },
         },
       },
       MuiListItemIcon: { styleOverrides: { root: { minWidth: 40 } } },

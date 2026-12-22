@@ -7,6 +7,7 @@ const PAGES = {
   'sunita@demo.test': ['/', '/attendance', '/students', '/syllabus', '/me'],
   'owner@demo.test': [
     '/dashboard',
+    '/follow-ups',
     '/attendance',
     '/attendance/register',
     '/students',
@@ -14,6 +15,8 @@ const PAGES = {
     '/syllabus',
     '/marks',
     '/classes',
+    '/classes?tab=grades',
+    '/classes?tab=activities',
     '/staff',
     '/years',
     '/years/new',
@@ -21,9 +24,10 @@ const PAGES = {
     '/audit',
     '/school',
     '/school?tab=look',
+    '/school?tab=organization',
     '/me',
   ],
-  'clerk@demo.test': ['/dashboard', '/students'],
+  'clerk@demo.test': ['/dashboard', '/follow-ups', '/students'],
 };
 
 const scan = async (page) => {
@@ -39,6 +43,7 @@ test('login screen has no accessibility violations', async ({ page }) => {
 
 for (const [user, paths] of Object.entries(PAGES)) {
   test(`${user} screens have no accessibility violations`, async ({ page }) => {
+    test.slow(); // many pages
     await login(page, user);
     const found = [];
     for (const path of paths) {
