@@ -13,6 +13,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 OUT = Path(__file__).resolve().parents[2] / 'manual-qa' / 'Signal-School-Test-Cases.xlsx'
 
 RED = 'C8102E'
+BLUE = '0B4A8F'
 STATUSES = ['Not run', 'Pass', 'Fail', 'Blocked', 'Skipped']
 
 # Logins (all from the QA data).
@@ -71,18 +72,18 @@ CASES = [
     ('Login', 'Teacher', P, 'Any page', 'Log in, close the browser tab completely, open the app link again.', '', 'You are still logged in (no need to type the password again).', 'Medium'),
     ('Login', 'Teacher', C, 'Login screen', 'Type a wrong password 10 times for Pooja (pooja@demo.test). Then type the right password.', 'pooja@demo.test / wrong… then password123', 'After 10 wrong tries: "Too many wrong attempts. Try again after 15 minutes." The right password also waits 15 minutes.', 'Low'),
     # ---- Teacher: today and attendance
-    ('Teacher – Today', 'Teacher', P, 'Today', 'Log in as Sunita. Look at the Today page.', 'sunita@demo.test', 'Shows "Namaste, Sunita", today\'s date, "Attendance is waiting in 1 class", class card "Std 1 A – Attendance not taken yet" with a big "Take attendance" button, and "My subjects" with progress bars.', 'High'),
+    ('Teacher – Today', 'Teacher', P, 'Today', 'Log in as Sunita. Look at the Today page.', 'sunita@demo.test', 'Shows "Namaste, Sunita", today\'s date, class card "Std 1 A – Attendance not taken yet" with a big "Take attendance" button, and "My subjects" with progress bars.', 'High'),
     ('Teacher – Today', 'Teacher', P, 'Bottom bar', 'Tap each item of the bottom bar: Today, Attendance, Students, Syllabus, More.', '', 'Each opens its page. "More" opens a small sheet with "Marks", "Health follow-ups" and "Me". The bar stays at the bottom and never hides buttons.', 'High'),
-    ('Teacher – Attendance', 'Teacher', P, 'Today → Take attendance', 'Tap "Take attendance" on Std 1 A.', '', 'List of all Std 1 A children with roll numbers. Everyone starts on P (green). Counts show "Present: (all) · Absent: 0 · Leave: 0". A short help note is shown.', 'High'),
-    ('Teacher – Attendance', 'Teacher', P, 'Take attendance', 'Tap "A" for Aryan Mhatre and "L" for Riya Kale.', 'Aryan Mhatre, Riya Kale', 'Aryan\'s row turns red (A), Riya\'s turns yellow (L). Counts change at once: Absent 1, Leave 1.', 'High'),
+    ('Teacher – Attendance', 'Teacher', P, 'Today → Take attendance', 'Tap "Take attendance" on Std 1 A.', '', 'List of all Std 1 A children with roll numbers. Everyone starts on P (green). The line above the list counts them: all Present, 0 Absent, 0 Leave. The first three times a short help note is shown; later it is behind the "?".', 'High'),
+    ('Teacher – Attendance', 'Teacher', P, 'Take attendance', 'Tap "A" for Aryan Mhatre and "L" for Riya Kale.', 'Aryan Mhatre, Riya Kale', 'Aryan\'s row turns red (A), Riya\'s turns yellow (L). The letter bounces a little under your finger. The counts change at once (1 Absent, 1 Leave) and stay in sight when you scroll.', 'High'),
     ('Teacher – Attendance', 'Teacher (Kavita)', P, 'Attendance → Std 2 A', 'Log in as Kavita and open Std 2 A (a class with more than 20 children). Tap "A" for one child. Type a name in "Find a child in this class". Then clear it. Do not save.', 'kavita@demo.test / password123; Ishaan', 'Only Ishaan Jagtap is listed. After clearing, all children are back with your mark kept. (Small classes like Std 1 A have no search box.)', 'Medium'),
-    ('Teacher – Attendance', 'Teacher', P, 'Take attendance', 'Tap "Save attendance".', '', 'Message "Attendance saved: … present, 1 absent". Today page now shows Std 1 A in green "Attendance done: … present (time)" and the button says "Change attendance".', 'High'),
+    ('Teacher – Attendance', 'Teacher', P, 'Take attendance', 'Tap "Save attendance".', '', 'The blue button turns green with a tick: "Attendance saved: … present, 1 absent". Today page now shows Std 1 A in green "Attendance done: … present (time)" and the button says "Change attendance".', 'High'),
     ('Teacher – Attendance', 'Teacher', P, 'Today → Change attendance', 'Open it again. Change Aryan to P. Do not save yet.', '', 'A note says "You changed some marks. Press Save attendance to keep them." After "Save attendance" the new counts are saved.', 'High'),
-    ('Teacher – Attendance', 'Teacher', P, 'Take attendance', 'Mark 2 children A, then tap "Mark everyone present".', '', 'Everyone is back on P. Counts show Absent: 0.', 'Medium'),
-    ('Teacher – Attendance', 'Teacher', P, 'Take attendance → Date', 'Change the date to yesterday.', 'yesterday', 'Yesterday\'s saved attendance of Std 1 A is shown and can be changed and saved.', 'Medium'),
-    ('Teacher – Attendance', 'Teacher', P, 'Take attendance → Date', 'Change the date to a day 10 days ago.', '10 days ago', 'Warning "This date is too old to change. Ask the principal." The buttons cannot be changed and there is no Save button.', 'High'),
-    ('Teacher – Attendance', 'Teacher', P, 'Take attendance → Date', 'Try to pick tomorrow\'s date.', 'tomorrow', 'Not allowed: warning "You cannot choose a future date" (or the date cannot be picked).', 'Medium'),
-    ('Teacher – Attendance', 'Teacher', P, 'Take attendance (no internet)', 'Turn ON Airplane mode. Change one mark and tap "Save attendance". Then turn Airplane mode OFF and wait 1 minute.', '', 'With no internet: "No internet. Attendance is saved on this phone and will be sent automatically…". After internet returns, the waiting message goes away and the change is saved (check it on a computer).', 'High'),
+    ('Teacher – Attendance', 'Teacher', P, 'Take attendance', 'Mark 2 children A. Scroll to the end of the list and tap "Mark everyone present".', '', 'Everyone is back on P. The counts show 0 Absent.', 'Medium'),
+    ('Teacher – Attendance', 'Teacher', P, 'Take attendance → date button (top right)', 'Tap the date and choose yesterday.', 'yesterday', 'The date button turns yellow-brown, because it is not today. Yesterday\'s saved attendance of Std 1 A is shown and can be changed and saved.', 'Medium'),
+    ('Teacher – Attendance', 'Teacher', P, 'Take attendance → date button (top right)', 'Change the date to a day 10 days ago.', '10 days ago', 'Warning "This date is too old to change. Ask the principal." The buttons cannot be changed and there is no Save button.', 'High'),
+    ('Teacher – Attendance', 'Teacher', P, 'Take attendance → date button (top right)', 'Try to pick tomorrow\'s date.', 'tomorrow', 'Not allowed: warning "You cannot choose a future date" (or the date cannot be picked).', 'Medium'),
+    ('Teacher – Attendance', 'Teacher', P, 'Take attendance (no internet)', 'Turn ON Airplane mode. Change one mark and tap "Save attendance". Then turn Airplane mode OFF and wait 1 minute.', '', 'With no internet: the button says "Saved on this phone" and a note "No internet. Attendance is saved on this phone and will be sent automatically…". After internet returns, the waiting message goes away and the change is saved (check it on a computer).', 'High'),
     ('Teacher – Diary', 'Teacher', P, 'Take attendance → Class diary', 'Open Std 1 A attendance. Mark Aryan Mhatre "A" and tap "Save attendance". Next to "Saved at…" tap "Class diary". Write a note and save.', 'Today we learned numbers 1 to 20.', 'The diary form opens with the same date as the attendance. After Save: "Diary saved".', 'High'),
     ('Teacher – Diary', 'Teacher', P, 'Students → Riya Kale / Aryan Mhatre → Daily diary', 'Open Riya Kale, then the "Daily diary" tab. Then do the same for Aryan Mhatre.', '', 'Riya (not absent): the class note shows with today\'s date, "Whole class" and "by Sunita Patil". Aryan (absent today): the class note is NOT shown.', 'High'),
     ('Teacher – Diary', 'Teacher', P, 'Today → Class diary', 'Tap "Class diary" on the Std 1 A card. Today\'s note is already there. Add a line and save.', 'We sang a poem.', '"Diary saved". There is one class note for the day: Riya Kale\'s "Daily diary" shows it once, with both lines.', 'Medium'),
@@ -100,7 +101,7 @@ CASES = [
     ('Teacher – Students', 'Teacher', P, 'Students → Add student', 'Tap "Add student". Fill name, class, gender. Tap "Save student".', 'QA Child One, Std 1 A, Girl', 'Message "QA Child One added with register number SS-…". The child is in the Std 1 A list.', 'High'),
     ('Teacher – Students', 'Teacher', P, 'Students → Add student', 'Add a child with the same name and parent mobile as an existing child.', 'Riya Kale, Std 1 A, mobile 9123400001', 'Question "Is this child already in the school records?" shows Riya Kale. Tap Cancel: nothing is added.', 'High'),
     ('Teacher – Syllabus', 'Teacher', P, 'Syllabus → Maths · Std 1 A', 'Open a subject. Tap "Mark as taught" on a topic that is not taught yet. Then undo with "Mark as not taught".', 'Maths · Std 1 A', 'The topic shows "Taught on (today) by Me" and the % goes up; after undo it goes back.', 'High'),
-    ('Teacher – Marks', 'Teacher', P, 'More → Marks', 'Choose Class Std 1 A, Subject Maths, Term Semester 1. In "Maximum marks for everyone" type 50 and tap "Fill in". Enter marks for 3 children. Save.', 'Marks: 45, 30, 12', '"Saved". Reopen Marks: the numbers are still there.', 'High'),
+    ('Teacher – Marks', 'Teacher', P, 'More → Marks', 'Choose Class Std 1 A, Subject Maths, Term Semester 1. In "Maximum marks for everyone" type 50 and tap "Fill in". Enter marks for 3 children. For one child tap "Add a remark" and write something. Save.', 'Marks: 45, 30, 12', 'The button turns green: "Saved". Reopen Marks: the numbers and the remark are still there.', 'High'),
     ('Teacher – Marks', 'Teacher', P, 'More → Marks', 'Enter marks higher than "Out of".', '60 out of 50', 'Message "More than maximum marks". Not saved.', 'Medium'),
     ('Teacher – Marks', 'Teacher', P, 'Riya Kale → Report card', 'Open the "Report card" tab, choose Semester 1, tap "Open report card", then "Print / Save PDF".', '', 'Shows school name, child details, marks, attendance line and signature lines (Class teacher, Principal, Parent). The print / save as PDF screen opens.', 'Medium'),
     ('Teacher – Old year', 'Teacher', P, 'Year box at the top', 'Change the year at the top from 2026-27 to the year before. Open Attendance and a child. Then choose the current year again.', '', 'Banner "You are viewing … Old years can be seen but not changed." Nothing can be saved in the old year. "Back to …" returns to the current year.', 'Medium'),
@@ -131,7 +132,7 @@ CASES = [
     ('Office clerk – Students', 'Office clerk', C, 'Students → Download Excel', 'Tap "Download Excel".', '', 'An Excel file with the children of the list downloads and opens.', 'Low'),
     ('Office clerk – Register', 'Office clerk', C, 'Attendance → Monthly register', 'Choose Std 1 A and this month. Tap "Download Excel", then "Print / Save PDF".', '', 'Grid of children × days with P / A / L / LT, grey holidays, "Present each day" row. Excel downloads; print shows the whole register.', 'Medium'),
     # ---- Principal
-    ('Principal – Dashboard', 'Principal', B, 'Dashboard', 'Log in as the principal.', 'principal@demo.test', 'First "Today" with boxes: Classes with attendance (x/8), Absent today, Meals to serve today ("so far" until every class is done). Below: Students, Teachers, Classes. Numbers are not empty; tapping a box opens its page.', 'High'),
+    ('Principal – Dashboard', 'Principal', B, 'Dashboard', 'Log in as the principal.', 'principal@demo.test', 'First "Today": "Attendance taken: x of 8 classes" with a bar and a button for every class that is still waiting, then Absent today and Meals to serve ("so far" until every class is done). Below: Students, Teachers, Classes. Numbers are not empty; tapping a box opens its page.', 'High'),
     ('Principal – Dashboard', 'Principal', B, 'Dashboard', 'Look at "Attendance not taken".', '', 'Lists classes still waiting today (at the start: Std 1 A and Std 3 A). After a teacher saves, that class goes away.', 'High'),
     ('Principal – Dashboard', 'Principal', P, 'Dashboard → Absent several days in a row', 'Find Kiran Thakur. Tap her WhatsApp icon.', 'Kiran Thakur', 'Kiran Thakur, Std 4 A, "5 days". WhatsApp opens with a ready message to the family.', 'High'),
     ('Principal – Dashboard', 'Principal', B, 'Dashboard → Children who often miss school', 'Look at the list.', '', 'Kiran Thakur is listed with her % (below 75%) and Std 4 A.', 'Medium'),
@@ -157,14 +158,14 @@ CASES = [
     ('Principal – Activity log', 'Principal', C, 'More → Activity log', 'Filter Person = Sunita Patil, then Kind of change = Attendance. Use "Older" / "Newer".', '', 'Shows who changed what and when, e.g. "Sunita Patil · Saved attendance · Std 1 A". Filters and pages work.', 'Medium'),
     ('Principal – Phone', 'Principal', P, 'All pages on a phone', 'On a phone, open every page from the bottom bar and "More".', '', 'Every page fits the screen (no sideways scroll), all buttons can be tapped, nothing is hidden behind the bottom bar.', 'High'),
     # ---- Owner
-    ('Trust owner', 'Trust owner', B, 'Me → School (or the school name)', 'Switch to "Signal Shala, Nerul". Then switch back to Thane.', 'owner@demo.test', 'Nerul data is shown and the app colours change to the Marigold look; back in Thane the red Signal Shala look returns.', 'High'),
+    ('Trust owner', 'Trust owner', B, 'Me → School (or the school name)', 'Switch to "Signal Shala, Nerul". Then switch back to Thane.', 'owner@demo.test', 'Nerul data is shown and the app colours change to the Marigold look; back in Thane the blue Signal Shala look returns.', 'High'),
     ('Trust owner', 'Trust owner', C, 'School settings → All schools', 'Look at the schools. Add a school. Open it with "Work in this school", then go back to Thane the same way.', 'QA School, Kalyan', 'Both schools with students, teachers and attendance. The new school is added; its Dashboard shows the steps to set it up.', 'Low'),
     ('Trust owner – second school', 'Teacher (2nd school)', P, 'Today', 'Log in as Imran.', 'imran@demo.test', 'Only Signal Shala, Nerul is shown, in the Marigold look. Thane children are not visible.', 'Medium'),
     # ---- Looks (themes)
     ('Looks', 'Principal', B, 'More → School settings → Look', 'Open the Look tab.', '', '6 looks with a small preview each: Signal Shala (In use), Blackboard, Notebook, Marigold, Calm teal, Easy to read.', 'High'),
     ('Looks', 'Principal', B, 'School settings → Look', 'Tap "Blackboard". Look around. Tap "Cancel".', '', '"You are trying “Blackboard”. Only you can see it." Colours, letters and icons change at once. Cancel returns to Signal Shala.', 'High'),
     ('Looks', 'Principal + Teacher', B, 'School settings → Look', 'Tap "Notebook", then "Use for the whole school". On another phone, log in (or reload) as Sunita.', 'sunita@demo.test', '"Everyone in the school now sees “Notebook”". Sunita\'s app is in the Notebook look too.', 'High'),
-    ('Looks', 'Principal', B, 'Look: Signal Shala', 'Use this look for the school. Open Today, Take attendance, Students, a student, Dashboard (as principal) on a phone.', '', 'Red/white look with the traffic-light stripe. All text readable, buttons clear, icons match, nothing overlaps.', 'High'),
+    ('Looks', 'Principal', B, 'Look: Signal Shala', 'Use this look for the school. Open Today, Take attendance, Students, a student, Dashboard (as principal) on a phone.', '', 'Calm deep blue and white with the traffic-light stripe. Red only for absent children and mistakes. All text readable, buttons clear, icons match, nothing overlaps.', 'High'),
     ('Looks', 'Principal', B, 'Look: Blackboard', 'Same pages as above.', '', 'Green-board look with chalk-yellow and handwritten headings. Everything readable, no overlap.', 'Medium'),
     ('Looks', 'Principal', B, 'Look: Notebook', 'Same pages as above.', '', 'Blue ink, ruled-page cards, sharp corners. Everything readable, no overlap.', 'Medium'),
     ('Looks', 'Principal', B, 'Look: Marigold', 'Same pages as above.', '', 'Saffron and maroon, soft round shapes. Everything readable, no overlap.', 'Medium'),
@@ -176,10 +177,13 @@ CASES = [
     # ---- General
     ('General', 'Any', P, 'Every page', 'Use a small phone (or the smallest screen you have). Open each page.', '', 'No page scrolls sideways; text is not cut; buttons are big enough to tap with a thumb.', 'High'),
     ('General', 'Any', P, 'Any page', 'Turn the phone sideways (landscape) on Today and Take attendance.', '', 'Pages still work and look fine.', 'Low'),
-    ('General', 'Any', P, 'Chrome menu → Install app / Add to Home screen', 'Install the app and open it from the home screen.', '', 'Opens like an app (no browser address bar), with the Signal School icon.', 'Medium'),
+    ('General', 'Any', P, 'Today (or Me) → "Put Signal School on your phone"', 'Tap "Install" and agree. Open the app from the home screen. (Chrome offers this only when the app link starts with https. No button? Chrome menu ⋮ → "Add to Home screen". iPhone: Share → "Add to Home Screen".)', '', 'Opens like an app (no browser address bar), with the Signal School icon. The card with "Install" is gone.', 'High'),
     ('General', 'Any', P, '? buttons', 'Tap the "?" on Today, Students, Syllabus, Academic years.', '', 'A short help text in simple words appears.', 'Low'),
     ('General', 'Any', P, 'Language check (मराठी / ગુજરાતી)', 'Switch to मराठी and then ગુજરાતી. Open Today, Attendance, Students, a student, Me.', '', 'All words in that language and easy to read. Write in Comments any English words left or wrong spellings.', 'Medium'),
     ('General', 'Any', B, 'Phone Back button / browser Back', 'Move through several pages and press Back.', '', 'Back goes to the previous page every time (does not exit the app unexpectedly).', 'Medium'),
+    ('General', 'Any', P, 'Every page (cheapest phone you have)', 'Open a class, a child and the class diary by tapping their buttons, and close them again. Tap quickly, without waiting. Do the same with the tabs at the bottom.', '', 'The button opens into its page or window and folds back when you close it. It is quick and smooth; the app never makes you wait for a movement and no tap gets lost.', 'High'),
+    ('General', 'Any', P, 'Phone settings → Accessibility → Remove animations', 'Turn "Remove animations" on (iPhone: "Reduce motion"). Open a class and a child. Turn it off again at the end.', '', 'Pages open at once, without any movement. Everything else works the same.', 'Low'),
+    ('General', 'Any', P, 'Today → "Put Signal School on your phone"', 'On a phone where the app is not installed: tap "Not now". Close the app and open it again.', '', 'The card does not come back on Today. Under Me it is still there.', 'Low'),
     ('General', 'Any', C, 'Computer, big window', 'Open on a computer. Make the window narrow, then wide.', '', 'Wide: side menu with groups "Every day", "School setup", "Other". Narrow: bottom bar like the phone.', 'Medium'),
     ('General', 'Any', B, 'Slow internet', 'In Chrome, use a slow connection (or weak mobile signal). Open Today and Students.', '', 'Pages show a loading state and then load; nothing breaks.', 'Low'),
 ]
@@ -189,7 +193,7 @@ def build():
     wb = Workbook()
     thin = Side(style='thin', color='D9D9D9')
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
-    head_fill = PatternFill('solid', fgColor=RED)
+    head_fill = PatternFill('solid', fgColor=BLUE)
     head_font = Font(bold=True, color='FFFFFF')
     wrap = Alignment(wrap_text=True, vertical='top')
 
@@ -214,7 +218,7 @@ def build():
     ws.title = 'Start here'
     ws.column_dimensions['A'].width = 110
     lines = [
-        ('Signal School – manual testing', Font(bold=True, size=16, color=RED)),
+        ('Signal School – manual testing', Font(bold=True, size=16, color=BLUE)),
         ('Read the PDF guide first (Signal-School-QA-Guide.pdf). It explains the school, the app and how to test.', None),
         ('', None),
         ('How to use this file', Font(bold=True, size=12)),

@@ -17,6 +17,7 @@ async function open(user, viewport = { width: 360, height: 740 }) {
     await page.waitForTimeout(500);
   };
   const shot = async (name) => {
+    await page.mouse.move(0, 0); // nothing under the mouse looks pressed
     await settle();
     await page.screenshot({ path: path(`img/${name}.jpg`), type: 'jpeg', quality: 80 });
   };

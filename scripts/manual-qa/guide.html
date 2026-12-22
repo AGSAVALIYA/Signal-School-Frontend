@@ -14,13 +14,14 @@
       @font-face { font-family: 'Noto Sans Gujarati'; font-weight: 700; src: url('../../node_modules/@fontsource/noto-sans-gujarati/files/noto-sans-gujarati-gujarati-700-normal.woff2'); }
 
       :root {
+        --blue: #0b4a8f;
         --red: #c8102e;
         --red-soft: #fdecee;
         --amber: #f59e0b;
         --green: #2e9d3a;
-        --ink: #2b2024;
-        --muted: #6b5a60;
-        --line: #eadfe2;
+        --ink: #1b2430;
+        --muted: #55606e;
+        --line: #dde3eb;
         --paper: #ffffff;
       }
       @page { size: A4; }
@@ -34,7 +35,7 @@
       .page { page-break-after: always; position: relative; }
       .page:last-child { page-break-after: auto; }
       h1, h2, h3 { line-height: 1.2; margin: 0 0 6pt; }
-      h2 { font-size: 19pt; color: var(--red); margin-top: 0; }
+      h2 { font-size: 19pt; color: var(--blue); margin-top: 0; }
       h2 .n { display: inline-block; min-width: 26pt; color: var(--muted); font-weight: 600; }
       h3 { font-size: 12.5pt; margin-top: 14pt; }
       p { margin: 0 0 7pt; }
@@ -44,35 +45,36 @@
       .signal i { flex: 1; } .signal i:nth-child(1) { background: var(--red); } .signal i:nth-child(2) { background: var(--amber); } .signal i:nth-child(3) { background: var(--green); }
       .lead { font-size: 12pt; color: var(--muted); }
       .box { border: 1pt solid var(--line); border-radius: 8pt; padding: 9pt 11pt; margin: 8pt 0; break-inside: avoid; }
+      .box.blue { background: #e9f1fa; border-color: #b9cfe8; }
       .box.red { background: var(--red-soft); border-color: #f5c2c9; }
       .box h3 { margin-top: 0; }
       .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
       .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10pt; }
       table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: auto; }
-      th { background: var(--red); color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
+      th { background: var(--blue); color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
       td { border-bottom: 1pt solid var(--line); padding: 5pt 6pt; vertical-align: top; }
       tr { break-inside: avoid; }
-      code, .mono { font-family: 'DM Sans', monospace; background: #f6f1f2; border-radius: 3pt; padding: 0 3pt; font-weight: 600; }
+      code, .mono { font-family: 'DM Sans', monospace; background: #eef2f8; border-radius: 3pt; padding: 0 3pt; font-weight: 600; }
       .shot { text-align: center; break-inside: avoid; }
       .shot img { width: 100%; border-radius: 9pt; border: 1pt solid var(--line); box-shadow: 0 2pt 6pt rgba(0, 0, 0, 0.08); }
       .shot .cap { font-size: 9pt; color: var(--muted); margin-top: 4pt; }
       .shot b { color: var(--ink); }
       .tag { display: inline-block; padding: 0 6pt; border-radius: 10pt; font-size: 8.5pt; font-weight: 700; color: #fff; }
-      .pass { background: #2e9d3a; } .fail { background: #c62828; } .blocked { background: #b7791f; } .skipped { background: #8a8a8a; } .notrun { background: #bdb3b6; }
-      .num { display: inline-flex; width: 18pt; height: 18pt; border-radius: 9pt; background: var(--red); color: #fff; font-weight: 700; align-items: center; justify-content: center; font-size: 9pt; margin-right: 5pt; }
+      .pass { background: #2e9d3a; } .fail { background: #c62828; } .blocked { background: #b7791f; } .skipped { background: #8a8a8a; } .notrun { background: #aeb6c1; }
+      .num { display: inline-flex; width: 18pt; height: 18pt; border-radius: 9pt; background: var(--blue); color: #fff; font-weight: 700; align-items: center; justify-content: center; font-size: 9pt; margin-right: 5pt; }
       .step { display: flex; align-items: flex-start; margin-bottom: 6pt; }
       .step div { flex: 1; }
-      .tour .shot img { width: 80%; }
+      .tour .shot img { width: 75%; }
 
       /* Cover */
       .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
       .cover .top { display: flex; align-items: center; gap: 12pt; }
       .cover .top img { width: 64pt; height: 64pt; }
       .cover h1 { font-size: 34pt; margin-top: 40mm; }
-      .cover h1 span { color: var(--red); }
+      .cover h1 span { color: var(--blue); }
       .cover .phones { display: flex; gap: 10pt; justify-content: center; }
       .cover .phones img { width: 31%; border-radius: 12pt; border: 1pt solid var(--line); box-shadow: 0 3pt 10pt rgba(0, 0, 0, 0.12); }
-      .langs span { display: inline-block; border: 1pt solid #f0b8c0; color: var(--red); border-radius: 12pt; padding: 1pt 9pt; margin-right: 4pt; font-weight: 700; }
+      .langs span { display: inline-block; border: 1pt solid #b9cfe8; color: var(--blue); border-radius: 12pt; padding: 1pt 9pt; margin-right: 4pt; font-weight: 700; }
     </style>
   </head>
   <body>
@@ -112,7 +114,7 @@
       </p>
       <p>The school gives these children lessons, a meal, health check-ups and a safe place, and helps them move on to regular schools.</p>
 
-      <div class="box red">
+      <div class="box blue">
         <h3>Why this matters for testing</h3>
         <ul>
           <li>The <b>teachers</b> use cheap Android phones, often with weak internet. The app must be <b>simple, big and quick</b>.</li>
@@ -182,14 +184,15 @@
       <div class="cols3">
         <div class="shot"><img src="img/login.jpg" alt="" /><div class="cap"><b>Login</b> – choose the language, then mobile number or email and password.</div></div>
         <div class="shot"><img src="img/today.jpg" alt="" /><div class="cap"><b>Today</b> (teacher) – the class, a big “Take attendance” button and syllabus progress.</div></div>
-        <div class="shot"><img src="img/take.jpg" alt="" /><div class="cap"><b>Take attendance</b> – everyone starts Present; tap A or L, then “Save attendance”.</div></div>
+        <div class="shot"><img src="img/take.jpg" alt="" /><div class="cap"><b>Take attendance</b> – everyone starts Present; tap A or L, then “Save attendance”. The button turns into a green tick.</div></div>
       </div>
       <div class="cols3" style="margin-top: 10pt">
         <div class="shot"><img src="img/profile.jpg" alt="" /><div class="cap"><b>Child’s profile</b> – photo, class, parent with call and WhatsApp, tabs for diary, past years, report card, health.</div></div>
         <div class="shot"><img src="img/dashboard-streak.jpg" alt="" /><div class="cap"><b>Dashboard</b> (principal) – today’s numbers and children absent many days in a row.</div></div>
         <div class="shot"><img src="img/look-trying.jpg" alt="" /><div class="cap"><b>Look</b> – the principal tries a look (here “Blackboard”) before using it for everyone.</div></div>
       </div>
-      <p style="margin-top: 10pt; color: var(--muted)">On a phone the menu is the bar at the bottom: <b>Today/Dashboard, Attendance, Students, Syllabus, More</b>. On a computer it is on the left side.</p>
+      <p style="margin-top: 10pt; color: var(--muted)">On a phone the menu is the bar at the bottom: <b>Today/Dashboard, Attendance, Students, Syllabus, More</b>. On a computer it is on the left side.
+        A tapped button opens into its page or window, and folds back when you close it. Red is used only for absent children and mistakes.</p>
     </section>
 
     <!-- 5. How to test -->
@@ -199,7 +202,7 @@
       <h3>Before you start</h3>
       <ul>
         <li>An <b>Android phone</b> with Chrome, and a <b>computer</b> with Chrome. (A second phone helps for the “Looks” tests.)</li>
-        <li>The <b>app link</b> you received. Open it in Chrome.</li>
+        <li>The <b>app link</b> you received. Open it in Chrome, log in and tap <b>Install</b> on the card “Put Signal School on your phone”. It then opens from the home screen like any other app. There is no Play Store app; new versions arrive by themselves.</li>
         <li>Copy the folder <b>test-files</b> to the phone (e.g. through Google Drive or a USB cable) so you can upload photos and sheets from the phone.</li>
         <li>Open <b>Signal-School-Test-Cases.xlsx</b> (Excel or Google Sheets). Read the sheet “Start here”.</li>
       </ul>
@@ -211,7 +214,7 @@
       <div class="step"><span class="num">4</span><div>Choose a <b>Status</b>: <span class="tag pass">Pass</span> <span class="tag fail">Fail</span> <span class="tag blocked">Blocked</span> <span class="tag skipped">Skipped</span> (it starts as <span class="tag notrun">Not run</span>). Write the date and your name.</div></div>
       <div class="step"><span class="num">5</span><div>Anything strange? Write it in <b>Comments</b>, even if the test passed. For a Fail, also fill a row in the sheet <b>“Bugs”</b>.</div></div>
 
-      <div class="box red">
+      <div class="box blue">
         <h3>On every screen, also check</h3>
         <div class="cols">
           <ul>
@@ -280,7 +283,7 @@
     <section class="page">
       <h2><span class="n">8</span>Logins and test data</h2>
       <div class="signal"><i></i><i></i><i></i></div>
-      <p>Two made-up schools: <b>Signal Shala, Thane</b> (Balwadi to Std 7, red “Signal Shala” look) and <b>Signal Shala, Nerul</b> (Balwadi to Std 2, “Marigold” look). Every day counts as a school day in the test data.</p>
+      <p>Two made-up schools: <b>Signal Shala, Thane</b> (Balwadi to Std 7, blue “Signal Shala” look) and <b>Signal Shala, Nerul</b> (Balwadi to Std 2, “Marigold” look). Every day counts as a school day in the test data.</p>
       <table>
         <tr><th>Role</th><th>Name</th><th>Login</th><th>Password</th><th>Notes</th></tr>
         <tr><td>Teacher</td><td>Sunita Patil</td><td>sunita@demo.test<br />9820000004</td><td>password123</td><td>Class teacher Std 1 A (not taken today)</td></tr>
