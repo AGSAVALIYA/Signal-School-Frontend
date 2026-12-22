@@ -1,6 +1,9 @@
 // What the marks screens share.
 export const TERMS = ['S1', 'S2', 'ANNUAL'];
 
+// The latest term with a result, whose report card opens first.
+export const lastTerm = (reports) => [...TERMS].reverse().find((term) => reports?.some((r) => r.term === term && showResult(r)));
+
 export const num = (v) => (v === '' || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
 
 // The problem with one child's marks as an error code, or null. The same limits as the server's.

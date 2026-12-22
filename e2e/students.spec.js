@@ -106,6 +106,7 @@ test('a child whose saving seemed to fail is added once, with the last correctio
   await page.getByLabel('Search', { exact: true }).fill(name);
   await expect(rows(page)).toHaveCount(1);
   await rows(page).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
   await expect(page.getByText('Corrected Guardian', { exact: false }).first()).toBeVisible();
 });
 
@@ -155,6 +156,10 @@ test('office marks a child as left, corrects the record and re-admits the child'
   await login(page, 'clerk@demo.test');
   const name = newName('Leaver');
   await addChild(page, name, 'Std 2 A');
+  await expect(page.getByText('No marks yet')).toBeVisible();
+  await page.getByRole('tab', { name: 'Past years' }).click();
+  await expect(page.getByText('No other year at this school')).toBeVisible();
+  await page.getByRole('tab', { name: 'Details' }).click();
   await page.getByRole('button', { name: 'Mark as left school' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Mark as left school' }).click();
@@ -202,8 +207,12 @@ test('a child who left in an earlier year can be edited, and shows the right mon
   await page.getByRole('tab', { name: 'Past years' }).click();
   await expect(page).toHaveURL(/tab=history/);
   await page.reload();
-  await page.getByRole('button', { name: 'Open this year' }).first().click();
-  await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+  // Only the other years: this one stands under Studies.
+  const open = page.getByRole('button', { name: 'Open this year' });
+  await expect(open.first()).toBeVisible();
+  expect(await page.locator('main section').count()).toBe(await open.count());
+  await open.first().click();
+  await expect(page.getByRole('tab', { name: 'Studies' })).toHaveAttribute('aria-selected', 'true');
   await expect(
     page
       .locator('main')

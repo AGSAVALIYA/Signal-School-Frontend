@@ -20,7 +20,6 @@ import { Link as RouterLink } from 'react-router';
 import { api } from '../../api/client';
 import { newKey } from '../../api/once';
 import { useTranslation } from 'react-i18next';
-import { LANGUAGES } from '../../i18n';
 import AppDialog from '../../shared/components/AppDialog';
 import { CheckField, Field, applyServerErrors } from '../../shared/components/fields';
 import { useSections } from '../../shared/components/SectionSelect';
@@ -183,10 +182,6 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
             <Collapse in={more} onEntered={() => waiting.current && goToError()}>
               <Grid container spacing={2} sx={{ pt: 1 }}>
                 {g('guardianPhone2', t('students.fields.guardianPhone2'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
-                {g('guardianLanguage', t('students.fields.guardianLanguage'), {
-                  select: true,
-                  options: LANGUAGES.map((l) => ({ value: l.code, label: l.native })),
-                })}
                 {g('fatherName', t('students.fields.fatherName'))}
                 {g('motherName', t('students.fields.motherName'))}
                 {hasClass && g('rollNumber', t('students.fields.rollNumber'), { type: 'number', slotProps: { htmlInput: { inputMode: 'numeric' } } })}

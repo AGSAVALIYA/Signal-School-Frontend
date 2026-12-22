@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { Alert, Button, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import AppDialog from '../../shared/components/AppDialog';
-import { waNumber } from '../../shared/components/ContactButtons';
 import { inviteLink } from '../auth/invite';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { useNotify } from '../../shared/hooks/useNotify';
@@ -46,20 +45,7 @@ export default function TempPasswordDialog({ name, phone, email, password, onClo
           <Typography>
             {t('auth.password')}: <b style={{ userSelect: 'all', fontSize: '1.3rem', letterSpacing: 2 }}>{password}</b>
           </Typography>
-          {phone && (
-            <Button
-              variant="contained"
-              color="success"
-              startIcon={<I.whatsApp />}
-              component="a"
-              href={`https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(message)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t('staff.sendWhatsApp')}
-            </Button>
-          )}
-          <Button variant="outlined" startIcon={<I.copy />} onClick={copy}>
+          <Button variant="contained" startIcon={<I.copy />} onClick={copy}>
             {t('staff.copyMessage')}
           </Button>
           {failed && (
@@ -71,9 +57,7 @@ export default function TempPasswordDialog({ name, phone, email, password, onClo
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
-        <Button variant="contained" onClick={onClose}>
-          {t('common.done')}
-        </Button>
+        <Button onClick={onClose}>{t('common.done')}</Button>
       </DialogActions>
     </AppDialog>
   );

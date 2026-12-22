@@ -5,6 +5,14 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### For teachers: the child's studies first
+
+- **WhatsApp, ready-made messages and call buttons are gone**, and with them the "Language for messages" of a child. A parent's
+  number stands under Details on the child's page.
+- **A child's page opens with "Studies"**: this month's calendar beside the school year so far, with the attendance, one line per
+  subject with the result of every term, and the report card. Then Diary, Health, Details and Past years.
+- Logins of new staff are handed over with "Copy message"; the link in it still fills in number and password.
+
 ### The school year runs by itself, and calendars everywhere
 
 - **Nobody has to switch the academic year.** The principal prepares the new one any time in spring; it starts by itself on its
@@ -17,8 +25,7 @@ versions: [Semantic Versioning](https://semver.org/).
 - **Marks of last year** can be entered for 30 days after the new year began; a line on Marks leads there.
 - **The month of a class**: the date on the attendance sheet opens a calendar that shows how many came, forgotten days and
   holidays. One tap opens a day. Today and Attendance say which days were forgotten and by whom.
-- **A child's calendar** says more about a tapped day, leads to that day's attendance, and sends the month to the family on
-  WhatsApp in their language.
+- **A child's calendar** says more about a tapped day and leads to that day's attendance.
 - **First login with one tap**: the link in the office's message fills in number and password; the new password is typed once.
 - **Teachers have all they need in five tabs** (Marks instead of More); their picture opens Me.
 - Fixed: dates of another year could be chosen where nothing can be saved; the app kept yesterday's date when it stayed open
@@ -35,8 +42,8 @@ versions: [Semantic Versioning](https://semver.org/).
   names the teacher to ask.
 - **Today** is the start page for everyone (it was called Dashboard for the office): meals to serve and children absent in big
   numbers, then one line per class.
-- **A child's page** starts with a big call button that says whom you call ("Call grandmother"), then this month's calendar
-  and the family. Who the guardian is comes from a list and is shown in every language. Fewer taps to a report card.
+- **A child's page** starts with this month's calendar. Who the guardian is comes from a list and is shown in every language.
+  Fewer taps to a report card.
 - **Students**: a teacher sees the own class first. **Syllabus**: own subjects first, other classes on request, "Mark as
   taught" for the next topic without searching it.
 - **Classes**: a simple list; a class opens its own page for its teacher and subjects. What comes after the last class level is

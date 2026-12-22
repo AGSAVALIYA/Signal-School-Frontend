@@ -7,12 +7,10 @@ import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { DayWord, ErrorState } from '../../shared/components/ui';
-import { WhatsAppButton } from '../../shared/components/ContactButtons';
 import MonthCalendar, { CalendarLegend } from '../../shared/components/MonthCalendar';
 import { can } from '../../shared/utils/permissions';
 import { fmtDay, todayISO } from '../../shared/utils/format';
 import { childMonths } from './months';
-import monthMessage from './monthMessage';
 import useMyClasses from './useMyClasses';
 
 // The tapped day in words, with the way to that day's sheet for whoever may correct it.
@@ -38,11 +36,10 @@ function DayLine({ day, sheet }) {
   );
 }
 
-// One child's month as a calendar: easy to show a guardian which days the child came. A tapped day says more; the whole
-// month can be sent to the family.
+// One child's month as a calendar: which days the child came. A tapped day says more.
 export default function MonthAttendance({ student: s, enrollments = [] }) {
   const { t } = useTranslation();
-  const { role, school } = useAuth();
+  const { role } = useAuth();
   const { selected, readOnly } = useYear();
   const { mine } = useMyClasses();
   const [range] = useState(() => childMonths(enrollments, selected));
@@ -95,17 +92,6 @@ export default function MonthAttendance({ student: s, enrollments = [] }) {
       {q.isError && !q.data && <ErrorState error={q.error} onRetry={q.refetch} />}
       {legend.length > 0 && <CalendarLegend items={legend} />}
       <DayLine day={day} sheet={sheet && mine(sheet) ? sheet : null} />
-      {total > 0 && s.guardianPhone && (
-        <Box sx={{ mt: 1.5 }}>
-          <WhatsAppButton
-            phone={s.guardianPhone}
-            language={s.guardianLanguage}
-            write={(texts, language) => monthMessage(texts, language, { name: s.name, school: school?.name, month, days, totals })}
-          >
-            {t('students.sendMonth')}
-          </WhatsAppButton>
-        </Box>
-      )}
     </Box>
   );
 }

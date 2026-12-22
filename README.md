@@ -11,7 +11,7 @@ API, security, testing strategy, deployment).
 
 | Principal's day                                                                                                                    | Child's profile                                                                                                                         | Today's attendance (phone)                                                                                                    |
 | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: meals to serve, absent children and one line per class"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page with photo, call buttons, calendar and family"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
+| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: meals to serve, absent children and one line per class"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page: this month's calendar beside the year's attendance and marks"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
 
 | The month of a class: how many came, holidays, forgotten days                                                                                | Prepare the new school year                                                                                |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -92,7 +92,7 @@ src/
   app/        AuthContext, YearContext, AppLayout (side menu, phone bottom tabs), routes.jsx (lazy, permission-filtered), ErrorBoundary
   theme/      looks.js (the six looks) · build.jsx (MUI theme) · LookContext (useLook, useIcons) · fonts.js · icons/<look>.js (generated)
   i18n/       index.js + locales/{en,hi,mr,gu}.json   ← every visible string lives here
-  shared/     components/ (ui, fields, PhotoPicker, SectionSelect, ContactButtons…) · hooks/ · utils/ (format, permissions)
+  shared/     components/ (ui, fields, PhotoPicker, SectionSelect…) · hooks/ · utils/ (format, permissions)
   features/   one folder per area: today, attendance (+ calendar of a class, offline queue), students (+ leaving certificate), diary, syllabus,
               marks, health, classes, staff, years (new-year wizard, children without a class), holidays, school, dashboard, audit, profile, auth
 e2e/          Playwright smoke tests and journeys

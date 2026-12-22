@@ -8,17 +8,16 @@ import { isStaff } from '../../shared/utils/permissions';
 import { EmptyState, ListSkeleton, PageHeader, PersonRow, Query } from '../../shared/components/ui';
 import { Row, Rows, Section } from '../../shared/components/register';
 import ClassLines from '../../shared/components/ClassLines';
-import ContactButtons from '../../shared/components/ContactButtons';
-import { fmtDate, fmtDay, isDayOff } from '../../shared/utils/format';
+import { fmtDay, isDayOff } from '../../shared/utils/format';
 import { HolidayNote } from '../today/TodayPage';
 import { YearPhase } from '../years/YearPhase';
 import ForgottenRow from './ForgottenRow';
 
-// Whose attendance is missing today, how every class did, and whom to call. The office sees the whole school, teachers
+// Whose attendance is missing today, how every class did, and who is absent. The office sees the whole school, teachers
 // their own classes; a teacher with one class is taken straight to its sheet.
 export default function AttendancePage() {
   const { t } = useTranslation();
-  const { role, school } = useAuth();
+  const { role } = useAuth();
   const { phase } = useYear();
   const noSchool = phase === 'over' || phase === 'before';
   const office = isStaff(role) || role === 'clerk';
@@ -75,25 +74,11 @@ export default function AttendancePage() {
                 </Rows>
               </Stack>
               {absent && done > 0 && (
-                <Section title={t('dashboard.absentees', { count: absent.length })} note={absent.length ? t('attendance.absenteesText') : undefined}>
+                <Section title={t('dashboard.absentees', { count: absent.length })}>
                   {absent.length ? (
                     <Rows>
                       {absent.map((a) => (
-                        <PersonRow
-                          key={a.id}
-                          photo={a.thumbUrl}
-                          name={a.name}
-                          to={`/students/${a.id}`}
-                          detail={[a.sectionName, a.guardianName].filter(Boolean).join(', ')}
-                          actions={
-                            <ContactButtons
-                              phone={a.guardianPhone}
-                              language={a.guardianLanguage}
-                              message="contact.absentMessage"
-                              params={{ name: a.name, school: school?.name, date: fmtDate(data.date) }}
-                            />
-                          }
-                        />
+                        <PersonRow key={a.id} photo={a.thumbUrl} name={a.name} to={`/students/${a.id}`} detail={a.sectionName} />
                       ))}
                     </Rows>
                   ) : (

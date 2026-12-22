@@ -13,7 +13,6 @@ import { can } from '../../shared/utils/permissions';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import InstallCard from '../../shared/components/InstallCard';
-import ContactButtons from '../../shared/components/ContactButtons';
 import { YearPhase } from '../years/YearPhase';
 
 // First-time setup: what is needed, where it is done, and who may do it.
@@ -183,7 +182,7 @@ function ToDo({ data, birthdays }) {
 export default function DashboardPage() {
   const { t } = useTranslation();
   const q = useGet('/dashboard');
-  const { school, role } = useAuth();
+  const { role } = useAuth();
   const { isPast, selected, phase } = useYear();
   const title = isPast ? selected.name : t('nav.today');
   const link = (perm, to) => (can(role, perm) ? to : undefined);
@@ -196,14 +195,6 @@ export default function DashboardPage() {
           const { today, counts } = data;
           const settingUp = !isPast && SETUP.some(([k]) => !data.setup[k]);
           const taught = data.syllabus.filter((s) => s.total > 0);
-          const call = (s, message, params) => (
-            <ContactButtons
-              phone={s.guardianPhone}
-              language={s.guardianLanguage}
-              message={message}
-              params={{ name: s.name, school: school?.name, ...params }}
-            />
-          );
           return (
             // On a computer: today on the left, what to follow up on the right.
             <Box
@@ -240,7 +231,6 @@ export default function DashboardPage() {
                           to={`/students/${s.id}`}
                           tag={t('dashboard.daysChip', { count: s.days })}
                           detail={s.sectionName}
-                          actions={call(s, 'contact.streakMessage', { days: s.days })}
                         />
                       )}
                     />
@@ -259,7 +249,6 @@ export default function DashboardPage() {
                           tag={t('dashboard.cameShare', { percent: s.percent })}
                           tone={percentTone(s.percent)}
                           detail={s.sectionName}
-                          actions={call(s, 'contact.lowAttendanceMessage', { percent: s.percent })}
                         />
                       )}
                     />

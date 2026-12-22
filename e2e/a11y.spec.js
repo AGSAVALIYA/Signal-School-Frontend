@@ -85,7 +85,7 @@ test('the pages of a child, a class and a person have no accessibility violation
   await page.goto('/students');
   await page.locator('main a.row').first().click();
   const found = [];
-  for (const tab of ['Details', 'Diary', 'Past years', 'Marks', 'Health']) {
+  for (const tab of ['Studies', 'Diary', 'Health', 'Details', 'Past years']) {
     await page.getByRole('tab', { name: tab }).click();
     await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });
     for (const v of await scan(page)) found.push(`${tab}: ${v}`);

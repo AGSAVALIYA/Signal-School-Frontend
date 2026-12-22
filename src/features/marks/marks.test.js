@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { markProblem, num, showResult } from './marks';
+import { lastTerm, markProblem, num, showResult } from './marks';
 
 describe('marks', () => {
   it('reads empty boxes as "nothing entered", not as zero', () => {
     expect([num(''), num(null), num(undefined), num('0'), num('42.5')]).toEqual([null, null, null, 0, 42.5]);
+  });
+
+  it('opens the report card of the latest term with a result', () => {
+    expect(lastTerm(null)).toBeUndefined();
+    expect(
+      lastTerm([
+        { term: 'S2', marks: 0, maxMarks: 50 },
+        { term: 'ANNUAL', marks: null, grade: null },
+        { term: 'S1', grade: 'A' },
+      ]),
+    ).toBe('S2');
   });
 
   it('finds what the server would refuse, and in which box', () => {

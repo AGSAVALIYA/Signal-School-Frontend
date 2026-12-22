@@ -20,7 +20,6 @@ const base = z.object({
   guardianRelation: text,
   guardianPhone: phone,
   guardianPhone2: phone,
-  guardianLanguage: text,
   fatherName: text,
   motherName: text,
   address: z.string().max(500, 'TOO_BIG').nullish(),
@@ -42,7 +41,6 @@ export const schemaFor = (hasClass) => (hasClass ? base : base.extend({ classSec
 // Fields under "More details": the section opens by itself when one of them has a problem.
 export const MORE_FIELDS = [
   'guardianPhone2',
-  'guardianLanguage',
   'fatherName',
   'motherName',
   'address',
@@ -67,7 +65,6 @@ export const toForm = (s, sectionId) => ({
   guardianRelation: s?.guardianRelation ?? '',
   guardianPhone: s?.guardianPhone ?? '',
   guardianPhone2: s?.guardianPhone2 ?? '',
-  guardianLanguage: s?.guardianLanguage ?? '',
   fatherName: s?.fatherName ?? '',
   motherName: s?.motherName ?? '',
   address: s?.address ?? '',

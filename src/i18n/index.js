@@ -19,7 +19,7 @@ const fromBrowser = (navigator.language || 'en').slice(0, 2);
 const initial = session.get().language || (supported.includes(fromBrowser) ? fromBrowser : 'en');
 
 // Only English (the fallback) is in the main bundle. Each other language (~45 KB of Indic text) is its own chunk,
-// downloaded when it is chosen or needed for a guardian's WhatsApp message, and precached for offline use.
+// downloaded when it is chosen, and precached for offline use.
 const loaders = {
   hi: () => import('./locales/hi.json'),
   mr: () => import('./locales/mr.json'),
@@ -50,9 +50,6 @@ export const i18nReady = i18n
     returnNull: false,
     react: { useSuspense: false },
   });
-
-// Makes sure a language's texts are available (e.g. to write a message in the guardian's language).
-export const loadLanguage = (lng) => (i18n.hasResourceBundle(lng, 'translation') ? Promise.resolve() : i18n.loadLanguages(lng));
 
 const apply = (lng) => {
   document.documentElement.lang = lng;

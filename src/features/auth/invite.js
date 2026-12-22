@@ -1,4 +1,4 @@
-// The link in the office's WhatsApp message to a new teacher: it opens the login form with number and password filled in,
+// The link in the office's message to a new teacher: it opens the login form with number and password filled in,
 // so that nobody has to copy them on a small phone. They stand behind the "#", which browsers never send to a server.
 export const inviteLink = (login, password) => `${window.location.origin}/#${new URLSearchParams({ login, password })}`;
 

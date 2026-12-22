@@ -7,11 +7,10 @@ import { api, inYear } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
-import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
+import { PageHeader, Query } from '../../shared/components/ui';
 import { Fact, Facts, Row, Rows, Section } from '../../shared/components/register';
 import PhotoPicker from '../../shared/components/PhotoPicker';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
-import { LANGUAGES } from '../../i18n';
 import { fmtDate, localName, todayISO } from '../../shared/utils/format';
 import StudentForm from './StudentForm';
 import LeaveDialog from './LeaveDialog';
@@ -21,13 +20,55 @@ import HistoryTab from './HistoryTab';
 import MonthAttendance from './MonthAttendance';
 import ReadmitDialog from './ReadmitDialog';
 import useMyClasses from './useMyClasses';
-import { TERMS } from '../marks/marks';
-import ContactButtons from '../../shared/components/ContactButtons';
+import YearResults from './YearResults';
+import { lastTerm } from '../marks/marks';
 import { useIcons } from '../../theme/LookContext';
 
-// The month as a calendar, then the child's line in the register. Nothing is said twice: name, class and roll number stand
-// at the top of the page.
-function Details({ s, enrollments, children }) {
+// Side by side on a computer, one below the other on a phone.
+const Columns = ({ left = '1fr', children }) => (
+  <Box
+    sx={{
+      display: 'grid',
+      columnGap: 7,
+      rowGap: 3,
+      alignItems: 'start',
+      gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: `minmax(0, ${left}) minmax(0, 1fr)` },
+    }}
+  >
+    {children}
+  </Box>
+);
+
+// How the child is doing: the month as a calendar, then the year's attendance, the results per subject and the report card.
+function Studies({ s, history, year }) {
+  const { t } = useTranslation();
+  return (
+    <Query q={history}>
+      {({ data }) => {
+        const now = data.find((h) => h.academicYearId === year?.id);
+        const term = lastTerm(now?.reports);
+        return (
+          <Columns left="380px">
+            <MonthAttendance key={data.map((h) => h.academicYearId).join()} student={s} enrollments={data} />
+            {now && (
+              <Section title={t('students.yearTitle', { name: now.yearName })}>
+                <YearResults year={now} />
+                {term && (
+                  <Rows sx={{ mt: 2 }}>
+                    <Row to={`/report-card/${s.id}?term=${term}`} icon="print" title={t('marks.openReportCard')} />
+                  </Rows>
+                )}
+              </Section>
+            )}
+          </Columns>
+        );
+      }}
+    </Query>
+  );
+}
+
+// The child's line in the register. Nothing is said twice: name, class and roll number stand at the top of the page.
+function Details({ s, children }) {
   const { t, i18n } = useTranslation();
   const f = (k) => t(`students.fields.${k}`);
   const age =
@@ -35,17 +76,7 @@ function Details({ s, enrollments, children }) {
   const phone = (n) => n && <a href={`tel:${n}`}>{n}</a>;
   const relation = s.guardianRelation && t(`students.relations.${s.guardianRelation}`);
   return (
-    // Computers: the calendar beside the family's details.
-    <Box
-      sx={{
-        display: 'grid',
-        columnGap: 7,
-        rowGap: 3,
-        alignItems: 'start',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 380px) minmax(0, 1fr)' },
-      }}
-    >
-      {enrollments && <MonthAttendance key={enrollments.map((e) => e.academicYearId).join()} student={s} enrollments={enrollments} />}
+    <Columns>
       <Section title={t('students.sections.family')}>
         <Facts>
           <Fact label={relation || f('guardianName')}>{s.guardianName}</Fact>
@@ -54,11 +85,10 @@ function Details({ s, enrollments, children }) {
           {s.fatherName !== s.guardianName && <Fact label={f('fatherName')}>{s.fatherName}</Fact>}
           {s.motherName !== s.guardianName && <Fact label={f('motherName')}>{s.motherName}</Fact>}
           <Fact label={f('address')}>{s.address}</Fact>
-          <Fact label={f('guardianLanguage')}>{LANGUAGES.find((l) => l.code === s.guardianLanguage)?.native}</Fact>
           <Fact label={f('consentPhoto')}>{s.consentPhoto ? t('common.yes') : t('common.no')}</Fact>
         </Facts>
       </Section>
-      <Section title={t('students.sections.child')} sx={{ gridColumn: '1 / -1' }}>
+      <Section title={t('students.sections.child')}>
         <Facts>
           <Fact label={f('grNumber')}>{s.grNumber}</Fact>
           <Fact label={f('dob')}>{[fmtDate(s.dob), age].filter(Boolean).join(', ')}</Fact>
@@ -70,11 +100,11 @@ function Details({ s, enrollments, children }) {
         </Facts>
       </Section>
       {children}
-    </Box>
+    </Columns>
   );
 }
 
-const TABS = ['details', 'diary', 'reportCard', 'health', 'history'];
+const TABS = ['studies', 'diary', 'health', 'details', 'history'];
 
 export default function StudentProfilePage() {
   const { t } = useTranslation();
@@ -87,12 +117,12 @@ export default function StudentProfilePage() {
   const run = useAction();
   // The open tab is part of the address: back, reload and shared links come back to it.
   const [params, setParams] = useSearchParams();
-  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'details';
-  const setTab = (v) => setParams(v === 'details' ? {} : { tab: v }, { replace: true, preventScrollReset: true });
+  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : TABS[0];
+  const setTab = (v) => setParams(v === TABS[0] ? {} : { tab: v }, { replace: true, preventScrollReset: true });
   const [open, setOpen] = useState(null); // 'edit' | 'leave' | 'readmit'
   const close = () => setOpen(null);
   const q = useGet(`/students/${id}`);
-  const history = useGet(`/students/${id}/history`); // which months the calendar can show
+  const history = useGet(`/students/${id}/history`); // months of the calendar, results
   // Every screen that shows this child, their class or how many children there are.
   const inv = { invalidate: ['/students', '/today', '/attendance', '/dashboard', '/sections', '/marks', '/report-cards', '/health', '/diary'] };
   const update = useSend((body) => api.patch(`/students/${id}`, body), inv);
@@ -186,11 +216,6 @@ export default function StudentProfilePage() {
                     : t('students.noClassThisYear', { year: selected.name })}
                 </Alert>
               )}
-              {s.guardianPhone && (
-                <Box sx={{ mb: 1.5, maxWidth: 440 }}>
-                  <ContactButtons big phone={s.guardianPhone} language={s.guardianLanguage} relation={s.guardianRelation} />
-                </Box>
-              )}
               {/* All five are in sight on a small phone; with large letters they can be pushed sideways. */}
               <Tabs
                 value={tab}
@@ -207,8 +232,9 @@ export default function StudentProfilePage() {
                   <Tab key={x} value={x} label={t(`students.tabs.${x}`)} />
                 ))}
               </Tabs>
+              {tab === 'studies' && <Studies s={s} history={history} year={selected} />}
               {tab === 'details' && (
-                <Details s={s} enrollments={history.data?.data}>
+                <Details s={s}>
                   {canLeave && active && !readOnly && (
                     <Button color="warning" variant="outlined" onClick={() => setOpen('leave')} sx={{ justifySelf: 'start' }}>
                       {t('students.markLeft')}
@@ -222,27 +248,11 @@ export default function StudentProfilePage() {
                   id={s.id}
                   onOpenYear={(yearId) => {
                     setYear(yearId);
-                    setTab('details');
+                    setTab(TABS[0]);
                     window.scrollTo({ top: 0 });
                   }}
                 />
               )}
-              {tab === 'reportCard' &&
-                (inClass ? (
-                  <Rows>
-                    {TERMS.map((term) => (
-                      <Row
-                        key={term}
-                        to={`/report-card/${s.id}?term=${term}`}
-                        icon="marks"
-                        title={t(`marks.terms.${term}`)}
-                        detail={t('marks.openReportCard')}
-                      />
-                    ))}
-                  </Rows>
-                ) : (
-                  <EmptyState icon="marks" title={t('students.noClassThisYear', { year: selected?.name })} />
-                ))}
               {tab === 'health' && <HealthTab studentId={s.id} canWrite={can(role, 'health.write') && active && !readOnly && own} />}
 
               {open === 'edit' && <StudentForm student={s} onClose={close} onSubmit={(body) => update.mutateAsync(body)} />}

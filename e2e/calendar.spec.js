@@ -60,7 +60,7 @@ test('the office sees which classes forgot a day', async ({ page }) => {
   ).toHaveAttribute('href', /\?date=/);
 });
 
-test('a tapped day of a child’s calendar says more, and the month can be sent to the family', async ({ page }) => {
+test('a child’s page opens with the studies: calendar, attendance and marks of the year; no family is written to', async ({ page }) => {
   await login(page, 'sunita@demo.test');
   await page.goto('/students');
   await main(page).locator('a.row').nth(2).click();
@@ -73,9 +73,18 @@ test('a tapped day of a child’s calendar says more, and the month can be sent 
   await expect(
     month.getByRole('link', { name: 'Open this day’s attendance' }).or(month.getByRole('link', { name: "Open this day's attendance" })),
   ).toHaveAttribute('href', /^\/attendance\/\d+\?date=\d{4}-\d{2}-\d{2}$/);
-  const send = month.getByRole('link', { name: 'Send this month to the family' });
-  await expect(send).toHaveAttribute('href', /^https:\/\/wa\.me\/91\d{10}\?text=.+/);
+  const year = main(page).locator('section', { has: page.getByRole('heading', { name: /^School year \d{4}-\d{2}$/ }) });
+  await expect(year.getByText(/^Attendance: \d+ of \d+ days \(\d+%\)$/)).toBeVisible();
+  await expect(year.getByRole('columnheader', { name: 'Semester 1' })).toBeVisible();
+  await expect(year.getByRole('row', { name: /^Maths/ })).toHaveText(/\d+ \/ \d+|[A-E]/);
   await expectNoHorizontalScroll(page);
+  await expect(page.locator('a[href^="https://wa.me"], a[href^="tel:"]')).toHaveCount(0);
+  await year.getByRole('link', { name: 'Open report card' }).click();
+  await expect(page).toHaveURL(/\/report-card\/\d+\?term=S1$/);
+  await page.goBack();
+  // The family's number is one line of the details, not a button.
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await expect(main(page).locator('a[href^="tel:"]').first()).toBeVisible();
 });
 
 test('one tap on the link from the office logs a new teacher in', async ({ page, browser }) => {
@@ -94,7 +103,10 @@ test('one tap on the link from the office logs a new teacher in', async ({ page,
   await dialog(page).getByLabel(/^Name/).fill('New Teacher');
   await dialog(page).getByLabel('Mobile number').fill('9800000001');
   await dialog(page).getByRole('button', { name: 'Add' }).click();
-  const message = decodeURIComponent((await dialog(page).getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href')).split('text=')[1]);
+  await page.evaluate(() => (navigator.clipboard.writeText = async (text) => void (window.copied = text)));
+  await dialog(page).getByRole('button', { name: 'Copy message' }).click();
+  await expect(page.getByText(/^Copied/)).toBeVisible();
+  const message = await page.evaluate(() => window.copied);
   const link = new URL(/https?:\S+/.exec(message)[0]);
   expect(link.search).toBe(''); // the password stands where no server sees it
 

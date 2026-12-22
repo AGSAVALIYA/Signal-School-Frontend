@@ -42,8 +42,6 @@ test.describe('dashboard', () => {
     const rows = main(page).locator('a[href*="tab=health"]');
     await expect(rows.first()).toBeVisible();
     expect(await rows.count()).toBeGreaterThan(3);
-    await expect(main(page).getByRole('link', { name: /call/i }).first()).toHaveAttribute('href', /^tel:/);
-    await expect(main(page).locator('a[href^="https://wa.me/"]').first()).toBeVisible();
     await expectNoHorizontalScroll(page);
     await rows.first().click();
     await expect(page).toHaveURL(/\/students\/\d+\?tab=health$/);
@@ -131,7 +129,7 @@ test.describe('teachers and staff', () => {
     await expect(page.getByText('Have you shared the password?')).toBeVisible();
     await page.getByRole('button', { name: 'Cancel' }).last().click();
     await expect(dialog(page).getByText('Mango-4821')).toBeVisible();
-    await expect(dialog(page).getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute('href', /wa\.me\/919822200000\?text=.*Mango-4821/);
+    await expect(dialog(page).getByRole('button', { name: 'Copy message' })).toBeVisible();
   });
 
   test('a principal cannot change a trust owner or their own role', async ({ page }) => {

@@ -176,7 +176,6 @@
     "savedOffline": "Saved on this phone",
     "notTakenBy": "Not taken yet, {{name}}",
     "registerText": "All days of a month, to print or download",
-    "absenteesText": "Call the family, or send the WhatsApp message that is already written.",
     "nobodyAbsent": "Everybody came.",
     "classesTaken": "{{done}} of {{total}} classes taken",
     "allTaken": "All classes taken",
@@ -231,8 +230,7 @@
       "admissionDate": "Admission date",
       "grNumber": "Register number (GR)",
       "rollNumber": "Roll no.",
-      "consentPhoto": "Parent agreed to photos",
-      "guardianLanguage": "Language for messages"
+      "consentPhoto": "Parent agreed to photos"
     },
     "gender": {
       "F": "Girl",
@@ -267,8 +265,8 @@
       "details": "Details",
       "diary": "Diary",
       "history": "Past years",
-      "reportCard": "Marks",
-      "health": "Health"
+      "health": "Health",
+      "studies": "Studies"
     },
     "duplicates": {
       "title": "Is this child already in the school records?",
@@ -310,10 +308,12 @@
     "monthCame": "Came {{present}} of {{total}} days",
     "excel": "Excel",
     "openDay": "Open this day's attendance",
-    "sendMonth": "Send this month to the family",
     "forYear": "For which school year?",
     "yearFrom": "{{name}}, from {{date}}",
-    "startsLater": "Starts on {{date}} in {{class}} ({{year}})."
+    "startsLater": "Starts on {{date}} in {{class}} ({{year}}).",
+    "yearTitle": "School year {{name}}",
+    "noMarks": "No marks yet",
+    "noOtherYears": "No other year at this school"
   },
   "import": {
     "title": "Import from Excel",
@@ -494,9 +494,9 @@
       "teacher": "Teacher"
     },
     "tempPasswordTitle": "Login details",
-    "tempPasswordText": "Send this now: the password is shown only once. One tap on the link in the message opens the app with everything filled in.",
+    "tempPasswordText": "Copy the message and give it to this person now: the password is shown only once. One tap on its link opens the app with everything filled in.",
     "copyMessage": "Copy message",
-    "copied": "Copied. Paste it in WhatsApp or SMS.",
+    "copied": "Copied. Paste it in a message to this person.",
     "shareMessage": "Namaste {{name}}. This is your login for Signal School. Tap the link, choose your language and press \"Log in\":\n{{url}}\n\nIf you are asked for them: {{login}}, password {{password}}",
     "linkedExisting": "{{name}} already has an account in your trust and now also has access to this school.",
     "resetPassword": "Reset password",
@@ -527,8 +527,7 @@
     "ownerOnly": "Only a trust owner can change this account.",
     "ownRole": "You cannot change your own role",
     "ownPassword": "Change my password",
-    "resetText": "The old password stops working. You will see the new one once and can send it on WhatsApp.",
-    "sendWhatsApp": "Send on WhatsApp",
+    "resetText": "The old password stops working. You will see the new one once.",
     "copyFailed": "Could not copy. Press and hold this message to copy it:",
     "passwordNoted": "Have you shared the password?",
     "passwordNotedText": "It cannot be shown again. If it is lost, you have to reset it.",
@@ -718,7 +717,7 @@
     "birthdays": "Birthday today",
     "mealsToday": "meals to serve",
     "streakTitle": "Absent several days in a row",
-    "streakHelp": "Call the family now: the child may have moved away or need help.",
+    "streakHelp": "The child may have moved away or need help.",
     "daysChip_one": "{{count}} day",
     "daysChip_other": "{{count}} days",
     "closedToday": "The school is closed today. No attendance is needed.",
@@ -899,29 +898,6 @@
     "END_BEFORE_START": "The last day is before the first day",
     "SAME_PASSWORD": "Choose a password different from the old one",
     "ALREADY_THERE": "Already in this class"
-  },
-  "contact": {
-    "call": "Call",
-    "whatsapp": "WhatsApp",
-    "absentMessage": "Namaste. {{name}} did not come to {{school}} today ({{date}}). Please send the child to school tomorrow.",
-    "lowAttendanceMessage": "Namaste. {{name}} came to {{school}} on only {{percent}}% of school days this month. Please send the child to school every day.",
-    "streakMessage": "Namaste. {{name}} has not come to {{school}} for {{days}} school days. Is everything all right? Please send the child to school or call us.",
-    "followUpMessage": "Namaste. At the health check-up at {{school}} on {{date}}, the doctor asked to see {{name}} again. Please take the child to a doctor, or call us.",
-    "callFamily": "Call the family",
-    "callRelation": {
-      "father": "Call father",
-      "mother": "Call mother",
-      "grandfather": "Call grandfather",
-      "grandmother": "Call grandmother",
-      "uncle": "Call uncle",
-      "aunt": "Call aunt",
-      "sibling": "Call brother or sister"
-    },
-    "monthMessage": "Namaste. {{name}} came to {{school}} on {{present}} of {{total}} days in {{month}}.",
-    "monthAbsent": "Absent on: {{days}}.",
-    "monthLeave": "On leave on: {{days}}.",
-    "monthPlease": "Please send the child to school every day.",
-    "monthThanks": "Thank you for sending the child to school every day."
   },
   "health": {
     "add": "Add health check-up",
