@@ -4,13 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
+import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import { Now, NowButton, Row, Rows, Section, SignalBar } from '../../shared/components/register';
 import InstallCard from '../../shared/components/InstallCard';
 import SubjectRows from '../../shared/components/SubjectRows';
 import { fmtDay, fmtTime, isDayOff } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
+import ForgottenRow from '../attendance/ForgottenRow';
 import ClassNoteDialog from '../diary/ClassNoteDialog';
+import { YearPhase } from '../years/YearPhase';
 
 // What the school calendar says about today.
 export function HolidayNote({ holiday }) {
@@ -21,8 +24,8 @@ export function HolidayNote({ holiday }) {
 }
 
 // One class of the teacher: its attendance today, its children, its diary. `now`: the attendance is the thing to do, and
-// gets the strong block of the screen.
-function MyClass({ s, now, dayOff, onNote }) {
+// gets the strong block of the screen. `noSchool`: between two years there is no attendance to take at all.
+function MyClass({ s, now, dayOff, noSchool, onNote }) {
   const { t } = useTranslation();
   const I = useIcons();
   const to = `/attendance/${s.id}`;
@@ -50,9 +53,10 @@ function MyClass({ s, now, dayOff, onNote }) {
                 </>
               }
             />
-          ) : (
+          ) : noSchool ? null : (
             <Row to={to} icon="attendance" wait={!dayOff} title={t('today.takeAttendance')} detail={dayOff ? undefined : t('today.attendanceNotTaken')} />
           ))}
+        <ForgottenRow section={s} />
         <Row to={`/students?sectionId=${s.id}`} icon="students" title={t('today.childrenIn', { name: s.name })} />
         {onNote && <Row onClick={() => onNote(s)} icon="note" title={t('today.classNote')} />}
       </Rows>
@@ -64,12 +68,14 @@ function MyClass({ s, now, dayOff, onNote }) {
 export default function TodayPage() {
   const { t } = useTranslation();
   const { me } = useAuth();
+  const { phase } = useYear();
   const q = useGet('/today');
   const [note, setNote] = useState(null);
   return (
     <Query q={q}>
       {({ data }) => {
-        const dayOff = isDayOff(data.holiday);
+        const noSchool = phase === 'over' || phase === 'before';
+        const dayOff = noSchool || isDayOff(data.holiday);
         // What waits comes first, and the first of it is the strong block (one at a time).
         const sections = dayOff ? data.sections : [...data.sections].sort((a, b) => Number(Boolean(a.submittedAt)) - Number(Boolean(b.submittedAt)));
         const next = dayOff ? undefined : sections.find((s) => !s.submittedAt)?.id;
@@ -94,18 +100,23 @@ export default function TodayPage() {
                 }}
               >
                 <Stack sx={{ gap: 3 }}>
-                  <HolidayNote holiday={data.holiday} />
+                  {noSchool ? <YearPhase /> : <HolidayNote holiday={data.holiday} />}
                   {sections.map((s) => (
-                    <MyClass key={s.id} s={s} now={s.id === next} dayOff={dayOff} onNote={setNote} />
+                    <MyClass key={s.id} s={s} now={s.id === next} dayOff={dayOff} noSchool={noSchool} onNote={setNote} />
                   ))}
                   {!sections.length && <EmptyState icon="classes" title={t('today.noClasses')} text={t('today.noClassesText')} />}
                   <InstallCard dismissible />
                 </Stack>
-                {data.subjects.length > 0 && (
-                  <Section title={t('today.topicsTaught')}>
-                    <SubjectRows subjects={data.subjects.map((s) => ({ ...s, className: several ? s.sectionName : undefined }))} />
-                  </Section>
-                )}
+                <Stack sx={{ gap: 3 }}>
+                  {data.subjects.length > 0 && (
+                    <Section title={t('today.topicsTaught')}>
+                      <SubjectRows subjects={data.subjects.map((s) => ({ ...s, className: several ? s.sectionName : undefined }))} />
+                    </Section>
+                  )}
+                  <Rows>
+                    <Row to="/follow-ups" icon="health" title={t('nav.followUps')} />
+                  </Rows>
+                </Stack>
               </Box>
             )}
             {note && <ClassNoteDialog section={note} onClose={() => setNote(null)} />}

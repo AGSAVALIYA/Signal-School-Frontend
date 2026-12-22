@@ -5,6 +5,25 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### The school year runs by itself, and calendars everywhere
+
+- **Nobody has to switch the academic year.** The principal prepares the new one any time in spring; it starts by itself on its
+  first day and the old one closes. "Make current" and "Close" are gone. Today reminds the principal from 45 days before the end;
+  between two years the app says so and asks nobody for attendance.
+- **The wizard has 4 steps instead of 5**: subjects, chapters and teachers are taken over unless switched off. A prepared year can
+  be discarded and prepared again.
+- **Children without a class** in the new year are counted on Today and placed one by one; most move up by themselves.
+- **Admission for next year**: as soon as it is prepared, the forms ask for which year the child (or the Excel file) is.
+- **Marks of last year** can be entered for 30 days after the new year began; a line on Marks leads there.
+- **The month of a class**: the date on the attendance sheet opens a calendar that shows how many came, forgotten days and
+  holidays. One tap opens a day. Today and Attendance say which days were forgotten and by whom.
+- **A child's calendar** says more about a tapped day, leads to that day's attendance, and sends the month to the family on
+  WhatsApp in their language.
+- **First login with one tap**: the link in the office's message fills in number and password; the new password is typed once.
+- **Teachers have all they need in five tabs** (Marks instead of More); their picture opens Me.
+- Fixed: dates of another year could be chosen where nothing can be saved; the app kept yesterday's date when it stayed open
+  over midnight; after the new year began, an open app went on showing the old one.
+
 ### Every screen rebuilt: like the school's paper register
 
 - **Lines instead of boxes.** Lists, details and figures stand on a white page with thin lines from edge to edge, like in a

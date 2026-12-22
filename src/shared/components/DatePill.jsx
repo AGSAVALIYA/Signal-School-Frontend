@@ -1,33 +1,27 @@
-import { Box } from '@mui/material';
+import { ButtonBase } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useIcons } from '../../theme/LookContext';
 import { todayISO } from '../utils/format';
 
-// The date of a page as one small button that opens the phone's own calendar. Another day than today is coloured, so
-// that nobody fills in yesterday's sheet by mistake.
-export default function DatePill({ value, onChange, max }) {
+// The date of a page as one small button that opens a calendar. Another day than today is coloured, so that nobody fills
+// in yesterday's sheet by mistake.
+export default function DatePill({ value, onClick }) {
   const { t } = useTranslation();
   const I = useIcons();
   const other = value !== todayISO();
-  const open = (e) => {
-    try {
-      e.currentTarget.showPicker?.();
-    } catch {
-      /* the browser opens it by itself, or the date is typed */
-    }
-  };
   return (
-    <Box
+    <ButtonBase
+      aria-haspopup="dialog"
+      aria-label={`${t('common.date')}: ${dayjs(value).format('D MMMM')}`}
+      onClick={onClick}
       sx={(th) => ({
-        position: 'relative',
-        display: 'flex',
-        alignItems: 'center',
         gap: 0.75,
         flexShrink: 0,
         minHeight: 44,
         px: 1.5,
+        font: 'inherit',
         border: th.look?.bold ? 2 : 1,
         borderColor: other ? 'warning.main' : 'divider',
         borderRadius: `${Math.min(th.look?.buttonRadius ?? 22, 22)}px`,
@@ -36,21 +30,11 @@ export default function DatePill({ value, onChange, max }) {
         color: other ? 'warning.main' : 'text.primary',
         fontWeight: 600,
         whiteSpace: 'nowrap',
-        '&:focus-within': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+        '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
       })}
     >
       <I.date fontSize="small" />
-      <span aria-hidden>{dayjs(value).format('D MMM')}</span>
-      <Box
-        component="input"
-        type="date"
-        aria-label={t('common.date')}
-        value={value}
-        max={max}
-        onChange={(e) => e.target.value && onChange(e.target.value)}
-        onClick={open}
-        sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', m: 0, p: 0, border: 0, opacity: 0, cursor: 'pointer', font: 'inherit' }}
-      />
-    </Box>
+      {dayjs(value).format('D MMM')}
+    </ButtonBase>
   );
 }

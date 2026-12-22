@@ -64,7 +64,7 @@
       .num { display: inline-flex; width: 18pt; height: 18pt; border-radius: 9pt; background: var(--blue); color: #fff; font-weight: 700; align-items: center; justify-content: center; font-size: 9pt; margin-right: 5pt; }
       .step { display: flex; align-items: flex-start; margin-bottom: 6pt; }
       .step div { flex: 1; }
-      .tour .shot img { width: 75%; }
+      .tour .shot img { width: 73%; }
 
       /* Cover */
       .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
@@ -129,7 +129,7 @@
         <div class="box">
           <h3>Every day</h3>
           <ul>
-            <li><b>Attendance</b> in a few taps (works without internet too)</li>
+            <li><b>Attendance</b> in a few taps (works without internet too), with a calendar of every class and child</li>
             <li><b>Children’s records</b>: photo, parents, phone, health</li>
             <li><b>Diary</b>: notes about a child or the whole class</li>
             <li><b>Syllabus</b>: tick topics as they are taught</li>
@@ -170,7 +170,7 @@
         <tr><td><b>GR / Register number</b></td><td>The child’s school register number, e.g. <span class="mono">SS-168</span>. Given automatically.</td></tr>
         <tr><td><b>Roll no.</b></td><td>The child’s number inside the class list (in name order).</td></tr>
         <tr><td><b>P · A · L · LT</b></td><td>Present · Absent · Leave · Late (attendance marks).</td></tr>
-        <tr><td><b>Academic year</b></td><td>School year, e.g. <span class="mono">2026-27</span> (June to April). Old years can be seen but not changed (“Closed”). A new year can be prepared early (“Planned”).</td></tr>
+        <tr><td><b>Academic year</b></td><td>School year, e.g. <span class="mono">2026-27</span> (June to April). Old years can be seen but not changed (“Closed”). The next year is prepared early and starts by itself on its first day; nobody switches it.</td></tr>
         <tr><td><b>Look</b></td><td>The colours, letters and icons of the app. The principal chooses one for the whole school.</td></tr>
         <tr><td><b>Re-admit</b></td><td>A child who left comes back: the old record is reused, nothing is lost.</td></tr>
         <tr><td><b>Activity log</b></td><td>A list of who changed what and when (for the principal).</td></tr>
@@ -189,10 +189,10 @@
       <div class="cols3" style="margin-top: 10pt">
         <div class="shot"><img src="img/profile.jpg" alt="" /><div class="cap"><b>Child’s page</b> – photo, class, a button to call the family, this month’s calendar, tabs for diary, marks, health, past years.</div></div>
         <div class="shot"><img src="img/dashboard.jpg" alt="" /><div class="cap"><b>Today</b> (principal) – meals and absent children, then one line per class. Amber classes still wait.</div></div>
-        <div class="shot"><img src="img/look-trying.jpg" alt="" /><div class="cap"><b>Look</b> – the principal tries a look (here “Blackboard”) before using it for everyone.</div></div>
+        <div class="shot"><img src="img/calendar.jpg" alt="" /><div class="cap"><b>Which day?</b> – the date on the attendance page opens the month: how many came, a forgotten day in amber with “!”, holidays in grey.</div></div>
       </div>
-      <p style="margin-top: 10pt; color: var(--muted)">On a phone the menu is the bar at the bottom: <b>Today, Attendance, Students, Syllabus, More</b>. On a computer it is on the left side.
-        A tapped button opens into its page or window, and folds back when you close it. Pages look like a paper register: tap a line to open it. Red is used only for absent children and mistakes.</p>
+      <p style="margin-top: 10pt; color: var(--muted)">On a phone the menu is the bar at the bottom: <b>Today, Attendance, Students, Syllabus</b> and <b>Marks</b> (office and principal: <b>More</b>). On a computer it is on the left side.
+        Pages look like a paper register: tap a line to open it. Red is used only for absent children and mistakes.</p>
     </section>
 
     <!-- 5. How to test -->
@@ -262,7 +262,7 @@
       <div class="box red">
         <h3>Please do NOT</h3>
         <ul>
-          <li>Make the new year <b>2027-28 “current”</b> (test PR-21). Keep it “Planned”, or all classes change for everyone.</li>
+          <li>Change the <b>dates of an academic year</b>: they decide which year is the current one, and all classes could change for everyone.</li>
           <li>Add a holiday for <b>today</b>, or change the school’s <b>weekly holidays</b> – attendance tests would stop working.</li>
           <li>Use real children’s names, photos or phone numbers.</li>
           <li>Forget to set the look back to <b>“Signal Shala”</b> at the end (test LK-12).</li>
@@ -283,7 +283,7 @@
     <section class="page">
       <h2><span class="n">8</span>Logins and test data</h2>
       <div class="signal"><i></i><i></i><i></i></div>
-      <p>Two made-up schools: <b>Signal Shala, Thane</b> (Balwadi to Std 7, blue “Signal Shala” look) and <b>Signal Shala, Nerul</b> (Balwadi to Std 2, “Marigold” look). Every day counts as a school day in the test data.</p>
+      <p>Two made-up schools: <b>Signal Shala, Thane</b> (Balwadi to Std 7, blue “Signal Shala” look) and <b>Signal Shala, Nerul</b> (Balwadi to Std 2, “Marigold” look). <b>Closed on Sundays</b>: test attendance on another day, or ask for a test data reset (that day is always a school day).</p>
       <table>
         <tr><th>Role</th><th>Name</th><th>Login</th><th>Password</th><th>Notes</th></tr>
         <tr><td>Teacher</td><td>Sunita Patil</td><td>sunita@demo.test<br />9820000004</td><td>password123</td><td>Class teacher Std 1 A (not taken today)</td></tr>
@@ -310,7 +310,7 @@
       </table>
       <div class="box" style="margin-top: 14pt">
         <h3>Thank you!</h3>
-        <p style="margin: 0">Your testing helps teachers at Signal Shala spend less time on registers and more time with the children. If something is unclear in this guide or a test case, write it in Comments – unclear things are worth fixing too.</p>
+        <p style="margin: 0">Your testing helps teachers at Signal Shala spend less time on registers and more time with the children. If something is unclear in this guide or a test case, write it in Comments.</p>
       </div>
 
     </section>

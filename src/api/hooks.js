@@ -1,17 +1,18 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
-import { api } from './client';
+import { api, inYear } from './client';
 import { invalidate } from './queryClient';
 import { session } from './session';
 
 export const useSession = () => useSyncExternalStore(session.subscribe, session.get);
 
 // Query keyed by URL + params + school + year, so switching school or year refetches cleanly. No URL = not yet.
-export function useGet(url, params, { enabled = true, ...options } = {}) {
+// `year`: another academic year than the one on screen.
+export function useGet(url, params, { enabled = true, year, ...options } = {}) {
   const { schoolId, yearId } = useSession();
   return useQuery({
-    queryKey: [url, params ?? null, schoolId ?? null, yearId ?? null],
-    queryFn: () => api.get(url, params),
+    queryKey: [url, params ?? null, schoolId ?? null, year ?? yearId ?? null],
+    queryFn: () => api.get(url, params, inYear(year)),
     ...options,
     enabled: Boolean(url) && enabled,
   });

@@ -28,6 +28,7 @@ import { useNotify } from '../../shared/hooks/useNotify';
 import { todayISO } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
 import { MORE_FIELDS, RELATIONS, formErrors, schemaFor, toBody, toForm } from './studentSchema';
+import { AdmissionYear, useAdmissionYear } from '../years/AdmissionYear';
 import useMyClasses from './useMyClasses';
 
 // One form for teachers, clerks and admins: essentials first, everything else under "More details".
@@ -37,11 +38,12 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   const notify = useNotify();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
-  const { sections } = useSections();
+  const { year, choice } = useAdmissionYear();
+  const { sections } = useSections(student ? undefined : year);
   const { mine, ids } = useMyClasses();
   const hasClass = !student || Boolean(student.enrollment);
   const [more, setMore] = useState(Boolean(student));
-  const { control, handleSubmit, setError, formState } = useForm({
+  const { control, handleSubmit, setError, setValue, formState } = useForm({
     resolver: zodResolver(schemaFor(hasClass)),
     // The class that is open in the list, or the teacher's only class.
     defaultValues: toForm(student, sectionId && mine(sectionId) ? sectionId : ids.length === 1 ? ids[0] : null),
@@ -87,7 +89,7 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
       }
     }
     try {
-      await onSubmit(toBody(values, student), key.current);
+      await onSubmit(toBody(values, student), key.current, year);
       onClose();
     } catch (e) {
       const err = formErrors(e);
@@ -142,6 +144,11 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
           </Alert>
         )}
         <Grid container spacing={2} component="form" id="student-form" ref={form} onSubmit={submit} noValidate>
+          {!student && choice && (
+            <Grid size={{ xs: 12 }}>
+              <AdmissionYear choice={choice} onChange={() => setValue('classSectionId', null)} />
+            </Grid>
+          )}
           {g('name', t('students.fields.name'), { required: true, autoFocus: !student })}
           {hasClass &&
             g('classSectionId', t('students.fields.class'), {

@@ -74,15 +74,18 @@ export function normalize(error) {
 // Photos and Excel files need longer than 30 s on a slow connection.
 const forBody = (body, config) => (body instanceof FormData ? { timeout: 120000, ...config } : config);
 
+// Extra settings for one request: the academic year it is about, when that is not the one on screen.
+export const inYear = (yearId) => (yearId ? { headers: { 'X-Academic-Year': yearId } } : undefined);
+
 export const api = {
-  get: (url, params) => http.get(url, { params }).then((r) => r.data),
+  get: (url, params, config) => http.get(url, { ...config, params }).then((r) => r.data),
   post: (url, body, config) => http.post(url, body, forBody(body, config)).then((r) => r.data),
   put: (url, body, config) => http.put(url, body, forBody(body, config)).then((r) => r.data),
-  patch: (url, body) => http.patch(url, body).then((r) => r.data),
+  patch: (url, body, config) => http.patch(url, body, config).then((r) => r.data),
   delete: (url) => http.delete(url).then((r) => r.data),
   // Authenticated file download (Excel exports).
-  async download(url, params, filename) {
-    const res = await http.get(url, { params, responseType: 'blob', timeout: 120000 });
+  async download(url, params, filename, config) {
+    const res = await http.get(url, { ...config, params, responseType: 'blob', timeout: 120000 });
     const href = URL.createObjectURL(res.data);
     const a = Object.assign(document.createElement('a'), { href, download: filename });
     document.body.appendChild(a);

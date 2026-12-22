@@ -101,18 +101,25 @@
     "logoutPending_one": "{{count}} attendance is not uploaded yet and will be lost. Connect to the internet first if you can.",
     "logoutPending_other": "{{count}} attendances are not uploaded yet and will be lost. Connect to the internet first if you can.",
     "tagline": "Attendance, children's records and lessons for our school, in your language.",
-    "setPassword": "Save and start"
+    "setPassword": "Save and start",
+    "inviteText": "Your number and password are filled in. Choose your language and press \"Log in\".",
+    "inviteUsed": "This link was used before. Type the password you chose yourself, or ask the office for a new one."
   },
   "year": {
     "status": {
       "active": "Current",
-      "planned": "Planned",
+      "planned": "Next year",
       "closed": "Closed"
     },
     "viewing": "You are looking at {{name}}. Old years can be seen but not changed.",
     "backToCurrent": "Back to {{name}}",
     "viewingUnlocked": "You are in the old year {{name}}. It is unlocked: what you change is saved there.",
-    "viewingPlanned": "You are in {{name}}, the year being prepared. What you change is saved there."
+    "viewingPlanned": "You are in {{name}}, the year being prepared. What you change is saved there.",
+    "ended": "The school year {{name}} ended on {{date}}.",
+    "before": "The school year {{name}} begins on {{date}}.",
+    "nextStarts": "{{name}} begins on {{date}}.",
+    "nextMissing": "The principal still has to prepare the new year.",
+    "prepareTitle": "Prepare the new school year"
   },
   "today": {
     "greeting": "Namaste, {{name}}",
@@ -173,7 +180,16 @@
     "nobodyAbsent": "Everybody came.",
     "classesTaken": "{{done}} of {{total}} classes taken",
     "allTaken": "All classes taken",
-    "allClasses": "All classes"
+    "allClasses": "All classes",
+    "missedDays_one": "Attendance was not taken on {{count}} day",
+    "missedDays_other": "Attendance was not taken on {{count}} days",
+    "missedClasses_one": "{{count}} class did not take attendance on an earlier day",
+    "missedClasses_other": "{{count}} classes did not take attendance on an earlier day",
+    "forgottenTitle": "Attendance missing on earlier days",
+    "forgotten": "Not taken",
+    "howMany": "How many came",
+    "whichDay": "{{name}}: which day?",
+    "byClass": "Classes"
   },
   "students": {
     "add": "Add student",
@@ -291,7 +307,13 @@
       "other": "Guardian"
     },
     "rollIn": "{{class}}, roll no. {{roll}}",
-    "monthCame": "Came {{present}} of {{total}} days"
+    "monthCame": "Came {{present}} of {{total}} days",
+    "excel": "Excel",
+    "openDay": "Open this day's attendance",
+    "sendMonth": "Send this month to the family",
+    "forYear": "For which school year?",
+    "yearFrom": "{{name}}, from {{date}}",
+    "startsLater": "Starts on {{date}} in {{class}} ({{year}})."
   },
   "import": {
     "title": "Import from Excel",
@@ -394,7 +416,9 @@
     "unsaved": "Not saved yet",
     "checkChild": "Check the marks of {{name}}",
     "reportCardOf": "Report card of {{name}}",
-    "addRemark": "Add a remark"
+    "addRemark": "Add a remark",
+    "lastYear": "Marks of last year, {{name}}",
+    "lastYearUntil": "Can still be entered until {{date}}"
   },
   "classes": {
     "tabs": {
@@ -470,10 +494,10 @@
       "teacher": "Teacher"
     },
     "tempPasswordTitle": "Login details",
-    "tempPasswordText": "This password is shown only once. Share it now; they will choose their own password at first login.",
+    "tempPasswordText": "Send this now: the password is shown only once. One tap on the link in the message opens the app with everything filled in.",
     "copyMessage": "Copy message",
     "copied": "Copied. Paste it in WhatsApp or SMS.",
-    "shareMessage": "Namaste {{name}}, your Signal School login: {{url}} — Login: {{login}} — Temporary password: {{password}}",
+    "shareMessage": "Namaste {{name}}. This is your login for Signal School. Tap the link, choose your language and press \"Log in\":\n{{url}}\n\nIf you are asked for them: {{login}}, password {{password}}",
     "linkedExisting": "{{name}} already has an account in your trust and now also has access to this school.",
     "resetPassword": "Reset password",
     "resetConfirm": "Create a new temporary password for {{name}}?",
@@ -526,19 +550,11 @@
     "none": "No academic year yet",
     "noneText": "Create the current academic year to start.",
     "startNew": "Start new academic year",
-    "activate": "Make current",
-    "activateConfirm": "Make {{name}} the current year?",
-    "activateText": "{{name}} will be closed and kept read-only.",
-    "close": "Close year",
-    "closeConfirm": "Close {{name}}?",
-    "closeText": "Nobody can take attendance or enter marks until another year is made current. Usually you do not need this: starting the new year closes the old one.",
     "unlock": "Unlock for corrections",
     "unlockTitle": "Unlock {{name}}",
     "unlockText": "Changes will be allowed for a short time and recorded in the activity log.",
     "unlockReason": "Reason",
-    "unlockedUntil": "Unlocked until {{time}}",
-    "deleteConfirm": "Delete {{name}}?",
-    "addText": "This adds an empty year. To copy the classes and move the students up, use “Start new academic year” instead.",
+    "unlockedUntil": "Can be corrected until {{time}}",
     "overlap": "These dates overlap {{name}}",
     "nameTaken": "There is already a year with this name",
     "unlockFor": "For how long",
@@ -547,17 +563,29 @@
     "hours_other": "{{count}} hours",
     "reasonHint": "For example: marks of Std 5 were wrong",
     "reasonShort": "Write a few words",
-    "lockAgain": "Lock again now"
+    "lockAgain": "Close for changes now",
+    "startsBy": "Starts by itself on {{date}}",
+    "emptyPlanned": "This year has no classes yet, so it cannot start.",
+    "discard": "Discard and prepare again",
+    "discardConfirm": "Discard {{name}}?",
+    "discardText": "The classes, subjects and syllabus prepared for it are deleted, and every child is back in the class of {{name}}. You can then prepare it again.",
+    "withoutClass_one": "{{count}} child has no class yet",
+    "withoutClass_other": "{{count}} children have no class yet",
+    "chooseClasses": "Choose the class",
+    "childrenTitle": "Children without a class",
+    "childrenHelp": "These children were in school last year but are in no class of {{name}}. Choose the class of each, or say that the child left.",
+    "childrenPlanned": "These children came after {{name}} was prepared. Who has a new class here moves up by itself on {{date}}. For the others, choose the class or say what happens.",
+    "childrenNone": "Every child has a class",
+    "saveClasses_one": "Save for {{count}} child",
+    "saveClasses_other": "Save for {{count}} children"
   },
   "rollover": {
     "steps": {
       "details": "New year",
       "classes": "Classes",
-      "copy": "Subjects & syllabus",
-      "promotion": "Move students",
+      "promotion": "Children",
       "review": "Check & create"
     },
-    "sourceYear": "Copy from",
     "classesHelp": "These classes will be created in the new year. Untick classes you do not need, rename, or add new ones.",
     "copySubjects": "Copy subjects of each class",
     "copySyllabus": "Copy chapters and topics (teaching ticks start empty)",
@@ -576,15 +604,12 @@
     "missingTargets_other": "{{count}} students need a new class chosen",
     "reviewSections_one": "{{count}} class will be created",
     "reviewSections_other": "{{count}} classes will be created",
-    "activateNow": "Make it the current year now",
-    "activateNowText": "The old year will be closed and kept read-only. Everyone will see the new year immediately.",
-    "activateLaterText": "The new year stays 'Planned'. Make it current from Academic years when the school reopens.",
     "create": "Create the new year",
     "doneTitle": "{{name}} is ready",
     "doneText": "Created {{sections}} classes, {{subjects}} subjects, {{topics}} topics and {{assignments}} teacher assignments. {{promoted}} students moved up, {{detained}} stayed in the same class.",
     "backToYears": "Back to academic years",
     "noYear": "First add the current academic year",
-    "plannedExists": "{{name}} is already prepared. To start it, choose “Make current” in Academic years.",
+    "plannedExists": "{{name}} is already prepared",
     "different": "Different for each child",
     "singleChildren": "Change single children",
     "className": "Name of the class",
@@ -593,7 +618,13 @@
     "stepOf": "Step {{step}} of {{total}}: {{name}}",
     "createClass": "Create {{name}}",
     "listChanged": "Children were added or left in the meantime. Please check this step again.",
-    "addClass": "Add another class"
+    "addClass": "Add another class",
+    "detailsHelp": "The classes, subjects, teachers and children are taken over from {{name}}. In the next steps you check them.",
+    "takenOver": "Taken over from the old year",
+    "startsNow": "{{name}} starts at once: everyone sees the new classes, and {{old}} is closed. Its marks can still be entered for a month.",
+    "startsLater": "{{name}} starts by itself on {{date}}. Until then everyone works in {{old}} as before.",
+    "plannedExistsText": "It starts by itself on {{date}}. To do it all over again, discard it first under Academic years.",
+    "startedTitle": "{{name}} has begun"
   },
   "holidays": {
     "subtitle": "No attendance is needed on holidays",
@@ -694,7 +725,6 @@
     "school": "Your school",
     "yearEnds_one": "{{name}} ends in {{count}} day. Prepare the next academic year.",
     "yearEnds_other": "{{name}} ends in {{count}} days. Prepare the next academic year.",
-    "yearEnded": "{{name}} ended on {{date}}. Start the next academic year.",
     "showAll_one": "Show {{count}} child",
     "showAll_other": "Show all {{count}} children",
     "showFewer": "Show fewer",
@@ -709,7 +739,8 @@
     "teacherCount_one": "{{count}} teacher",
     "teacherCount_other": "{{count}} teachers",
     "classCount_one": "{{count}} class",
-    "classCount_other": "{{count}} classes"
+    "classCount_other": "{{count}} classes",
+    "yearReady": "{{name}} is prepared"
   },
   "audit": {
     "subtitle": "Who changed what, and when",
@@ -731,9 +762,7 @@
       "subject.delete": "Deleted a subject",
       "year.create": "Created an academic year",
       "year.update": "Edited an academic year",
-      "year.delete": "Deleted an academic year",
-      "year.activate": "Made a year current",
-      "year.close": "Closed a year",
+      "year.delete": "Discarded a prepared year",
       "year.unlock": "Unlocked a year",
       "year.rollover": "Started a new academic year",
       "year.promotions": "Moved students to the new year",
@@ -763,7 +792,9 @@
       "activity.delete": "Deleted an activity",
       "activity.members": "Changed who takes part in an activity",
       "holiday.delete": "Deleted a holiday",
-      "school.restore": "Opened a closed school again"
+      "school.restore": "Opened a closed school again",
+      "year.start": "The new year began by itself",
+      "year.lock": "Closed a year for changes"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -797,7 +828,7 @@
     "students": "Tap a child to see the details, the diary, the marks and the health check-ups. A teacher first sees the own class; choose 'All classes' to see the whole school.",
     "syllabus": "Every piece of the line is one topic; the filled ones are taught. Open a subject and press 'Mark as taught' after teaching a topic.",
     "import": "Download the template, fill it in Excel, upload it, check the rows, then import.",
-    "years": "Each year keeps its own classes, attendance and syllabus. Use 'Start new academic year' at the end of the year.",
+    "years": "The dates decide which year is the current one. Prepare the next year with 'Start new academic year' before the old one ends: it then starts by itself on its first day.",
     "yearsHistory": "To look at an old year, tap 'Open this year'. Old years can be seen but not changed.",
     "rollover": "This copies classes, subjects, syllabus and teachers into the new year and moves students up. Nothing is deleted from the old year."
   },
@@ -821,9 +852,9 @@
     "FORBIDDEN": "You are not allowed to do this",
     "NOT_FOUND": "Not found",
     "NO_SCHOOL": "Your account is not linked to a school. Contact the office.",
-    "NO_ACTIVE_YEAR": "There is no current academic year. Ask the admin to create one.",
+    "NO_ACTIVE_YEAR": "There is no academic year yet. Ask the principal to add one.",
     "YEAR_CLOSED": "This academic year is closed. Ask the admin to unlock it.",
-    "YEAR_HAS_DATA": "This academic year has data and cannot be deleted",
+    "YEAR_HAS_DATA": "This year has begun, or children were admitted into it already. It can no longer be deleted.",
     "YEAR_OVERLAP": "These dates overlap another academic year",
     "DUPLICATE": "This already exists",
     "IN_USE": "This is in use and cannot be deleted",
@@ -843,7 +874,8 @@
     "crashText": "Your saved work is safe. Please reload the page. If it happens again, tell the school office.",
     "LAST_SCHOOL": "This is your only open school, so it cannot be archived.",
     "TOO_MANY_ROWS": "The file has too many rows. Import at most 2,000 children at a time.",
-    "SHARED_ACCOUNT": "This person also works in another school. Only the trust owner can change their login."
+    "SHARED_ACCOUNT": "This person also works in another school. Only the trust owner can change their login.",
+    "YEAR_DATES_IN_USE": "Attendance was taken from {{from}} to {{to}}. The year has to include these days."
   },
   "fieldErrors": {
     "REQUIRED": "Required",
@@ -884,7 +916,12 @@
       "uncle": "Call uncle",
       "aunt": "Call aunt",
       "sibling": "Call brother or sister"
-    }
+    },
+    "monthMessage": "Namaste. {{name}} came to {{school}} on {{present}} of {{total}} days in {{month}}.",
+    "monthAbsent": "Absent on: {{days}}.",
+    "monthLeave": "On leave on: {{days}}.",
+    "monthPlease": "Please send the child to school every day.",
+    "monthThanks": "Thank you for sending the child to school every day."
   },
   "health": {
     "add": "Add health check-up",

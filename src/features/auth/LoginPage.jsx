@@ -5,13 +5,15 @@ import { useAuth } from '../../app/AuthContext';
 import { useSession } from '../../api/hooks';
 import LanguagePicker from '../../shared/components/LanguagePicker';
 import useShowPassword from '../../shared/hooks/useShowPassword';
+import { forgetInvite, getInvite } from './invite';
 
 export default function LoginPage() {
   const { t } = useTranslation();
   const { login } = useAuth();
   const { logoutReason } = useSession();
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
+  const [invite, setInvite] = useState(getInvite);
+  const [identifier, setIdentifier] = useState(invite?.login ?? '');
+  const [password, setPassword] = useState(invite?.password ?? '');
   const { type, eye } = useShowPassword();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -22,8 +24,13 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(identifier, password);
+      forgetInvite();
     } catch (err) {
-      setError(err);
+      // The password of the message works only until its owner has chosen another one.
+      const used = invite && err.code === 'INVALID_CREDENTIALS' && password === invite.password;
+      if (used) setPassword('');
+      if (used) setInvite(null);
+      setError(used ? { ...err, text: 'auth.inviteUsed' } : err);
       setBusy(false);
     }
   };
@@ -68,7 +75,8 @@ export default function LoginPage() {
           <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 2 }}>
             <Typography variant="h2">{t('auth.title')}</Typography>
             {logoutReason === 'SESSION_EXPIRED' && !error && <Alert severity="info">{t('auth.sessionEnded')}</Alert>}
-            {error && <Alert severity="error">{t(`errors.${error.code}`, { defaultValue: t('errors.INTERNAL') })}</Alert>}
+            {error && <Alert severity="error">{error.text ? t(error.text) : t(`errors.${error.code}`, { defaultValue: t('errors.INTERNAL') })}</Alert>}
+            {invite && !error && <Alert severity="info">{t('auth.inviteText')}</Alert>}
             <TextField
               label={t('auth.identifier')}
               helperText={t('auth.identifierHelp')}
@@ -76,7 +84,7 @@ export default function LoginPage() {
               onChange={(e) => setIdentifier(e.target.value)}
               autoComplete="username"
               required
-              autoFocus
+              autoFocus={!invite}
               slotProps={{ htmlInput: { autoCapitalize: 'none' } }}
             />
             <TextField

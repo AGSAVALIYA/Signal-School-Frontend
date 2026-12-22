@@ -1,8 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { Alert, Snackbar } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { fmtDate } from '../utils/format';
 
 const NotifyContext = createContext(null);
+
+// "2027-04-30" in an error's details is written like every other date.
+const readable = (params = {}) => Object.fromEntries(Object.entries(params).map(([k, v]) => [k, /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate(v) : v]));
 
 // One app-wide snackbar. Errors stay until dismissed; success hides after 6 s.
 export function NotifyProvider({ children }) {
@@ -15,7 +19,7 @@ export function NotifyProvider({ children }) {
       info: (text) => setMsg({ text, severity: 'info' }),
       error: (err) =>
         setMsg({
-          text: typeof err === 'string' ? err : t(`errors.${err?.code || 'INTERNAL'}`, { ...err?.params, defaultValue: t('errors.INTERNAL') }),
+          text: typeof err === 'string' ? err : t(`errors.${err?.code || 'INTERNAL'}`, { ...readable(err?.params), defaultValue: t('errors.INTERNAL') }),
           severity: 'error',
         }),
     }),

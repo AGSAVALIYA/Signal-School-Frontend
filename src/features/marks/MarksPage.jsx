@@ -31,6 +31,7 @@ import useDraft from '../../shared/hooks/useDraft';
 import { useIcons } from '../../theme/LookContext';
 import SaveButton from '../../shared/components/SaveButton';
 import useJustNow from '../../shared/hooks/useJustNow';
+import { LastYearMarks } from '../years/YearPhase';
 import { TERMS, markProblem, num } from './marks';
 
 // Enter goes to the same box of the next child, as in a spreadsheet.
@@ -269,6 +270,7 @@ export default function MarksPage() {
   return (
     <>
       <PageHeader title={t('nav.marks')} />
+      <LastYearMarks onOpen={() => setParams({ term: 'ANNUAL' }, { replace: true })} />
       <Box
         sx={{
           display: 'grid',

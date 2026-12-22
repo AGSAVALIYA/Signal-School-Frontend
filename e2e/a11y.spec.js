@@ -23,6 +23,7 @@ const PAGES = {
     '/staff',
     '/years',
     '/years/new',
+    '/years/3/children',
     '/holidays',
     '/audit',
     '/school',
@@ -64,6 +65,19 @@ test('attendance sheet has no accessibility violations', async ({ page }) => {
   await openAttendance(page);
   await expect(page.getByRole('button', { name: /: Absent$/ }).first()).toBeVisible();
   expect(await scan(page)).toEqual([]);
+});
+
+test('a forgotten day and its calendar have no accessibility violations', async ({ page }) => {
+  await login(page, 'kavita@demo.test');
+  const forgotten = page.locator('main').getByRole('link', { name: /Attendance was not taken/ });
+  await expect(forgotten).toBeVisible();
+  const found = [];
+  for (const v of await scan(page)) found.push(`today: ${v}`);
+  await forgotten.click();
+  await page.getByRole('button', { name: /^Date: / }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /: Not taken$/ })).toBeVisible();
+  for (const v of await scan(page)) found.push(`calendar: ${v}`);
+  expect(found).toEqual([]);
 });
 
 test('the pages of a child, a class and a person have no accessibility violations', async ({ page }) => {

@@ -14,6 +14,7 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import InstallCard from '../../shared/components/InstallCard';
 import ContactButtons from '../../shared/components/ContactButtons';
+import { YearPhase } from '../years/YearPhase';
 
 // First-time setup: what is needed, where it is done, and who may do it.
 const SETUP = [
@@ -128,26 +129,50 @@ function Setup({ setup, role }) {
 }
 
 // What else wants to be done: one line each, the line opens the screen for it.
-function ToDo({ data, yearEnds, birthdays }) {
+function ToDo({ data, birthdays }) {
   const { t } = useTranslation();
-  const ends = yearEnds && dayjs(data.year.endDate).diff(dayjs(todayISO()), 'day');
+  const { role } = useAuth();
+  const { current, next, phase } = useYear();
+  const manage = can(role, 'years.manage') && phase === 'running';
+  const ends = manage && dayjs(current.endDate).diff(dayjs(todayISO()), 'day');
+  const forgotten = data.today?.sections.filter((s) => s.missed?.length) ?? [];
   const lines = [
+    forgotten.length > 0 && (
+      <Row
+        key="forgotten"
+        to="/attendance"
+        icon="attendance"
+        wait
+        title={t('attendance.missedClasses', { count: forgotten.length })}
+        detail={forgotten.map((s) => s.name).join(', ')}
+      />
+    ),
+    data.counts.withoutClass > 0 && can(role, 'years.manage') && (
+      <Row
+        key="class"
+        to={`/years/${data.year.id}/children`}
+        icon="students"
+        wait
+        title={t('years.withoutClass', { count: data.counts.withoutClass })}
+        detail={t('years.chooseClasses')}
+      />
+    ),
     data.counts.healthFollowUps > 0 && (
       <Row key="health" to="/follow-ups" icon="health" title={t('health.followUpsAlert', { count: data.counts.healthFollowUps })} />
     ),
-    yearEnds && ends <= WARN_DAYS && (
-      <Row
-        key="year"
-        to="/years"
-        icon="years"
-        wait={ends < 0}
-        title={
-          ends < 0
-            ? t('dashboard.yearEnded', { name: data.year.name, date: fmtDate(data.year.endDate) })
-            : t('dashboard.yearEnds', { name: data.year.name, count: ends })
-        }
-      />
-    ),
+    manage &&
+      ends <= WARN_DAYS &&
+      (next ? (
+        <Row
+          key="year"
+          to="/years"
+          icon="years"
+          title={t('dashboard.yearReady', { name: next.name })}
+          detail={t('years.startsBy', { date: fmtDate(next.startDate) })}
+        />
+      ) : (
+        <Row key="year" to="/years/new" icon="years" title={t('dashboard.yearEnds', { name: current.name, count: ends })} />
+      )),
     birthdays.length > 0 && (
       <Row key="birthday" icon="birthday" title={t('dashboard.birthdays')} detail={birthdays.map((b) => `${b.name} (${b.sectionName})`).join(', ')} />
     ),
@@ -159,7 +184,7 @@ export default function DashboardPage() {
   const { t } = useTranslation();
   const q = useGet('/dashboard');
   const { school, role } = useAuth();
-  const { isPast, selected } = useYear();
+  const { isPast, selected, phase } = useYear();
   const title = isPast ? selected.name : t('nav.today');
   const link = (perm, to) => (can(role, perm) ? to : undefined);
   const date = q.data?.data.today?.date;
@@ -168,7 +193,7 @@ export default function DashboardPage() {
       <PageHeader title={title} subtitle={date && !isPast ? fmtDay(date) : undefined} />
       <Query q={q} loading={<ListSkeleton />}>
         {({ data }) => {
-          const { today, counts, year } = data;
+          const { today, counts } = data;
           const settingUp = !isPast && SETUP.some(([k]) => !data.setup[k]);
           const taught = data.syllabus.filter((s) => s.total > 0);
           const call = (s, message, params) => (
@@ -192,7 +217,8 @@ export default function DashboardPage() {
             >
               <Stack sx={{ gap: 4 }}>
                 {settingUp && <Setup setup={data.setup} role={role} />}
-                {today?.sections.length > 0 && !isPast && <Today today={today} />}
+                {!settingUp && <YearPhase />}
+                {today?.sections.length > 0 && !isPast && phase === 'running' && <Today today={today} />}
                 {data.trend.length > 0 && (
                   <Section title={t('dashboard.trend')}>
                     <Trend rows={data.trend} />
@@ -201,7 +227,7 @@ export default function DashboardPage() {
                 {isPast && <SchoolFigures counts={counts} link={link} />}
               </Stack>
               <Stack sx={{ gap: 4 }}>
-                {!isPast && <ToDo data={data} birthdays={data.birthdays} yearEnds={year?.status === 'active' && can(role, 'years.manage')} />}
+                {!isPast && <ToDo data={data} birthdays={data.birthdays} />}
                 {data.consecutiveAbsences?.length > 0 && !isPast && (
                   <Section title={t('dashboard.streakTitle')} note={t('dashboard.streakHelp')}>
                     <Children

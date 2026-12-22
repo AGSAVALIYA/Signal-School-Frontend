@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
+import { useYear } from '../../app/YearContext';
 import { api } from '../../api/client';
 import { invalidate } from '../../api/queryClient';
 import { session } from '../../api/session';
@@ -26,6 +27,8 @@ import { enqueue, findQueued, forget, useQueue } from './offlineQueue';
 import { sheetDraft } from './sheetDraft';
 import { can } from '../../shared/utils/permissions';
 import ClassNoteDialog from '../diary/ClassNoteDialog';
+import ClassCalendar from './ClassCalendar';
+import ForgottenRow from './ForgottenRow';
 
 const CHOICES = ['P', 'A', 'L'];
 
@@ -81,7 +84,7 @@ function DayNote({ holiday }) {
   return <Alert severity="info">{text}</Alert>;
 }
 
-function Sheet({ sheet, sectionId, date, hint: [hint, closeHint] }) {
+function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
   const { t } = useTranslation();
   const I = useIcons();
   const notify = useNotify();
@@ -254,29 +257,65 @@ function Sheet({ sheet, sectionId, date, hint: [hint, closeHint] }) {
       )}
       {/* A teacher with one class has no list of classes in between, so the whole month opens from here. */}
       <Rows sx={{ mt: 1 }}>
+        {forgotten && <ForgottenRow section={forgotten} skip={date} />}
         <Line to={`/attendance/register?section=${sectionId}`} icon="register" title={t('attendance.registerTitle')} detail={t('attendance.registerText')} />
       </Rows>
     </Stack>
   );
 }
 
+// Today, or the last day of a year that is over.
+const usualDay = (year) => {
+  const today = todayISO();
+  if (!year) return today;
+  return today > year.endDate ? year.endDate : today < year.startDate ? year.startDate : today;
+};
+
 export default function TakeAttendancePage() {
   const { t } = useTranslation();
   const { sectionId } = useParams();
+  const { role } = useAuth();
+  const { selected } = useYear();
   const [params, setParams] = useSearchParams();
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date')) ? params.get('date') : todayISO();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date')) ? params.get('date') : usualDay(selected);
+  const [picking, setPicking] = useState(params.has('pick')); // opened to choose one of several forgotten days
   const q = useGet(`/attendance/sections/${sectionId}/${date}`);
+  const mine = useGet(can(role, 'attendance.write') ? '/today' : null);
   const hint = useHint('attendance');
+  const section = q.data?.data.section;
   return (
     <Box sx={{ maxWidth: 720, mx: 'auto' }}>
       <PageHeader
-        title={q.data?.data.section.name || t('nav.attendance')}
-        tabTitle={q.data && t('attendance.title', { name: q.data.data.section.name })}
+        title={section?.name || t('nav.attendance')}
+        tabTitle={section && t('attendance.title', { name: section.name })}
         back
-        aside={<DatePill value={date} max={todayISO()} onChange={(d) => setParams({ date: d }, { replace: true })} />}
+        aside={<DatePill value={date} onClick={() => setPicking(true)} />}
         help={hint[0] ? undefined : t('help.attendance')}
       />
-      <Query q={q}>{({ data }) => <Sheet key={`${sectionId}/${date}`} sheet={data} sectionId={sectionId} date={date} hint={hint} />}</Query>
+      <Query q={q}>
+        {({ data }) => (
+          <Sheet
+            key={`${sectionId}/${date}`}
+            sheet={data}
+            sectionId={sectionId}
+            date={date}
+            forgotten={mine.data?.data.sections.find((s) => s.id === Number(sectionId))}
+            hint={hint}
+          />
+        )}
+      </Query>
+      {picking && (
+        <ClassCalendar
+          section={{ id: Number(sectionId), name: section?.name ?? '' }}
+          date={date}
+          year={selected}
+          onClose={() => setPicking(false)}
+          onPick={(d) => {
+            setPicking(false);
+            if (d !== date || params.has('pick')) setParams({ date: d }, { replace: true });
+          }}
+        />
+      )}
     </Box>
   );
 }

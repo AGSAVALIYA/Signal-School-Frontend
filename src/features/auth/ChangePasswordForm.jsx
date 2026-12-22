@@ -13,13 +13,14 @@ import { useAuth } from '../../app/AuthContext';
 const schema = (first) =>
   z
     .object({ currentPassword: first ? z.string() : z.string().min(1, 'REQUIRED'), newPassword: z.string().min(8, 'MIN_8'), confirm: z.string() })
-    .refine((v) => v.newPassword === v.confirm, { path: ['confirm'], message: 'PASSWORD_MISMATCH' });
+    .refine((v) => first || v.newPassword === v.confirm, { path: ['confirm'], message: 'PASSWORD_MISMATCH' });
 
-// `first`: the user just logged in with a temporary password, so it is not asked for again.
+// `first`: the user just logged in with a temporary password, so it is not asked for again. The new one is typed once, in
+// plain sight: easier than typing it twice blindly, on a phone that nobody else is looking at.
 export default function ChangePasswordForm({ first = false, onDone }) {
   const { t, i18n } = useTranslation();
   const notify = useNotify();
-  const { type, eye } = useShowPassword(); // one eye shows all of them, so the two new ones can be compared
+  const { type, eye } = useShowPassword(first); // one eye shows all of them, so the two new ones can be compared
   const secret = { type, slotProps: { input: { endAdornment: eye }, htmlInput: { autoCapitalize: 'none', spellCheck: false } } };
   const { me, applyMe } = useAuth();
   const { control, handleSubmit, reset, setError, formState } = useForm({
@@ -50,7 +51,7 @@ export default function ChangePasswordForm({ first = false, onDone }) {
         helperText={t('auth.newPasswordHelp')}
         autoComplete="new-password"
       />
-      <Field {...secret} control={control} name="confirm" label={t('auth.confirmPassword')} autoComplete="new-password" />
+      {!first && <Field {...secret} control={control} name="confirm" label={t('auth.confirmPassword')} autoComplete="new-password" />}
       <Button type="submit" variant="contained" size="large" disabled={formState.isSubmitting}>
         {t(first ? 'auth.setPassword' : 'auth.changePassword')}
       </Button>

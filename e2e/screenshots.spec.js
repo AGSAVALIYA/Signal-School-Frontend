@@ -44,6 +44,12 @@ test('screens for the docs', async ({ page, request }) => {
   await shot(page, 'teacher-today');
   await openAttendance(page);
   await settle(page);
+  await page.getByRole('button', { name: /^Date: / }).click();
+  await expect(page.getByRole('dialog').locator('[data-look=taken]').first()).toBeVisible();
+  await settle(page);
+  await shot(page, 'class-calendar');
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page
     .getByRole('button', { name: /: Absent$/ })
     .nth(2)

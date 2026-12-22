@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { Alert, Box, Button, LinearProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { api } from '../../api/client';
+import { api, inYear } from '../../api/client';
 import { contentKey, withKey } from '../../api/once';
 import { invalidate } from '../../api/queryClient';
 import { useYear } from '../../app/YearContext';
@@ -11,6 +11,7 @@ import { Row, Rows, Section } from '../../shared/components/register';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { useIcons } from '../../theme/LookContext';
+import { AdmissionYear, useAdmissionYear } from '../years/AdmissionYear';
 import { chunks, isReady, toImport } from './importRows';
 
 // Sheet columns → the form's field names, so problems read "Date of birth: …" instead of "date_of_birth: …".
@@ -71,6 +72,7 @@ export default function ImportStudentsPage() {
   const notify = useNotify();
   const run = useAction();
   const { readOnly } = useYear();
+  const { year, choice } = useAdmissionYear();
   const input = useRef(null);
   const [file, setFile] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -84,7 +86,7 @@ export default function ImportStudentsPage() {
     fd.append('file', chosen);
     setChecking(true);
     setPreview(null);
-    const res = await run(() => api.post('/students-import/preview', fd));
+    const res = await run(() => api.post('/students-import/preview', fd, inYear(year)));
     setChecking(false);
     if (!res) return;
     const { rows } = res.data;
@@ -117,7 +119,7 @@ export default function ImportStudentsPage() {
     for (const part of chunks(ready)) {
       try {
         const rows = part.map(toImport);
-        await api.post('/students-import', { rows }, withKey(contentKey(rows)));
+        await api.post('/students-import', { rows }, withKey(contentKey(year ? { year, rows } : rows), inYear(year)));
       } catch (err) {
         notify.error(err);
         break;
@@ -150,12 +152,18 @@ export default function ImportStudentsPage() {
       <PageHeader title={t('import.title')} back="/students" help={t('help.import')} />
       <Stack sx={{ gap: 3.5, maxWidth: 820 }}>
         {readOnly && <Alert severity="warning">{t('errors.YEAR_CLOSED')}</Alert>}
+        {/* The classes in the file are those of this year: another year means another check. */}
+        {choice && !progress && (
+          <Box sx={{ maxWidth: 480 }}>
+            <AdmissionYear choice={choice} onChange={() => (setFile(null), setPreview(null))} />
+          </Box>
+        )}
         <Section title={t('import.step1')}>
           <Typography sx={{ color: 'text.secondary', mb: 2 }}>{t('import.step1Text')}</Typography>
           <Button
             startIcon={<I.download />}
             variant="outlined"
-            onClick={() => run(() => api.download('/students-import/template', undefined, 'students-template.xlsx'))}
+            onClick={() => run(() => api.download('/students-import/template', undefined, 'students-template.xlsx', inYear(year)))}
           >
             {t('import.downloadTemplate')}
           </Button>

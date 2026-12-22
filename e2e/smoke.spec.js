@@ -18,6 +18,7 @@ const PAGES = {
     '/staff',
     '/years',
     '/years/new',
+    '/years/3/children',
     '/holidays',
     '/school',
     '/school?tab=organization',
@@ -152,7 +153,7 @@ test('office is warned before admitting a child twice, and sees one child’s mo
     .first()
     .click();
   await expect(page).toHaveURL(/\/students\/\d+$/);
-  await expect(page.getByRole('region', { name: /^Attendance in / }).getByRole('list')).toBeVisible();
+  await expect(page.getByRole('region', { name: /^Attendance in / }).getByRole('button', { name: 'Previous month' })).toBeVisible();
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

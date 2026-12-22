@@ -3,6 +3,7 @@ import { Alert, Button, DialogActions, DialogContent, DialogTitle, Stack, Typogr
 import { useTranslation } from 'react-i18next';
 import AppDialog from '../../shared/components/AppDialog';
 import { waNumber } from '../../shared/components/ContactButtons';
+import { inviteLink } from '../auth/invite';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { useIcons } from '../../theme/LookContext';
@@ -16,7 +17,7 @@ export default function TempPasswordDialog({ name, phone, email, password, onClo
   const confirm = useConfirm();
   const [failed, setFailed] = useState(false);
   const login = phone || email;
-  const message = t('staff.shareMessage', { name, login, password, url: window.location.origin });
+  const message = t('staff.shareMessage', { name, login, password, url: inviteLink(login, password) });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(message);
@@ -64,7 +65,7 @@ export default function TempPasswordDialog({ name, phone, email, password, onClo
           {failed && (
             <Alert severity="info">
               {t('staff.copyFailed')}
-              <Typography sx={{ userSelect: 'all', overflowWrap: 'anywhere', mt: 1 }}>{message}</Typography>
+              <Typography sx={{ userSelect: 'all', overflowWrap: 'anywhere', whiteSpace: 'pre-line', mt: 1 }}>{message}</Typography>
             </Alert>
           )}
         </Stack>

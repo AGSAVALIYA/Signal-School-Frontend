@@ -64,6 +64,11 @@ for (const look of LOOKS) {
     await openAttendance(page);
     await expect(page.getByRole('button', { name: /: Absent$/ }).first()).toBeVisible();
     for (const v of await scan(page)) found.push(`attendance: ${v}`);
+    // The month of the class: every kind of day has its own colour.
+    await page.getByRole('button', { name: /^Date: / }).click();
+    await expect(page.getByRole('dialog').locator('[data-look=taken]').first()).toBeVisible();
+    for (const v of await scan(page)) found.push(`calendar: ${v}`);
+    await page.keyboard.press('Escape');
     await page.goto('/me');
     await page.getByRole('button', { name: /Log out/ }).click();
     await page

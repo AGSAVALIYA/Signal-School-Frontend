@@ -28,5 +28,20 @@ export async function expectNoHorizontalScroll(page) {
   expect(overflow, 'page scrolls sideways').toBeLessThanOrEqual(1);
 }
 
+// A real answer of the API, changed on its way to the page.
+export const change = (page, url, edit) =>
+  page.route(url, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    let response;
+    let body;
+    try {
+      response = await route.fetch();
+      body = await response.json();
+    } catch {
+      return undefined; // the page has moved on and waits for no answer
+    }
+    return route.fulfill({ response, json: edit(body) ?? body });
+  });
+
 // Opens the first class of the day, taken or not: "Take attendance" before, "16 of 17 came" afterwards.
 export const openAttendance = (page) => page.locator('main a[href^="/attendance/"]:not([href$="/register"])').first().click();

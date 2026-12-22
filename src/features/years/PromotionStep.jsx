@@ -117,7 +117,8 @@ const ClassBlock = memo(function ClassBlock({ name, items, rows, targets, onSet 
   );
 }, sameRows);
 
-export default function PromotionStep({ plan, setPlan }) {
+// `help`: what this list is about, when it is not the wizard's.
+export default function PromotionStep({ plan, setPlan, help }) {
   const { t } = useTranslation();
   const targets = useMemo(() => plan.sections.filter((s) => s.include), [plan.sections]);
   const groups = useMemo(() => {
@@ -143,7 +144,7 @@ export default function PromotionStep({ plan, setPlan }) {
   const classes = [...new Set(missing.map((p) => p.fromSectionName))].join(', ');
   return (
     <Stack sx={{ gap: 2 }}>
-      <Typography sx={{ color: 'text.secondary' }}>{t('rollover.promotionHelp')}</Typography>
+      <Typography sx={{ color: 'text.secondary' }}>{help || t('rollover.promotionHelp')}</Typography>
       {missing.length > 0 && (
         <Alert severity="warning">
           {t('rollover.missingTargets', { count: missing.length })}: <strong>{classes}</strong>

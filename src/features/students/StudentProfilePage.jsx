@@ -3,7 +3,7 @@ import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { Alert, Box, Button, IconButton, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
-import { api } from '../../api/client';
+import { api, inYear } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
@@ -45,7 +45,7 @@ function Details({ s, enrollments, children }) {
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 380px) minmax(0, 1fr)' },
       }}
     >
-      {enrollments && <MonthAttendance key={enrollments.map((e) => e.academicYearId).join()} studentId={s.id} enrollments={enrollments} />}
+      {enrollments && <MonthAttendance key={enrollments.map((e) => e.academicYearId).join()} student={s} enrollments={enrollments} />}
       <Section title={t('students.sections.family')}>
         <Facts>
           <Fact label={relation || f('guardianName')}>{s.guardianName}</Fact>
@@ -102,7 +102,7 @@ export default function StudentProfilePage() {
     return api.post(`/students/${id}/photo`, fd);
   }, inv);
   const leave = useSend((body) => api.post(`/students/${id}/leave`, body), inv);
-  const readmit = useSend((classSectionId) => api.post(`/students/${id}/readmit`, { classSectionId }), inv);
+  const readmit = useSend(({ classSectionId, year }) => api.post(`/students/${id}/readmit`, { classSectionId }, inYear(year)), inv);
 
   return (
     <>
@@ -117,6 +117,8 @@ export default function StudentProfilePage() {
           const own = inClass ? mine(s.enrollment.classSectionId) : role !== 'teacher';
           const canWrite = can(role, 'students.write') && !readOnly && own;
           const canLeave = can(role, 'students.leave');
+          // Admitted for the year that is being prepared.
+          const later = !inClass && history.data?.data.find((h) => h.yearStatus === 'planned');
           return (
             <>
               <PageHeader
@@ -179,7 +181,9 @@ export default function StudentProfilePage() {
               )}
               {active && !inClass && selected && (
                 <Alert severity="info" sx={{ mb: 2 }}>
-                  {t('students.noClassThisYear', { year: selected.name })}
+                  {later
+                    ? t('students.startsLater', { date: fmtDate(later.yearStart), class: later.sectionName, year: later.yearName })
+                    : t('students.noClassThisYear', { year: selected.name })}
                 </Alert>
               )}
               {s.guardianPhone && (
@@ -248,8 +252,8 @@ export default function StudentProfilePage() {
                   name={s.name}
                   sectionId={s.enrollment?.classSectionId}
                   onClose={close}
-                  onSubmit={async (section) => {
-                    const ok = await run(() => readmit.mutateAsync(section.id));
+                  onSubmit={async (section, year) => {
+                    const ok = await run(() => readmit.mutateAsync({ classSectionId: section.id, year }));
                     if (ok) notify.success(t('students.readmitted', { name: s.name, class: section.name }));
                     return ok;
                   }}

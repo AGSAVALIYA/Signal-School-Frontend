@@ -1,7 +1,4 @@
-import dayjs from 'dayjs';
 import { monthISO, todayISO } from '../../shared/utils/format';
-
-export const addMonths = (month, n) => dayjs(`${month}-01`).add(n, 'month').format('YYYY-MM');
 
 // The months one child can have attendance in, and the one to show first: this month while the child studies here,
 // else the last month in the year on screen (a past year) or before the child left.

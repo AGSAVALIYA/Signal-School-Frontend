@@ -193,7 +193,7 @@ test('a child who left in an earlier year can be edited, and shows the right mon
   // The calendar opens at the last month in school, not at an empty one.
   const month = page.getByRole('region', { name: /^Attendance in April \d{4}$/ });
   await expect(month).toBeVisible();
-  await expect(month.getByRole('listitem', { name: /: Present$/ }).first()).toBeVisible();
+  await expect(month.getByRole('button', { name: /: Present$/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
   await page.getByRole('button', { name: 'Previous month' }).click();
   await expect(page.getByRole('region', { name: /^Attendance in March \d{4}$/ })).toBeVisible();

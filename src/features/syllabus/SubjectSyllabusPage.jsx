@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { Link as RouterLink, useParams } from 'react-router';
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
@@ -88,6 +88,15 @@ export default function SubjectSyllabusPage() {
             title={data.subject.name}
             tabTitle={[data.subject.name, data.subject.ClassSection?.name].filter(Boolean).join(', ')}
             subtitle={[data.subject.ClassSection?.name, t('syllabus.progressText', data.progress)].filter(Boolean).join(', ')}
+            aside={
+              !editing &&
+              can(role, 'marks.write') &&
+              teachesIt && (
+                <Button startIcon={<I.marks />} component={RouterLink} to={`/marks?sectionId=${data.subject.classSectionId}&subjectId=${data.subject.id}`}>
+                  {t('nav.marks')}
+                </Button>
+              )
+            }
             actions={
               can(role, 'syllabus.edit') &&
               !readOnly &&

@@ -48,8 +48,11 @@ await teacher.page
   .first()
   .click();
 await teacher.shot('profile');
-await teacher.page.getByRole('button', { name: 'More' }).click();
-await teacher.shot('more');
+const forgetful = await open('kavita');
+await forgetful.page.getByRole('link', { name: /Attendance was not taken/ }).click();
+await forgetful.page.getByRole('button', { name: /^Date: / }).click();
+await forgetful.page.getByRole('dialog').locator('[data-look=taken]').first().waitFor();
+await forgetful.shot('calendar');
 
 const principal = await open('principal');
 await principal.shot('dashboard');
@@ -59,8 +62,6 @@ await principal.page
 await principal.shot('dashboard-streak');
 await principal.page.goto('/school?tab=look');
 await principal.shot('look');
-await principal.page.getByRole('button', { name: /Blackboard/ }).click();
-await principal.shot('look-trying');
 
 const office = await open('clerk', { width: 836, height: 923 });
 await office.page.goto('/students/import');

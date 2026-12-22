@@ -2,14 +2,15 @@ import { MenuItem, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 
-export const useSections = () => {
-  const q = useGet('/sections', undefined, { staleTime: 60000 });
+// The classes of the year on screen, or of `year`.
+export const useSections = (year) => {
+  const q = useGet('/sections', undefined, { staleTime: 60000, year });
   return { ...q, sections: q.data?.data ?? [] };
 };
 
-export default function SectionSelect({ value, onChange, label, allowAll, filter, ...rest }) {
+export default function SectionSelect({ value, onChange, label, allowAll, filter, year, ...rest }) {
   const { t } = useTranslation();
-  const { sections: all } = useSections();
+  const { sections: all } = useSections(year);
   const sections = filter ? all.filter(filter) : all;
   return (
     <TextField

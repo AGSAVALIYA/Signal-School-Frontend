@@ -52,7 +52,8 @@ const NAV = [
   { to: '/me', key: 'me', icon: 'me', group: 'other', show: () => true },
 ];
 const GROUPS = ['daily', 'setup', 'other'];
-// Phones: the four things done every day sit in the bottom bar for every role; everything else is under "More".
+// Phones: what is done every day sits in the bottom bar. For a teacher that is everything (Today leads to the health
+// follow-ups, the picture above to "Me"); the office has the rest under "More".
 const TABS = 4;
 
 const isActive = (pathname, to) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
@@ -166,8 +167,9 @@ export default function AppLayout() {
   const { count: pending, failed } = useQueue();
   const online = useOnline();
   const items = NAV.filter((n) => n.show(role));
-  const tabs = items.filter((n) => n.group === 'daily').slice(0, TABS);
-  const rest = items.filter((n) => !tabs.includes(n));
+  const teacher = role === 'teacher';
+  const tabs = items.filter((n) => n.group === 'daily').slice(0, teacher ? TABS + 1 : TABS);
+  const rest = teacher ? [] : items.filter((n) => !tabs.includes(n));
   const tabValue = tabs.find((n) => isActive(pathname, n.to))?.key || (rest.some((n) => isActive(pathname, n.to)) ? 'more' : false);
   const stripe = look.bar.stripe ? 4 : 0;
   const onBar = look.bar.fg;
@@ -223,7 +225,7 @@ export default function AppLayout() {
               titleAccess={pending ? t('attendance.pendingSync', { count: pending }) : t('common.offlineShort')}
             />
           )}
-          <IconButton component={Link} to="/me" aria-label={t('nav.me')} sx={{ p: 0.5, display: { xs: 'none', md: 'inline-flex' } }}>
+          <IconButton component={Link} to="/me" aria-label={t('nav.me')} sx={{ p: 0.5 }}>
             <Avatar src={me?.thumbUrl || undefined} alt="" sx={{ width: 36, height: 36, fontSize: '0.95rem', border: `2px solid ${alpha(onBar, 0.35)}` }}>
               {initials(me?.name || '')}
             </Avatar>

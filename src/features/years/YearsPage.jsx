@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import dayjs from 'dayjs';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import { Alert, Button, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
-import { useYear } from '../../app/YearContext';
+import { isUnlocked, useYear } from '../../app/YearContext';
 import AppDialog from '../../shared/components/AppDialog';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Section } from '../../shared/components/register';
+import { Row, Rows, Section } from '../../shared/components/register';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, fmtDateTime } from '../../shared/utils/format';
@@ -34,7 +35,6 @@ function YearDialog({ year, years, saving, onClose, onSave }) {
       <DialogTitle id="year-dialog-title">{year ? t('years.edit') : t('years.add')}</DialogTitle>
       <DialogContent>
         <Stack component="form" id="year-form" noValidate onSubmit={submit} sx={{ gap: 2, pt: 1 }}>
-          {!year && years.length > 0 && <Alert severity="info">{t('years.addText')}</Alert>}
           <YearFields form={form} setForm={setForm} problems={tried ? problems : {}} />
         </Stack>
       </DialogContent>
@@ -93,85 +93,86 @@ function UnlockDialog({ year, saving, onClose, onSave }) {
   );
 }
 
-function Year({ y, current, opened, onOpen, action, remove, onEdit, onUnlock }) {
+// Children who are at the school but in no class of this year. In a prepared year most of them move up by themselves on the
+// first day; only those whose class is not clear need somebody.
+function WithoutClass({ y }) {
+  const { t } = useTranslation();
+  const q = useGet(`/academic-years/${y.id}/unplaced`);
+  const waiting = (q.data?.data.promotions ?? []).filter((p) => y.status === 'active' || !p.targetKey).length;
+  if (!waiting) return null;
+  return (
+    <Rows sx={{ mt: 1.5 }}>
+      <Row wait to={`/years/${y.id}/children`} icon="students" title={t('years.withoutClass', { count: waiting })} detail={t('years.chooseClasses')} />
+    </Rows>
+  );
+}
+
+// What the dates mean for this year, in one sentence.
+function stateOf(t, y, phase) {
+  if (y.status === 'planned') return y.sectionCount ? t('years.startsBy', { date: fmtDate(y.startDate) }) : t('years.emptyPlanned');
+  if (y.status === 'active' && phase !== 'running')
+    return t(phase === 'over' ? 'year.ended' : 'year.before', { name: y.name, date: fmtDate(phase === 'over' ? y.endDate : y.startDate) });
+  if (!isUnlocked(y)) return null;
+  // A correction lasts minutes or hours; the time after a year for its results, weeks.
+  const days = dayjs(y.unlockedUntil).diff(dayjs(), 'day') >= 1;
+  return t('years.unlockedUntil', { time: days ? fmtDate(y.unlockedUntil) : fmtDateTime(y.unlockedUntil) });
+}
+
+function Year({ y, phase, current, opened, onOpen, lock, discard, onEdit, onUnlock }) {
   const { t } = useTranslation();
   const I = useIcons();
   const run = useAction();
   const confirm = useConfirm();
-  const unlocked = y.status === 'closed' && y.unlockedUntil && new Date(y.unlockedUntil) > new Date();
-  const busy = action.isPending || remove.isPending;
-  const send = (verb) => run(() => action.mutateAsync({ id: y.id, verb }), t('common.saved'));
+  const unlocked = isUnlocked(y);
+  const busy = lock.isPending || discard.isPending;
+  const text = stateOf(t, y, phase);
+  const takeBack = async () => {
+    const ok = await confirm({
+      title: t('years.discardConfirm', { name: y.name }),
+      text: y.sectionCount ? t('years.discardText', { name: current?.name }) : null,
+      danger: true,
+      confirmLabel: t('years.discard'),
+    });
+    if (ok) run(() => discard.mutateAsync(y.id), t('common.saved'));
+  };
   return (
     <Section
       title={y.name}
       note={t(`year.status.${y.status}`)}
       sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}
       action={
-        <IconButton color="primary" aria-label={`${t('common.edit')}: ${y.name}`} disabled={busy} onClick={onEdit}>
-          <I.edit />
-        </IconButton>
+        (y.status !== 'closed' || unlocked) && (
+          <IconButton color="primary" aria-label={`${t('common.edit')}: ${y.name}`} disabled={busy} onClick={onEdit}>
+            <I.edit />
+          </IconButton>
+        )
       }
     >
       <Typography>
         {fmtDate(y.startDate)} – {fmtDate(y.endDate)}
       </Typography>
       <Typography>{[t('dashboard.classCount', { count: y.sectionCount }), t('classes.studentCount', { count: y.studentCount })].join(', ')}</Typography>
-      {unlocked && <Typography sx={{ color: 'warning.main', fontWeight: 600 }}>{t('years.unlockedUntil', { time: fmtDateTime(y.unlockedUntil) })}</Typography>}
-      <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1, ...(y.status === 'active' && { ml: -1 }) }}>
-        {y.status !== 'active' && !opened && (
-          <Button variant="outlined" disabled={busy} onClick={onOpen}>
-            {t('students.viewYear')}
-          </Button>
-        )}
-        {y.status !== 'active' && (
-          <Button
-            disabled={busy}
-            variant={y.status === 'planned' ? 'contained' : 'text'}
-            onClick={async () =>
-              (await confirm({
-                title: t('years.activateConfirm', { name: y.name }),
-                text: current ? t('years.activateText', { name: current.name }) : null,
-                confirmLabel: t('years.activate'),
-              })) && send('activate')
-            }
-          >
-            {t('years.activate')}
-          </Button>
-        )}
-        {y.status === 'active' && (
-          <Button
-            color="error"
-            disabled={busy}
-            onClick={async () =>
-              (await confirm({
-                title: t('years.closeConfirm', { name: y.name }),
-                text: t('years.closeText'),
-                danger: true,
-                confirmLabel: t('years.close'),
-              })) && send('close')
-            }
-          >
-            {t('years.close')}
-          </Button>
-        )}
-        {y.status === 'closed' && (
-          <Button disabled={busy} onClick={() => (unlocked ? send('close') : onUnlock())}>
-            {t(unlocked ? 'years.lockAgain' : 'years.unlock')}
-          </Button>
-        )}
-        {y.status === 'planned' && !y.studentCount && (
-          <Button
-            color="error"
-            disabled={busy}
-            onClick={async () =>
-              (await confirm({ title: t('years.deleteConfirm', { name: y.name }), danger: true, confirmLabel: t('common.delete') })) &&
-              run(() => remove.mutateAsync(y.id), t('common.saved'))
-            }
-          >
-            {t('common.delete')}
-          </Button>
-        )}
-      </Stack>
+      {text && <Typography sx={{ fontWeight: 600, color: y.status === 'planned' && y.sectionCount ? 'success.main' : 'warning.main' }}>{text}</Typography>}
+      {y.status !== 'closed' && y.sectionCount > 0 && <WithoutClass y={y} />}
+      {y.status !== 'active' && (
+        <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
+          {!opened && (
+            <Button variant="outlined" disabled={busy} onClick={onOpen}>
+              {t('students.viewYear')}
+            </Button>
+          )}
+          {y.status === 'closed' && (
+            <Button variant="outlined" disabled={busy} onClick={() => (unlocked ? run(() => lock.mutateAsync(y.id), t('common.saved')) : onUnlock())}>
+              {t(unlocked ? 'years.lockAgain' : 'years.unlock')}
+            </Button>
+          )}
+          {y.status === 'planned' && (
+            <Button variant="outlined" color="error" disabled={busy} onClick={takeBack}>
+              {t('years.discard')}
+            </Button>
+          )}
+        </Stack>
+      )}
     </Section>
   );
 }
@@ -179,7 +180,7 @@ function Year({ y, current, opened, onOpen, action, remove, onEdit, onUnlock }) 
 export default function YearsPage() {
   const { t } = useTranslation();
   const I = useIcons();
-  const { current, selected, setYear } = useYear();
+  const { current, selected, phase, setYear } = useYear();
   const navigate = useNavigate();
   // An old year is there to be looked at; a planned one to get its classes and subjects ready.
   const open = (y) => {
@@ -192,8 +193,12 @@ export default function YearsPage() {
   const [unlocking, setUnlocking] = useState(null);
   const inv = ['/academic-years', '/sections', '/today', '/dashboard', '/students', '/attendance'];
   const save = useSend(({ id, ...body }) => (id ? api.patch(`/academic-years/${id}`, body) : api.post('/academic-years', body)), { invalidate: inv });
-  const action = useSend(({ id, verb, body }) => api.post(`/academic-years/${id}/${verb}`, body), { invalidate: inv });
-  const remove = useSend((id) => api.delete(`/academic-years/${id}`), { invalidate: inv });
+  const lock = useSend((id) => api.post(`/academic-years/${id}/lock`), { invalidate: inv });
+  const unlock = useSend(({ id, ...body }) => api.post(`/academic-years/${id}/unlock`, body), { invalidate: inv });
+  const discard = useSend((id) => api.delete(`/academic-years/${id}`), { invalidate: inv });
+  const prepared = q.data?.data.some((y) => y.status === 'planned');
+  // The big blue button only when it is time: a year that has just begun needs no successor yet.
+  const soon = current && (phase !== 'running' || dayjs(current.endDate).diff(dayjs(), 'day') <= 90);
 
   return (
     <>
@@ -201,8 +206,9 @@ export default function YearsPage() {
         title={t('nav.years')}
         help={t('help.years')}
         actions={
-          current && (
-            <Button variant="contained" startIcon={<I.rollover />} component={RouterLink} to="/years/new">
+          current &&
+          !prepared && (
+            <Button variant={soon ? 'contained' : 'outlined'} startIcon={<I.rollover />} component={RouterLink} to="/years/new">
               {t('years.startNew')}
             </Button>
           )
@@ -217,18 +223,16 @@ export default function YearsPage() {
                   <Year
                     key={y.id}
                     y={y}
+                    phase={phase}
                     current={current}
                     opened={y.id === selected?.id}
                     onOpen={() => open(y)}
-                    action={action}
-                    remove={remove}
+                    lock={lock}
+                    discard={discard}
                     onEdit={() => setEditing(y)}
                     onUnlock={() => setUnlocking(y)}
                   />
                 ))}
-                <Button onClick={() => setEditing({})} sx={{ alignSelf: 'flex-start', ml: -1 }}>
-                  {t('years.add')}
-                </Button>
                 {years.length > 1 && <Typography sx={{ color: 'text.secondary' }}>{t('help.yearsHistory')}</Typography>}
               </Stack>
             ) : (
@@ -255,9 +259,9 @@ export default function YearsPage() {
             {unlocking && (
               <UnlockDialog
                 year={unlocking}
-                saving={action.isPending}
+                saving={unlock.isPending}
                 onClose={() => setUnlocking(null)}
-                onSave={(body) => run(() => action.mutateAsync({ id: unlocking.id, verb: 'unlock', body }), t('common.saved'))}
+                onSave={(body) => run(() => unlock.mutateAsync({ id: unlocking.id, ...body }), t('common.saved'))}
               />
             )}
           </>

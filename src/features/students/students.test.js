@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { chunks, isReady, toImport } from './importRows';
-import { addMonths, childMonths } from './months';
+import { addMonths } from '../../shared/components/MonthCalendar';
+import { childMonths } from './months';
+import monthMessage from './monthMessage';
 import { formErrors, schemaFor, toBody, toForm } from './studentSchema';
 
 const TODAY = '2026-12-22';
@@ -59,4 +61,21 @@ describe('import', () => {
     expect(toImport(parts[0][0])).toEqual({ name: 'C1' });
     expect(chunks([])).toEqual([]);
   });
+});
+
+it('the month message names the days the child was missed', () => {
+  const t = (key, p) => `${key.slice(8)}(${Object.values(p ?? {}).join('|')})`;
+  const days = [
+    { date: '2026-12-01', status: 'P' },
+    { date: '2026-12-02', status: 'LATE' },
+    { date: '2026-12-03', status: 'A' },
+    { date: '2026-12-04', status: 'L' },
+    { date: '2026-12-06', status: 'A', off: true }, // a Sunday event does not count
+    { date: '2026-12-17', status: 'A' },
+  ];
+  const write = (list, totals) => monthMessage(t, 'en', { name: 'Asha', school: 'Signal Shala', month: '2026-12', days: list, totals });
+  expect(write(days, { present: 2, absent: 2, leave: 1 })).toBe(
+    'monthMessage(Asha|Signal Shala|2|5|December 2026) monthAbsent(3, 17) monthLeave(4) monthPlease()',
+  );
+  expect(write(days.slice(0, 2), { present: 2, absent: 0, leave: 0 })).toBe('monthMessage(Asha|Signal Shala|2|2|December 2026) monthThanks()');
 });

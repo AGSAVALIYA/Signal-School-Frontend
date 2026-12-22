@@ -11,13 +11,23 @@ export const withoutClass = (promotions, sections) => {
   return promotions.filter((p) => staysInSchool(p) && !keys.has(p.targetKey));
 };
 
-// `nextKey` remembers the class the server suggested, for "Move to next class" after another choice.
-export const fromPreview = (preview, form) => ({ ...preview, ...form, promotions: preview.promotions.map((p) => ({ ...p, nextKey: p.targetKey })) });
+// `nextKey` and `stayKey` remember the class for "Move to next class" and "Stay in same class", after another choice.
+export const fromPreview = (preview, form) => ({
+  ...preview,
+  ...form,
+  promotions: preview.promotions.map((p) => ({ ...p, nextKey: p.targetKey, stayKey: `src-${p.fromSectionId}` })),
+});
+
+// The same for children without a class in a year that has its classes already (GET /academic-years/:id/unplaced).
+export const fromUnplaced = ({ sections, promotions }) => ({
+  sections: sections.map((s) => ({ ...s, include: true })),
+  promotions: promotions.map((p) => ({ ...p, nextKey: p.forNextYear ? null : p.targetKey })),
+});
 
 export function decide(p, patch) {
   const next = { ...p, ...patch };
   if (patch.action === 'promote') next.targetKey = p.nextKey ?? null;
-  if (patch.action === 'detain') next.targetKey = `src-${p.fromSectionId}`;
+  if (patch.action === 'detain') next.targetKey = p.stayKey ?? null;
   if (patch.action && !staysInSchool(next)) next.targetKey = null;
   if (patch.action) next.reason = patch.action === 'leave' ? (p.reason ?? 'migrated') : null;
   return next;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalScroll, login, watchErrors } from './helpers.js';
+import { change, expectNoHorizontalScroll, login, watchErrors } from './helpers.js';
 
 // The office and setup screens. Records these tests add are named "Fork B …" and are deleted again; what cannot be deleted
 // (a new person, a new academic year, a closed school) is answered by the test itself, so the database stays as it is.
@@ -18,15 +18,6 @@ const choose = async (page, scope, label, option) => {
   await scope.getByRole('combobox', { name: label }).click();
   await page.getByRole('option', { name: option, exact: true }).click();
 };
-
-// A real answer of the API, changed on its way to the page.
-const change = (page, url, edit) =>
-  page.route(url, async (route) => {
-    if (route.request().method() !== 'GET') return route.fallback();
-    const response = await route.fetch();
-    const body = await response.json();
-    return route.fulfill({ response, json: edit(body) ?? body });
-  });
 
 const openYear = async (page, name) => {
   await page.goto('/years');
@@ -81,12 +72,6 @@ test.describe('dashboard', () => {
         .first(),
     ).toBeVisible();
     await expect(main(page).getByText(/not taken/i)).toHaveCount(0);
-  });
-
-  test('says when the current year is over', async ({ page }) => {
-    await change(page, '**/api/v1/dashboard*', (b) => void (b.data.year.endDate = '2026-01-31'));
-    await login(page, 'principal@demo.test');
-    await expect(main(page).getByText(/2026-27 .*31 Jan 2026/)).toBeVisible();
   });
 });
 
@@ -429,14 +414,12 @@ test.describe('new academic year', () => {
     await next.click();
     await page.getByRole('checkbox', { name: 'Create Std 7 A' }).uncheck();
     await next.click();
-    await next.click();
     await expect(next).toBeDisabled();
     await expect(
       main(page)
         .getByText(/needs? a new class chosen/)
         .first(),
     ).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).last().click();
     await page.getByRole('button', { name: 'Back' }).last().click();
     await expect(page.getByRole('checkbox', { name: 'Create Std 7 A' })).not.toBeChecked();
     await page.getByRole('checkbox', { name: 'Create Std 7 A' }).check();
@@ -446,13 +429,12 @@ test.describe('new academic year', () => {
     await next.click();
     await next.click();
     await next.click();
-    await next.click();
-    await expect(main(page).getByText('2027-28 test')).toBeVisible();
+    await expect(main(page).getByRole('heading', { name: '2027-28 test' })).toBeVisible();
+    await expect(main(page).getByText(/2027-28 test starts by itself on/)).toBeVisible();
     await page.getByRole('button', { name: 'Create the new year' }).click();
     // The refusal is about the dates: the wizard is back where they can be changed.
     await expect(page.getByLabel(/^Name/)).toHaveValue('2027-28 test');
     expect(sent.plan.name).toBe('2027-28 test');
-    expect(sent.plan.activate).toBe(false);
     if (phone()) await page.getByRole('button', { name: 'Back' }).first().click();
     else await page.getByRole('link', { name: 'Holidays' }).click();
     await expect(page.getByText('Your changes are not saved')).toBeVisible();

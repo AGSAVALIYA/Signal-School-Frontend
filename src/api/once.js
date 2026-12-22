@@ -1,7 +1,7 @@
 // A save that must happen only once, however often it is sent. When the connection drops, nobody knows whether the server
 // got it; sent again with the same key, the server answers with what it already saved instead of adding it twice.
 
-export const withKey = (key) => ({ headers: { 'Idempotency-Key': key } });
+export const withKey = (key, config) => ({ ...config, headers: { ...config?.headers, 'Idempotency-Key': key } });
 
 // For one opened form. (crypto.randomUUID exists only on https, and schools also run the app on their own network.)
 export const newKey = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;

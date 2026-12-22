@@ -9,39 +9,20 @@ import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import { BottomBar, Fact, Facts, Section } from '../../shared/components/register';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
-import { fmtDate } from '../../shared/utils/format';
+import { fmtDate, todayISO } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
 import PromotionStep from './PromotionStep';
 import YearFields from './YearFields';
 import { suggestNext, yearProblems } from './yearForm';
 import { addClass, fromPreview, sameNames, uid, withFreshChildren, withoutClass } from './plan';
 
-const STEPS = ['details', 'classes', 'copy', 'promotion', 'review'];
+const STEPS = ['details', 'classes', 'promotion', 'review'];
 
-function Details({ form, setForm, years, problems }) {
+function Details({ form, setForm, source, problems }) {
   const { t } = useTranslation();
-  const planned = years.find((y) => y.status === 'planned');
   return (
     <Stack sx={{ gap: 2, maxWidth: 480 }}>
-      {planned && (
-        <Alert
-          severity="info"
-          action={
-            <Button color="inherit" component={RouterLink} to="/years">
-              {t('common.open')}
-            </Button>
-          }
-        >
-          {t('rollover.plannedExists', { name: planned.name })}
-        </Alert>
-      )}
-      <TextField select label={t('rollover.sourceYear')} value={form.sourceYearId} onChange={(e) => setForm({ ...form, sourceYearId: Number(e.target.value) })}>
-        {years.map((y) => (
-          <MenuItem key={y.id} value={y.id}>
-            {y.name}
-          </MenuItem>
-        ))}
-      </TextField>
+      <Typography sx={{ color: 'text.secondary' }}>{t('rollover.detailsHelp', { name: source.name })}</Typography>
       <YearFields form={form} setForm={setForm} problems={problems} />
     </Stack>
   );
@@ -119,6 +100,7 @@ function Classes({ plan, setPlan, grades }) {
   );
 }
 
+// What is taken over from the old year. Everything, unless somebody switches it off.
 function Copy({ plan, setPlan }) {
   const { t } = useTranslation();
   const set = (k, v) => setPlan({ ...plan, copy: { ...plan.copy, [k]: v, ...(k === 'subjects' && !v ? { syllabus: false } : {}) } });
@@ -126,21 +108,32 @@ function Copy({ plan, setPlan }) {
     <FormControlLabel control={<Switch checked={plan.copy[k]} disabled={disabled} onChange={(e) => set(k, e.target.checked)} />} label={label} />
   );
   return (
-    <Stack sx={{ gap: 1, maxWidth: 720 }}>
-      {item('subjects', t('rollover.copySubjects'))}
-      {item('syllabus', t('rollover.copySyllabus'), !plan.copy.subjects)}
-      {item('assignments', t('rollover.copyAssignments'))}
-      <Alert severity="info">{t('rollover.copyNote')}</Alert>
-    </Stack>
+    <Section title={t('rollover.takenOver')} note={t('rollover.copyNote')}>
+      <Stack sx={{ gap: 1 }}>
+        {item('subjects', t('rollover.copySubjects'))}
+        {item('syllabus', t('rollover.copySyllabus'), !plan.copy.subjects)}
+        {item('assignments', t('rollover.copyAssignments'))}
+      </Stack>
+    </Section>
   );
 }
 
-function Review({ plan, setPlan }) {
+// When the new year begins: at once if its first day is here already, else by itself.
+function StartNote({ year, source }) {
+  const { t } = useTranslation();
+  const now = year.startDate <= todayISO();
+  return (
+    <Alert severity={now ? 'warning' : 'info'}>
+      {t(now ? 'rollover.startsNow' : 'rollover.startsLater', { name: year.name, old: source.name, date: fmtDate(year.startDate) })}
+    </Alert>
+  );
+}
+
+function Review({ plan, setPlan, source }) {
   const { t } = useTranslation();
   const count = (a) => plan.promotions.filter((p) => p.action === a).length;
-  const yes = (v) => t(v ? 'common.yes' : 'common.no');
   return (
-    <Stack sx={{ gap: 2, maxWidth: 720 }}>
+    <Stack sx={{ gap: 3, maxWidth: 720 }}>
       <Section
         title={plan.name}
         note={`${fmtDate(plan.startDate)} – ${fmtDate(plan.endDate)}, ${t('rollover.reviewSections', { count: plan.sections.filter((s) => s.include).length })}`}
@@ -151,25 +144,19 @@ function Review({ plan, setPlan }) {
               {t('classes.studentCount', { count: count(a) })}
             </Fact>
           ))}
-          <Fact label={t('rollover.copySubjects')}>{yes(plan.copy.subjects)}</Fact>
-          <Fact label={t('rollover.copySyllabus')}>{yes(plan.copy.syllabus)}</Fact>
-          <Fact label={t('rollover.copyAssignments')}>{yes(plan.copy.assignments)}</Fact>
         </Facts>
       </Section>
-      <FormControlLabel
-        control={<Switch checked={plan.activate} onChange={(e) => setPlan({ ...plan, activate: e.target.checked })} />}
-        label={t('rollover.activateNow')}
-      />
-      <Alert severity={plan.activate ? 'warning' : 'info'}>{plan.activate ? t('rollover.activateNowText') : t('rollover.activateLaterText')}</Alert>
+      <Copy plan={plan} setPlan={setPlan} />
+      <StartNote year={plan} source={source} />
     </Stack>
   );
 }
 
-function Done({ summary }) {
+function Done({ summary, plan, source }) {
   const { t } = useTranslation();
   return (
     <Box sx={{ maxWidth: 640 }}>
-      <PageHeader title={t('rollover.doneTitle', { name: summary.name })} />
+      <PageHeader title={t(summary.activated ? 'rollover.startedTitle' : 'rollover.doneTitle', { name: summary.name })} />
       <Alert severity="success" sx={{ mb: 2 }}>
         {t('rollover.doneText', {
           sections: summary.sections,
@@ -180,12 +167,8 @@ function Done({ summary }) {
           detained: summary.promotions.detain,
         })}
       </Alert>
-      {!summary.activated && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          {t('rollover.activateLaterText')}
-        </Alert>
-      )}
-      <Button variant="contained" component={RouterLink} to="/years">
+      {!summary.activated && <StartNote year={plan} source={source} />}
+      <Button sx={{ mt: 2 }} variant="contained" component={RouterLink} to="/years">
         {t('rollover.backToYears')}
       </Button>
     </Box>
@@ -193,7 +176,7 @@ function Done({ summary }) {
 }
 
 // Which step a refused plan has to be corrected in.
-const STEP_OF = { YEAR_OVERLAP: 0, DUPLICATE: 0, VALIDATION: 0, NOT_FOUND: 0, ROLLOVER_INVALID: 3 };
+const STEP_OF = { YEAR_OVERLAP: 0, DUPLICATE: 0, VALIDATION: 0, NOT_FOUND: 0, ROLLOVER_INVALID: 2 };
 
 function Wizard({ years, source, grades }) {
   const { t } = useTranslation();
@@ -209,14 +192,13 @@ function Wizard({ years, source, grades }) {
   useUnsaved(Boolean(plan) && !summary);
   const create = useSend((body) => api.post('/academic-years/rollover', body), { invalidate: ['/'] });
 
-  if (summary) return <Done summary={summary} />;
+  if (summary) return <Done summary={summary} plan={plan} source={source} />;
 
   const problems = yearProblems(form, years);
   const included = plan?.sections.filter((s) => s.include) ?? [];
   const canNext = [
     !Object.keys(problems).length,
     included.length > 0 && included.every((s) => s.name.trim()) && !sameNames(included).size,
-    true,
     plan && !withoutClass(plan.promotions, plan.sections).length,
     true,
   ][step];
@@ -232,7 +214,7 @@ function Wizard({ years, source, grades }) {
       if (step === 0) {
         // Coming back to correct a date must not throw away the choices of the later steps.
         const meta = { name: form.name.trim(), startDate: form.startDate, endDate: form.endDate };
-        if (plan?.sourceYearId === form.sourceYearId) setPlan({ ...plan, ...meta });
+        if (plan) setPlan({ ...plan, ...meta });
         else setPlan(fromPreview(await preview(form), meta));
       }
       if (step < STEPS.length - 1) return goTo(step + 1);
@@ -240,10 +222,10 @@ function Wizard({ years, source, grades }) {
       const fresh = withFreshChildren(plan, await preview(form));
       if (fresh) {
         setPlan(fresh);
-        goTo(3);
+        goTo(2);
         return notify.info(t('rollover.listChanged'));
       }
-      const { sourceYearId, name, startDate, endDate, activate, copy } = plan;
+      const { sourceYearId, name, startDate, endDate, copy } = plan;
       const sections = plan.sections.map((s) => ({ ...s, name: s.name.trim() || s.key }));
       const promotions = plan.promotions.map((p) => ({
         enrollmentId: p.enrollmentId,
@@ -253,7 +235,7 @@ function Wizard({ years, source, grades }) {
       }));
       const { data } = await create.mutateAsync({
         idempotencyKey: key,
-        plan: { sourceYearId, name, startDate, endDate, activate, copy, sections, promotions },
+        plan: { sourceYearId, name, startDate, endDate, copy, sections, promotions },
       });
       setSummary(data);
       return window.scrollTo({ top: 0 });
@@ -289,11 +271,10 @@ function Wizard({ years, source, grades }) {
           ))}
         </Stack>
       </Box>
-      {step === 0 && <Details form={form} setForm={setForm} years={years} problems={problems} />}
+      {step === 0 && <Details form={form} setForm={setForm} source={source} problems={problems} />}
       {step === 1 && <Classes plan={plan} setPlan={setPlan} grades={grades} />}
-      {step === 2 && <Copy plan={plan} setPlan={setPlan} />}
-      {step === 3 && <PromotionStep plan={plan} setPlan={setPlan} />}
-      {step === 4 && <Review plan={plan} setPlan={setPlan} />}
+      {step === 2 && <PromotionStep plan={plan} setPlan={setPlan} />}
+      {step === 3 && <Review plan={plan} setPlan={setPlan} source={source} />}
       <BottomBar sx={{ mt: 3 }}>
         <Button onClick={() => (step ? goTo(step - 1) : navigate('/years'))} disabled={busy}>
           {t(step ? 'common.back' : 'common.cancel')}
@@ -308,18 +289,30 @@ function Wizard({ years, source, grades }) {
 
 export default function RolloverWizard() {
   const { t } = useTranslation();
-  const { current } = useYear();
   const years = useGet('/academic-years', undefined, { staleTime: 60000 });
   const grades = useGet('/grades');
+  // Judged once, when the page opens: afterwards the wizard itself has made the next year.
+  const [prepared, setPrepared] = useState(null);
+  if (years.data && prepared === null) setPrepared(years.data.data.find((y) => y.status === 'planned') ?? false);
   return (
     <Query q={years}>
       {({ data }) =>
-        data.length ? (
-          <Query q={grades}>
-            {({ data: levels }) => (
-              <Wizard years={data} source={data.find((y) => y.id === current?.id) ?? data.find((y) => y.status !== 'planned') ?? data[0]} grades={levels} />
-            )}
-          </Query>
+        prepared ? (
+          <>
+            <PageHeader back="/years" title={t('years.startNew')} />
+            <EmptyState
+              icon="years"
+              title={t('rollover.plannedExists', { name: prepared.name })}
+              text={t('rollover.plannedExistsText', { date: fmtDate(prepared.startDate) })}
+              action={
+                <Button variant="contained" component={RouterLink} to="/years">
+                  {t('nav.years')}
+                </Button>
+              }
+            />
+          </>
+        ) : data.length ? (
+          <Query q={grades}>{({ data: levels }) => <Wizard years={data} source={data.find((y) => y.status === 'active') ?? data[0]} grades={levels} />}</Query>
         ) : (
           <>
             <PageHeader back="/years" title={t('years.startNew')} />

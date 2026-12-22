@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addClass, decide, fromPreview, sameNames, withFreshChildren, withoutClass } from './plan';
+import { addClass, decide, fromPreview, fromUnplaced, sameNames, withFreshChildren, withoutClass } from './plan';
 
 const grades = [
   { id: 1, nextGradeId: 2 },
@@ -47,4 +47,24 @@ test('children who came or left meanwhile are merged without losing choices', ()
     [100, 'detain'],
     [300, 'promote'],
   ]);
+});
+
+test('children without a class choose among the classes of the year', () => {
+  const list = fromUnplaced({
+    sections: [
+      { key: '31', gradeId: 1, name: 'Std 1' },
+      { key: '32', gradeId: 2, name: 'Std 2' },
+    ],
+    promotions: [
+      { ...child(100, 10, '32'), stayKey: '31' },
+      { ...child(200, 20, null), action: 'graduate', stayKey: '32' },
+      { ...child(300, 10, '31'), action: 'detain', stayKey: '31', forNextYear: true },
+    ],
+  });
+  expect(withoutClass(list.promotions, list.sections)).toEqual([]);
+  expect(decide(list.promotions[0], { action: 'detain' }).targetKey).toBe('31');
+  expect(decide(list.promotions[1], { action: 'detain' }).targetKey).toBe('32');
+  // No next class is known for these two: it has to be chosen.
+  expect(decide(list.promotions[1], { action: 'promote' }).targetKey).toBeNull();
+  expect(decide(list.promotions[2], { action: 'promote' }).targetKey).toBeNull();
 });

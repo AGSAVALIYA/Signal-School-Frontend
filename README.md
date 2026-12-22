@@ -9,9 +9,13 @@ API, security, testing strategy, deployment).
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/phone-take-attendance.png" width="240" alt="Attendance sheet with P, A, L buttons"> | <img src="docs/screenshots/phone-teacher-today-marathi.png" width="240" alt="Teacher home in Marathi"> | <img src="docs/screenshots/phone-login.png" width="240" alt="Login with four languages"> |
 
-| Principal's day                                                                                                           | Child's profile                                                                                                                              | Today's attendance (phone)                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Principal's day                                                                                                                    | Child's profile                                                                                                                         | Today's attendance (phone)                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: meals to serve, absent children and one line per class"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page with photo, call buttons, calendar and family"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
+
+| The month of a class: how many came, holidays, forgotten days                                                                                | Prepare the new school year                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/phone-class-calendar.png" width="240" alt="Calendar of a class with the number of children who came on each day"> | <img src="docs/screenshots/desktop-new-year-wizard.png" width="360" alt="New academic year in four steps"> |
 
 ### Looks
 
@@ -26,7 +30,7 @@ no dark look (phones are used outdoors, and printouts must match the screen).
 | **Signal Shala** (default) | Calm deep blue on white with the school's traffic-light stripe, DM Sans and Radio Canada Big, round shapes. Red means only "absent" or a mistake |
 | **Blackboard**             | Green board, chalk-yellow accents, handwritten headings (Kalam), outlined icons                                                                  |
 | **Notebook**               | Blue ink on ruled paper with a margin line, Hind, sharp corners and icons                                                                        |
-| **Marigold**               | Saffron to maroon, Baloo letters, warm round shapes, two-tone icons                                                                               |
+| **Marigold**               | Saffron to maroon, Baloo letters, warm round shapes, two-tone icons                                                                              |
 | **Calm teal**              | The original quiet teal and white                                                                                                                |
 | **Easy to read**           | Black on white, thick borders, larger Atkinson Hyperlegible letters, yellow focus ring                                                           |
 
@@ -89,8 +93,8 @@ src/
   theme/      looks.js (the six looks) · build.jsx (MUI theme) · LookContext (useLook, useIcons) · fonts.js · icons/<look>.js (generated)
   i18n/       index.js + locales/{en,hi,mr,gu}.json   ← every visible string lives here
   shared/     components/ (ui, fields, PhotoPicker, SectionSelect, ContactButtons…) · hooks/ · utils/ (format, permissions)
-  features/   one folder per area: today, attendance (+ offline queue), students (+ leaving certificate), diary, syllabus,
-              marks, health, classes, staff, years (rollover wizard), holidays, school, dashboard, audit, profile, auth
+  features/   one folder per area: today, attendance (+ calendar of a class, offline queue), students (+ leaving certificate), diary, syllabus,
+              marks, health, classes, staff, years (new-year wizard, children without a class), holidays, school, dashboard, audit, profile, auth
 e2e/          Playwright smoke tests and journeys
 ```
 
@@ -99,7 +103,8 @@ e2e/          Playwright smoke tests and journeys
 - **Data:** `useGet(url, params)` / `useSend(fn, { invalidate })`. Query keys include school + academic year, so switching either refetches automatically.
 - **Academic year:** everyone works in the current one, so there is no picker. Another year is opened under Academic years or on
   a child's "Past years" tab: `useYear().setYear()` sets `X-Academic-Year` for this tab and visit, `YearBanner` says so and leads
-  back. Past years render read-only (`useYear().readOnly`).
+  back. Past years render read-only (`useYear().readOnly`). The dates decide which year is current: a prepared year starts by
+  itself, and the app has no button for it.
 - **Permissions:** `can(role, 'perm')` in `shared/utils/permissions.js` mirrors the backend matrix (server stays the authority).
 - **Text:** no literal UI strings. Add the key to `en.json` and the other three locales; `npm test` fails if any locale misses a key/placeholder or code uses an unknown key. Plurals use `_one` / `_other`. Use the words teachers use, not technical ones.
 - **Layout:** MUI 9 — layout props go in `sx` (`<Stack sx={{ gap: 1 }}>`), Grid uses `size={{ xs: 12, md: 6 }}`, inputs use `slotProps`. Everything must work at 360 px wide with 44 px touch targets; wide tables scroll inside their card.

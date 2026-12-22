@@ -1,9 +1,9 @@
 import { memo, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { Link as RouterLink, useSearchParams } from 'react-router';
-import { Box, Button, Checkbox, Fab, FormControlLabel, Grid, IconButton, InputAdornment, ListItemIcon, Menu, MenuItem, Stack, TextField } from '@mui/material';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
+import { Box, Button, Checkbox, Fab, FormControlLabel, Grid, InputAdornment, ListItemIcon, Menu, MenuItem, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
-import { api } from '../../api/client';
+import { api, inYear } from '../../api/client';
 import { withKey } from '../../api/once';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
@@ -44,9 +44,9 @@ function ExcelMenu({ items }) {
   if (!items.length) return null;
   return (
     <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
-      <IconButton aria-label={t('students.excelMenu')} aria-haspopup="menu" onClick={(e) => setAnchor(e.currentTarget)} color="primary">
-        <I.register />
-      </IconButton>
+      <Button aria-label={t('students.excelMenu')} aria-haspopup="menu" onClick={(e) => setAnchor(e.currentTarget)} startIcon={<I.register />}>
+        {t('students.excel')}
+      </Button>
       <Menu open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)}>
         {items.map(({ key, label, icon, onClick, ...props }) => {
           const Icon = I[icon];
@@ -118,6 +118,7 @@ export default function StudentListPage() {
 
   // The filters live in the address: going back from a child, reloading or sharing the link shows the same list.
   // A tapped filter answers at once from `tapped`; the router applies the address only after drawing the whole page again.
+  const navigate = useNavigate();
   const [address, setAddress] = useSearchParams();
   const [tapped, setTapped] = useState(null);
   const params = tapped?.from === address ? tapped.to : address;
@@ -161,12 +162,12 @@ export default function StudentListPage() {
   // Sent again after a lost answer, the server returns the child it already added. What was corrected in the form
   // meanwhile is then saved as a change.
   const lost = useRef({});
-  const addChild = async ({ body, key }) => {
+  const addChild = async ({ body, key, year }) => {
     const repeated = lost.current.key === key && lost.current.body !== JSON.stringify(body);
     try {
-      const added = await api.post('/students', body, withKey(key));
+      const added = await api.post('/students', body, withKey(key, inYear(year)));
       const { grNumber, ...rest } = body;
-      return repeated ? await api.patch(`/students/${added.data.id}`, grNumber ? body : rest) : added;
+      return repeated ? await api.patch(`/students/${added.data.id}`, grNumber ? body : rest, inYear(year)) : added;
     } catch (err) {
       if (err.code === 'NETWORK' && !repeated) lost.current = { key, body: JSON.stringify(body) };
       throw err;
@@ -192,6 +193,7 @@ export default function StudentListPage() {
         title={t('nav.students')}
         subtitle={query.data?.meta ? t('students.count', { count: query.data.meta.total }) : undefined}
         help={t('help.students')}
+        aside={<ExcelMenu items={excel} />}
         actions={
           (canAdd || excel.length > 0) && (
             <>
@@ -202,7 +204,7 @@ export default function StudentListPage() {
         }
       />
       <Grid container spacing={1.5} sx={{ mb: 2, alignItems: 'center' }}>
-        <Grid size={{ xs: 12, md: 5 }} sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+        <Grid size={{ xs: 12, md: 5 }}>
           <TextField
             type="search"
             placeholder={t('students.searchPlaceholder')}
@@ -219,20 +221,18 @@ export default function StudentListPage() {
               },
             }}
           />
+        </Grid>
+        <Grid size={{ xs: 12, md: 3 }} sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+          <SectionSelect allowAll value={sectionId} onChange={(v) => change({ sectionId: v ? String(v) : own ? 'all' : '' })} disabled={allYears} />
           {/* Phones: name and class are enough for most days, the other filters open on demand. */}
-          <IconButton
-            aria-label={t('students.moreFilters')}
+          <Button
             aria-expanded={open}
             onClick={() => setMore(!open)}
-            color={open ? 'primary' : 'default'}
-            sx={{ display: { md: 'none' } }}
+            startIcon={<I.filter />}
+            sx={{ display: { md: 'none' }, flexShrink: 0, bgcolor: open ? 'action.selected' : undefined }}
           >
-            <I.filter />
-          </IconButton>
-          <ExcelMenu items={excel} />
-        </Grid>
-        <Grid size={{ xs: 12, md: 3 }}>
-          <SectionSelect allowAll value={sectionId} onChange={(v) => change({ sectionId: v ? String(v) : own ? 'all' : '' })} disabled={allYears} />
+            {t('students.moreFilters')}
+          </Button>
         </Grid>
         <Grid size={{ xs: 6, md: 2 }} sx={extra}>
           <TextField select label={t('common.status')} value={status} onChange={(e) => change({ status: e.target.value })}>
@@ -309,9 +309,11 @@ export default function StudentListPage() {
         <StudentForm
           sectionId={sectionId}
           onClose={() => setAdding(false)}
-          onSubmit={async (body, key) => {
-            const { data } = await create.mutateAsync({ body, key });
+          onSubmit={async (body, key, year) => {
+            const { data } = await create.mutateAsync({ body, key, year });
             notify.success(t('students.created', { name: data.name, gr: data.grNumber }));
+            // Not in this list, which shows the children of the running year: the child's page says when it starts.
+            if (year) navigate(`/students/${data.id}`);
           }}
         />
       )}
