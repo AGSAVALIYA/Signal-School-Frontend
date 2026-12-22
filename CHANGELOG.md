@@ -24,8 +24,8 @@ versions: [Semantic Versioning](https://semver.org/).
   chosen in the same box as for the others.
 - All six looks follow the same style.
 - Fixed: after deleting something the app could stay on the page of what is gone.
-- Fixed: a language chosen on a weak connection was forgotten at the next start, and changing the password switched back to the
-  language used before.
+- Fixed: a language chosen on a weak connection was forgotten at the next start, the app started without internet in the
+  language used before, and changing the password switched back to it.
 - A new school without an academic year is told what to do first instead of seeing an error on every page.
 
 ### Calmer look, livelier movement

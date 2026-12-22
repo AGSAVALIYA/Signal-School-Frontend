@@ -58,6 +58,7 @@ test('screens for the docs', async ({ page, request }) => {
   await saved;
   await page.goto('/');
   await settle(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
   await shot(page, 'teacher-today-marathi');
   await page.goto('/me');
   await page.getByRole('button', { name: 'English' }).click();

@@ -51,3 +51,22 @@ test('the next user of a shared phone never sees the data of the one before', as
   await page.goto('/');
   await expect(page.getByText(/Sunita/)).toHaveCount(0);
 });
+
+test('the language chosen last is the one the app starts with when there is no internet', async ({ page, context }) => {
+  await login(page, 'kavita@demo.test');
+  await workerReady(page);
+  await page.goto('/me'); // the profile, still in English, is kept on the phone
+  const kept = page.waitForResponse((r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH');
+  await page.getByRole('button', { name: 'मराठी' }).click();
+  await kept;
+  await page.waitForTimeout(1000); // page code and answers are being cached
+  await context.setOffline(true);
+  await page.goto('/me');
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
+  await context.setOffline(false);
+  await page.goto('/me');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.waitForTimeout(500);
+});
