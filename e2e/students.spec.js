@@ -3,7 +3,7 @@ import { expectNoHorizontalScroll, login, watchErrors } from './helpers.js';
 
 // Children these tests add. The number keeps two runs on the same database apart.
 const newName = (what) => `Fork A ${what} ${Date.now().toString(36)}`;
-const rows = (page) => page.locator('main .MuiListItemButton-root');
+const rows = (page) => page.locator('main a.row');
 
 async function choose(page, scope, label, option) {
   await scope.getByRole('combobox', { name: label }).click();
@@ -47,7 +47,7 @@ test('the list keeps its filters, and says what to do when nothing matches', asy
   await choose(page, page, 'Class', 'Std 2 A');
   await expect(page).toHaveURL(/sectionId=\d+/);
   await expect(rows(page).first()).toContainText('Std 2 A');
-  const name = (await rows(page).first().locator('.MuiListItemText-primary').textContent()).trim();
+  const name = (await rows(page).first().locator('b').textContent()).trim();
   await page.getByLabel('Search', { exact: true }).fill(name);
   await expect(page).toHaveURL(/q=/);
   await expect(rows(page).first()).toHaveAttribute('href', /^\/students\/\d+$/);
@@ -67,6 +67,18 @@ test('the list keeps its filters, and says what to do when nothing matches', asy
   await page.getByRole('button', { name: 'Show all children' }).click();
   await expect(page).toHaveURL(/\/students$/);
   await expect(rows(page).first()).toBeVisible();
+
+  // On a phone the other filters open on demand, and stay open while one of them is in use.
+  const status = page.getByRole('combobox', { name: 'Status' });
+  const more = page.getByRole('button', { name: 'More filters' });
+  if (await more.isVisible()) {
+    await expect(status).toBeHidden();
+    await more.click();
+  }
+  await choose(page, page, 'Status', 'Left school');
+  await expect(page).toHaveURL(/status=left/);
+  await page.reload();
+  await expect(status).toHaveText('Left school');
   expect(errors).toEqual([]);
 });
 
@@ -337,9 +349,10 @@ test('marks typed while saving are kept, and leaving unsaved marks asks first', 
     if (route.request().method() === 'PUT') await new Promise((r) => setTimeout(r, 800));
     await route.continue();
   });
+  const answer = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/api/v1/marks'));
   await save.click();
   await marks.nth(1).fill('7');
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  expect((await answer).ok()).toBe(true);
   await expect(marks.first()).toHaveValue(value);
   await expect(marks.nth(1)).toHaveValue('7');
   await expect(page.getByText('Not saved yet')).toBeVisible();
@@ -348,6 +361,7 @@ test('marks typed while saving are kept, and leaving unsaved marks asks first', 
   await page.getByRole('button', { name: 'Stay here' }).click();
   await expect(marks.nth(1)).toHaveValue('7');
   await save.click();
+  await expect(page.getByRole('status').getByText('Saved', { exact: true })).toBeVisible(); // the button turned into a tick
   await expect(page.getByText('Not saved yet')).toBeHidden();
   await expect(save).toBeEnabled(); // it says "Saving…" until the answer is there
   await page.reload();
@@ -374,7 +388,7 @@ test('certificate and report card say what is wrong instead of showing an empty 
   // Still studying: nothing to print yet.
   await page.goto('/students');
   const href = await rows(page).first().getAttribute('href');
-  const name = await rows(page).first().locator('.MuiListItemText-primary').innerText();
+  const name = await rows(page).first().locator('b').innerText();
   await page.goto(`${href}/certificate`);
   await expect(page.getByText('This child is still studying here.', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: /Print/ })).toBeDisabled();

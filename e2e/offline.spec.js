@@ -26,17 +26,17 @@ test('the app starts, shows the class and takes attendance with no internet at a
   await page.goto('/');
   await expect(page.getByText('My classes')).toBeVisible();
   await open();
-  await child.locator('button:not(.Mui-selected)').last().click();
-  const chosen = await child.locator('button.Mui-selected').getAttribute('value');
+  await child.locator('button[aria-pressed=false]').last().click();
+  const chosen = await child.locator('button[aria-pressed=true]').getAttribute('data-status');
   await page.getByRole('button', { name: 'Save attendance' }).click();
   await expect(page.getByText(/saved on this phone/)).toBeVisible();
   await page.reload();
-  await expect(child.locator('button.Mui-selected')).toHaveAttribute('value', chosen);
+  await expect(child.locator('button[aria-pressed=true]')).toHaveAttribute('data-status', chosen);
 
   await context.setOffline(false);
   await expect(page.getByText(/waiting for internet/)).toHaveCount(0, { timeout: 15000 });
   await page.reload();
-  await expect(child.locator('button.Mui-selected')).toHaveAttribute('value', chosen);
+  await expect(child.locator('button[aria-pressed=true]')).toHaveAttribute('data-status', chosen);
 });
 
 test('the next user of a shared phone never sees the data of the one before', async ({ page, context }) => {

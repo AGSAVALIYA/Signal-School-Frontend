@@ -50,16 +50,20 @@ import I47 from '@mui/icons-material/HowToReg';
 import I48 from '@mui/icons-material/Cake';
 import I49 from '@mui/icons-material/InsertChart';
 import I50 from '@mui/icons-material/ChevronRight';
-import I51 from '@mui/icons-material/Translate';
-import I52 from '@mui/icons-material/FormatSize';
-import I53 from '@mui/icons-material/Today';
-import I54 from '@mui/icons-material/Star';
-import I55 from '@mui/icons-material/Face';
-import I56 from '@mui/icons-material/CoPresent';
-import I57 from '@mui/icons-material/Info';
-import I58 from '@mui/icons-material/Warning';
-import I59 from '@mui/icons-material/Error';
-import I60 from '@mui/icons-material/Close';
+import I51 from '@mui/icons-material/Check';
+import I52 from '@mui/icons-material/FilterList';
+import I53 from '@mui/icons-material/InstallMobile';
+import I54 from '@mui/icons-material/IosShare';
+import I55 from '@mui/icons-material/Translate';
+import I56 from '@mui/icons-material/FormatSize';
+import I57 from '@mui/icons-material/Today';
+import I58 from '@mui/icons-material/Star';
+import I59 from '@mui/icons-material/Face';
+import I60 from '@mui/icons-material/CoPresent';
+import I61 from '@mui/icons-material/Info';
+import I62 from '@mui/icons-material/Warning';
+import I63 from '@mui/icons-material/Error';
+import I64 from '@mui/icons-material/Close';
 import WhatsApp from '@mui/icons-material/WhatsApp';
 
 export default {
@@ -114,16 +118,20 @@ export default {
   birthday: I48,
   trend: I49,
   chevron: I50,
-  language: I51,
-  textSize: I52,
-  date: I53,
-  star: I54,
-  child: I55,
-  teacher: I56,
-  info: I57,
+  tick: I51,
+  filter: I52,
+  install: I53,
+  share: I54,
+  language: I55,
+  textSize: I56,
+  date: I57,
+  star: I58,
+  child: I59,
+  teacher: I60,
+  info: I61,
   success: I22,
-  warning: I58,
-  error: I59,
-  close: I60,
+  warning: I62,
+  error: I63,
+  close: I64,
   whatsApp: WhatsApp,
 };

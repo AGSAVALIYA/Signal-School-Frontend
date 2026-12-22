@@ -15,7 +15,7 @@ export default function ClassesPage() {
   const open = (v) => setParams({ tab: v }, { replace: true });
   return (
     <>
-      <PageHeader icon="classes" title={t('nav.classesSubjects')} />
+      <PageHeader title={t('nav.classesSubjects')} />
       <Tabs
         value={tab}
         onChange={(_, v) => open(v)}

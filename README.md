@@ -5,12 +5,12 @@ cheap phones, takes attendance offline, and speaks English / हिंदी / �
 **Signal-School-Backend**, which also holds the full documentation (`docs/`: user stories, user guide, architecture,
 API, security, testing strategy, deployment).
 
-| Attendance — one tap per child | Teacher home in Marathi | Login with language choice |
-|---|---|---|
+| Attendance — one tap per child                                                                                 | Teacher home in Marathi                                                                                | Login with language choice                                                               |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/phone-take-attendance.png" width="240" alt="Attendance sheet with P, A, L buttons"> | <img src="docs/screenshots/phone-teacher-today-marathi.png" width="240" alt="Teacher home in Marathi"> | <img src="docs/screenshots/phone-login.png" width="240" alt="Login with four languages"> |
 
-| Principal's dashboard | Child's profile | Today's attendance (phone) |
-|---|---|---|
+| Principal's dashboard                                                                                                           | Child's profile                                                                                                                              | Today's attendance (phone)                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Dashboard with stat cards and children absent several days"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="Student profile with photo, class, guardian call buttons and tabs"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance overview on a phone with class cards"> |
 
 ### Looks
@@ -21,14 +21,14 @@ no dark look (phones are used outdoors, and printouts must match the screen).
 
 <img src="docs/screenshots/looks.png" alt="The teacher home screen in the six looks: Signal Shala, Blackboard, Notebook, Marigold, Calm teal and Easy to read">
 
-| Look | Feel |
-|---|---|
-| **Signal Shala** (default) | The school website's red with the traffic-light colours, DM Sans and Radio Canada Big, soft rounded cards, rounded icons |
-| **Blackboard** | Green board, chalk-yellow accents, handwritten headings (Kalam), outlined icons |
-| **Notebook** | Blue ink on ruled paper with a margin line, Hind, sharp corners and icons |
-| **Marigold** | Saffron to maroon, Baloo letters, warm round cards, two-tone icons |
-| **Calm teal** | The original quiet teal and white |
-| **Easy to read** | Black on white, thick borders, larger Atkinson Hyperlegible letters, yellow focus ring |
+| Look                       | Feel                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Signal Shala** (default) | Calm deep blue on white with the school's traffic-light stripe, DM Sans and Radio Canada Big, round shapes. Red means only "absent" or a mistake |
+| **Blackboard**             | Green board, chalk-yellow accents, handwritten headings (Kalam), outlined icons                                                                  |
+| **Notebook**               | Blue ink on ruled paper with a margin line, Hind, sharp corners and icons                                                                        |
+| **Marigold**               | Saffron to maroon, Baloo letters, warm round cards, two-tone icons                                                                               |
+| **Calm teal**              | The original quiet teal and white                                                                                                                |
+| **Easy to read**           | Black on white, thick borders, larger Atkinson Hyperlegible letters, yellow focus ring                                                           |
 
 More in [`docs/screenshots/`](docs/screenshots) (refresh with `npm run screenshots` against `npm run db:seed -- --school-day`). New here, human or AI agent?
 Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -40,6 +40,9 @@ cp .env.example .env      # VITE_API_URL is optional; dev proxies /api and /file
 npm ci
 npm run dev               # http://localhost:5173 (start Signal-School-Backend first)
 ```
+
+On a phone it installs like an app with one tap (**Install** on the start page or under **Me**): own icon, full screen, works
+without internet, and new versions arrive by themselves. There is no Play Store app and none is needed.
 
 Demo logins come from the backend seed (`npm run db:seed`, a two-school Signal Shala with three years of data):
 `owner@demo.test`, `principal@demo.test`, `clerk@demo.test`, `sunita@demo.test` (teacher) / `password123`.

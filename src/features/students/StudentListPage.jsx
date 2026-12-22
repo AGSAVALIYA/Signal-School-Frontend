@@ -1,7 +1,6 @@
 import { memo, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import {
-  Avatar,
   Box,
   Button,
   Card,
@@ -11,16 +10,11 @@ import {
   Grid,
   IconButton,
   InputAdornment,
-  List,
-  ListItemAvatar,
-  ListItemButton,
   ListItemIcon,
-  ListItemText,
   Menu,
   MenuItem,
   Stack,
   TextField,
-  Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
@@ -29,12 +23,12 @@ import { withKey } from '../../api/once';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
-import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore, StatusChip } from '../../shared/components/ui';
+import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore } from '../../shared/components/ui';
+import LongList, { Face } from '../../shared/components/LongList';
 import { useIcons } from '../../theme/LookContext';
 import SectionSelect from '../../shared/components/SectionSelect';
 import useDebounce from '../../shared/hooks/useDebounce';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
-import { initials } from '../../shared/utils/format';
 import StudentForm from './StudentForm';
 
 const STATUSES = ['active', 'left', 'graduated', 'all'];
@@ -93,29 +87,28 @@ function ExcelMenu({ items }) {
 }
 
 // `studying`: the list of children in class now. Someone who will finish in spring is still one of them.
-const StudentRow = memo(function StudentRow({ s, showToday, studying }) {
-  const { t } = useTranslation();
+const StudentRow = memo(function StudentRow({ s, showToday, studying, t }) {
   return (
-    <ListItemButton component={RouterLink} to={`/students/${s.id}`} divider sx={{ gap: 1, py: 1.25 }}>
-      <ListItemAvatar>
-        <Avatar src={s.thumbUrl || undefined} alt="" slotProps={{ img: { loading: 'lazy' } }} sx={{ width: 44, height: 44 }}>
-          {initials(s.name)}
-        </Avatar>
-      </ListItemAvatar>
-      <ListItemText
-        primary={s.name}
-        slotProps={{ primary: { sx: { fontWeight: 600 } } }}
-        secondary={[s.enrollment?.sectionName, s.enrollment?.rollNumber && `${t('students.fields.rollNumber')} ${s.enrollment.rollNumber}`, `GR ${s.grNumber}`]
-          .filter(Boolean)
-          .join(' · ')}
-        sx={{ minWidth: 0 }}
-      />
+    <RouterLink className="row" to={`/students/${s.id}`}>
+      <Face name={s.name} src={s.thumbUrl} />
+      <span className="main">
+        <b>{s.name}</b>{' '}
+        <small>
+          {[s.enrollment?.sectionName, s.enrollment?.rollNumber && `${t('students.fields.rollNumber')} ${s.enrollment.rollNumber}`, `GR ${s.grNumber}`]
+            .filter(Boolean)
+            .join(' · ')}
+        </small>
+      </span>
       {s.status !== 'active' && !studying ? (
-        <Typography sx={{ color: 'text.secondary', flexShrink: 0 }}>{t(`students.statuses.${s.status}`)}</Typography>
+        <small>{t(`students.statuses.${s.status}`)}</small>
       ) : (
-        showToday && <StatusChip status={s.todayStatus} />
+        showToday && (
+          <span className="pill" data-status={s.todayStatus || undefined}>
+            {s.todayStatus ? `${t(`attendance.short.${s.todayStatus}`)} · ${t(`attendance.status.${s.todayStatus}`)}` : t('attendance.notMarked')}
+          </span>
+        )
       )}
-    </ListItemButton>
+    </RouterLink>
   );
 });
 
@@ -127,6 +120,7 @@ export default function StudentListPage() {
   const { readOnly, isPast } = useYear();
   const run = useAction();
   const [adding, setAdding] = useState(false);
+  const [more, setMore] = useState(false);
 
   // The filters live in the address: going back from a child, reloading or sharing the link shows the same list.
   // A tapped filter answers at once from `tapped`; the router applies the address only after drawing the whole page again.
@@ -151,6 +145,8 @@ export default function StudentListPage() {
   // Searching all years is mostly for children who left, so it widens the default "Studying" filter (and back).
   const toggleAllYears = (on) =>
     change({ allYears: on ? 'true' : '', status: on && status === 'active' ? 'all' : !on && status === 'all' ? 'active' : status });
+  const open = more || allYears || status !== 'active'; // a filter that is in use is never hidden
+  const extra = { display: { xs: open ? 'block' : 'none', md: 'block' } };
   const filtered = Boolean(search || sectionId || allYears || status !== 'active');
   const clear = () => {
     setTyped('');
@@ -199,7 +195,6 @@ export default function StudentListPage() {
     <>
       <PageHeader
         title={t('nav.students')}
-        icon="students"
         subtitle={query.data?.meta ? t('students.count', { count: query.data.meta.total }) : undefined}
         help={t('help.students')}
         actions={
@@ -229,12 +224,22 @@ export default function StudentListPage() {
               },
             }}
           />
+          {/* Phones: name and class are enough for most days, the other filters open on demand. */}
+          <IconButton
+            aria-label={t('students.moreFilters')}
+            aria-expanded={open}
+            onClick={() => setMore(!open)}
+            color={open ? 'primary' : 'default'}
+            sx={{ display: { md: 'none' } }}
+          >
+            <I.filter />
+          </IconButton>
           <ExcelMenu items={excel} />
         </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
+        <Grid size={{ xs: 12, md: 3 }}>
           <SectionSelect allowAll value={sectionId} onChange={(v) => change({ sectionId: v ? String(v) : '' })} disabled={allYears} />
         </Grid>
-        <Grid size={{ xs: 6, md: 2 }}>
+        <Grid size={{ xs: 6, md: 2 }} sx={extra}>
           <TextField select label={t('common.status')} value={status} onChange={(e) => change({ status: e.target.value })}>
             {STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
@@ -243,7 +248,7 @@ export default function StudentListPage() {
             ))}
           </TextField>
         </Grid>
-        <Grid size={{ xs: 12, md: 2 }}>
+        <Grid size={{ xs: 6, md: 2 }} sx={extra}>
           <FormControlLabel control={<Checkbox checked={allYears} onChange={(e) => toggleAllYears(e.target.checked)} />} label={t('students.allYears')} />
         </Grid>
       </Grid>
@@ -252,11 +257,11 @@ export default function StudentListPage() {
           data.length ? (
             // Another filter is loading: the old rows stay, but look (and are) out of reach.
             <Card sx={query.isPlaceholderData ? { opacity: 0.5, pointerEvents: 'none' } : undefined} aria-busy={query.isPlaceholderData}>
-              <List component="div" disablePadding>
+              <LongList>
                 {data.map((s) => (
-                  <StudentRow key={s.id} s={s} showToday={showToday} studying={studying} />
+                  <StudentRow key={s.id} s={s} showToday={showToday} studying={studying} t={t} />
                 ))}
-              </List>
+              </LongList>
               <ShowMore q={query} />
             </Card>
           ) : filtered ? (

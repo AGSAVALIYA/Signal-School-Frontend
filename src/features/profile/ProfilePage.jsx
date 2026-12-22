@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { api } from '../../api/client';
 import LanguagePicker from '../../shared/components/LanguagePicker';
+import InstallCard from '../../shared/components/InstallCard';
 import PhotoPicker from '../../shared/components/PhotoPicker';
 import ChangePasswordForm from '../auth/ChangePasswordForm';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
-import { IconTile, PageHeader } from '../../shared/components/ui';
+import { PageHeader } from '../../shared/components/ui';
 import { can } from '../../shared/utils/permissions';
 import { useQueueCount } from '../attendance/offlineQueue';
 import useTextSize, { setTextSize, TEXT_SIZES } from '../../shared/hooks/useTextSize';
@@ -16,11 +17,12 @@ import { useIcons } from '../../theme/LookContext';
 
 // A settings card with the look's icon beside its title.
 function Setting({ icon, title, children }) {
+  const Icon = useIcons()[icon];
   return (
     <Card>
       <CardContent>
         <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', mb: 1.5 }}>
-          <IconTile name={icon} size={36} />
+          <Icon color="primary" />
           <Typography variant="h3" component="h2">
             {title}
           </Typography>
@@ -46,7 +48,7 @@ export default function ProfilePage() {
   };
   return (
     <Box sx={{ maxWidth: 680, mx: 'auto' }}>
-      <PageHeader title={t('nav.me')} icon="me" />
+      <PageHeader title={t('nav.me')} />
       <Stack sx={{ gap: 2 }}>
         <Card>
           <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -60,6 +62,7 @@ export default function ProfilePage() {
             </Box>
           </CardContent>
         </Card>
+        <InstallCard />
         <Setting icon="language" title={t('profile.language')}>
           <LanguagePicker />
         </Setting>

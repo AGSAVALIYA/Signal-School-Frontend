@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { login, watchErrors, expectNoHorizontalScroll } from './helpers';
 
+// Finished screens, not one that is still fading in.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 // School looks: the principal tries and saves one; every look keeps the screens readable and accessible.
 const LOOKS = ['signal', 'chalkboard', 'notebook', 'marigold', 'classic', 'clear'];
 

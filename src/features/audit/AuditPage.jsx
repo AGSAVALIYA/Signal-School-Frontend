@@ -39,7 +39,7 @@ export default function AuditPage() {
   };
   return (
     <>
-      <PageHeader icon="audit" title={t('nav.audit')} subtitle={t('audit.subtitle')} />
+      <PageHeader title={t('nav.audit')} subtitle={t('audit.subtitle')} />
       <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 2, mb: 2 }}>
         <TextField select label={t('audit.person')} value={userId} onChange={filter(setUserId)} sx={{ maxWidth: { sm: 280 } }}>
           <MenuItem value="">{t('common.all')}</MenuItem>

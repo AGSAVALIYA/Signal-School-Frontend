@@ -49,7 +49,6 @@ export default function NoteDialog({ title, label, subjects = [], date, onDate, 
             helperText={wrongDate && t(`fieldErrors.${wrongDate}`)}
             slotProps={{ htmlInput: { max: todayISO() }, inputLabel: { shrink: true } }}
           />
-          {entry && !replaces && <Alert severity="info">{t('diary.alreadyWritten')}</Alert>}
           {replaces && (
             <Alert severity="warning">
               {t('diary.willReplace', { note: short(entry.note || '…') })}
@@ -73,6 +72,7 @@ export default function NoteDialog({ title, label, subjects = [], date, onDate, 
             multiline
             minRows={3}
             autoFocus
+            helperText={entry && !replaces ? t('diary.alreadyWritten') : ' '} // the empty line keeps the dialog's size when the note arrives
             slotProps={{ htmlInput: { maxLength: 2000 } }}
           />
           {subjects.length > 0 && (

@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { login } from './helpers';
 
+// Finished screens, not one that is still fading in.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 // Regenerates the screenshots used in the README and docs: `npm run screenshots` (API running with `npm run db:seed`
 // data). Skipped in normal e2e runs.
 test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to refresh docs/screenshots');
@@ -10,6 +13,7 @@ const DIR = 'docs/screenshots';
 const LOOKS = ['signal', 'chalkboard', 'notebook', 'marigold', 'classic', 'clear'];
 const shot = (page, name) => page.screenshot({ path: `${DIR}/${test.info().project.name}-${name}.png` });
 const settle = async (page) => {
+  await page.mouse.move(0, 0); // nothing under the mouse looks pressed
   await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(400);
@@ -68,7 +72,7 @@ test('screens for the docs', async ({ page, request }) => {
   await page.goto('/students');
   await settle(page);
   await shot(page, 'students');
-  await page.locator('main .MuiListItemButton-root').nth(1).click();
+  await page.locator('main a.row').nth(1).click();
   await settle(page);
   await shot(page, 'student-profile');
   await page.goto('/attendance/register');

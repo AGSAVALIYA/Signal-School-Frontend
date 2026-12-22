@@ -29,6 +29,8 @@ import { useAction } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import useDraft from '../../shared/hooks/useDraft';
 import { useIcons } from '../../theme/LookContext';
+import SaveButton from '../../shared/components/SaveButton';
+import useJustNow from '../../shared/hooks/useJustNow';
 import { TERMS, markProblem, num } from './marks';
 
 // Enter goes to the same box of the next child, as in a spreadsheet.
@@ -47,9 +49,14 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
   const { t } = useTranslation();
   const I = useIcons();
   const problem = markProblem(r);
+  // Phones: most children get no remark, so its box opens on demand and more children fit on the screen.
+  // Once open it stays, also while its text is deleted to write it anew.
+  const [remark, setRemark] = useState(r.remarks ? 'there' : null);
+  if (r.remarks && !remark) setRemark('there');
   // One input per field; `label` is visible on phones (stacked layout) and the accessible name on tables.
-  const input = (key, { width, numeric, upper, maxLength } = {}) => (
+  const input = (key, { width, numeric, upper, maxLength, autoFocus } = {}) => (
     <TextField
+      autoFocus={autoFocus}
       size="small"
       name={key}
       label={phone ? t(`marks.${key}`) : undefined}
@@ -90,7 +97,21 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
           {input('marks', { numeric: true })}
           {input('maxMarks', { numeric: true })}
         </Box>
-        <Box sx={{ mt: 0.5 }}>{input('remarks', { maxLength: 500 })}</Box>
+        {remark ? (
+          <Box sx={{ mt: 0.5 }}>{input('remarks', { maxLength: 500, autoFocus: remark === 'tapped' })}</Box>
+        ) : (
+          !readOnly && (
+            <Button
+              size="small"
+              startIcon={<I.add />}
+              aria-label={`${r.name}: ${t('marks.addRemark')}`}
+              onClick={() => setRemark('tapped')}
+              sx={{ justifySelf: 'start', ml: -1, my: -0.5 }}
+            >
+              {t('marks.addRemark')}
+            </Button>
+          )
+        )}
       </Box>
     );
   return (
@@ -113,6 +134,7 @@ function MarksSheet({ data, term, onSave, readOnly, aboveTabs }) {
   const [rows, setRows, { touched, commit }] = useDraft(data, (d) => d.rows);
   const [allMax, setAllMax] = useState('');
   const [saving, setSaving] = useState(false);
+  const [just, sayJust] = useJustNow();
   useUnsaved(touched);
   const set = useCallback((i, k, v) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r))), [setRows]);
   const wrong = rows.find(markProblem);
@@ -129,7 +151,10 @@ function MarksSheet({ data, term, onSave, readOnly, aboveTabs }) {
       })),
     );
     // What was typed while the save was on its way stays, and stays "not saved yet".
-    if (ok) commit(rows);
+    if (ok) {
+      commit(rows);
+      sayJust(t('common.saved'));
+    }
     setSaving(false);
   };
   if (!rows.length) return <EmptyState icon="students" title={t('marks.noChildren')} />;
@@ -205,9 +230,15 @@ function MarksSheet({ data, term, onSave, readOnly, aboveTabs }) {
           ) : (
             touched && !saving && <Typography sx={{ color: 'text.secondary' }}>{t('marks.unsaved')}</Typography>
           )}
-          <Button variant="contained" size="large" disabled={saving || Boolean(wrong)} onClick={save} sx={{ order: { sm: -1 } }}>
-            {saving ? t('common.saving') : t('common.save')}
-          </Button>
+          <SaveButton
+            saving={saving}
+            saved={!touched && just}
+            disabled={saving || Boolean(wrong)}
+            onClick={save}
+            sx={{ order: { sm: -1 }, width: { sm: 220 } }}
+          >
+            {t('common.save')}
+          </SaveButton>
         </Stack>
       )}
     </Card>
@@ -238,7 +269,7 @@ export default function MarksPage() {
   const error = (!all.length && sectionsError) || (!mine.data && mine.error);
   return (
     <>
-      <PageHeader icon="marks" title={t('nav.marks')} />
+      <PageHeader title={t('nav.marks')} />
       <Box
         sx={{
           display: 'grid',
@@ -288,7 +319,7 @@ export default function MarksPage() {
               term={term}
               readOnly={readOnly || !can(role, 'marks.write')}
               aboveTabs={role === 'teacher'}
-              onSave={(entries) => run(() => save.mutateAsync(entries), t('common.saved'))}
+              onSave={(entries) => run(() => save.mutateAsync(entries))}
             />
           )}
         </Query>

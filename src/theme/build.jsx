@@ -1,5 +1,10 @@
 import { createTheme, alpha } from '@mui/material/styles';
 import { LOOKS, lookOf } from './looks';
+import GrowDialog from '../shared/motion/GrowDialog';
+
+// Buttons sink a little under the finger and spring back. (No ripple: on a cheap phone it costs a redraw per tap.)
+const PRESS = 'transform .22s cubic-bezier(.2, 1.4, .4, 1)';
+const press = (scale) => ({ transition: PRESS, '&:active': { transform: `scale(${scale})`, transitionDuration: '.06s' } });
 
 // MUI theme for a look. Shared by every look: larger base text, ≥ 44 px touch targets, no capitals on buttons (they
 // break Indian scripts), dialogs full width. `theme.look` carries the look's own tokens and icons for the app shell.
@@ -23,6 +28,8 @@ export function buildTheme(id, icons) {
     look: { id: lookOf(id), ...look, icons: A },
     palette: { mode: 'light', ...p },
     shape: { borderRadius: inputRadius },
+    motion: { reducedMotion: 'system' },
+    focusVisible: true,
     typography: {
       fontFamily: look.font,
       fontSize: look.fontSize || 15,
@@ -44,18 +51,19 @@ export function buildTheme(id, icons) {
           }),
         },
       },
+      MuiButtonBase: { defaultProps: { disableRipple: true } },
       MuiButton: {
         defaultProps: { disableElevation: true },
         styleOverrides: {
-          root: { minHeight: 44, borderRadius: look.buttonRadius, paddingInline: 18 },
+          root: { minHeight: 44, borderRadius: look.buttonRadius, paddingInline: 18, ...press(0.96) },
           sizeLarge: { minHeight: 52, fontSize: '1.05rem' },
           sizeSmall: { minHeight: 44, paddingInline: 14, fontSize: '0.95rem' },
           outlined: bold ? { borderWidth: 2, borderColor: '#000', '&:hover': { borderWidth: 2 } } : { borderColor: alpha(p.primary.main, 0.45) },
           contained: soft ? { boxShadow: `0 4px 14px ${alpha(p.primary.main, 0.25)}` } : {},
         },
       },
-      MuiIconButton: { styleOverrides: { root: { minWidth: 44, minHeight: 44 } } },
-      MuiFab: { styleOverrides: { root: { borderRadius: look.buttonRadius === 999 ? 999 : look.buttonRadius * 2 } } },
+      MuiIconButton: { styleOverrides: { root: { minWidth: 44, minHeight: 44, ...press(0.88) } } },
+      MuiFab: { styleOverrides: { root: { borderRadius: look.buttonRadius === 999 ? 999 : look.buttonRadius * 2, ...press(0.95) } } },
       MuiTextField: { defaultProps: { fullWidth: true } },
       MuiOutlinedInput: {
         styleOverrides: {
@@ -78,6 +86,7 @@ export function buildTheme(id, icons) {
           root: {
             borderRadius: Math.min(r, 12),
             color: p.text.secondary,
+            transition: 'none', // the tapped letter changes colour at once
             ...(bold && { border: '2px solid #000' }),
             '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: p.primary.light, color: p.primary.dark, fontWeight: 700 },
           },
@@ -90,11 +99,14 @@ export function buildTheme(id, icons) {
         defaultProps: { variant: 'outlined' },
         styleOverrides: { root: { borderRadius: r, ...card } },
       },
+      // Rows and cards that open a page: a light tint under the finger (moving a whole card would be restless).
+      MuiCardActionArea: { styleOverrides: { root: { '&:active': { backgroundColor: alpha(p.primary.main, 0.08) } } } },
+      MuiListItemButton: { styleOverrides: { root: { transition: 'none', '&:active': { backgroundColor: alpha(p.primary.main, 0.08) } } } },
       MuiPaper: {
         styleOverrides: { outlined: { borderRadius: Math.min(r, 16), ...card }, rounded: { borderRadius: Math.min(r, 16) } },
       },
       MuiDialog: {
-        defaultProps: { fullWidth: true, maxWidth: 'sm' },
+        defaultProps: { fullWidth: true, maxWidth: 'sm', slots: { transition: GrowDialog }, transitionDuration: { enter: 200, exit: 130 } },
         styleOverrides: { paper: { borderRadius: Math.max(r, 8), ...(bold && { border: '2px solid #000' }) } },
       },
       MuiDialogTitle: { styleOverrides: { root: { fontFamily: look.headingFont, fontWeight: 700 } } },
@@ -119,11 +131,19 @@ export function buildTheme(id, icons) {
       MuiTabs: { styleOverrides: { indicator: { height: 3, borderRadius: 3 } } },
       MuiBottomNavigationAction: {
         styleOverrides: {
-          root: { minWidth: 0, padding: '6px 4px', '&.Mui-selected': { color: p.primary.main } },
+          root: { minWidth: 0, padding: '6px 4px', transition: 'none', '&.Mui-selected': { color: p.primary.main } },
           // Five words share the width of a small phone, also with large text.
-          label: { fontSize: 'min(0.78rem, 3.25vw)', fontWeight: 600, whiteSpace: 'nowrap', '&.Mui-selected': { fontSize: 'min(0.8rem, 3.3vw)' } },
+          label: {
+            fontSize: 'min(0.78rem, 3.25vw)',
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            transition: 'none',
+            '&.Mui-selected': { fontSize: 'min(0.78rem, 3.25vw)', fontWeight: 700 },
+          },
         },
       },
+      // Only turns: a circle that also changes its length is redrawn by the phone's processor 60 times a second.
+      MuiCircularProgress: { defaultProps: { disableShrink: true } },
       MuiListItemIcon: { styleOverrides: { root: { minWidth: 40 } } },
       MuiTooltip: { styleOverrides: { tooltip: { fontSize: '0.85rem' } } },
     },

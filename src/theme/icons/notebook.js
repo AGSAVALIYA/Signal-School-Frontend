@@ -49,16 +49,20 @@ import I46 from '@mui/icons-material/HowToRegSharp';
 import I47 from '@mui/icons-material/CakeSharp';
 import I48 from '@mui/icons-material/InsertChartSharp';
 import I49 from '@mui/icons-material/ChevronRightSharp';
-import I50 from '@mui/icons-material/TranslateSharp';
-import I51 from '@mui/icons-material/FormatSizeSharp';
-import I52 from '@mui/icons-material/StarSharp';
-import I53 from '@mui/icons-material/FaceSharp';
-import I54 from '@mui/icons-material/CoPresentSharp';
-import I55 from '@mui/icons-material/InfoSharp';
-import I56 from '@mui/icons-material/DoneSharp';
-import I57 from '@mui/icons-material/PriorityHighSharp';
-import I58 from '@mui/icons-material/BlockSharp';
-import I59 from '@mui/icons-material/CloseSharp';
+import I50 from '@mui/icons-material/CheckSharp';
+import I51 from '@mui/icons-material/FilterListSharp';
+import I52 from '@mui/icons-material/InstallMobileSharp';
+import I53 from '@mui/icons-material/IosShareSharp';
+import I54 from '@mui/icons-material/TranslateSharp';
+import I55 from '@mui/icons-material/FormatSizeSharp';
+import I56 from '@mui/icons-material/StarSharp';
+import I57 from '@mui/icons-material/FaceSharp';
+import I58 from '@mui/icons-material/CoPresentSharp';
+import I59 from '@mui/icons-material/InfoSharp';
+import I60 from '@mui/icons-material/DoneSharp';
+import I61 from '@mui/icons-material/PriorityHighSharp';
+import I62 from '@mui/icons-material/BlockSharp';
+import I63 from '@mui/icons-material/CloseSharp';
 import WhatsApp from '@mui/icons-material/WhatsApp';
 
 export default {
@@ -113,16 +117,20 @@ export default {
   birthday: I47,
   trend: I48,
   chevron: I49,
-  language: I50,
-  textSize: I51,
+  tick: I50,
+  filter: I51,
+  install: I52,
+  share: I53,
+  language: I54,
+  textSize: I55,
   date: I0,
-  star: I52,
-  child: I53,
-  teacher: I54,
-  info: I55,
-  success: I56,
-  warning: I57,
-  error: I58,
-  close: I59,
+  star: I56,
+  child: I57,
+  teacher: I58,
+  info: I59,
+  success: I60,
+  warning: I61,
+  error: I62,
+  close: I63,
   whatsApp: WhatsApp,
 };

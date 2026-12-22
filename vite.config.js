@@ -12,20 +12,24 @@ export default defineConfig({
         name: 'Signal School',
         short_name: 'Signal School',
         description: 'Attendance, students and syllabus for Signal School teachers',
-        theme_color: '#0b5f72',
-        background_color: '#f4f7f7',
+        // The colours of the default look (src/theme/looks.js), also in index.html.
+        theme_color: '#0b4a8f',
+        background_color: '#f4f6fa',
         display: 'standalone',
+        id: '/',
         start_url: '/',
         icons: [
           { src: '/logo192.png', sizes: '192x192', type: 'image/png' },
           { src: '/logo512.png', sizes: '512x512', type: 'image/png' },
+          // Android cuts icons to a circle or a rounded square: this one has the room for it.
+          { src: '/logo-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         navigateFallback: '/index.html',
         // Fonts are not precached (only the subsets a user's language needs get downloaded); they are cached on first use.
         globPatterns: ['**/*.{js,css,html,png,ico}'],
-        globIgnores: ['**/logo512.png'],
+        globIgnores: ['**/logo512.png', '**/logo-maskable.png'],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'font',

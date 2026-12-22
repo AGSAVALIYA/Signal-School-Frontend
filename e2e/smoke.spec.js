@@ -83,7 +83,7 @@ test('office records a health check-up and prints a leaving certificate', async 
   const errors = watchErrors(page);
   await login(page, 'clerk@demo.test');
   await page.goto('/students');
-  await page.locator('main .MuiListItemButton-root').first().click();
+  await page.locator('main a.row').first().click();
   await page.getByRole('tab', { name: 'Health' }).click();
   await page.getByRole('button', { name: 'Add health check-up' }).click();
   await page.getByLabel('Weight (kg)').fill('21.5');
@@ -142,8 +142,8 @@ test('office is warned before admitting a child twice, and sees one child’s mo
   const errors = watchErrors(page);
   await login(page, 'clerk@demo.test');
   await page.goto('/students');
-  const first = page.locator('main .MuiListItemButton-root').first();
-  const name = (await first.locator('.MuiListItemText-primary').textContent()).trim();
+  const first = page.locator('main a.row').first();
+  const name = (await first.locator('b').textContent()).trim();
   await page.getByRole('button', { name: 'Add student' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel(/^Full name/).fill(name);
@@ -174,8 +174,22 @@ test('teacher enters marks on a phone-friendly form and cannot exceed the maximu
   await expect(page.getByText('More than maximum marks')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await firstMarks.fill('42');
+  // On a phone the remark opens on demand, ready to type, and stays while its text is deleted to write another one.
+  const remark = page.getByRole('textbox', { name: /: Remarks$/ }).first();
+  const add = page.getByRole('button', { name: /: Add a remark$/ }).first();
+  if (await add.isVisible()) {
+    await add.click();
+    await expect(remark).toBeFocused();
+  }
+  await remark.fill('Reads well');
+  await remark.fill('');
+  await remark.fill('Reads very well');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(remark).toHaveValue('Reads very well');
+  await remark.fill('');
+  await expect(remark).toBeVisible();
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

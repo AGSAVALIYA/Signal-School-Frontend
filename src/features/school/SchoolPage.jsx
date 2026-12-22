@@ -18,7 +18,7 @@ export default function SchoolPage() {
   const q = useGet('/school');
   return (
     <>
-      <PageHeader title={t('nav.school')} icon="school" />
+      <PageHeader title={t('nav.school')} />
       <Tabs
         value={tab}
         onChange={(_, v) => setParams({ tab: v }, { replace: true })}

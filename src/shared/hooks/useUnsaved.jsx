@@ -7,6 +7,9 @@ import { useConfirm } from './useConfirm';
 const unsaved = new Set();
 const dialogs = [];
 
+// Would a reload lose something that this person is doing?
+export const isBusy = () => unsaved.size > 0 || dialogs.length > 0;
+
 // Asks before a screen's unsaved work is lost: closing the tab, following a link, choosing another class or date.
 export function useUnsaved(isUnsaved) {
   const id = useId();

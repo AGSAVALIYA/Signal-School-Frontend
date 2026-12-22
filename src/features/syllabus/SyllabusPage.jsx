@@ -1,11 +1,11 @@
-import { Link as RouterLink, useSearchParams } from 'react-router';
-import { Box, Card, CardActionArea, CardContent, Grid, Stack, Typography } from '@mui/material';
+import { useSearchParams } from 'react-router';
+import { Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import SectionSelect from '../../shared/components/SectionSelect';
-import { EmptyState, ListSkeleton, PageHeader, ProgressBar, Query } from '../../shared/components/ui';
-import { fmtDate } from '../../shared/utils/format';
+import { EmptyState, ListSkeleton, PageHeader, Query } from '../../shared/components/ui';
+import SubjectRows from '../../shared/components/SubjectRows';
 
 // Teachers see their own subjects first; everyone can open any subject of the school.
 export default function SyllabusPage() {
@@ -18,7 +18,7 @@ export default function SyllabusPage() {
   const sectionId = Number(params.get('sectionId')) || null;
   return (
     <>
-      <PageHeader icon="syllabus" title={t('nav.syllabus')} help={t('help.syllabus')} />
+      <PageHeader title={t('nav.syllabus')} help={t('help.syllabus')} />
       <SectionSelect
         allowAll
         value={sectionId}
@@ -39,40 +39,19 @@ export default function SyllabusPage() {
             g.items.push(r);
           });
           return (
-            <Stack sx={{ gap: 3 }}>
+            // Computers: several classes side by side.
+            <Box sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))' }}>
               {groups.map((g) => (
                 <Box key={g.key}>
                   <Typography variant="h2" gutterBottom>
                     {g.key === 'mine' ? t('syllabus.mySubjects') : g.key}
                   </Typography>
-                  <Grid container spacing={2}>
-                    {g.items.map((r) => (
-                      <Grid size={{ xs: 12, sm: 6, md: 4 }} key={r.subjectId}>
-                        <Card>
-                          <CardActionArea component={RouterLink} to={`/syllabus/subjects/${r.subjectId}`} sx={{ p: 0 }}>
-                            <CardContent>
-                              <Typography sx={{ fontWeight: 700 }}>
-                                {r.subjectName}
-                                {g.key === 'mine' ? ` · ${r.sectionName}` : ''}
-                              </Typography>
-                              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-                                {t('syllabus.progressText', { done: r.done, total: r.total, percent: r.percent })}
-                              </Typography>
-                              <ProgressBar percent={r.percent} />
-                              {r.lastCompletedOn && (
-                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                                  {t('syllabus.lastUpdated', { date: fmtDate(r.lastCompletedOn) })}
-                                </Typography>
-                              )}
-                            </CardContent>
-                          </CardActionArea>
-                        </Card>
-                      </Grid>
-                    ))}
-                  </Grid>
+                  <SubjectRows
+                    subjects={g.items.map((r) => ({ ...r, id: r.subjectId, name: g.key === 'mine' ? `${r.subjectName} · ${r.sectionName}` : r.subjectName }))}
+                  />
                 </Box>
               ))}
-            </Stack>
+            </Box>
           );
         }}
       </Query>

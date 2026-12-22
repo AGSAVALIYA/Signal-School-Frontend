@@ -16,7 +16,10 @@ import { startQueue } from './features/attendance/offlineQueue';
 import { applyTextSize } from './shared/hooks/useTextSize';
 import { LeaveGuard } from './shared/hooks/useUnsaved';
 import { queryClient } from './api/queryClient';
+import { watchPages, watchTaps } from './shared/motion/motion';
+import { watchInstall } from './shared/hooks/useInstall';
 
+watchInstall();
 startQueue();
 applyTextSize();
 
@@ -39,6 +42,9 @@ const router = createBrowserRouter([
     ),
   },
 ]);
+
+watchTaps();
+watchPages(router);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 // Render once the starting language and look are loaded (instant from the offline cache; English and plain icons on error).

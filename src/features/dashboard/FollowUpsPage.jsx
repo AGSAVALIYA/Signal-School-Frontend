@@ -19,7 +19,7 @@ export default function FollowUpsPage() {
   const q = useGetPages('/health/follow-ups', undefined, { select: rowsOf });
   return (
     <>
-      <PageHeader icon="health" title={t('nav.followUps')} subtitle={t('followUps.subtitle')} help={t('followUps.help')} />
+      <PageHeader title={t('nav.followUps')} subtitle={t('followUps.subtitle')} help={t('followUps.help')} />
       <Query q={q} loading={<ListSkeleton />}>
         {({ data }) =>
           data.length ? (

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { isStaff } from '../../shared/utils/permissions';
-import { EmptyState, IconTile, PageHeader, PersonRow, Query, SectionTitle, Stat, StatGrid, percentTone } from '../../shared/components/ui';
+import { EmptyState, PageHeader, PersonRow, Query, SectionTitle, Stat, StatGrid, percentTone } from '../../shared/components/ui';
 import { useIcons } from '../../theme/LookContext';
 import { fmtDate } from '../../shared/utils/format';
 import { HolidayNote, SectionCard } from '../today/TodayPage';
@@ -17,21 +17,15 @@ export default function AttendancePage() {
   const I = useIcons();
   const staff = isStaff(role) || role === 'clerk';
   const q = useGet(staff ? '/attendance/today' : '/today');
-  const header = (
-    <PageHeader
-      title={t('nav.attendance')}
-      icon="attendance"
-      subtitle={q.data ? fmtDate(q.data.data.date) : undefined}
-      actions={
-        <Button startIcon={<I.register />} component={RouterLink} to="/attendance/register" variant="outlined">
-          {t('attendance.registerTitle')}
-        </Button>
-      }
-    />
+  const register = (
+    <Button startIcon={<I.register />} component={RouterLink} to="/attendance/register" sx={{ alignSelf: 'flex-start' }}>
+      {t('attendance.registerTitle')}
+    </Button>
   );
   return (
     <>
-      {header}
+      {/* A teacher comes here to take attendance: the register waits under the classes. */}
+      <PageHeader title={t('nav.attendance')} subtitle={q.data ? fmtDate(q.data.data.date) : undefined} actions={staff && register} />
       <Query q={q}>
         {({ data }) => {
           if (!staff)
@@ -45,6 +39,7 @@ export default function AttendancePage() {
                     </Grid>
                   ))}
                 </Grid>
+                {register}
               </Stack>
             ) : (
               <EmptyState icon="classes" title={t('today.noClasses')} text={t('today.noClassesText')} />
@@ -58,14 +53,13 @@ export default function AttendancePage() {
               <HolidayNote holiday={data.holiday} />
               <StatGrid>
                 <Stat
-                  icon="attendance"
                   label={t('dashboard.classesDone')}
                   value={`${done.length}/${data.sections.length}`}
                   tone={done.length === data.sections.length ? 'success' : 'warning'}
                 />
-                <Stat icon="present" label={t('dashboard.attendanceRate')} value={marked ? `${rate}%` : '–'} tone={marked ? percentTone(rate) : undefined} />
-                <Stat icon="absent" label={t('dashboard.absentToday')} value={data.absentees.length} tone="error" />
-                <Stat icon="meals" tone="secondary" label={t('dashboard.mealsToday')} value={done.length ? present : '–'} />
+                <Stat label={t('dashboard.attendanceRate')} value={marked ? `${rate}%` : '–'} tone={marked ? percentTone(rate) : undefined} />
+                <Stat label={t('dashboard.absentToday')} value={data.absentees.length} tone={data.absentees.length ? 'error' : undefined} />
+                <Stat label={t('dashboard.mealsToday')} value={done.length ? present : '–'} />
               </StatGrid>
               <Box>
                 <SectionTitle>{t('attendance.byClass')}</SectionTitle>
@@ -80,7 +74,7 @@ export default function AttendancePage() {
                             to={`/attendance/${s.id}`}
                             sx={{ p: 1.5, display: 'flex', gap: 1.5, alignItems: 'center', justifyContent: 'flex-start' }}
                           >
-                            <IconTile name={ok ? 'done' : 'attendance'} tone={ok ? 'success' : 'warning'} />
+                            {ok ? <I.done color="success" /> : <I.todo color="warning" />}
                             <Box sx={{ flex: 1, minWidth: 0 }}>
                               <Typography sx={{ fontWeight: 700 }}>{s.name}</Typography>
                               <Typography variant="body2" sx={{ color: ok ? 'success.main' : 'warning.main', fontWeight: 600 }}>

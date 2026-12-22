@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { login } from './helpers';
 
+// Finished screens, not one that is still fading in.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 // Automated accessibility scan (WCAG 2.1 A/AA rules) of the screens each role uses most.
 const PAGES = {
   'sunita@demo.test': ['/', '/attendance', '/students', '/syllabus', '/me'],
@@ -69,7 +72,7 @@ test('attendance sheet has no accessibility violations', async ({ page }) => {
 test('student profile tabs have no accessibility violations', async ({ page }) => {
   await login(page, 'owner@demo.test');
   await page.goto('/students');
-  await page.locator('main .MuiListItemButton-root').first().click();
+  await page.locator('main a.row').first().click();
   const found = [];
   for (const tab of ['Details', 'Daily diary', 'Past years', 'Report card', 'Health']) {
     await page.getByRole('tab', { name: tab }).click();
@@ -77,7 +80,7 @@ test('student profile tabs have no accessibility violations', async ({ page }) =
     for (const v of await scan(page)) found.push(`${tab}: ${v}`);
   }
   await page.goto('/staff');
-  await page.locator('main .MuiListItemButton-root').first().click();
+  await page.locator('main a[href^="/staff/"]').first().click();
   for (const tab of ['Profile', 'Classes', 'Activity']) {
     await page.getByRole('tab', { name: tab }).click();
     await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });

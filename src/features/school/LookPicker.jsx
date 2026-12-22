@@ -18,7 +18,10 @@ function Preview({ id }) {
   const [icons, setIcons] = useState(null);
   useEffect(() => {
     let live = true;
-    loadIcons(id).then((x) => live && setIcons(x));
+    loadIcons(id).then(
+      (x) => live && setIcons(x),
+      () => {}, // no internet: the sample shows without its icons
+    );
     return () => {
       live = false;
     };

@@ -4,12 +4,13 @@ import { Alert, Box, Button, ButtonBase, Card, CardContent, Chip, Grid, Stack, T
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useGet } from '../../api/hooks';
-import { EmptyState, IconTile, ListSkeleton, PageHeader, PersonRow, ProgressBar, Query, SectionTitle, Stat, percentTone } from '../../shared/components/ui';
+import { EmptyState, ListSkeleton, PageHeader, PersonRow, ProgressBar, Query, SectionTitle, Stat, percentTone } from '../../shared/components/ui';
 import { useIcons } from '../../theme/LookContext';
 import { fmtDate, isDayOff, todayISO } from '../../shared/utils/format';
 import { can } from '../../shared/utils/permissions';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
+import InstallCard from '../../shared/components/InstallCard';
 import ContactButtons from '../../shared/components/ContactButtons';
 
 // First-time setup: what is needed, where it is done, and who may do it.
@@ -24,18 +25,9 @@ const SETUP = [
 const SHOWN = 5;
 const WARN_DAYS = 45;
 
-const Tiles = ({ children }) => (
-  <Box
-    sx={{
-      display: 'grid',
-      gap: { xs: 1.5, sm: 2 },
-      gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))' },
-      // Three tiles on a phone: the last one takes the whole second row.
-      '& > :last-child': { gridColumn: { xs: '1 / -1', sm: 'auto' } },
-    }}
-  >
-    {children}
-  </Box>
+// All numbers of a group in one row, also on a phone.
+const Tiles = ({ columns, children }) => (
+  <Box sx={{ display: 'grid', gap: { xs: 1, sm: 2 }, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{children}</Box>
 );
 
 // A number that opens the screen behind it (when this person may open that screen).
@@ -114,48 +106,41 @@ function Today({ today }) {
   const present = done.reduce((n, s) => n + (s.present || 0), 0);
   const soFar = done.length > 0 && waiting.length > 0 ? t('dashboard.soFar') : undefined;
   return (
-    <Stack sx={{ gap: 2 }}>
+    <Stack sx={{ gap: { xs: 1.5, sm: 2 } }}>
       {today.holiday && <Alert severity="info">{t('today.eventDay', { name: today.holiday.name })}</Alert>}
-      <Tiles>
+      <Card sx={{ p: 2 }}>
+        <Typography variant="h3" sx={{ mb: 1 }}>
+          {t('attendance.classesTaken', { done: done.length, total: today.sections.length })}
+        </Typography>
+        <ProgressBar percent={Math.round((100 * done.length) / today.sections.length)} />
+        {waiting.length > 0 ? (
+          <>
+            <Typography sx={{ mt: 1.5, color: 'warning.main', fontWeight: 600 }}>{t('dashboard.pendingClasses')}</Typography>
+            <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
+              {waiting.map((s) => (
+                <Button key={s.id} variant="outlined" color="warning" component={RouterLink} to={`/attendance/${s.id}`} endIcon={<I.chevron />}>
+                  {s.name}
+                </Button>
+              ))}
+            </Stack>
+          </>
+        ) : (
+          <Stack direction="row" sx={{ mt: 1.5, gap: 1, alignItems: 'center', color: 'success.main' }}>
+            <I.done />
+            <Typography sx={{ fontWeight: 600 }}>{t('dashboard.allDone')}</Typography>
+          </Stack>
+        )}
+      </Card>
+      <Tiles columns={2}>
         <Tile
           to="/attendance"
-          icon="attendance"
-          label={t('dashboard.classesDone')}
-          value={`${done.length}/${today.sections.length}`}
-          tone={waiting.length ? 'warning' : 'success'}
-        />
-        <Tile
-          to="/attendance"
-          icon="absent"
           label={t('dashboard.absentToday')}
           value={done.length ? today.absentees.length : null}
-          tone={done.length ? 'error' : undefined}
+          tone={done.length && today.absentees.length ? 'error' : undefined}
           hint={soFar}
         />
-        <Tile icon="meals" label={t('dashboard.mealsToday')} value={done.length ? present : null} hint={soFar} />
+        <Tile label={t('dashboard.mealsToday')} value={done.length ? present : null} hint={soFar} />
       </Tiles>
-      {waiting.length > 0 ? (
-        <Card sx={{ p: 2 }}>
-          <Typography variant="h3">{t('dashboard.pendingClasses')}</Typography>
-          <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
-            {waiting.map((s) => (
-              <Chip
-                key={s.id}
-                clickable
-                color="warning"
-                variant="outlined"
-                icon={<I.attendance />}
-                label={s.name}
-                component={RouterLink}
-                to={`/attendance/${s.id}`}
-                sx={{ minHeight: 44 }}
-              />
-            ))}
-          </Stack>
-        </Card>
-      ) : (
-        <Alert severity="success">{t('dashboard.allDone')}</Alert>
-      )}
     </Stack>
   );
 }
@@ -221,7 +206,7 @@ export default function DashboardPage() {
   const link = (perm, to) => (can(role, perm) ? to : undefined);
   return (
     <>
-      <PageHeader title={t('nav.dashboard')} icon="dashboard" subtitle={q.data?.data.today && !isPast ? fmtDate(q.data.data.today.date) : undefined} />
+      <PageHeader title={t('nav.dashboard')} subtitle={q.data?.data.today && !isPast ? fmtDate(q.data.data.today.date) : undefined} />
       <Query q={q} loading={<ListSkeleton />}>
         {({ data }) => {
           const { today, counts, year } = data;
@@ -232,7 +217,7 @@ export default function DashboardPage() {
               {settingUp && !isPast && <Setup setup={data.setup} role={role} />}
               {today?.sections.length > 0 && !isPast && (
                 <Box component="section">
-                  <SectionTitle icon="today">{t('dashboard.today')}</SectionTitle>
+                  <SectionTitle>{t('dashboard.today')}</SectionTitle>
                   <Today today={today} />
                 </Box>
               )}
@@ -243,19 +228,14 @@ export default function DashboardPage() {
               )}
               {year?.status === 'active' && can(role, 'years.manage') && <YearEnds year={year} />}
               {data.consecutiveAbsences?.length > 0 && !isPast && (
-                <Card component="section" sx={{ borderLeft: 6, borderLeftColor: 'error.main', borderLeftStyle: 'solid' }}>
+                <Card component="section">
                   <CardContent>
-                    <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center' }}>
-                      <IconTile name="absent" tone="error" />
-                      <Box>
-                        <Typography variant="h3" component="h2">
-                          {t('dashboard.streakTitle')}
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                          {t('dashboard.streakHelp')}
-                        </Typography>
-                      </Box>
-                    </Stack>
+                    <Typography variant="h3" component="h2">
+                      {t('dashboard.streakTitle')}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                      {t('dashboard.streakHelp')}
+                    </Typography>
                     <Children
                       rows={data.consecutiveAbsences}
                       render={(s) => (
@@ -281,11 +261,11 @@ export default function DashboardPage() {
                 </Card>
               )}
               <Box component="section">
-                <SectionTitle icon="school">{t('dashboard.school')}</SectionTitle>
-                <Tiles>
-                  <Tile to="/students" icon="students" label={t('dashboard.students')} value={counts.students} />
-                  <Tile to={link('users.manage', '/staff')} icon="teacher" tone="secondary" label={t('dashboard.teachers')} value={counts.teachers} />
-                  <Tile to={link('structure.manage', '/classes')} icon="classes" tone="info" label={t('dashboard.sections')} value={counts.sections} />
+                <SectionTitle>{t('dashboard.school')}</SectionTitle>
+                <Tiles columns={3}>
+                  <Tile to="/students" label={t('dashboard.students')} value={counts.students} />
+                  <Tile to={link('users.manage', '/staff')} label={t('dashboard.teachers')} value={counts.teachers} />
+                  <Tile to={link('structure.manage', '/classes')} label={t('dashboard.sections')} value={counts.sections} />
                 </Tiles>
               </Box>
               <Grid container spacing={2}>
@@ -373,6 +353,7 @@ export default function DashboardPage() {
                   </Grid>
                 )}
               </Grid>
+              <InstallCard dismissible />
             </Stack>
           );
         }}

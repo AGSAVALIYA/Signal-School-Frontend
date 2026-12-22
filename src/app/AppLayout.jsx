@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import {
   Alert,
@@ -33,6 +33,7 @@ import { fmtDate, initials } from '../shared/utils/format';
 import useOnline from '../shared/hooks/useOnline';
 import { useMayLeave } from '../shared/hooks/useUnsaved';
 import { useIcons } from '../theme/LookContext';
+import { pageArrived } from '../shared/motion/motion';
 
 const DRAWER = 264;
 const BAR = { xs: 56, sm: 64 };
@@ -231,6 +232,8 @@ export default function AppLayout() {
   const { role, school, me } = useAuth();
   const [more, setMore] = useState(false);
   const { pathname } = useLocation();
+  const page = useRef(null);
+  useLayoutEffect(() => pageArrived(page.current), [pathname]);
   const { count: pending, failed } = useQueue();
   const online = useOnline();
   const items = NAV.filter((n) => n.show(role));
@@ -358,7 +361,9 @@ export default function AppLayout() {
           </Alert>
         )}
         <YearBanner />
-        <Outlet />
+        <div ref={page}>
+          <Outlet />
+        </div>
       </Box>
 
       {!desktop && (
@@ -379,8 +384,20 @@ export default function AppLayout() {
               borderColor: 'divider',
               boxShadow: look.surface === 'soft' ? `0 -4px 20px ${alpha(theme.palette.text.primary, 0.06)}` : 'none',
               zIndex: 10,
-              '& .pill': { px: 2, py: 0.25, borderRadius: 999, display: 'grid', placeItems: 'center', transition: 'background-color .2s' },
-              '& .Mui-selected .pill': { bgcolor: 'primary.light' },
+              // The pill behind the chosen icon opens from its middle.
+              '& .pill': { position: 'relative', isolation: 'isolate', px: 2, py: 0.25, display: 'grid', placeItems: 'center' },
+              '& .pill::before': {
+                content: '""',
+                position: 'absolute',
+                inset: 0,
+                zIndex: -1,
+                borderRadius: 999,
+                bgcolor: 'primary.light',
+                transform: 'scaleX(.3)',
+                opacity: 0,
+                transition: 'transform .22s cubic-bezier(.2, 0, 0, 1), opacity .12s',
+              },
+              '& .Mui-selected .pill::before': { transform: 'none', opacity: 1 },
             }}
           >
             {tabs.map((n) => {

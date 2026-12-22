@@ -84,7 +84,6 @@ export default function StaffPage() {
   return (
     <>
       <PageHeader
-        icon="staff"
         title={t('nav.staff')}
         actions={
           <Button variant="contained" startIcon={<I.addPerson />} onClick={() => setAdding(true)}>

@@ -6,8 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { useYear } from '../../app/YearContext';
 import { useIcons } from '../../theme/LookContext';
 import { initials } from '../utils/format';
+import { statusColours } from '../utils/statusColours';
 
-// A look's icon in a tinted tile: the visual anchor of headers, stats and empty states.
+// A look's icon in a tinted tile, for empty screens. (Not beside every title and number: many small pictures
+// on one screen make it harder to find the one thing to do.)
 export function IconTile({ name, tone = 'primary', size = 40, sx }) {
   const I = useIcons();
   const theme = useTheme();
@@ -36,24 +38,25 @@ export function IconTile({ name, tone = 'primary', size = 40, sx }) {
   );
 }
 
-export function PageHeader({ title, subtitle, back, actions, help, icon }) {
+// `aside`: something small that stays beside the title, also on a phone (the date of a sheet).
+// `tabTitle`: the name of the screen in the browser tab, when the heading is something else (a greeting).
+export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, help }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const I = useIcons();
   const { key } = useLocation();
-  useTitle(typeof title === 'string' ? title : undefined);
+  useTitle(tabTitle || (typeof title === 'string' ? title : undefined));
   // Opened from a link or a new tab, there is no page to go back to inside the app.
   const goBack = () => (typeof back === 'string' ? navigate(back) : key === 'default' ? navigate('/') : navigate(-1));
   return (
-    <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: 2, sm: 3 } }}>
+    <Stack direction="row" sx={{ columnGap: aside ? 1 : 1.5, rowGap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: aside ? 1.5 : 2, sm: 3 } }}>
       {back && (
         <IconButton aria-label={t('common.back')} onClick={goBack} edge="start">
           <I.back />
         </IconButton>
       )}
-      {icon && !back && <IconTile name={icon} size={44} sx={{ display: { xs: 'none', sm: 'grid' } }} />}
       {/* Title takes the row; actions wrap underneath on narrow phones instead of overlapping it. */}
-      <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
+      <Box sx={{ flex: aside ? '1 1 80px' : '1 1 220px', minWidth: 0 }}>
         <Typography variant="h1" component="h1" sx={{ textWrap: 'balance', overflowWrap: 'anywhere' }}>
           {title}
         </Typography>
@@ -63,11 +66,12 @@ export function PageHeader({ title, subtitle, back, actions, help, icon }) {
           </Typography>
         )}
       </Box>
+      {aside}
       {help && <HelpTip text={help} />}
       {actions && (
         <Stack
           direction="row"
-          sx={{ gap: 1, flexWrap: 'wrap', width: { xs: '100%', sm: 'auto' }, '& > .MuiButton-root': { flex: { xs: '1 1 140px', sm: '0 0 auto' } } }}
+          sx={{ gap: 1, flexWrap: 'wrap', width: { xs: '100%', sm: 'auto' }, '& > .MuiButton-root': { flex: { xs: '1 1 auto', sm: '0 0 auto' } } }}
         >
           {actions}
         </Stack>
@@ -97,10 +101,9 @@ export function HelpTip({ text }) {
 }
 
 // Section heading inside a page, with an optional action on the right.
-export function SectionTitle({ children, action, icon }) {
+export function SectionTitle({ children, action }) {
   return (
     <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 1.5 }}>
-      {icon && <IconTile name={icon} size={32} />}
       <Typography variant="h2" sx={{ flex: 1, minWidth: 0 }}>
         {children}
       </Typography>
@@ -218,13 +221,17 @@ export function EmptyState({ title, text, action, icon = 'info' }) {
   );
 }
 
-const STATUS_COLOR = { P: 'success', A: 'error', L: 'warning', LATE: 'info' };
-
 // Status shown with colour AND a letter, so it never relies on colour alone.
 export function StatusChip({ status, size = 'small' }) {
   const { t } = useTranslation();
   if (!status) return <Chip size={size} variant="outlined" label={t('attendance.notMarked')} />;
-  return <Chip size={size} color={STATUS_COLOR[status]} label={`${t(`attendance.short.${status}`)} · ${t(`attendance.status.${status}`)}`} />;
+  return (
+    <Chip
+      size={size}
+      sx={(th) => ({ bgcolor: statusColours(th, status).bg, color: statusColours(th, status).text })}
+      label={`${t(`attendance.short.${status}`)} · ${t(`attendance.status.${status}`)}`}
+    />
+  );
 }
 
 export function YearBanner() {
@@ -246,28 +253,21 @@ export function YearBanner() {
   );
 }
 
-// A number with its meaning. `tone` colours the value (with the label it never relies on colour alone).
-export function Stat({ label, value, tone, icon, hint }) {
+// A number with its meaning. `tone` colours the value (with the label it never relies on colour alone). The number stands
+// above its label, but is read out after it: "Students, 155".
+export function Stat({ label, value, tone, hint }) {
   return (
-    <Card sx={{ p: 2, minWidth: 0, display: 'flex', gap: 1.5, alignItems: 'center' }}>
-      {icon && <IconTile name={icon} tone={tone || 'primary'} size={42} />}
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.3 }}>
-          {label}
-        </Typography>
-        <Typography
-          variant="h2"
-          component="p"
-          sx={{ color: tone ? `${tone}.main` : 'text.primary', fontVariantNumeric: 'tabular-nums', fontSize: '1.55rem', lineHeight: 1.2 }}
-        >
-          {value ?? '–'}
-        </Typography>
-        {hint && (
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {hint}
-          </Typography>
-        )}
-      </Box>
+    <Card sx={{ px: { xs: 1.5, sm: 2 }, py: 1.5, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column-reverse', justifyContent: 'flex-end' }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.3, overflowWrap: 'anywhere' }}>
+        {label} {hint && <span style={{ whiteSpace: 'nowrap' }}>({hint})</span>}
+      </Typography>
+      <Typography
+        variant="h2"
+        component="p"
+        sx={{ color: tone ? `${tone}.main` : 'text.primary', fontVariantNumeric: 'tabular-nums', fontSize: '1.6rem', lineHeight: 1.25 }}
+      >
+        {value ?? '–'}
+      </Typography>
     </Card>
   );
 }
@@ -295,49 +295,62 @@ export function ProgressBar({ percent, label, tone }) {
     >
       <Box
         sx={{
-          width: `${percent}%`,
           height: '100%',
           borderRadius: 5,
-          bgcolor: `${tone || (percent >= 75 ? 'success' : 'secondary')}.main`,
-          transition: 'width .4s',
+          bgcolor: `${tone || (percent >= 100 ? 'success' : 'primary')}.main`,
+          // Slides in from the left, which the phone can do without measuring the page again.
+          transform: `translateX(${Math.min(percent, 100) - 100}%)`,
+          transition: 'transform .3s cubic-bezier(.2, 0, 0, 1)',
         }}
       />
     </Box>
   );
 }
 
-// One child (or person) in a list: picture or initials, name and details, actions kept on the same line.
+// One child (or person) in a list: picture or initials, name, details; the buttons stay beside the name and the details
+// get the whole width under them, so a long note does not become a narrow column on a phone.
 export function PersonRow({ name, detail, photo, to, actions, badge }) {
   return (
-    <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', py: 1.25, borderBottom: 1, borderColor: 'divider', '&:last-of-type': { borderBottom: 0 } }}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: '40px minmax(0, 1fr) auto',
+        columnGap: 1.5,
+        alignItems: 'center',
+        py: 1.25,
+        borderBottom: 1,
+        borderColor: 'divider',
+        '&:last-of-type': { borderBottom: 0 },
+      }}
+    >
       <Avatar src={photo || undefined} alt="" slotProps={{ img: { loading: 'lazy' } }} sx={{ width: 40, height: 40, fontSize: '0.95rem' }}>
         {initials(name)}
       </Avatar>
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography
-          component={to ? RouterLink : 'p'}
-          to={to}
-          sx={{
-            fontWeight: 600,
-            color: 'text.primary',
-            textDecoration: 'none',
-            display: 'block',
-            overflowWrap: 'anywhere',
-            '&:hover': { textDecoration: to ? 'underline' : 'none' },
-          }}
-        >
-          {name}
-        </Typography>
-        {(detail || badge) && (
-          <Stack direction="row" sx={{ gap: 0.75, alignItems: 'center', flexWrap: 'wrap', mt: 0.25 }}>
-            {badge}
-            <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
-              {detail}
-            </Typography>
-          </Stack>
-        )}
-      </Box>
-      {actions && <Box sx={{ flexShrink: 0, display: 'flex' }}>{actions}</Box>}
-    </Stack>
+      <Typography
+        component={to ? RouterLink : 'p'}
+        to={to}
+        sx={{
+          fontWeight: 600,
+          color: 'text.primary',
+          textDecoration: 'none',
+          display: 'block',
+          py: 0.5,
+          overflowWrap: 'anywhere',
+          gridColumn: actions ? 'auto' : '2 / -1',
+          '&:hover': { textDecoration: to ? 'underline' : 'none' },
+        }}
+      >
+        {name}
+      </Typography>
+      {actions && <Box sx={{ display: 'flex' }}>{actions}</Box>}
+      {(detail || badge) && (
+        <Stack direction="row" sx={{ gap: 0.75, alignItems: 'center', flexWrap: 'wrap', gridColumn: '2 / -1' }}>
+          {badge}
+          <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
+            {detail}
+          </Typography>
+        </Stack>
+      )}
+    </Box>
   );
 }

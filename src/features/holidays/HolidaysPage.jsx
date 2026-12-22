@@ -136,7 +136,7 @@ export default function HolidaysPage() {
 
   return (
     <>
-      <PageHeader icon="holidays" title={t('nav.holidays')} subtitle={t('holidays.subtitle')} />
+      <PageHeader title={t('nav.holidays')} subtitle={t('holidays.subtitle')} />
       {!readOnly && <AddForm key={selected?.id} from={from} to={to} yearName={selected?.name ?? dayjs(from).year()} />}
       <Query q={q}>
         {({ data }) => {

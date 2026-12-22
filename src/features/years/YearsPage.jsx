@@ -194,7 +194,6 @@ export default function YearsPage() {
   return (
     <>
       <PageHeader
-        icon="years"
         title={t('nav.years')}
         help={t('help.years')}
         actions={

@@ -49,16 +49,20 @@ import I46 from '@mui/icons-material/PersonOffRounded';
 import I47 from '@mui/icons-material/CakeRounded';
 import I48 from '@mui/icons-material/InsertChartRounded';
 import I49 from '@mui/icons-material/ChevronRightRounded';
-import I50 from '@mui/icons-material/TranslateRounded';
-import I51 from '@mui/icons-material/FormatSizeRounded';
-import I52 from '@mui/icons-material/TodayRounded';
-import I53 from '@mui/icons-material/StarRounded';
-import I54 from '@mui/icons-material/CoPresentRounded';
-import I55 from '@mui/icons-material/LightbulbRounded';
-import I56 from '@mui/icons-material/ThumbUpRounded';
-import I57 from '@mui/icons-material/NotificationImportantRounded';
-import I58 from '@mui/icons-material/ReportProblemRounded';
-import I59 from '@mui/icons-material/CloseRounded';
+import I50 from '@mui/icons-material/CheckRounded';
+import I51 from '@mui/icons-material/FilterListRounded';
+import I52 from '@mui/icons-material/InstallMobileRounded';
+import I53 from '@mui/icons-material/IosShareRounded';
+import I54 from '@mui/icons-material/TranslateRounded';
+import I55 from '@mui/icons-material/FormatSizeRounded';
+import I56 from '@mui/icons-material/TodayRounded';
+import I57 from '@mui/icons-material/StarRounded';
+import I58 from '@mui/icons-material/CoPresentRounded';
+import I59 from '@mui/icons-material/LightbulbRounded';
+import I60 from '@mui/icons-material/ThumbUpRounded';
+import I61 from '@mui/icons-material/NotificationImportantRounded';
+import I62 from '@mui/icons-material/ReportProblemRounded';
+import I63 from '@mui/icons-material/CloseRounded';
 import WhatsApp from '@mui/icons-material/WhatsApp';
 
 export default {
@@ -113,16 +117,20 @@ export default {
   birthday: I47,
   trend: I48,
   chevron: I49,
-  language: I50,
-  textSize: I51,
-  date: I52,
-  star: I53,
+  tick: I50,
+  filter: I51,
+  install: I52,
+  share: I53,
+  language: I54,
+  textSize: I55,
+  date: I56,
+  star: I57,
   child: I12,
-  teacher: I54,
-  info: I55,
-  success: I56,
-  warning: I57,
-  error: I58,
-  close: I59,
+  teacher: I58,
+  info: I59,
+  success: I60,
+  warning: I61,
+  error: I62,
+  close: I63,
   whatsApp: WhatsApp,
 };

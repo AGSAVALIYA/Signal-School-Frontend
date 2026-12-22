@@ -28,7 +28,6 @@ export default function RegisterPage() {
   return (
     <>
       <PageHeader
-        icon="register"
         title={t('attendance.registerTitle')}
         back="/attendance"
         actions={

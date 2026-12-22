@@ -135,7 +135,8 @@
     "pendingSummary_one": "Attendance is waiting in {{count}} class",
     "pendingSummary_other": "Attendance is waiting in {{count}} classes",
     "allDoneSummary": "All attendance is done for today. Well done!",
-    "eventDay": "Today: {{name}}"
+    "eventDay": "Today: {{name}}",
+    "topicsShort": "{{done}} of {{total}} topics"
   },
   "attendance": {
     "title": "Attendance · {{name}}",
@@ -175,7 +176,9 @@
     "dayOff": "This day is a holiday: {{name}}",
     "weeklyOff": "This day is a weekly holiday",
     "eventDay": "On this day: {{name}}",
-    "savedAtLocked": "Saved at {{time}}."
+    "savedAtLocked": "Saved at {{time}}.",
+    "savedOffline": "Saved on this phone",
+    "classesTaken": "Attendance taken: {{done}} of {{total}} classes"
   },
   "students": {
     "add": "Add student",
@@ -283,7 +286,8 @@
     "nextMonth": "Next month",
     "chooseReason": "Please choose a reason",
     "leaveNoteHint": "Also printed on the leaving certificate",
-    "studiesUntil": "Studies here until {{date}}, the end of the school year. After that: {{status}}."
+    "studiesUntil": "Studies here until {{date}}, the end of the school year. After that: {{status}}.",
+    "moreFilters": "More filters"
   },
   "import": {
     "title": "Import from Excel",
@@ -385,7 +389,8 @@
     "noChildren": "No children in this class yet",
     "unsaved": "Not saved yet",
     "checkChild": "Check the marks of {{name}}",
-    "reportCardOf": "Report card of {{name}}"
+    "reportCardOf": "Report card of {{name}}",
+    "addRemark": "Add a remark"
   },
   "classes": {
     "tabs": {
@@ -673,7 +678,7 @@
     "students": "Students",
     "teachers": "Teachers",
     "sections": "Classes",
-    "classesDone": "Classes with attendance",
+    "classesDone": "Classes done",
     "attendanceRate": "Present today",
     "absentToday": "Absent today",
     "absentees": "Absent today",
@@ -686,7 +691,7 @@
     "atRiskHelp": "Below 75% attendance in the last 30 days",
     "noneAtRisk": "No child below 75%",
     "birthdays": "Birthdays today: {{names}}",
-    "mealsToday": "Meals to serve today",
+    "mealsToday": "Meals to serve",
     "streakTitle": "Absent several days in a row",
     "streakHelp": "Call the family now: the child may have moved away or need help.",
     "daysChip_one": "{{count}} day",
@@ -787,7 +792,7 @@
   },
   "help": {
     "today": "Your classes are listed here. Tap 'Take attendance' every morning. Green means attendance is done.",
-    "attendance": "Everyone starts as Present. For a child who did not come, tap A (Absent); for a child on leave, tap L (Leave). Then press 'Save attendance'.",
+    "attendance": "Everyone starts as Present. Tap A for absent, L for leave, then save.",
     "students": "Tap a student to see details, daily diary and past years. Use 'Add student' for a new admission.",
     "syllabus": "Open a subject and press 'Mark as taught' after teaching a topic. The bar shows how much is done.",
     "import": "Download the template, fill it in Excel, upload it, check the rows, then import.",
@@ -920,7 +925,7 @@
       "clear": "Easy to read"
     },
     "about": {
-      "signal": "The school's own colours: red with the traffic-light signal, friendly round shapes.",
+      "signal": "Calm deep blue on white, friendly round shapes. Red means only “absent” or a mistake. The school's traffic-light stripe stays on top.",
       "chalkboard": "Green board, chalk-yellow marks and handwritten headings, like a classroom.",
       "notebook": "Blue ink on ruled pages with a margin line, neat and sharp.",
       "marigold": "Warm saffron and maroon, soft round letters, festive and cheerful.",
@@ -936,5 +941,13 @@
     "none": "No child needs to see a doctor again",
     "noneText": "Children appear here when “Needs a doctor again” is ticked in a health check-up.",
     "checked": "Checked on {{date}}"
+  },
+  "install": {
+    "title": "Put Signal School on your phone",
+    "text": "Opens like any other app, also without internet, and updates itself. No Play Store needed.",
+    "share": "Tap the Share button of the browser, then “Add to Home Screen”.",
+    "menu": "Open the menu of the browser (⋮) and tap “Add to Home screen”.",
+    "button": "Install",
+    "later": "Not now"
   }
 }

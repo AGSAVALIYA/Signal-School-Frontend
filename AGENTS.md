@@ -4,12 +4,14 @@ Brief for anyone (human or AI coding agent) changing this repository. Product, A
 sibling repo **Signal-School-Backend** (`docs/`, `AGENTS.md`).
 
 ## What this is
+
 The web app (installable PWA) for Signal School. Users are mostly **non-technical teachers on cheap Android phones with
 patchy internet**, reading Marathi, Hindi, Gujarati or English. Every decision favours: few taps, big targets, plain
 words, never losing data. Stack: React 19, MUI 9, React Router 7, TanStack Query 5, react-hook-form + zod, i18next,
 Vite 8 + vite-plugin-pwa, Vitest, Playwright.
 
 ## Commands
+
 ```bash
 npm ci
 npm run dev            # http://localhost:5173 — proxies /api and /files to the API on :3000 (start it first)
@@ -23,22 +25,25 @@ npm run icons          # regenerate src/theme/icons/<look>.js after editing scri
 E2E_BASE_URL=http://localhost:18080 npx playwright test  # e2e against the Docker stack (`npm run stack -- demo` in the API repo)
 docker build -t signal-school-web .                      # nginx image (docker/nginx.conf.template)
 ```
+
 Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, `clerk@demo.test`, `sunita@demo.test`
 (teacher, Std 1 A), `rahul@demo.test`.
 
 ## Map
-| Path | What |
-|---|---|
-| `src/api/` | `client.js` (axios, token refresh, errors → `{ code, fields }`), `hooks.js` (`useGet`, `useGetPages`, `useSend`), `queryClient.js` (network rules, `invalidate`), `session.js` (shared across tabs) |
-| `src/app/` | `App.jsx`, `routes.jsx` (lazy + `perm`), `AppLayout.jsx` (`NAV`, side menu, phone bottom tabs + "More" sheet), `AuthContext`, `YearContext`, `ErrorBoundary` |
-| `src/theme/` | School looks: `looks.js` (tokens per look), `build.jsx` (MUI theme from a look), `LookContext.jsx` (`useLook`, `useIcons`), `fonts.js`, `icons/<look>.js` (generated) |
-| `src/features/<area>/` | One folder per screen area (today, attendance, students, diary, syllabus, marks, health, classes, staff, years, holidays, school, dashboard, audit, profile, auth) |
-| `src/shared/` | `components/` (ui, fields, AppDialog, PhotoPicker, SectionSelect, ContactButtons), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useTextSize…), `utils/` (format, permissions) |
-| `src/i18n/locales/{en,hi,mr,gu}.json` | Every visible string |
-| `e2e/` | Playwright: `smoke` (all pages × roles, journeys), `students` and `setup` (office and principal journeys), `network` (lost answers, slow and broken connections), `offline` (installed app without internet), `a11y` (axe WCAG 2.1 AA scan of every screen), `looks`, `screenshots` |
-| `manual-qa/` | Hand-testing pack for non-technical testers (PDF guide, Excel test cases, upload files). Built by `scripts/manual-qa/`; names the API's QA seed data (`npm run db:seed:qa`, its `scripts/demo/qa.js`). When a screen, label or flow changes, update the test cases and rebuild |
+
+| Path                                  | What                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/api/`                            | `client.js` (axios, token refresh, errors → `{ code, fields }`), `hooks.js` (`useGet`, `useGetPages`, `useSend`), `queryClient.js` (network rules, `invalidate`), `session.js` (shared across tabs)                                                                                                                                   |
+| `src/app/`                            | `App.jsx`, `routes.jsx` (lazy + `perm`), `AppLayout.jsx` (`NAV`, side menu, phone bottom tabs + "More" sheet), `AuthContext`, `YearContext`, `ErrorBoundary`                                                                                                                                                                          |
+| `src/theme/`                          | School looks: `looks.js` (tokens per look), `build.jsx` (MUI theme from a look), `LookContext.jsx` (`useLook`, `useIcons`), `fonts.js`, `icons/<look>.js` (generated)                                                                                                                                                                 |
+| `src/features/<area>/`                | One folder per screen area (today, attendance, students, diary, syllabus, marks, health, classes, staff, years, holidays, school, dashboard, audit, profile, auth)                                                                                                                                                                    |
+| `src/shared/`                         | `components/` (ui, fields, AppDialog, LongList, SaveButton, DatePill, InstallCard, PhotoPicker, SectionSelect, ContactButtons), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useHint, useInstall, useTextSize…), `motion/` (pages and dialogs that open out of the tapped button), `utils/` (format, permissions) |
+| `src/i18n/locales/{en,hi,mr,gu}.json` | Every visible string                                                                                                                                                                                                                                                                                                                  |
+| `e2e/`                                | Playwright: `smoke` (all pages × roles, journeys), `students` and `setup` (office and principal journeys), `network` (lost answers, slow and broken connections), `offline` (installed app without internet), `a11y` (axe WCAG 2.1 AA scan of every screen), `motion` (movement, install button), `looks`, `screenshots`              |
+| `manual-qa/`                          | Hand-testing pack for non-technical testers (PDF guide, Excel test cases, upload files). Built by `scripts/manual-qa/`; names the API's QA seed data (`npm run db:seed:qa`, its `scripts/demo/qa.js`). When a screen, label or flow changes, update the test cases and rebuild                                                        |
 
 ## Invariants — do not break
+
 1. **No literal UI text.** Use `t('area.key')`; add the key to **all four** locale files with the same `{{placeholders}}`
    (plurals: `_one`/`_other`). `npm test` fails otherwise. Use the words teachers use; keep the same word for the same
    thing across a language (e.g. Hindi "उपस्थिति", "सहेजें"; Marathi "हजेरी", "जतन करा"; Gujarati "હાજરી", "સાચવો").
@@ -65,16 +70,24 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
     (meanings listed in `scripts/icons.mjs`; add one there for every look, then `npm run icons`). Colours come from the
     palette (`primary.main`, `success.main`…), never hex values in screens. A new look goes in `looks.js` (and its id in
     the API's `src/modules/schools/themes.js`), must pass `looks.test.js` (contrast) and `e2e/looks.spec.js`. No dark looks.
+12. **Calm screens.** One filled button per screen: the thing people came for; the rest is outlined or plain text. `error` red
+    only for absent and mistakes. No icon beside every title or number, no gradients, no text that explains what the screen
+    shows already. A longer explanation goes behind the "?" (`help`), or shows the first few times only (`useHint`).
+13. **Movement** (`shared/motion/`) animates only `transform` and `opacity`, takes at most 0.3 s, never delays or swallows a
+    tap, never loops, and is off with "remove animations". Pages opened by a tap and `AppDialog` get it by themselves. Don't
+    add an animation library, staggered lists or animated numbers that count up.
 
 ## Adding a screen (checklist)
+
 - [ ] `src/features/<area>/<Page>.jsx`, route in `app/routes.jsx` with `perm`, menu entry in `NAV` if needed.
-- [ ] `PageHeader` with an `icon`, shared pieces from `shared/components/ui.jsx` (`Stat`, `StatGrid`, `PersonRow`, `EmptyState`, `SectionTitle`).
+- [ ] `PageHeader`, shared pieces from `shared/components/ui.jsx` (`Stat`, `StatGrid`, `PersonRow`, `EmptyState`, `SectionTitle`).
 - [ ] Strings in en/hi/mr/gu.
 - [ ] Add the path for the relevant roles to `PAGES` in `e2e/smoke.spec.js` and `e2e/a11y.spec.js`; add a journey test if it has a task flow.
 - [ ] `npm run lint && npm test && npm run build`, and e2e against a seeded API.
 - [ ] `CHANGELOG.md` entry; update screenshots if the screen is in the README.
 
 ## Gotchas
+
 - `useDraft(source)` follows the server until the user edits, then keeps the edits through any refetch; call `commit(saved)`
   after a save. Give the component a `key` when the draft is for another class, date or subject.
 - The service worker caches some GET endpoints per user, school and year (see `vite.config.js`); logout deletes that cache.
@@ -82,6 +95,10 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
   with `NETWORK`; don't disable a button because the phone says it is offline.
 - `useIcons()` works outside a `LookProvider` (blank icons), so component tests need no theme wrapper.
 - The look is cached per device (`localStorage['ss.look']`) and replaced by the school's look from `/me` after login.
+- Lists opened all day (attendance sheet, students, subjects) are plain elements styled by `LongList`, with `t` passed to the
+  rows: MUI components in 50 rows took half a second on a cheap phone. Other lists use MUI as usual.
+- New versions of the app take over by themselves when nobody is in the middle of something (`UpdatePrompt.jsx`); unsaved
+  work is known through `useUnsaved` and `AppDialog`, one more reason to use them.
 - Lists with one input per child (attendance, marks, rollover) use memoised rows with stable callbacks
   (`useCallback`, functional `setState`); keep it that way or a tap re-renders the whole class.
 - Only English is bundled; other locales load on demand (`src/i18n/index.js`). To read another language's text in code

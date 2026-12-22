@@ -11,28 +11,29 @@ const INDIC = '"Noto Sans Devanagari", "Noto Sans Gujarati"';
 const stack = (...fonts) => [...fonts, INDIC, 'system-ui', 'sans-serif'].join(', ');
 
 export const LOOKS = {
-  // The Signal Shala website: its red with the traffic-light colours, DM Sans and Radio Canada Big, soft rounded cards.
+  // Calm deep blue on plain white cards. Red appears only for "absent" and for errors, so it always means something; the
+  // school's own traffic-light colours stay in the stripe under its name.
   signal: {
-    swatch: ['#ED1427', '#FF910B', '#23BC14'],
+    swatch: ['#0B4A8F', '#FFFFFF', '#F4F6FA'],
     palette: {
-      primary: { main: '#C8102E', light: '#FDE7E9', dark: '#9E0B22', contrastText: '#FFFFFF' },
+      primary: { main: '#0B4A8F', light: '#E3EDF9', dark: '#083768', contrastText: '#FFFFFF' },
       secondary: { main: '#13803A', light: '#E3F5E8', contrastText: '#FFFFFF' },
       success: { main: '#13803A', contrastText: '#FFFFFF' },
-      warning: { main: '#9A5B00', contrastText: '#FFFFFF' },
-      error: { main: '#B3261E', contrastText: '#FFFFFF' },
+      warning: { main: '#925600', contrastText: '#FFFFFF' },
+      error: { main: '#C5221F', contrastText: '#FFFFFF' },
       info: { main: '#0B5394', contrastText: '#FFFFFF' },
-      background: { default: '#FFF7F3', paper: '#FFFFFF' },
-      text: { primary: '#2B1B1B', secondary: '#6B5452' },
-      divider: '#F0DEDA',
+      background: { default: '#F4F6FA', paper: '#FFFFFF' },
+      text: { primary: '#1B2430', secondary: '#55606E' },
+      divider: '#DDE3EB',
     },
     font: stack('"DM Sans"'),
     headingFont: stack('"Radio Canada Big"', '"DM Sans"'),
     radius: 18,
     buttonRadius: 999,
-    surface: 'soft',
-    bar: { bg: '#FFFFFF', fg: '#2B1B1B', stripe: 'linear-gradient(90deg, #ED1427 0 33.3%, #FF910B 33.3% 66.6%, #23BC14 66.6%)' },
+    surface: 'outlined',
+    bar: { bg: '#FFFFFF', fg: '#1B2430', stripe: 'linear-gradient(90deg, #ED1427 0 33.3%, #FF910B 33.3% 66.6%, #23BC14 66.6%)' },
     nav: 'pill',
-    background: 'radial-gradient(circle at 100% 0, #FFE9E4 0, transparent 420px), #FFF7F3',
+    background: '#F4F6FA',
     icons: () => import('./icons/signal.js'),
   },
   // A classroom blackboard: deep green bar with chalk-yellow accents, handwritten headings, crisp outlined cards.

@@ -5,6 +5,25 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Calmer look, livelier movement
+
+- **The default look is deep blue** on a plain light background. Red now means only "absent" or a mistake; the logo and the
+  traffic-light stripe keep the school's colours. The other five looks stay.
+- **Less on every screen**: no picture beside every title and number, no gradients, one filled button per screen, smaller
+  number tiles, explanations behind the "?".
+- **Attendance**: the date is one small button beside the class name, the explanation shows only the first three times, the
+  numbers of present, absent and leave stay in sight while scrolling, and twice as many children fit on the first screen.
+  The save button turns into a green tick with the result.
+- **Movement**: a button opens into its page or dialog and Back folds it up again, P / A / L bounce under the finger, tabs
+  fade. Everything takes less than 0.3 s, never holds up a tap, and is off on phones set to "remove animations".
+- **Faster on cheap phones** (measured with a processor six times slower): going back to the list of children 0.73 → 0.28 s,
+  opening the list 0.51 → 0.22 s, opening an attendance sheet 0.40 → 0.18 s.
+- **Install with one tap**: a card on the start page and under Me puts the app on the phone (iPhones get the two steps in
+  words). No Play Store needed.
+- **Updates arrive by themselves** when the app is opened or after a break, never in the middle of unsaved work.
+- **Students** on a phone: search and class first, the other filters behind one button. **Marks**: the remark box opens on
+  demand, so twice as many children fit. **Syllabus**: one line per subject, classes side by side on a computer.
+
 ### Reliability on bad networks and shared phones
 
 - Attendance, marks, notes and forms that were typed but not saved are never thrown away: not by a refresh in the
