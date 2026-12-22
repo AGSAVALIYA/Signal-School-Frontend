@@ -141,7 +141,10 @@ export function pageArrived(content) {
     const { el, at, timer } = opening;
     clearTimeout(timer);
     opening = null;
-    leave(el, Math.max(0, OPEN * 0.7 - (performance.now() - at)));
+    const covered = Math.max(0, OPEN * 0.7 - (performance.now() - at));
+    // A page that is there at once waits under the surface: seen before it, it would come, go and come again.
+    if (covered) content?.animate([{ opacity: 0 }, { opacity: 0 }], { duration: covered });
+    leave(el, covered);
   } else if (arriving?.back) {
     // Back: the page folds into the button it came from.
     const { rect, colour } = arriving.back;
