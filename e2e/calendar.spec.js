@@ -76,7 +76,7 @@ test('a child’s page opens with the studies: calendar, attendance and marks of
   const year = main(page).locator('section', { has: page.getByRole('heading', { name: /^School year \d{4}-\d{2}$/ }) });
   await expect(year.getByText(/^Attendance: \d+ of \d+ days \(\d+%\)$/)).toBeVisible();
   await expect(year.getByRole('columnheader', { name: 'Semester 1' })).toBeVisible();
-  await expect(year.getByRole('row', { name: /^Maths/ })).toHaveText(/\d+ \/ \d+|[A-E]/);
+  await expect(year.getByRole('row', { name: /^Marathi/ })).toHaveText(/\d+ \/ \d+/);
   await expectNoHorizontalScroll(page);
   await expect(page.locator('a[href^="https://wa.me"], a[href^="tel:"]')).toHaveCount(0);
   await year.getByRole('link', { name: 'Open report card' }).click();
