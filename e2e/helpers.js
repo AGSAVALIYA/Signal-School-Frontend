@@ -27,3 +27,6 @@ export async function expectNoHorizontalScroll(page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, 'page scrolls sideways').toBeLessThanOrEqual(1);
 }
+
+// Opens the first class of the day, taken or not: "Take attendance" before, "16 of 17 came" afterwards.
+export const openAttendance = (page) => page.locator('main a[href^="/attendance/"]:not([href$="/register"])').first().click();

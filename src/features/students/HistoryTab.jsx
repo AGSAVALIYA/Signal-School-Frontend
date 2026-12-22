@@ -1,10 +1,10 @@
-import { Button, Card, CardContent, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
 import { Query } from '../../shared/components/ui';
+import { Section } from '../../shared/components/register';
 import { TERMS, showResult } from '../marks/marks';
-import MonthAttendance from './MonthAttendance';
 
 // One line per subject, one column per term that has a result.
 function Results({ reports }) {
@@ -14,7 +14,7 @@ function Results({ reports }) {
   const terms = TERMS.filter((term) => filled.some((r) => r.term === term));
   const subjects = [...new Set(filled.map((r) => r.subject))];
   return (
-    <Table size="small" sx={{ mt: 1.5, '& th, & td': { px: 1 } }}>
+    <Table size="small" sx={{ mt: 1, '& th, & td': { px: 0.5 } }}>
       <TableHead>
         <TableRow>
           <TableCell>{t('marks.subject')}</TableCell>
@@ -41,7 +41,7 @@ function Results({ reports }) {
   );
 }
 
-// "Past years": which days the child came, then every year with its class, attendance and results.
+// Every year at this school with its class, attendance and results; an old year can be opened from here.
 export default function HistoryTab({ id, onOpenYear }) {
   const { t } = useTranslation();
   const q = useGet(`/students/${id}/history`);
@@ -49,32 +49,29 @@ export default function HistoryTab({ id, onOpenYear }) {
   return (
     <Query q={q}>
       {({ data }) => (
-        <Stack sx={{ gap: 2 }}>
-          <MonthAttendance key={selected?.id} studentId={id} enrollments={data} />
+        <Stack sx={{ gap: 3 }}>
           {data.map((h) => {
             const marked = h.present + h.absent + h.leave;
             return (
-              <Card key={h.enrollmentId}>
-                <CardContent>
-                  <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-                    <Typography variant="h3">
-                      {h.yearName} · {h.sectionName}
-                    </Typography>
-                    <Chip label={t(`students.enrollmentStatus.${h.status}`)} />
-                  </Stack>
-                  <Typography sx={{ mt: 1 }}>
-                    {marked
-                      ? t('students.historyAttendance', { present: h.present, total: marked, percent: Math.round((100 * h.present) / marked) })
-                      : t('students.noAttendance')}
-                  </Typography>
-                  <Results reports={h.reports || []} />
-                  {h.academicYearId !== selected?.id && (
-                    <Button variant="outlined" sx={{ mt: 2 }} onClick={() => onOpenYear(h.academicYearId)}>
+              <Section
+                key={h.enrollmentId}
+                title={`${h.yearName}, ${h.sectionName}`}
+                note={t(`students.enrollmentStatus.${h.status}`)}
+                action={
+                  h.academicYearId !== selected?.id && (
+                    <Button variant="outlined" onClick={() => onOpenYear(h.academicYearId)}>
                       {t('students.viewYear')}
                     </Button>
-                  )}
-                </CardContent>
-              </Card>
+                  )
+                }
+              >
+                <Typography>
+                  {marked
+                    ? t('students.historyAttendance', { present: h.present, total: marked, percent: Math.round((100 * h.present) / marked) })
+                    : t('students.noAttendance')}
+                </Typography>
+                <Results reports={h.reports || []} />
+              </Section>
             );
           })}
         </Stack>

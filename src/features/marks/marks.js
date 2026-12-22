@@ -12,9 +12,9 @@ export function markProblem({ marks, maxMarks }) {
   return null;
 }
 
-// "A", "42 / 50" or "A · 42 / 50"; empty when nothing was entered. Zero marks are marks.
+// "A", "42 / 50" or "A, 42 / 50"; empty when nothing was entered. Zero marks are marks.
 export function showResult(r) {
   const m = num(r?.marks);
   const max = num(r?.maxMarks);
-  return [r?.grade, m !== null && (max !== null ? `${m} / ${max}` : String(m))].filter(Boolean).join(' · ');
+  return [r?.grade, m !== null && (max !== null ? `${m} / ${max}` : String(m))].filter(Boolean).join(', ');
 }

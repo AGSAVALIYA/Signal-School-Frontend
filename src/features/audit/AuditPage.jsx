@@ -1,9 +1,10 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Box, Button, Card, List, ListItem, ListItemText, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, MenuItem, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
+import { Row, Rows } from '../../shared/components/register';
 import { fmtDateTime } from '../../shared/utils/format';
 
 const PAGE = 50;
@@ -62,22 +63,16 @@ export default function AuditPage() {
         {({ data, meta }) => {
           const pages = Math.max(1, Math.ceil(meta.total / PAGE));
           return data.length ? (
-            <Card>
-              <List disablePadding>
+            <Box sx={{ maxWidth: 820 }}>
+              <Rows>
                 {data.map((l) => (
-                  <ListItem key={l.id} divider>
-                    <ListItemText
-                      primary={
-                        <Typography>
-                          <b>{l.User?.name || '–'}</b> · {t(`audit.actions.${l.action}`, { defaultValue: l.action })}
-                        </Typography>
-                      }
-                      secondary={`${fmtDateTime(l.createdAt)}${l.summary ? ` · ${l.summary}` : ''}`}
-                      slotProps={{ secondary: { sx: { overflowWrap: 'anywhere' } } }}
-                    />
-                  </ListItem>
+                  <Row
+                    key={l.id}
+                    title={t(`audit.actions.${l.action}`, { defaultValue: l.action })}
+                    detail={[l.summary, l.User?.name, fmtDateTime(l.createdAt)].filter(Boolean).join(', ')}
+                  />
                 ))}
-              </List>
+              </Rows>
               {pages > 1 && (
                 <Stack direction="row" sx={{ p: 2, gap: 1, alignItems: 'center', justifyContent: 'center' }}>
                   <Button disabled={page <= 1} onClick={() => turn(page - 1)}>
@@ -89,7 +84,7 @@ export default function AuditPage() {
                   </Button>
                 </Stack>
               )}
-            </Card>
+            </Box>
           ) : (
             <EmptyState icon="audit" title={t('audit.none')} text={userId || area ? t('audit.noneText') : undefined} />
           );

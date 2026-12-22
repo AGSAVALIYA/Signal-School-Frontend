@@ -133,7 +133,7 @@
             <li><b>Children’s records</b>: photo, parents, phone, health</li>
             <li><b>Diary</b>: notes about a child or the whole class</li>
             <li><b>Syllabus</b>: tick topics as they are taught</li>
-            <li><b>Dashboard</b> for the principal: who is absent, who needs a call</li>
+            <li><b>Today</b> for the principal: meals, who is absent, who needs a call</li>
             <li><b>Health follow-ups</b>: who needs to see a doctor again</li>
           </ul>
         </div>
@@ -158,9 +158,9 @@
       <table>
         <tr><th style="width: 22%">Role</th><th style="width: 18%">First screen</th><th>What they do</th></tr>
         <tr><td><b>Teacher</b></td><td>Today</td><td>Takes attendance of their class, writes the diary, ticks syllabus topics, enters marks, looks at children’s records. Only on a phone.</td></tr>
-        <tr><td><b>Office clerk</b></td><td>Dashboard</td><td>Admits new children, imports from Excel, records health check-ups, marks children as left, prints leaving certificates. Can <u>see</u> attendance but not take it.</td></tr>
-        <tr><td><b>Principal</b> (admin)</td><td>Dashboard</td><td>Everything in the school: teachers and staff, classes and subjects, holidays, academic years, school settings and look, activity log.</td></tr>
-        <tr><td><b>Trust owner</b></td><td>Dashboard</td><td>Like the principal, but for all schools of the trust (Thane and Nerul), and can add schools.</td></tr>
+        <tr><td><b>Office clerk</b></td><td>Today</td><td>Admits new children, imports from Excel, records health check-ups, marks children as left, prints leaving certificates. Can <u>see</u> attendance but not take it.</td></tr>
+        <tr><td><b>Principal</b> (admin)</td><td>Today</td><td>Everything in the school: teachers and staff, classes and subjects, holidays, academic years, school settings and look, activity log.</td></tr>
+        <tr><td><b>Trust owner</b></td><td>Today</td><td>Like the principal, but for all schools of the trust (Thane and Nerul), and can add schools.</td></tr>
       </table>
 
       <h2 style="margin-top: 16pt"><span class="n">4</span>Words you will see</h2>
@@ -183,16 +183,16 @@
       <div class="signal"><i></i><i></i><i></i></div>
       <div class="cols3">
         <div class="shot"><img src="img/login.jpg" alt="" /><div class="cap"><b>Login</b> – choose the language, then mobile number or email and password.</div></div>
-        <div class="shot"><img src="img/today.jpg" alt="" /><div class="cap"><b>Today</b> (teacher) – the class, a big “Take attendance” button and syllabus progress.</div></div>
-        <div class="shot"><img src="img/take.jpg" alt="" /><div class="cap"><b>Take attendance</b> – everyone starts Present; tap A or L, then “Save attendance”. The button turns into a green tick.</div></div>
+        <div class="shot"><img src="img/today.jpg" alt="" /><div class="cap"><b>Today</b> (teacher) – the blue block says what to do now: “Take attendance”. Below it the children, the class diary and the topics taught.</div></div>
+        <div class="shot"><img src="img/take.jpg" alt="" /><div class="cap"><b>Take attendance</b> – everyone starts Present; tap A or L, then “Save attendance”. The line above the list shows green, orange and red.</div></div>
       </div>
       <div class="cols3" style="margin-top: 10pt">
-        <div class="shot"><img src="img/profile.jpg" alt="" /><div class="cap"><b>Child’s profile</b> – photo, class, parent with call and WhatsApp, tabs for diary, past years, report card, health.</div></div>
-        <div class="shot"><img src="img/dashboard-streak.jpg" alt="" /><div class="cap"><b>Dashboard</b> (principal) – today’s numbers and children absent many days in a row.</div></div>
+        <div class="shot"><img src="img/profile.jpg" alt="" /><div class="cap"><b>Child’s page</b> – photo, class, a button to call the family, this month’s calendar, tabs for diary, marks, health, past years.</div></div>
+        <div class="shot"><img src="img/dashboard.jpg" alt="" /><div class="cap"><b>Today</b> (principal) – meals and absent children, then one line per class. Amber classes still wait.</div></div>
         <div class="shot"><img src="img/look-trying.jpg" alt="" /><div class="cap"><b>Look</b> – the principal tries a look (here “Blackboard”) before using it for everyone.</div></div>
       </div>
-      <p style="margin-top: 10pt; color: var(--muted)">On a phone the menu is the bar at the bottom: <b>Today/Dashboard, Attendance, Students, Syllabus, More</b>. On a computer it is on the left side.
-        A tapped button opens into its page or window, and folds back when you close it. Red is used only for absent children and mistakes.</p>
+      <p style="margin-top: 10pt; color: var(--muted)">On a phone the menu is the bar at the bottom: <b>Today, Attendance, Students, Syllabus, More</b>. On a computer it is on the left side.
+        A tapped button opens into its page or window, and folds back when you close it. Pages look like a paper register: tap a line to open it. Red is used only for absent children and mistakes.</p>
     </section>
 
     <!-- 5. How to test -->
@@ -249,9 +249,9 @@
       <table>
         <tr><th style="width: 24%">Column (sheet “Bugs”)</th><th>Example</th></tr>
         <tr><td>Test case ID</td><td>TC-06</td></tr>
-        <tr><td>Screen</td><td>Take attendance · Std 1 A</td></tr>
+        <tr><td>Screen</td><td>Take attendance, Std 1 A</td></tr>
         <tr><td>What happened</td><td>After “Save attendance” the Today page still says “Attendance not taken yet”.</td></tr>
-        <tr><td>What should happen</td><td>Today shows “Attendance done: 18 of 19 present”.</td></tr>
+        <tr><td>What should happen</td><td>Today shows “18 of 19 came”.</td></tr>
         <tr><td>Steps to see it again</td><td>1. Log in as sunita@demo.test 2. Take attendance 3. Mark Aryan Mhatre A 4. Save 5. Go back to Today</td></tr>
         <tr><td>Phone / Computer</td><td>Redmi 9A, Android 11, Chrome 129</td></tr>
         <tr><td>Screenshot file</td><td>bug-01.png (put all screenshots in one folder)</td></tr>

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 // The student form's fields, their rules, and the translation between form and API.
+export const RELATIONS = ['father', 'mother', 'grandfather', 'grandmother', 'uncle', 'aunt', 'sibling', 'other']; // as in the API
 const text = z.string().nullish();
 const phone = z
   .string()
@@ -40,7 +41,6 @@ export const schemaFor = (hasClass) => (hasClass ? base : base.extend({ classSec
 
 // Fields under "More details": the section opens by itself when one of them has a problem.
 export const MORE_FIELDS = [
-  'guardianRelation',
   'guardianPhone2',
   'guardianLanguage',
   'fatherName',

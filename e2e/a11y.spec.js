@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { login } from './helpers';
+import { login, openAttendance } from './helpers';
 
 // Finished screens, not one that is still fading in.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
@@ -61,24 +61,25 @@ for (const [user, paths] of Object.entries(PAGES)) {
 
 test('attendance sheet has no accessibility violations', async ({ page }) => {
   await login(page, 'sunita@demo.test');
-  await page
-    .getByRole('link', { name: /Take attendance|Change attendance/ })
-    .first()
-    .click();
+  await openAttendance(page);
   await expect(page.getByRole('button', { name: /: Absent$/ }).first()).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });
 
-test('student profile tabs have no accessibility violations', async ({ page }) => {
+test('the pages of a child, a class and a person have no accessibility violations', async ({ page }) => {
   await login(page, 'owner@demo.test');
   await page.goto('/students');
   await page.locator('main a.row').first().click();
   const found = [];
-  for (const tab of ['Details', 'Daily diary', 'Past years', 'Report card', 'Health']) {
+  for (const tab of ['Details', 'Diary', 'Past years', 'Marks', 'Health']) {
     await page.getByRole('tab', { name: tab }).click();
     await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });
     for (const v of await scan(page)) found.push(`${tab}: ${v}`);
   }
+  await page.goto('/classes');
+  await page.locator('main a[href^="/classes/"]').first().click();
+  await expect(page.getByRole('heading', { name: 'Subjects' })).toBeVisible();
+  for (const v of await scan(page)) found.push(`class: ${v}`);
   await page.goto('/staff');
   await page.locator('main a[href^="/staff/"]').first().click();
   for (const tab of ['Profile', 'Classes', 'Activity']) {

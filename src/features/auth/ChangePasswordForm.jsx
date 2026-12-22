@@ -17,7 +17,7 @@ const schema = (first) =>
 
 // `first`: the user just logged in with a temporary password, so it is not asked for again.
 export default function ChangePasswordForm({ first = false, onDone }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const notify = useNotify();
   const { type, eye } = useShowPassword(); // one eye shows all of them, so the two new ones can be compared
   const secret = { type, slotProps: { input: { endAdornment: eye }, htmlInput: { autoCapitalize: 'none', spellCheck: false } } };
@@ -31,7 +31,7 @@ export default function ChangePasswordForm({ first = false, onDone }) {
       const { data } = await api.post('/me/password', { currentPassword: first ? undefined : currentPassword, newPassword });
       session.set({ accessToken: data.accessToken, refreshToken: data.refreshToken });
       reset();
-      applyMe({ ...me, mustChangePassword: false });
+      applyMe({ ...me, mustChangePassword: false, preferredLanguage: i18n.language }); // it may have changed since `me` was loaded
       notify.success(t('auth.passwordChanged'));
       onDone?.();
     } catch (err) {

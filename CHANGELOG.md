@@ -5,6 +5,29 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Every screen rebuilt: like the school's paper register
+
+- **Lines instead of boxes.** Lists, details and figures stand on a white page with thin lines from edge to edge, like in a
+  register. No cards, pills or small number tiles; whole words ("16 of 17 came", "Not taken yet, Sunita Patil") instead of
+  abbreviations and dots.
+- **One blue block says what to do now**: the class whose attendance is missing, the next topic of a subject, the next step of
+  setting up a school. What waits is amber and comes first.
+- **Attendance as a traffic light**: a green, orange and red line per class with the number beside it. The principal's list
+  names the teacher to ask.
+- **Today** is the start page for everyone (it was called Dashboard for the office): meals to serve and children absent in big
+  numbers, then one line per class.
+- **A child's page** starts with a big call button that says whom you call ("Call grandmother"), then this month's calendar
+  and the family. Who the guardian is comes from a list and is shown in every language. Fewer taps to a report card.
+- **Students**: a teacher sees the own class first. **Syllabus**: own subjects first, other classes on request, "Mark as
+  taught" for the next topic without searching it.
+- **Classes**: a simple list; a class opens its own page for its teacher and subjects. What comes after the last class level is
+  chosen in the same box as for the others.
+- All six looks follow the same style.
+- Fixed: after deleting something the app could stay on the page of what is gone.
+- Fixed: a language chosen on a weak connection was forgotten at the next start, and changing the password switched back to the
+  language used before.
+- A new school without an academic year is told what to do first instead of seeing an error on every page.
+
 ### Calmer look, livelier movement
 
 - **The default look is deep blue** on a plain light background. Red now means only "absent" or a mistake; the logo and the

@@ -9,9 +9,9 @@ API, security, testing strategy, deployment).
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/phone-take-attendance.png" width="240" alt="Attendance sheet with P, A, L buttons"> | <img src="docs/screenshots/phone-teacher-today-marathi.png" width="240" alt="Teacher home in Marathi"> | <img src="docs/screenshots/phone-login.png" width="240" alt="Login with four languages"> |
 
-| Principal's dashboard                                                                                                           | Child's profile                                                                                                                              | Today's attendance (phone)                                                                                                |
+| Principal's day                                                                                                           | Child's profile                                                                                                                              | Today's attendance (phone)                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Dashboard with stat cards and children absent several days"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="Student profile with photo, class, guardian call buttons and tabs"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance overview on a phone with class cards"> |
+| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: meals to serve, absent children and one line per class"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page with photo, call buttons, calendar and family"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
 
 ### Looks
 
@@ -26,7 +26,7 @@ no dark look (phones are used outdoors, and printouts must match the screen).
 | **Signal Shala** (default) | Calm deep blue on white with the school's traffic-light stripe, DM Sans and Radio Canada Big, round shapes. Red means only "absent" or a mistake |
 | **Blackboard**             | Green board, chalk-yellow accents, handwritten headings (Kalam), outlined icons                                                                  |
 | **Notebook**               | Blue ink on ruled paper with a margin line, Hind, sharp corners and icons                                                                        |
-| **Marigold**               | Saffron to maroon, Baloo letters, warm round cards, two-tone icons                                                                               |
+| **Marigold**               | Saffron to maroon, Baloo letters, warm round shapes, two-tone icons                                                                               |
 | **Calm teal**              | The original quiet teal and white                                                                                                                |
 | **Easy to read**           | Black on white, thick borders, larger Atkinson Hyperlegible letters, yellow focus ring                                                           |
 

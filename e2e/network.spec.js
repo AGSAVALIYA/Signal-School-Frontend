@@ -1,14 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { login, watchErrors } from './helpers';
+import { login, watchErrors, openAttendance } from './helpers';
 
 // Schools with patchy internet: nothing a teacher typed may get lost, and every screen says what is going on.
 const sheetUrl = /\/api\/v1\/attendance\/sections\//;
 
 async function openSheet(page) {
-  await page
-    .getByRole('link', { name: /Take attendance|Change attendance/ })
-    .first()
-    .click();
+  await openAttendance(page);
   const absent = page.getByRole('button', { name: /: Absent$/ });
   await expect(absent.first()).toBeVisible();
   return absent;
@@ -89,7 +86,7 @@ test('a dropped connection does not log anybody out', async ({ page }) => {
   await page.unroute('**/api/v1/today');
   await page.unroute('**/api/v1/auth/refresh');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByText('My classes')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Namaste/ })).toBeVisible();
 });
 
 test('without internet at start, the app offers to try again instead of the login form', async ({ page }) => {
@@ -100,7 +97,7 @@ test('without internet at start, the app offers to try again instead of the logi
   await expect(page.getByLabel(/^Password/i)).toHaveCount(0);
   await page.unroute('**/api/v1/**');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByText('My classes')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Namaste/ })).toBeVisible();
 });
 
 test('a screen opened without internet says so and recovers', async ({ page, context }) => {
@@ -136,4 +133,50 @@ test('logging out ends the session at once, even when the phone storage does not
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
+});
+
+test('a language chosen without a connection stays chosen and is saved later', async ({ page }) => {
+  await login(page, 'rahul@demo.test');
+  await page.goto('/me');
+  const app = page.locator('html');
+  await page.route(/\/api\/v1\/me$/, (route) => (route.request().method() === 'PATCH' ? route.abort() : route.continue()));
+  await page.getByRole('button', { name: 'मराठी' }).click();
+  await expect(app).toHaveAttribute('lang', 'mr');
+  // The profile still says English: the choice made on this phone counts.
+  const saved = (r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH' && r.ok();
+  await page.reload();
+  await expect(page.locator('main h1')).toBeVisible(); // drawn after the profile has arrived
+  await expect(app).toHaveAttribute('lang', 'mr');
+  await page.unroute(/\/api\/v1\/me$/);
+  const later = page.waitForResponse(saved);
+  await page.reload();
+  await later;
+  await expect(app).toHaveAttribute('lang', 'mr');
+  const back = page.waitForResponse(saved);
+  await page.getByRole('button', { name: 'English' }).click();
+  await back;
+  await page.reload();
+  await expect(app).toHaveAttribute('lang', 'en');
+});
+
+test('changing the password keeps the language chosen a moment ago', async ({ page }) => {
+  await login(page, 'kavita@demo.test');
+  await page.goto('/me');
+  const saved = () => page.waitForResponse((r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH');
+  let done = saved();
+  await page.getByRole('button', { name: 'हिंदी' }).click();
+  await done;
+  // The answer of the server, without really changing the password of this demo login.
+  const { accessToken, refreshToken } = await page.evaluate(() => JSON.parse(localStorage.getItem('ss.session')));
+  await page.route('**/api/v1/me/password', (route) => route.fulfill({ json: { data: { accessToken, refreshToken } } }));
+  const fields = page.locator('main input[type=password]');
+  for (const i of [0, 1, 2]) await fields.nth(i).fill('password1234');
+  const changed = page.waitForResponse('**/api/v1/me/password');
+  await page.locator('main form button[type=submit]').last().click();
+  await changed;
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+  done = saved();
+  await page.getByRole('button', { name: 'English' }).click();
+  await done;
 });

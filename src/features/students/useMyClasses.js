@@ -10,5 +10,5 @@ export default function useMyClasses() {
   const ids = (q.data?.data.sections || []).map((s) => s.id);
   // Not known (offline): offer everything, the server decides.
   const unknown = !teacher || (q.isError && !q.data);
-  return { ids, mine: (sectionId) => unknown || ids.includes(sectionId) };
+  return { ids, loading: q.isLoading, mine: (sectionId) => unknown || ids.includes(sectionId) };
 }

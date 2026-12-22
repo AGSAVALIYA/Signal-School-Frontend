@@ -1,5 +1,6 @@
+import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router';
-import { Box, Button, Card, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { api } from '../../api/client';
@@ -9,6 +10,8 @@ import { monthISO } from '../../shared/utils/format';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useIcons } from '../../theme/LookContext';
 import useMyClasses from '../students/useMyClasses';
+
+const monthName = (month) => dayjs(`${month}-01`).format('MMMM YYYY');
 
 // Monthly register (students × days). Printing uses the browser, so every script prints correctly.
 export default function RegisterPage() {
@@ -64,22 +67,23 @@ export default function RegisterPage() {
       ) : (
         <Query q={q}>
           {({ data }) => (
-            // Wide table scrolls inside the card; focusable so keyboard users can scroll it too.
-            <Card sx={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={`${data.section.name} · ${data.month}`}>
+            // The wide table scrolls by itself; focusable so keyboard users can scroll it too.
+            <Box sx={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={`${data.section.name}, ${monthName(data.month)}`}>
               <Typography variant="h3" sx={{ p: 2 }} className="print-only">
-                {data.section.name} · {data.month}
+                {data.section.name}, {monthName(data.month)}
               </Typography>
               <Table
                 size="small"
                 sx={{
-                  '& td, & th': { px: 0.5, py: 0.5, textAlign: 'center', whiteSpace: 'nowrap' },
+                  // Narrow enough for 31 days beside the menu on a small computer.
+                  '& td, & th': { px: { xs: 0.5, md: 0.3 }, py: 0.5, textAlign: 'center', whiteSpace: 'nowrap' },
                   // The name stays in view while the days scroll under it.
                   '& td:nth-of-type(2), & th:nth-of-type(2)': {
                     textAlign: 'left',
                     position: 'sticky',
                     left: 0,
                     zIndex: 1,
-                    bgcolor: 'background.paper',
+                    bgcolor: 'background.default',
                     pr: 1,
                     maxWidth: { xs: 140, sm: 'none' },
                     overflow: 'hidden',
@@ -136,12 +140,12 @@ export default function RegisterPage() {
                   </TableRow>
                 </TableBody>
               </Table>
-              <Box sx={{ p: 2 }}>
+              <Box sx={{ py: 2 }}>
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t('attendance.registerLegend')}
                 </Typography>
               </Box>
-            </Card>
+            </Box>
           )}
         </Query>
       )}

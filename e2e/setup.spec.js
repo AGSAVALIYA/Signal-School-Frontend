@@ -30,10 +30,11 @@ const change = (page, url, edit) =>
 
 const openYear = async (page, name) => {
   await page.goto('/years');
-  const card = main(page)
-    .locator('.MuiCard-root')
-    .filter({ has: page.getByRole('heading', { name }) });
-  await card.getByRole('button', { name: 'Open this year' }).click();
+  await main(page)
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name }) })
+    .getByRole('button', { name: 'Open this year' })
+    .click();
 };
 
 let errors;
@@ -45,7 +46,7 @@ test.afterEach(() => expect(errors).toEqual([]));
 test.describe('dashboard', () => {
   test('the health alert opens the list of children, and a child opens at its health tab', async ({ page }) => {
     await login(page, 'principal@demo.test');
-    await page.getByRole('link', { name: 'See the list' }).click();
+    await page.getByRole('link', { name: /need to see a doctor again/ }).click();
     await expect(page).toHaveURL(/\/follow-ups$/);
     const rows = main(page).locator('a[href*="tab=health"]');
     await expect(rows.first()).toBeVisible();
@@ -63,7 +64,7 @@ test.describe('dashboard', () => {
     await expect(main(page).getByRole('heading', { name: 'Your school' })).toBeVisible();
     for (const to of ['/staff', '/classes', '/years']) await expect(main(page).locator(`a[href^="${to}"]`)).toHaveCount(0);
     await main(page)
-      .getByRole('link', { name: /^Students/ })
+      .getByRole('link', { name: /^\d+ children$/ })
       .click();
     await expect(page).toHaveURL(/\/students$/);
   });
@@ -79,7 +80,7 @@ test.describe('dashboard', () => {
         .getByText(/No attendance is needed today|closed today/i)
         .first(),
     ).toBeVisible();
-    await expect(main(page).getByText('Attendance not taken')).toHaveCount(0);
+    await expect(main(page).getByText(/not taken/i)).toHaveCount(0);
   });
 
   test('says when the current year is over', async ({ page }) => {
@@ -179,26 +180,30 @@ test.describe('teachers and staff', () => {
   });
 });
 
-// Classes left behind by a test that failed half way.
-const removeClass = async (page, name) => {
+const openClass = async (page, name) => {
   await page.goto('/classes');
   await main(page)
-    .getByRole('button', { name: `Delete: ${name}` })
+    .getByRole('link', { name: new RegExp(`^${name}`) })
     .click();
+  await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+};
+const removeClass = async (page, name) => {
+  await openClass(page, name);
+  await main(page).getByRole('button', { name: 'Delete this class' }).click();
   await dialog(page).getByRole('button', { name: 'Delete' }).click();
+  await expect(page).toHaveURL(/\/classes$/);
   await expect(main(page).getByText(name, { exact: true })).toHaveCount(0);
 };
+// Adds a class and its subjects; the class stays open.
 const addClass = async (page, name, subjects) => {
   await page.goto('/classes');
   await choose(page, main(page), 'Class level', 'Std 7');
   await page.getByLabel(/^Class name/).fill(name);
-  await main(page).getByRole('button', { name: 'Add' }).first().click();
-  const card = main(page).locator('.MuiCard-root', { has: page.getByText(name, { exact: true }) });
-  await expect(card).toBeVisible();
-  await card.getByLabel('New subjects').fill(subjects);
-  await card.getByRole('button', { name: 'Add' }).click();
-  for (const subject of subjects.split(', ')) await expect(card.getByRole('button', { name: subject }).first()).toBeVisible();
-  return card;
+  await main(page).getByRole('button', { name: 'Add' }).click();
+  await openClass(page, name);
+  await page.getByLabel('New subjects').fill(subjects);
+  await main(page).getByRole('button', { name: 'Add' }).click();
+  for (const subject of subjects.split(', ')) await expect(main(page).getByText(subject, { exact: true })).toBeVisible();
 };
 
 test.describe('classes and activities', () => {
@@ -210,8 +215,9 @@ test.describe('classes and activities', () => {
     await expect(main(page).getByText('Choose the class level first')).toBeVisible();
     await expect(page.getByLabel(/^Class name/)).toHaveValue('Fork B class');
     await main(page)
-      .getByRole('button', { name: /^Delete: Std 1 A$/ })
+      .getByRole('link', { name: /^Std 1 A/ })
       .click();
+    await main(page).getByRole('button', { name: 'Delete this class' }).click();
     await expect(dialog(page).getByText('Std 1 A cannot be deleted yet')).toBeVisible();
     await dialog(page).getByRole('button', { name: 'Show the students' }).click();
     await expect(page).toHaveURL(/\/students\?.*sectionId=\d+/);
@@ -220,16 +226,18 @@ test.describe('classes and activities', () => {
   test('a class can be added, given subjects, renamed and deleted', async ({ page }) => {
     const name = newName('class');
     await login(page, 'principal@demo.test');
-    const card = await addClass(page, name, 'Hindi, Maths');
-    await card.getByRole('button', { name: 'Maths' }).first().click();
+    await addClass(page, name, 'Hindi, Maths');
+    await main(page).getByRole('button', { name: 'Change the name of Maths' }).click();
     await dialog(page).getByRole('textbox').fill('Hindi');
     await dialog(page).getByRole('button', { name: 'Save' }).click();
     await expect(dialog(page).getByText('This name is already used')).toBeVisible();
     await dialog(page).getByRole('textbox').fill('Science');
     await dialog(page).getByRole('textbox').press('Enter');
     await expect(dialog(page)).toHaveCount(0);
-    await expect(card.getByRole('button', { name: 'Science' }).first()).toBeVisible();
-    await card.getByRole('button', { name: `Change the name of ${name}` }).click();
+    await expect(main(page).getByText('Science', { exact: true })).toBeVisible();
+    await main(page)
+      .getByRole('button', { name: `Change the name of ${name}` })
+      .click();
     await dialog(page).getByRole('textbox').fill(`${name} B`);
     await dialog(page).getByRole('button', { name: 'Save' }).click();
     await expect(dialog(page)).toHaveCount(0);
@@ -239,8 +247,8 @@ test.describe('classes and activities', () => {
   test('a new class gets a teacher and a syllabus, and a topic is marked as taught', async ({ page }) => {
     const name = newName('syllabus');
     await login(page, 'principal@demo.test');
-    const card = await addClass(page, name, 'Maths');
-    await choose(page, card, 'Class teacher', 'Farida Shaikh');
+    await addClass(page, name, 'Maths');
+    await choose(page, main(page), 'Class teacher', 'Farida Shaikh');
     await expect(page.getByText('Saved')).toBeVisible();
 
     await page.goto('/staff');
@@ -381,7 +389,7 @@ test.describe('another academic year', () => {
     // Whoever starts the app anew is in the current year.
     const anew = await context.newPage();
     await anew.goto('/dashboard');
-    await expect(anew.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    await expect(anew.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
     await expect(anew.getByText(/You are looking at/)).toHaveCount(0);
     await anew.close();
 
@@ -462,7 +470,7 @@ test.describe('school settings', () => {
     await expect(days).toHaveValue('');
     await main(page).getByRole('button', { name: 'Save' }).click();
     await expect(main(page).getByText('Enter a number from 0 to 60')).toBeVisible();
-    await page.getByRole('link', { name: 'Dashboard' }).click();
+    await page.getByRole('link', { name: 'Today', exact: true }).click();
     await page.getByRole('button', { name: 'Leave without saving' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
   });

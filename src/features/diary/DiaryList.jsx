@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, ButtonBase, Card, CardContent, Chip, DialogActions, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, DialogActions, IconButton, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
@@ -7,7 +7,8 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { isStaff } from '../../shared/utils/permissions';
 import AppDialog from '../../shared/components/AppDialog';
-import { EmptyState, Query, ShowMore, StatusChip } from '../../shared/components/ui';
+import { DayWord, EmptyState, Query, ShowMore } from '../../shared/components/ui';
+import { Entry } from '../../shared/components/register';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, todayISO } from '../../shared/utils/format';
@@ -43,7 +44,7 @@ export default function DiaryList({ studentId, canWrite }) {
     })) && run(() => remove.mutateAsync(e));
 
   return (
-    <Stack sx={{ gap: 2 }}>
+    <Stack sx={{ gap: 2, maxWidth: 720 }}>
       {canWrite && (
         <Button startIcon={<I.add />} variant="outlined" onClick={() => setWriting(todayISO())} sx={{ alignSelf: 'flex-start' }}>
           {t('diary.addStudentNote')}
@@ -52,47 +53,44 @@ export default function DiaryList({ studentId, canWrite }) {
       <Query q={q}>
         {({ data }) =>
           data.length ? (
-            <>
+            <div>
               {data.map((e) => (
-                <Card key={keyOf(e)}>
-                  <CardContent>
-                    <Stack direction="row" sx={{ alignItems: 'flex-start', minHeight: 44 }}>
-                      <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', flex: 1, minHeight: 44 }}>
-                        <Typography sx={{ fontWeight: 700 }}>{fmtDate(e.date)}</Typography>
-                        {e.kind === 'class' && <Chip size="small" label={t('diary.classLabel')} />}
-                        {e.attendance && <StatusChip status={e.attendance} />}
-                      </Stack>
-                      {canWrite && mine(e) && (
-                        <IconButton aria-label={`${t('common.edit')}: ${fmtDate(e.date)}`} onClick={() => setWriting(e.date)}>
-                          <I.edit />
-                        </IconButton>
+                <Entry key={keyOf(e)}>
+                  <Stack direction="row" sx={{ alignItems: 'center', minHeight: 44 }}>
+                    <Typography sx={{ flex: 1 }}>
+                      <b>{fmtDate(e.date)}</b>
+                      {e.kind === 'class' && `, ${t('diary.classLabel')}`}
+                      {e.attendance && (
+                        <>
+                          {', '}
+                          <DayWord status={e.attendance} />
+                        </>
                       )}
-                      {!readOnly && (e.createdBy === me.id || isStaff(role)) && (
-                        <IconButton aria-label={`${t('common.delete')}: ${fmtDate(e.date)}`} onClick={() => askRemove(e)}>
-                          <I.delete />
-                        </IconButton>
-                      )}
-                    </Stack>
-                    {e.note && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', mt: 1 }}>{e.note}</Typography>}
-                    {e.photoUrl && (
-                      <ButtonBase aria-label={t('diary.openPhoto')} onClick={() => setPhoto(e.photoUrl)} sx={{ mt: 1, borderRadius: 1, maxWidth: '100%' }}>
-                        <Box
-                          component="img"
-                          src={e.photoUrl}
-                          alt=""
-                          loading="lazy"
-                          sx={{ height: 160, maxWidth: '100%', objectFit: 'cover', borderRadius: 1 }}
-                        />
-                      </ButtonBase>
-                    )}
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-                      {[e.subjects?.join(', '), e.author && t('diary.byAuthor', { name: e.author })].filter(Boolean).join(' · ')}
                     </Typography>
-                  </CardContent>
-                </Card>
+                    {canWrite && mine(e) && (
+                      <IconButton color="primary" aria-label={`${t('common.edit')}: ${fmtDate(e.date)}`} onClick={() => setWriting(e.date)}>
+                        <I.edit />
+                      </IconButton>
+                    )}
+                    {!readOnly && (e.createdBy === me.id || isStaff(role)) && (
+                      <IconButton aria-label={`${t('common.delete')}: ${fmtDate(e.date)}`} onClick={() => askRemove(e)}>
+                        <I.delete />
+                      </IconButton>
+                    )}
+                  </Stack>
+                  {e.note && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{e.note}</Typography>}
+                  {e.photoUrl && (
+                    <ButtonBase aria-label={t('diary.openPhoto')} onClick={() => setPhoto(e.photoUrl)} sx={{ mt: 1, borderRadius: 1, maxWidth: '100%' }}>
+                      <Box component="img" src={e.photoUrl} alt="" loading="lazy" sx={{ height: 160, maxWidth: '100%', objectFit: 'cover', borderRadius: 1 }} />
+                    </ButtonBase>
+                  )}
+                  <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>
+                    {[e.subjects?.join(', '), e.author && t('diary.byAuthor', { name: e.author })].filter(Boolean).join(', ')}
+                  </Typography>
+                </Entry>
               ))}
               <ShowMore q={q} />
-            </>
+            </div>
           ) : (
             <EmptyState icon="note" title={t('diary.empty')} />
           )

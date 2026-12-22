@@ -1,20 +1,5 @@
 import { useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Checkbox,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControlLabel,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Button, Checkbox, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
@@ -22,6 +7,7 @@ import { useAuth } from '../../app/AuthContext';
 import { isStaff } from '../../shared/utils/permissions';
 import AppDialog from '../../shared/components/AppDialog';
 import { EmptyState, Query } from '../../shared/components/ui';
+import { Entry } from '../../shared/components/register';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, todayISO } from '../../shared/utils/format';
@@ -112,7 +98,7 @@ export default function HealthTab({ studentId, canWrite }) {
   const add = useSend((body) => api.post(`/students/${studentId}/health`, body), inv);
   const remove = useSend((id) => api.delete(`/health/${id}`), inv);
   return (
-    <Stack sx={{ gap: 2 }}>
+    <Stack sx={{ gap: 2, maxWidth: 720 }}>
       {canWrite && (
         <Button startIcon={<I.add />} variant="outlined" onClick={() => setAdding(true)} sx={{ alignSelf: 'flex-start' }}>
           {t('health.add')}
@@ -129,32 +115,35 @@ export default function HealthTab({ studentId, canWrite }) {
                 </Alert>
               )}
               {data.map((h) => (
-                <Card key={h.id}>
-                  <CardContent>
-                    <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-                      <Typography sx={{ fontWeight: 700, flex: 1 }}>{fmtDate(h.checkedOn)}</Typography>
-                      {(h.createdBy === me.id || isStaff(role)) && canWrite && (
-                        <IconButton
-                          aria-label={`${t('common.delete')}: ${fmtDate(h.checkedOn)}`}
-                          onClick={async () =>
-                            (await confirm({ title: t('health.deleteConfirm'), danger: true, confirmLabel: t('common.delete') })) &&
-                            run(() => remove.mutateAsync(h.id))
-                          }
-                        >
-                          <I.delete />
-                        </IconButton>
-                      )}
-                    </Stack>
-                    <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-                      {h.heightCm !== null && <Typography>{t('health.heightValue', { value: h.heightCm })}</Typography>}
-                      {h.weightKg !== null && <Typography>{t('health.weightValue', { value: h.weightKg })}</Typography>}
-                    </Box>
-                    {h.notes && <Typography sx={{ whiteSpace: 'pre-wrap', mt: 1 }}>{h.notes}</Typography>}
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-                      {[h.needsFollowUp && t('health.needsFollowUp'), h.author && t('diary.byAuthor', { name: h.author })].filter(Boolean).join(' · ')}
-                    </Typography>
-                  </CardContent>
-                </Card>
+                <Entry key={h.id}>
+                  <Stack direction="row" sx={{ gap: 1, alignItems: 'center', minHeight: 44 }}>
+                    <Typography sx={{ fontWeight: 700, flex: 1 }}>{fmtDate(h.checkedOn)}</Typography>
+                    {(h.createdBy === me.id || isStaff(role)) && canWrite && (
+                      <IconButton
+                        aria-label={`${t('common.delete')}: ${fmtDate(h.checkedOn)}`}
+                        onClick={async () =>
+                          (await confirm({ title: t('health.deleteConfirm'), danger: true, confirmLabel: t('common.delete') })) &&
+                          run(() => remove.mutateAsync(h.id))
+                        }
+                      >
+                        <I.delete />
+                      </IconButton>
+                    )}
+                  </Stack>
+                  <Typography>
+                    {[
+                      h.heightCm !== null && t('health.heightValue', { value: h.heightCm }),
+                      h.weightKg !== null && t('health.weightValue', { value: h.weightKg }),
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </Typography>
+                  {h.notes && <Typography sx={{ whiteSpace: 'pre-wrap' }}>{h.notes}</Typography>}
+                  {h.needsFollowUp && <Typography sx={{ color: 'warning.main', fontWeight: 600 }}>{t('health.needsFollowUp')}</Typography>}
+                  {h.author && (
+                    <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>{t('diary.byAuthor', { name: h.author })}</Typography>
+                  )}
+                </Entry>
               ))}
             </>
           ) : (

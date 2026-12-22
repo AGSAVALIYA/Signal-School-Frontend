@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../shared/components/ui';
 import { useIcons } from '../../theme/LookContext';
@@ -84,7 +84,7 @@ const same = (rows, key) => (rows.every((r) => r[key] === rows[0][key]) ? (rows[
 // One class: what happens to all of its children, and on demand each child.
 const sameRows = (a, b) =>
   a.name === b.name && a.targets === b.targets && a.onSet === b.onSet && a.rows.length === b.rows.length && a.rows.every((r, k) => r === b.rows[k]);
-const ClassCard = memo(function ClassCard({ name, items, rows, targets, onSet }) {
+const ClassBlock = memo(function ClassBlock({ name, items, rows, targets, onSet }) {
   const { t } = useTranslation();
   const I = useIcons();
   const [open, setOpen] = useState(false);
@@ -92,30 +92,28 @@ const ClassCard = memo(function ClassCard({ name, items, rows, targets, onSet })
   const targetKey = same(rows, 'targetKey');
   const missing = withoutClass(rows, targets).length;
   return (
-    <Card component="section" aria-label={name}>
-      <CardContent>
-        <Box sx={COLUMNS}>
-          <Box sx={{ gridColumn: { sm: '1 / -1', md: 'auto' } }}>
-            <Typography variant="h3" component="h2">
-              {name}
-            </Typography>
-            <Typography variant="body2" sx={{ color: missing ? 'error.main' : 'text.secondary' }}>
-              {missing ? t('rollover.missingTargets', { count: missing }) : t('classes.studentCount', { count: items.length })}
-            </Typography>
-          </Box>
-          <Decision
-            value={{ action: action ?? '', targetKey, targetsDiffer: targetKey === undefined, reason: same(rows, 'reason') }}
-            targets={targets}
-            mixedLabel={t('rollover.different')}
-            onChange={(patch) => onSet(items, patch)}
-          />
+    <Box component="section" aria-label={name} sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }}>
+      <Box sx={COLUMNS}>
+        <Box sx={{ gridColumn: { sm: '1 / -1', md: 'auto' } }}>
+          <Typography variant="h3" component="h2">
+            {name}
+          </Typography>
+          <Typography variant="body2" sx={{ color: missing ? 'error.main' : 'text.secondary' }}>
+            {missing ? t('rollover.missingTargets', { count: missing }) : t('classes.studentCount', { count: items.length })}
+          </Typography>
         </Box>
-        <Button size="small" endIcon={open ? <I.up /> : <I.down />} aria-expanded={open} onClick={() => setOpen((o) => !o)} sx={{ mt: 1, ml: -1 }}>
-          {t('rollover.singleChildren')}
-        </Button>
-        {open && items.map((i, k) => <ChildRow key={rows[k].enrollmentId} p={rows[k]} i={i} targets={targets} onSet={onSet} />)}
-      </CardContent>
-    </Card>
+        <Decision
+          value={{ action: action ?? '', targetKey, targetsDiffer: targetKey === undefined, reason: same(rows, 'reason') }}
+          targets={targets}
+          mixedLabel={t('rollover.different')}
+          onChange={(patch) => onSet(items, patch)}
+        />
+      </Box>
+      <Button size="small" endIcon={open ? <I.up /> : <I.down />} aria-expanded={open} onClick={() => setOpen((o) => !o)} sx={{ mt: 1, ml: -1 }}>
+        {t('rollover.singleChildren')}
+      </Button>
+      {open && items.map((i, k) => <ChildRow key={rows[k].enrollmentId} p={rows[k]} i={i} targets={targets} onSet={onSet} />)}
+    </Box>
   );
 }, sameRows);
 
@@ -152,7 +150,7 @@ export default function PromotionStep({ plan, setPlan }) {
         </Alert>
       )}
       {groups.map(([sectionId, g]) => (
-        <ClassCard key={sectionId} name={g.name} items={g.items} rows={g.items.map((i) => plan.promotions[i])} targets={targets} onSet={onSet} />
+        <ClassBlock key={sectionId} name={g.name} items={g.items} rows={g.items.map((i) => plan.promotions[i])} targets={targets} onSet={onSet} />
       ))}
     </Stack>
   );

@@ -18,9 +18,10 @@ export default function SectionSelect({ value, onChange, label, allowAll, filter
       // A class of another year (or one still loading) is not in the list.
       value={sections.some((s) => s.id === value) ? value : ''}
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
+      {...(allowAll && { slotProps: { select: { displayEmpty: true }, inputLabel: { shrink: true } } })}
       {...rest}
     >
-      {allowAll && <MenuItem value="">{t('common.all')}</MenuItem>}
+      {allowAll && <MenuItem value="">{t('attendance.allClasses')}</MenuItem>}
       {sections.map((s) => (
         <MenuItem key={s.id} value={s.id}>
           {s.name}

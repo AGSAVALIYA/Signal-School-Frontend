@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, watchErrors, expectNoHorizontalScroll } from './helpers';
+import { login, watchErrors, expectNoHorizontalScroll, openAttendance } from './helpers';
 
 // Every page each role can open renders without crashing, without console errors and without sideways scrolling.
 const PAGES = {
@@ -52,10 +52,7 @@ for (const [user, paths] of Object.entries(PAGES)) {
 test('teacher takes attendance for the class in a few taps', async ({ page }) => {
   const errors = watchErrors(page);
   await login(page, 'sunita@demo.test');
-  await page
-    .getByRole('link', { name: /Take attendance|Change attendance/ })
-    .first()
-    .click();
+  await openAttendance(page);
   const absent = page.getByRole('button', { name: /: Absent$/ }).first();
   await expect(absent).toBeVisible();
   // One tap per child. (On a sheet that an earlier run saved with this child absent, tap Leave instead.)
@@ -92,6 +89,7 @@ test('office records a health check-up and prints a leaving certificate', async 
   await expect(page.getByText('Weight: 21.5 kg')).toBeVisible();
   await expect(page.getByText(/needs to see a doctor again/)).toBeVisible();
 
+  await page.getByRole('tab', { name: 'Details' }).click();
   await page.getByRole('button', { name: 'Mark as left school' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Reason').click();
@@ -115,10 +113,7 @@ test('extra large text still fits a phone screen', async ({ page }) => {
     await expectNoHorizontalScroll(page);
   }
   await page.goto('/');
-  await page
-    .getByRole('link', { name: /Take attendance|Change attendance/ })
-    .first()
-    .click();
+  await openAttendance(page);
   await expect(page.getByRole('button', { name: /: Absent$/ }).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.goto('/me');
@@ -153,12 +148,11 @@ test('office is warned before admitting a child twice, and sees one child’s mo
   await expect(dialog.getByText('Is this child already in the school records?')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'No, add as a new child' })).toBeVisible();
   await dialog
-    .getByText(new RegExp(`^${name} · GR`))
+    .getByText(new RegExp(`^${name}, .*GR`))
     .first()
     .click();
   await expect(page).toHaveURL(/\/students\/\d+$/);
-  await page.getByRole('tab', { name: 'Past years' }).click();
-  await expect(page.getByRole('list', { name: 'Attendance this month' })).toBeVisible();
+  await expect(page.getByRole('region', { name: /^Attendance in / }).getByRole('list')).toBeVisible();
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

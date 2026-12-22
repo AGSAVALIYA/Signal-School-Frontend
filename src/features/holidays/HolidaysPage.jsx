@@ -1,20 +1,19 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
-import { Link as RouterLink } from 'react-router';
-import { Alert, Box, Button, Card, Chip, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
-import { EmptyState, PageHeader, Query, SectionTitle } from '../../shared/components/ui';
+import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
+import { Row, Rows, Section } from '../../shared/components/register';
 import { useNotify, useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
-import { fmtDate, todayISO } from '../../shared/utils/format';
+import { fmtDate, fmtDay, todayISO } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
 import { groupDays } from './groupDays';
 
 const TYPES = ['holiday', 'exam', 'event'];
-const TONE = { holiday: 'success', exam: 'warning', event: 'info' };
 const MAX_DAYS = 120;
 // The calendar decides who is asked for attendance, so the screens that show it are refreshed too.
 const INV = ['/holidays', '/today', '/attendance', '/dashboard'];
@@ -61,7 +60,7 @@ function AddForm({ from, to, yearName }) {
   const field = (k) => ({ value: form[k], onChange: (e) => set({ [k]: e.target.value }), error: Boolean(errors[k]), helperText: errors[k] });
   const day = { type: 'date', slotProps: { inputLabel: { shrink: true }, htmlInput: { min: from, max: to } } };
   return (
-    <Card sx={{ p: 2, mb: 3 }}>
+    <Section form title={t('holidays.addTitle')} sx={{ mb: 3 }}>
       <Box
         component="form"
         onSubmit={submit}
@@ -82,38 +81,30 @@ function AddForm({ from, to, yearName }) {
           {add.isPending ? t('common.saving') : t('common.add')}
         </Button>
       </Box>
-    </Card>
+    </Section>
   );
 }
 
-function Rows({ groups, onDelete, deleting }) {
+function Days({ groups, onDelete, deleting }) {
   const { t } = useTranslation();
   const I = useIcons();
   return (
-    <Card>
+    <Rows>
       {groups.map((g) => (
-        <Stack
+        <Row
           key={g.ids[0]}
-          direction="row"
-          sx={{ gap: 1.5, alignItems: 'center', pl: 2, pr: 1, py: 1, borderBottom: 1, borderColor: 'divider', '&:last-of-type': { borderBottom: 0 } }}
+          title={g.name}
+          detail={g.ids.length > 1 ? `${fmtDate(g.from)} – ${fmtDate(g.to)} (${t('holidays.days', { count: g.ids.length })})` : fmtDay(g.from)}
+          end={g.type !== 'holiday' && t(`holidays.types.${g.type}`)}
         >
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{g.name}</Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
-              {g.ids.length > 1
-                ? `${fmtDate(g.from)} – ${fmtDate(g.to)} · ${t('holidays.days', { count: g.ids.length })}`
-                : `${fmtDate(g.from)} · ${t(`days.${dayjs(g.from).day()}`)}`}
-            </Typography>
-          </Box>
-          <Chip size="small" variant="outlined" color={TONE[g.type]} label={t(`holidays.types.${g.type}`)} />
           {onDelete && (
             <IconButton aria-label={`${t('common.delete')}: ${g.name}`} disabled={deleting} onClick={() => onDelete(g)}>
               <I.delete />
             </IconButton>
           )}
-        </Stack>
+        </Row>
       ))}
-    </Card>
+    </Rows>
   );
 }
 
@@ -148,16 +139,14 @@ export default function HolidaysPage() {
           return groups.length ? (
             <Stack sx={{ gap: 3 }}>
               {upcoming.length > 0 && (
-                <Box>
-                  <SectionTitle>{t('holidays.upcoming')}</SectionTitle>
-                  <Rows groups={upcoming} {...list} />
-                </Box>
+                <Section title={t('holidays.upcoming')}>
+                  <Days groups={upcoming} {...list} />
+                </Section>
               )}
               {past.length > 0 && (
-                <Box>
-                  <SectionTitle>{t('holidays.past')}</SectionTitle>
-                  <Rows groups={past} {...list} />
-                </Box>
+                <Section title={t('holidays.past')}>
+                  <Days groups={past} {...list} />
+                </Section>
               )}
             </Stack>
           ) : (
@@ -165,17 +154,11 @@ export default function HolidaysPage() {
           );
         }}
       </Query>
-      <Alert
-        severity="info"
-        sx={{ mt: 3 }}
-        action={
-          <Button color="inherit" component={RouterLink} to="/school">
-            {t('common.open')}
-          </Button>
-        }
-      >
-        {t('holidays.weeklyHint')}
-      </Alert>
+      <Box sx={{ mt: 3 }}>
+        <Rows>
+          <Row to="/school" icon="classes" title={t('school.weeklyOffs')} detail={t('holidays.weeklyHint')} />
+        </Rows>
+      </Box>
     </>
   );
 }

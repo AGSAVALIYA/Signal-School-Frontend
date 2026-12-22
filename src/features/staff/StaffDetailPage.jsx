@@ -1,29 +1,14 @@
 import { useState } from 'react';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  MenuItem,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, IconButton, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
-import { EmptyState, PageHeader, Query, SectionTitle, ShowMore } from '../../shared/components/ui';
+import { EmptyState, PageHeader, Query, ShowMore } from '../../shared/components/ui';
+import { Row, Rows, Section } from '../../shared/components/register';
 import { useSections } from '../../shared/components/SectionSelect';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
@@ -71,8 +56,8 @@ function Profile({ u }) {
     }
   });
   return (
-    <Card sx={{ maxWidth: 680 }}>
-      <CardContent component="form" onSubmit={submit} noValidate sx={{ display: 'grid', gap: 2 }}>
+    <>
+      <Box component="form" onSubmit={submit} noValidate sx={{ display: 'grid', gap: 2, maxWidth: 680 }}>
         {locked && <Alert severity="info">{t('staff.ownerOnly')}</Alert>}
         {duplicate && <Alert severity="error">{t('staff.alreadyRegistered')}</Alert>}
         <StaffFields control={control} disabled={locked} self={self} />
@@ -126,9 +111,9 @@ function Profile({ u }) {
             )}
           </Stack>
         )}
-      </CardContent>
+      </Box>
       {temp && <TempPasswordDialog name={u.name} phone={u.phone} email={u.email} password={temp} onClose={() => setTemp(null)} />}
-    </Card>
+    </>
   );
 }
 
@@ -144,8 +129,7 @@ function AssignForm({ u, given, onAdd, pending }) {
   const replaces = !isSubject && section?.classTeacher && section.classTeacher.id !== u.id ? section.classTeacher.name : null;
   const already = !isSubject && section?.classTeacher?.id === u.id;
   return (
-    <Card sx={{ p: 2 }}>
-      <SectionTitle>{t('staff.assignTitle')}</SectionTitle>
+    <Section form title={t('staff.assignTitle')}>
       <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 2, alignItems: { sm: 'flex-start' } }}>
         <TextField
           select
@@ -201,7 +185,7 @@ function AssignForm({ u, given, onAdd, pending }) {
           {t('common.add')}
         </Button>
       </Stack>
-    </Card>
+    </Section>
   );
 }
 
@@ -215,44 +199,35 @@ function Assignments({ u }) {
   const inv = ['/assignments', '/sections', '/today'];
   const add = useSend((body) => api.post('/assignments', body), { invalidate: inv });
   const remove = useSend((id) => api.delete(`/assignments/${id}`), { invalidate: inv });
-  const label = (a) => `${a.ClassSection?.name ?? ''}${a.Subject ? ` · ${a.Subject.name}` : ''}`;
+  const label = (a) => `${a.ClassSection?.name ?? ''}${a.Subject ? `, ${a.Subject.name}` : ''}`;
   return (
     <Query q={q}>
       {({ data }) => (
-        <Stack sx={{ gap: 2 }}>
+        <Stack sx={{ gap: 3, maxWidth: 820 }}>
           {!readOnly && <AssignForm u={u} given={data} pending={add.isPending} onAdd={(body) => run(() => add.mutateAsync(body), t('common.saved'))} />}
           {data.length ? (
-            <Card>
-              <List disablePadding>
-                {data.map((a) => (
-                  <ListItem
-                    key={a.id}
-                    divider
-                    secondaryAction={
-                      !readOnly && (
-                        <IconButton
-                          edge="end"
-                          aria-label={`${t('staff.remove')}: ${label(a)}`}
-                          disabled={remove.isPending}
-                          onClick={async () =>
-                            (await confirm({
-                              title: t('staff.removeAssignment', { name: u.name, class: label(a) }),
-                              text: t('staff.removeAssignmentText'),
-                              danger: true,
-                              confirmLabel: t('staff.remove'),
-                            })) && run(() => remove.mutateAsync(a.id), t('common.saved'))
-                          }
-                        >
-                          <I.delete />
-                        </IconButton>
-                      )
-                    }
-                  >
-                    <ListItemText primary={label(a)} secondary={t(`staff.assignmentRoles.${a.role}`)} />
-                  </ListItem>
-                ))}
-              </List>
-            </Card>
+            <Rows>
+              {data.map((a) => (
+                <Row key={a.id} title={label(a)} detail={t(`staff.assignmentRoles.${a.role}`)}>
+                  {!readOnly && (
+                    <IconButton
+                      aria-label={`${t('staff.remove')}: ${label(a)}`}
+                      disabled={remove.isPending}
+                      onClick={async () =>
+                        (await confirm({
+                          title: t('staff.removeAssignment', { name: u.name, class: label(a) }),
+                          text: t('staff.removeAssignmentText'),
+                          danger: true,
+                          confirmLabel: t('staff.remove'),
+                        })) && run(() => remove.mutateAsync(a.id), t('common.saved'))
+                      }
+                    >
+                      <I.delete />
+                    </IconButton>
+                  )}
+                </Row>
+              ))}
+            </Rows>
           ) : (
             <EmptyState icon="classes" title={t('staff.noAssignments')} text={readOnly ? undefined : t('staff.noAssignmentsText')} />
           )}
@@ -269,20 +244,18 @@ function Activity({ u }) {
     <Query q={q}>
       {({ data }) =>
         data.length ? (
-          <Card>
-            <List disablePadding>
+          <Box sx={{ maxWidth: 820 }}>
+            <Rows>
               {data.map((l) => (
-                <ListItem key={l.id} divider>
-                  <ListItemText
-                    primary={t(`audit.actions.${l.action}`, { defaultValue: l.action })}
-                    secondary={`${fmtDateTime(l.createdAt)}${l.summary ? ` · ${l.summary}` : ''}`}
-                    slotProps={{ secondary: { sx: { overflowWrap: 'anywhere' } } }}
-                  />
-                </ListItem>
+                <Row
+                  key={l.id}
+                  title={t(`audit.actions.${l.action}`, { defaultValue: l.action })}
+                  detail={[l.summary, fmtDateTime(l.createdAt)].filter(Boolean).join(', ')}
+                />
               ))}
-            </List>
+            </Rows>
             <ShowMore q={q} />
-          </Card>
+          </Box>
         ) : (
           <EmptyState icon="audit" title={t('audit.none')} />
         )
@@ -304,8 +277,12 @@ export default function StaffDetailPage() {
     <Query q={q}>
       {({ data: u }) => (
         <>
-          <PageHeader back="/staff" title={u.name} actions={<Chip label={`${t(`staff.roles.${u.role}`)} · ${t(`staff.${u.status}`)}`} />} />
-          <Tabs value={tab} onChange={(_, v) => setParams({ tab: v }, { replace: true })} sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+          <PageHeader
+            back="/staff"
+            title={u.name}
+            subtitle={[t(`staff.roles.${u.role}`), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')}
+          />
+          <Tabs value={tab} onChange={(_, v) => setParams({ tab: v }, { replace: true })} sx={{ mb: 2.5 }}>
             {Object.keys(TABS).map((k) => (
               <Tab key={k} value={k} label={t(`staff.tabs.${k}`)} />
             ))}

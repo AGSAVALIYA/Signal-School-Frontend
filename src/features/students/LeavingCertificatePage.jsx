@@ -1,8 +1,9 @@
 import { Link as RouterLink, useParams } from 'react-router';
-import { Alert, Box, Button, Card, CardContent, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { ErrorState, Loading, PageHeader, useTitle } from '../../shared/components/ui';
+import { Sheet } from '../../shared/components/register';
 import { fmtDate, todayISO } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
 
@@ -20,7 +21,7 @@ export default function LeavingCertificatePage() {
   const failed = all.find((q) => q.isError && !q.data);
   const s = student.data?.data;
   // Also the file name when it is saved as PDF.
-  useTitle(s ? `${t('certificate.title')} · ${s.name}` : t('certificate.title'));
+  useTitle(s ? `${t('certificate.title')}, ${s.name}` : t('certificate.title'));
   const left = s && s.status !== 'active';
   return (
     <>
@@ -84,37 +85,35 @@ function Certificate({ s, sc, history }) {
     [t('common.notes'), s.leftNote],
   ];
   return (
-    <Card className="print-portrait" sx={{ maxWidth: 800, mx: 'auto' }}>
-      <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
-        <Stack direction="row" sx={{ gap: 2, alignItems: 'center', mb: 2 }}>
-          {sc.logoUrl && <Box component="img" src={sc.logoUrl} alt="" sx={{ height: 64 }} />}
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="h1">{sc.name}</Typography>
-            <Typography sx={{ color: 'text.secondary' }}>{[sc.address, sc.udiseCode && `UDISE ${sc.udiseCode}`].filter(Boolean).join(' · ')}</Typography>
-          </Box>
-        </Stack>
-        <Typography variant="h2" sx={{ textAlign: 'center', my: 2, textDecoration: 'underline' }}>
-          {t('certificate.title')}
-        </Typography>
-        <Table size="small">
-          <TableBody>
-            {rows
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <TableRow key={k}>
-                  <TableCell sx={{ width: '40%', color: 'text.secondary' }}>{k}</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>{v}</TableCell>
-                </TableRow>
-              ))}
-          </TableBody>
-        </Table>
-        <Typography sx={{ mt: 3 }}>{t('certificate.statement', { name: s.name, school: sc.name })}</Typography>
-        <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
-          <Typography>{t('certificate.date', { date: fmtDate(todayISO()) })}</Typography>
-          <Typography>{t('certificate.clerkSign')}</Typography>
-          <Typography>{t('marks.principalSign')}</Typography>
-        </Stack>
-      </CardContent>
-    </Card>
+    <Sheet className="print-portrait">
+      <Stack direction="row" sx={{ gap: 2, alignItems: 'center', mb: 2 }}>
+        {sc.logoUrl && <Box component="img" src={sc.logoUrl} alt="" sx={{ height: 64 }} />}
+        <Box sx={{ flex: 1 }}>
+          <Typography variant="h1">{sc.name}</Typography>
+          <Typography sx={{ color: 'text.secondary' }}>{[sc.address, sc.udiseCode && `UDISE ${sc.udiseCode}`].filter(Boolean).join(', ')}</Typography>
+        </Box>
+      </Stack>
+      <Typography variant="h2" sx={{ textAlign: 'center', my: 2, textDecoration: 'underline' }}>
+        {t('certificate.title')}
+      </Typography>
+      <Table size="small">
+        <TableBody>
+          {rows
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <TableRow key={k}>
+                <TableCell sx={{ width: '40%', color: 'text.secondary' }}>{k}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{v}</TableCell>
+              </TableRow>
+            ))}
+        </TableBody>
+      </Table>
+      <Typography sx={{ mt: 3 }}>{t('certificate.statement', { name: s.name, school: sc.name })}</Typography>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
+        <Typography>{t('certificate.date', { date: fmtDate(todayISO()) })}</Typography>
+        <Typography>{t('certificate.clerkSign')}</Typography>
+        <Typography>{t('marks.principalSign')}</Typography>
+      </Stack>
+    </Sheet>
   );
 }

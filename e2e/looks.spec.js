@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { login, watchErrors, expectNoHorizontalScroll } from './helpers';
+import { login, watchErrors, expectNoHorizontalScroll, openAttendance } from './helpers';
 
 // Finished screens, not one that is still fading in.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
@@ -61,10 +61,7 @@ for (const look of LOOKS) {
       for (const v of await scan(page)) found.push(`${path}: ${v}`);
     }
     await page.goto('/');
-    await page
-      .getByRole('link', { name: /Take attendance|Change attendance/ })
-      .first()
-      .click();
+    await openAttendance(page);
     await expect(page.getByRole('button', { name: /: Absent$/ }).first()).toBeVisible();
     for (const v of await scan(page)) found.push(`attendance: ${v}`);
     await page.goto('/me');

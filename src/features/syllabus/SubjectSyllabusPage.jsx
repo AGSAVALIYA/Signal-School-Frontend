@@ -7,7 +7,8 @@ import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can, isStaff } from '../../shared/utils/permissions';
-import { EmptyState, PageHeader, ProgressBar, Query } from '../../shared/components/ui';
+import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
+import { Now, NowButton, Topics } from '../../shared/components/register';
 import { useAction } from '../../shared/hooks/useNotify';
 import { fmtDate, todayISO } from '../../shared/utils/format';
 import SyllabusEditor from './SyllabusEditor';
@@ -18,12 +19,12 @@ function TopicRow({ topic, canTick, busy, onTick, onUntick, me, staff }) {
   const I = useIcons();
   const done = topic.completion;
   return (
-    <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', py: 1, borderBottom: 1, borderColor: 'divider' }}>
+    <Stack direction="row" sx={{ columnGap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: 0.75, minHeight: 52, borderTop: 1, borderColor: 'divider' }}>
       {done ? <I.done color="success" /> : <I.todo color="disabled" />}
       <Box sx={{ flex: 1, minWidth: 160 }}>
         <Typography>{topic.content}</Typography>
         {done && (
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
             {t('syllabus.taughtOnBy', { date: fmtDate(done.completedOn), name: done.teacher?.name || '–' })}
           </Typography>
         )}
@@ -31,12 +32,12 @@ function TopicRow({ topic, canTick, busy, onTick, onUntick, me, staff }) {
       {canTick &&
         (done ? (
           (staff || done.completedBy === me.id) && (
-            <Button size="small" onClick={onUntick} disabled={busy}>
+            <Button size="small" color="inherit" onClick={onUntick} disabled={busy} sx={{ color: 'text.secondary', fontWeight: 500 }}>
               {t('syllabus.markNotTaught')}
             </Button>
           )
         ) : (
-          <Button size="small" variant="contained" onClick={onTick} disabled={busy}>
+          <Button size="small" variant="outlined" onClick={onTick} disabled={busy}>
             {busy ? t('common.saving') : t('syllabus.markTaught')}
           </Button>
         ))}
@@ -76,6 +77,7 @@ export default function SubjectSyllabusPage() {
 
   // Open at the chapter being taught now; finished and later chapters stay folded.
   const nextChapter = q.data?.data.chapters.find((c) => countDone(c) < c.Topics.length);
+  const next = nextChapter?.Topics.find((x) => !x.completion);
 
   return (
     <Query q={q}>
@@ -83,8 +85,9 @@ export default function SubjectSyllabusPage() {
         <>
           <PageHeader
             back
-            title={`${data.subject.name} · ${data.subject.ClassSection?.name || ''}`}
-            subtitle={t('syllabus.progressText', data.progress)}
+            title={data.subject.name}
+            tabTitle={[data.subject.name, data.subject.ClassSection?.name].filter(Boolean).join(', ')}
+            subtitle={[data.subject.ClassSection?.name, t('syllabus.progressText', data.progress)].filter(Boolean).join(', ')}
             actions={
               can(role, 'syllabus.edit') &&
               !readOnly &&
@@ -95,9 +98,7 @@ export default function SubjectSyllabusPage() {
               )
             }
           />
-          <Box sx={{ mb: 2 }}>
-            <ProgressBar percent={data.progress.percent} />
-          </Box>
+          {!editing && data.progress.total > 0 && <Topics aria-hidden done={data.progress.done} total={data.progress.total} style={{ marginBottom: 20 }} />}
           {editing ? (
             <SyllabusEditor
               chapters={data.chapters}
@@ -112,7 +113,15 @@ export default function SubjectSyllabusPage() {
                   {t('syllabus.notMine')}
                 </Alert>
               )}
-              {canTick && (
+              {/* The topic that is next, with one big button; the whole list is below. */}
+              {canTick && next && (
+                <Now title={next.content} note={t('syllabus.nextTopic', { chapter: nextChapter.name })} sx={{ mb: 2, '& h2': { fontSize: '1.4rem' } }}>
+                  <NowButton onClick={() => run(() => tick.mutateAsync(next.id))} disabled={tick.isPending} startIcon={<I.tick />}>
+                    {busyWith(tick, next.id) ? t('common.saving') : t('syllabus.markTaught')}
+                  </NowButton>
+                </Now>
+              )}
+              {canTick && next && (
                 <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap', mb: 2 }}>
                   <TextField
                     type="date"
@@ -145,12 +154,12 @@ export default function SubjectSyllabusPage() {
               {data.chapters.map((c) => {
                 const done = countDone(c);
                 return (
-                  <Accordion key={c.id} defaultExpanded={c.id === nextChapter?.id} disableGutters>
+                  <Accordion key={c.id} defaultExpanded={c.id === nextChapter?.id}>
                     <AccordionSummary expandIcon={<I.expand />}>
                       <Typography sx={{ fontWeight: 700, flex: 1 }}>{c.name}</Typography>
                       {c.Topics.length > 0 && done === c.Topics.length && <I.done color="success" sx={{ mr: 0.5 }} />}
                       <Typography sx={{ color: 'text.secondary', mr: 1, fontVariantNumeric: 'tabular-nums' }}>
-                        {done}/{c.Topics.length}
+                        {t('common.of', { done, total: c.Topics.length })}
                       </Typography>
                     </AccordionSummary>
                     <AccordionDetails>

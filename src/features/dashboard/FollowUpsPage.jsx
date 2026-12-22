@@ -1,9 +1,10 @@
-import { Card, CardContent } from '@mui/material';
+import { Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import ContactButtons from '../../shared/components/ContactButtons';
 import { EmptyState, ListSkeleton, PageHeader, PersonRow, Query, ShowMore } from '../../shared/components/ui';
+import { Rows } from '../../shared/components/register';
 import { fmtDate } from '../../shared/utils/format';
 
 // One row per child; the list helpers need an `id`.
@@ -23,15 +24,15 @@ export default function FollowUpsPage() {
       <Query q={q} loading={<ListSkeleton />}>
         {({ data }) =>
           data.length ? (
-            <Card sx={{ maxWidth: 820 }}>
-              <CardContent sx={{ py: 0.5 }}>
+            <Box sx={{ maxWidth: 720 }}>
+              <Rows>
                 {data.map((r) => (
                   <PersonRow
                     key={r.id}
                     photo={r.thumbUrl}
                     name={r.name}
                     to={`/students/${r.id}?tab=health`}
-                    detail={[r.sectionName, t('followUps.checked', { date: fmtDate(r.checkedOn) }), r.notes].filter(Boolean).join(' · ')}
+                    detail={[r.sectionName, t('followUps.checked', { date: fmtDate(r.checkedOn) }), r.notes].filter(Boolean).join(', ')}
                     actions={
                       <ContactButtons
                         phone={r.guardianPhone}
@@ -42,9 +43,9 @@ export default function FollowUpsPage() {
                     }
                   />
                 ))}
-              </CardContent>
+              </Rows>
               <ShowMore q={q} />
-            </Card>
+            </Box>
           ) : (
             <EmptyState icon="health" title={t('followUps.none')} text={t('followUps.noneText')} />
           )

@@ -27,7 +27,7 @@ import { useSections } from '../../shared/components/SectionSelect';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { todayISO } from '../../shared/utils/format';
 import { useIcons } from '../../theme/LookContext';
-import { MORE_FIELDS, formErrors, schemaFor, toBody, toForm } from './studentSchema';
+import { MORE_FIELDS, RELATIONS, formErrors, schemaFor, toBody, toForm } from './studentSchema';
 import useMyClasses from './useMyClasses';
 
 // One form for teachers, clerks and admins: essentials first, everything else under "More details".
@@ -130,10 +130,10 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
               {matches.map((d) => (
                 <ListItemButton key={d.id} component={RouterLink} to={`/students/${d.id}`} sx={{ borderRadius: 1 }}>
                   <ListItemText
-                    primary={`${d.name} · GR ${d.grNumber}`}
+                    primary={`${d.name}, GR ${d.grNumber}`}
                     secondary={[d.lastClass, t(`students.statuses.${d.status}`), d.guardianName, d.samePhone && t('students.duplicates.samePhone')]
                       .filter(Boolean)
-                      .join(' · ')}
+                      .join(', ')}
                   />
                   <I.chevron />
                 </ListItemButton>
@@ -158,6 +158,10 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
             <CheckField control={control} name="dobUnknown" label={t('students.fields.dobUnknown')} />
           </Grid>
           {g('guardianName', t('students.fields.guardianName'))}
+          {g('guardianRelation', t('students.fields.guardianRelation'), {
+            select: true,
+            options: RELATIONS.map((v) => ({ value: v, label: t(`students.relations.${v}`) })),
+          })}
           {g('guardianPhone', t('students.fields.guardianPhone'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
           <Grid size={{ xs: 12 }}>
             <Button
@@ -171,7 +175,6 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
           <Grid size={{ xs: 12 }}>
             <Collapse in={more} onEntered={() => waiting.current && goToError()}>
               <Grid container spacing={2} sx={{ pt: 1 }}>
-                {g('guardianRelation', t('students.fields.guardianRelation'))}
                 {g('guardianPhone2', t('students.fields.guardianPhone2'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
                 {g('guardianLanguage', t('students.fields.guardianLanguage'), {
                   select: true,

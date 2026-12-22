@@ -16,13 +16,7 @@ export default function ClassesPage() {
   return (
     <>
       <PageHeader title={t('nav.classesSubjects')} />
-      <Tabs
-        value={tab}
-        onChange={(_, v) => open(v)}
-        sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', '& .MuiTab-root': { minWidth: 0, px: { xs: 1.25, sm: 2 } } }}
-        variant="scrollable"
-        scrollButtons={false}
-      >
+      <Tabs value={tab} onChange={(_, v) => open(v)} sx={{ mb: 2.5 }} variant="scrollable" scrollButtons={false}>
         {TABS.map((k) => (
           <Tab key={k} value={k} label={t(`classes.tabs.${k}`)} />
         ))}

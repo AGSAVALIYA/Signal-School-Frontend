@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Box, Button, Card, CardContent, Chip, Grid, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Button, IconButton, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
-import { Query, SectionTitle } from '../../shared/components/ui';
+import { Query } from '../../shared/components/ui';
+import { Fact, Facts, Section } from '../../shared/components/register';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { useIcons } from '../../theme/LookContext';
@@ -15,54 +16,40 @@ import NameDialog from '../classes/NameDialog';
 const INV = ['/schools', '/organization', '/school'];
 const percent = (n) => (n == null ? '–' : `${n}%`);
 
-function SchoolCard({ s, here, onSwitch, onRestore, onArchive, busy }) {
+function SchoolLines({ s, here, onSwitch, onRestore, onArchive, busy }) {
   const { t } = useTranslation();
   const archived = s.status === 'archived';
-  const facts = [
-    [t('dashboard.students'), s.students],
-    [t('dashboard.teachers'), s.teachers],
-    [t('school.attendance30'), percent(s.attendance_rate_30d)],
-    [t('school.syllabusPercent'), percent(s.syllabus_percent)],
-  ];
   return (
-    <Card component="section" aria-label={s.name} sx={{ height: '100%', opacity: archived ? 0.85 : 1 }}>
-      <CardContent sx={{ display: 'grid', gap: 1.5 }}>
-        <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-          <Typography variant="h3" sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
-            {s.name}
-          </Typography>
-          {here && <Chip size="small" color="primary" label={t('school.current')} />}
-          {archived && <Chip size="small" label={t('school.archived')} />}
-        </Stack>
-        <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, m: 0 }}>
-          {facts.map(([label, value]) => (
-            <Box key={label}>
-              <Typography component="dt" variant="body2" sx={{ color: 'text.secondary' }}>
-                {label}
-              </Typography>
-              <Typography component="dd" sx={{ m: 0, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-                {value}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-        {archived ? (
-          <Button variant="outlined" disabled={busy} onClick={() => onRestore(s)} sx={{ justifySelf: 'start' }}>
+    <Section
+      level="h3"
+      title={s.name}
+      note={here ? t('school.current') : archived ? t('school.archived') : undefined}
+      action={
+        archived ? (
+          <Button variant="outlined" disabled={busy} onClick={() => onRestore(s)}>
             {t('school.restore')}
           </Button>
-        ) : here ? (
-          onArchive && (
-            <Button color="error" disabled={busy} onClick={() => onArchive(s)} sx={{ justifySelf: 'start' }}>
-              {t('school.archive')}
+        ) : (
+          !here && (
+            <Button variant="outlined" disabled={busy} onClick={() => onSwitch(s)}>
+              {t('school.switch')}
             </Button>
           )
-        ) : (
-          <Button variant="outlined" disabled={busy} onClick={() => onSwitch(s)} sx={{ justifySelf: 'start' }}>
-            {t('school.switch')}
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+        )
+      }
+    >
+      <Facts>
+        <Fact label={t('nav.students')}>{s.students}</Fact>
+        <Fact label={t('nav.staff')}>{s.teachers}</Fact>
+        <Fact label={t('school.attendance30')}>{percent(s.attendance_rate_30d)}</Fact>
+        <Fact label={t('school.syllabusPercent')}>{percent(s.syllabus_percent)}</Fact>
+      </Facts>
+      {here && onArchive && (
+        <Button color="error" disabled={busy} onClick={() => onArchive(s)} sx={{ mt: 1, ml: -1 }}>
+          {t('school.archive')}
+        </Button>
+      )}
+    </Section>
   );
 }
 
@@ -105,20 +92,18 @@ export default function TrustSchools() {
     if (await run(() => restore.mutateAsync(s.id), t('school.restored', { name: s.name }))) refreshMe();
   };
   return (
-    <Stack sx={{ gap: 2 }}>
+    <Stack sx={{ gap: 3 }}>
       <Query q={org}>
         {({ data }) => (
           <>
-            <SectionTitle
-              icon="school"
+            <Section
+              title={data.name}
               action={
-                <IconButton aria-label={t('school.renameTrust')} onClick={() => setRenaming(true)}>
+                <IconButton color="primary" aria-label={t('school.renameTrust')} onClick={() => setRenaming(true)}>
                   <I.edit />
                 </IconButton>
               }
-            >
-              {data.name}
-            </SectionTitle>
+            />
             {renaming && (
               <NameDialog title={t('school.renameTrust')} name={data.name} onClose={() => setRenaming(false)} onSave={(name) => rename.mutateAsync(name)} />
             )}
@@ -129,25 +114,23 @@ export default function TrustSchools() {
         {({ data }) => {
           const open = data.filter((s) => s.status === 'active');
           return (
-            <Grid container spacing={2}>
+            <Box sx={{ display: 'grid', columnGap: 6, rowGap: 4, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 380px), 1fr))' }}>
               {[...open, ...data.filter((s) => s.status !== 'active')].map((s) => (
-                <Grid key={s.id} size={{ xs: 12, sm: 6, lg: 4 }}>
-                  <SchoolCard
-                    s={s}
-                    here={s.id === school?.id}
-                    busy={restore.isPending || archive.isPending}
-                    onSwitch={() => go(s.id, s.name)}
-                    onRestore={onRestore}
-                    onArchive={open.length > 1 ? onArchive : null}
-                  />
-                </Grid>
+                <SchoolLines
+                  key={s.id}
+                  s={s}
+                  here={s.id === school?.id}
+                  busy={restore.isPending || archive.isPending}
+                  onSwitch={() => go(s.id, s.name)}
+                  onRestore={onRestore}
+                  onArchive={open.length > 1 ? onArchive : null}
+                />
               ))}
-            </Grid>
+            </Box>
           );
         }}
       </Query>
-      <Card sx={{ p: 2 }}>
-        <SectionTitle>{t('school.addSchool')}</SectionTitle>
+      <Section form title={t('school.addSchool')} sx={{ maxWidth: 640 }}>
         <AddInline
           label={t('school.newSchoolName')}
           helperText={t('school.addSchoolText')}
@@ -157,7 +140,7 @@ export default function TrustSchools() {
             notify.success(t('common.saved'));
           }}
         />
-      </Card>
+      </Section>
     </Stack>
   );
 }

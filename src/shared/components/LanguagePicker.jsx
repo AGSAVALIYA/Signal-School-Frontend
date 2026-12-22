@@ -1,16 +1,14 @@
 import { Button, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES } from '../../i18n';
-import { api } from '../../api/client';
-import { session } from '../../api/session';
+import { saveLanguage } from '../../api/language';
 
 // Big native-script buttons; saves to the profile when logged in.
 export default function LanguagePicker({ size = 'medium' }) {
   const { i18n } = useTranslation();
   const change = (code) => {
+    saveLanguage(code);
     i18n.changeLanguage(code);
-    if (session.get().accessToken) api.patch('/me', { preferredLanguage: code }).catch(() => {});
-    else session.set({ languagePicked: true }); // chosen on the login screen: wins over the profile at login
   };
   return (
     <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>

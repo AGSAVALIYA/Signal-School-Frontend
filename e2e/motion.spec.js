@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, watchErrors } from './helpers';
+import { login, watchErrors, openAttendance } from './helpers';
 
 // The movement of pages and dialogs: it is there, it only moves what a cheap phone can move smoothly, it is never in the
 // way, and people who switched animations off do not get it.
@@ -24,10 +24,7 @@ test('a button opens into its page or dialog, and Back folds it up again', async
   const errors = watchErrors(page);
   await watchMotion(page);
   await login(page, 'sunita@demo.test');
-  await page
-    .getByRole('link', { name: /Take attendance|Change attendance/ })
-    .first()
-    .click();
+  await openAttendance(page);
   // The page answers while the surface is still over it.
   await page
     .getByRole('button', { name: /: Leave$/ })
@@ -62,10 +59,7 @@ test('no movement for people who switched animations off', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await watchMotion(page);
   await login(page, 'sunita@demo.test');
-  await page
-    .getByRole('link', { name: /Take attendance|Change attendance/ })
-    .first()
-    .click();
+  await openAttendance(page);
   await expect(page.getByRole('button', { name: /: Leave$/ }).first()).toBeVisible();
   await page.goBack();
   await page.getByRole('button', { name: 'Class diary' }).first().click();

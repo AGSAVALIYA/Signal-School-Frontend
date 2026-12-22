@@ -1,21 +1,6 @@
 import { memo, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import {
-  Box,
-  Button,
-  Card,
-  Checkbox,
-  Fab,
-  FormControlLabel,
-  Grid,
-  IconButton,
-  InputAdornment,
-  ListItemIcon,
-  Menu,
-  MenuItem,
-  Stack,
-  TextField,
-} from '@mui/material';
+import { Box, Button, Checkbox, Fab, FormControlLabel, Grid, IconButton, InputAdornment, ListItemIcon, Menu, MenuItem, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
@@ -30,6 +15,7 @@ import SectionSelect from '../../shared/components/SectionSelect';
 import useDebounce from '../../shared/hooks/useDebounce';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import StudentForm from './StudentForm';
+import useMyClasses from './useMyClasses';
 
 const STATUSES = ['active', 'left', 'graduated', 'all'];
 
@@ -86,25 +72,32 @@ function ExcelMenu({ items }) {
   );
 }
 
+const NO_BREAK = { whiteSpace: 'nowrap' };
+
+// `inClass`: one class is chosen, so its name is not repeated on every line.
 // `studying`: the list of children in class now. Someone who will finish in spring is still one of them.
-const StudentRow = memo(function StudentRow({ s, showToday, studying, t }) {
+const StudentRow = memo(function StudentRow({ s, showToday, studying, inClass, t }) {
+  const { sectionName, rollNumber } = s.enrollment || {};
+  const roll = rollNumber && `${t('students.fields.rollNumber')} ${rollNumber}`;
+  const where = inClass || !sectionName ? roll : roll ? t('students.rollIn', { class: sectionName, roll: rollNumber }) : sectionName;
   return (
     <RouterLink className="row" to={`/students/${s.id}`}>
       <Face name={s.name} src={s.thumbUrl} />
       <span className="main">
         <b>{s.name}</b>{' '}
         <small>
-          {[s.enrollment?.sectionName, s.enrollment?.rollNumber && `${t('students.fields.rollNumber')} ${s.enrollment.rollNumber}`, `GR ${s.grNumber}`]
-            .filter(Boolean)
-            .join(' · ')}
+          {where && `${where}, `}
+          <span style={NO_BREAK}>GR {s.grNumber}</span>
         </small>
       </span>
       {s.status !== 'active' && !studying ? (
         <small>{t(`students.statuses.${s.status}`)}</small>
       ) : (
-        showToday && (
-          <span className="pill" data-status={s.todayStatus || undefined}>
-            {s.todayStatus ? `${t(`attendance.short.${s.todayStatus}`)} · ${t(`attendance.status.${s.todayStatus}`)}` : t('attendance.notMarked')}
+        // Before attendance is taken there is nothing to say; "not marked" on every line would only be in the way.
+        showToday &&
+        s.todayStatus && (
+          <span className="day" data-status={s.todayStatus}>
+            {t(`attendance.status.${s.todayStatus}`)}
           </span>
         )
       )}
@@ -118,6 +111,7 @@ export default function StudentListPage() {
   const notify = useNotify();
   const { role } = useAuth();
   const { readOnly, isPast } = useYear();
+  const { ids, loading: findingClass } = useMyClasses();
   const run = useAction();
   const [adding, setAdding] = useState(false);
   const [more, setMore] = useState(false);
@@ -127,7 +121,9 @@ export default function StudentListPage() {
   const [address, setAddress] = useSearchParams();
   const [tapped, setTapped] = useState(null);
   const params = tapped?.from === address ? tapped.to : address;
-  const sectionId = Number(params.get('sectionId')) || null;
+  // A teacher with one class starts with its children; "All" shows the school.
+  const own = ids.length === 1 && !params.get('q') ? ids[0] : null;
+  const sectionId = params.get('sectionId') === 'all' ? null : Number(params.get('sectionId')) || own;
   const status = STATUSES.includes(params.get('status')) ? params.get('status') : 'active';
   const allYears = params.get('allYears') === 'true';
   const search = params.get('q') || '';
@@ -150,15 +146,14 @@ export default function StudentListPage() {
   const filtered = Boolean(search || sectionId || allYears || status !== 'active');
   const clear = () => {
     setTyped('');
-    change({ q: '', sectionId: '', status: '', allYears: '' });
+    change({ q: '', sectionId: own ? 'all' : '', status: '', allYears: '' });
   };
 
-  const query = useGetPages('/students', {
-    sectionId: (!allYears && sectionId) || undefined,
-    q: search || undefined,
-    status,
-    allYears: String(allYears),
-  });
+  const query = useGetPages(
+    '/students',
+    { sectionId: (!allYears && sectionId) || undefined, q: search || undefined, status, allYears: String(allYears) },
+    { enabled: !findingClass || params.has('sectionId') }, // the teacher's own class first, not the whole school and then the class
+  );
   // The rows follow the tapped filter a moment later, so that the filter itself answers at once.
   const showToday = useDeferredValue(!allYears && !isPast);
   const studying = useDeferredValue(status === 'active');
@@ -237,7 +232,7 @@ export default function StudentListPage() {
           <ExcelMenu items={excel} />
         </Grid>
         <Grid size={{ xs: 12, md: 3 }}>
-          <SectionSelect allowAll value={sectionId} onChange={(v) => change({ sectionId: v ? String(v) : '' })} disabled={allYears} />
+          <SectionSelect allowAll value={sectionId} onChange={(v) => change({ sectionId: v ? String(v) : own ? 'all' : '' })} disabled={allYears} />
         </Grid>
         <Grid size={{ xs: 6, md: 2 }} sx={extra}>
           <TextField select label={t('common.status')} value={status} onChange={(e) => change({ status: e.target.value })}>
@@ -256,14 +251,14 @@ export default function StudentListPage() {
         {({ data }) =>
           data.length ? (
             // Another filter is loading: the old rows stay, but look (and are) out of reach.
-            <Card sx={query.isPlaceholderData ? { opacity: 0.5, pointerEvents: 'none' } : undefined} aria-busy={query.isPlaceholderData}>
+            <Box sx={query.isPlaceholderData ? { opacity: 0.5, pointerEvents: 'none' } : undefined} aria-busy={query.isPlaceholderData}>
               <LongList>
                 {data.map((s) => (
-                  <StudentRow key={s.id} s={s} showToday={showToday} studying={studying} t={t} />
+                  <StudentRow key={s.id} s={s} showToday={showToday} studying={studying} inClass={Boolean(sectionId) && !allYears} t={t} />
                 ))}
               </LongList>
               <ShowMore q={query} />
-            </Card>
+            </Box>
           ) : filtered ? (
             <EmptyState
               icon="search"

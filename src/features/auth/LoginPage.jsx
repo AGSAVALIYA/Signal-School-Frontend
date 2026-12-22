@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { useSession } from '../../api/hooks';
@@ -55,7 +55,7 @@ export default function LoginPage() {
       <Box sx={{ display: 'grid', placeItems: 'center', px: 2, py: 4 }}>
         <Stack sx={{ gap: 3, width: '100%', maxWidth: 420 }}>
           <Stack sx={{ gap: 1, alignItems: 'center', display: { md: 'none' } }}>
-            <Box component="img" src="/sslogo.png" alt="" sx={{ height: 88, width: 88, borderRadius: '50%', bgcolor: '#fff', p: 0.5, boxShadow: 2 }} />
+            <Box component="img" src="/sslogo.png" alt="" sx={{ height: 88, width: 88, borderRadius: '50%', bgcolor: '#fff' }} />
             <Typography variant="h1" sx={{ textAlign: 'center' }}>
               {t('common.appName')}
             </Typography>
@@ -65,38 +65,36 @@ export default function LoginPage() {
             <Typography sx={{ color: 'text.secondary', textAlign: 'center', mb: 1 }}>{t('lang.choose')}</Typography>
             <LanguagePicker />
           </Box>
-          <Card>
-            <CardContent component="form" onSubmit={submit} sx={{ display: 'grid', gap: 2, p: 3 }}>
-              <Typography variant="h2">{t('auth.title')}</Typography>
-              {logoutReason === 'SESSION_EXPIRED' && !error && <Alert severity="info">{t('auth.sessionEnded')}</Alert>}
-              {error && <Alert severity="error">{t(`errors.${error.code}`, { defaultValue: t('errors.INTERNAL') })}</Alert>}
-              <TextField
-                label={t('auth.identifier')}
-                helperText={t('auth.identifierHelp')}
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                autoComplete="username"
-                required
-                autoFocus
-                slotProps={{ htmlInput: { autoCapitalize: 'none' } }}
-              />
-              <TextField
-                label={t('auth.password')}
-                type={type}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-                slotProps={{ input: { endAdornment: eye }, htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
-              />
-              <Button type="submit" size="large" variant="contained" disabled={busy}>
-                {busy ? t('auth.loggingIn') : t('auth.login')}
-              </Button>
-              <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'center' }}>
-                {t('auth.forgot')}
-              </Typography>
-            </CardContent>
-          </Card>
+          <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 2 }}>
+            <Typography variant="h2">{t('auth.title')}</Typography>
+            {logoutReason === 'SESSION_EXPIRED' && !error && <Alert severity="info">{t('auth.sessionEnded')}</Alert>}
+            {error && <Alert severity="error">{t(`errors.${error.code}`, { defaultValue: t('errors.INTERNAL') })}</Alert>}
+            <TextField
+              label={t('auth.identifier')}
+              helperText={t('auth.identifierHelp')}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              autoComplete="username"
+              required
+              autoFocus
+              slotProps={{ htmlInput: { autoCapitalize: 'none' } }}
+            />
+            <TextField
+              label={t('auth.password')}
+              type={type}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              slotProps={{ input: { endAdornment: eye }, htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
+            />
+            <Button type="submit" size="large" variant="contained" disabled={busy}>
+              {busy ? t('auth.loggingIn') : t('auth.login')}
+            </Button>
+            <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'center' }}>
+              {t('auth.forgot')}
+            </Typography>
+          </Box>
         </Stack>
       </Box>
     </Box>

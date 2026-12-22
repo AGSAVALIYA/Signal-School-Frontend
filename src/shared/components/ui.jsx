@@ -1,45 +1,17 @@
-import { Alert, Avatar, Box, Button, Card, Chip, CircularProgress, IconButton, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
+import { Alert, Avatar, Box, Button, CircularProgress, IconButton, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useIcons } from '../../theme/LookContext';
 import { initials } from '../utils/format';
-import { statusColours } from '../utils/statusColours';
-
-// A look's icon in a tinted tile, for empty screens. (Not beside every title and number: many small pictures
-// on one screen make it harder to find the one thing to do.)
-export function IconTile({ name, tone = 'primary', size = 40, sx }) {
-  const I = useIcons();
-  const theme = useTheme();
-  const Icon = I[name];
-  const c = theme.palette[tone] || theme.palette.primary;
-  const bold = theme.look?.surface === 'bold';
-  return (
-    <Box
-      aria-hidden
-      sx={{
-        width: size,
-        height: size,
-        flexShrink: 0,
-        display: 'grid',
-        placeItems: 'center',
-        borderRadius: theme.look?.buttonRadius === 999 ? '30%' : `${Math.min(theme.look?.radius ?? 10, 12)}px`,
-        bgcolor: bold ? '#fff' : alpha(c.main, 0.12),
-        color: c.main,
-        border: bold ? '2px solid #000' : 0,
-        '& svg': { fontSize: size * 0.55 },
-        ...sx,
-      }}
-    >
-      {Icon && <Icon />}
-    </Box>
-  );
-}
+import { STATUS_COLOR } from '../utils/statusColours';
+import { can } from '../utils/permissions';
+import { useAuth } from '../../app/AuthContext';
 
 // `aside`: something small that stays beside the title, also on a phone (the date of a sheet).
 // `tabTitle`: the name of the screen in the browser tab, when the heading is something else (a greeting).
-export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, help }) {
+// `lead`: a picture before the title (a child's photo).
+export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, help, lead }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const I = useIcons();
@@ -48,22 +20,27 @@ export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, he
   // Opened from a link or a new tab, there is no page to go back to inside the app.
   const goBack = () => (typeof back === 'string' ? navigate(back) : key === 'default' ? navigate('/') : navigate(-1));
   return (
-    <Stack direction="row" sx={{ columnGap: aside ? 1 : 1.5, rowGap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: aside ? 1.5 : 2, sm: 3 } }}>
+    <Stack
+      direction="row"
+      sx={{ columnGap: aside && !lead ? 1 : 1.5, rowGap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: aside ? 1.5 : 2, sm: 2.5 } }}
+    >
       {back && (
         <IconButton aria-label={t('common.back')} onClick={goBack} edge="start">
           <I.back />
         </IconButton>
       )}
+      {lead}
       {/* Title takes the row; actions wrap underneath on narrow phones instead of overlapping it. */}
       <Box sx={{ flex: aside ? '1 1 80px' : '1 1 220px', minWidth: 0 }}>
-        <Typography variant="h1" component="h1" sx={{ textWrap: 'balance', overflowWrap: 'anywhere' }}>
+        <Typography
+          variant="h1"
+          component="h1"
+          // Beside a picture the name gets smaller letters, so that a long one is not cut in the middle of a word.
+          sx={{ textWrap: 'balance', overflowWrap: 'anywhere', ...(lead && { fontSize: { xs: 'min(1.35rem, 6.2vw)', sm: '1.7rem' } }) }}
+        >
           {title}
         </Typography>
-        {subtitle && (
-          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.25 }}>
-            {subtitle}
-          </Typography>
-        )}
+        {subtitle && <Typography sx={{ color: 'text.secondary', mt: 0.25 }}>{subtitle}</Typography>}
       </Box>
       {aside}
       {help && <HelpTip text={help} />}
@@ -99,18 +76,6 @@ export function HelpTip({ text }) {
   );
 }
 
-// Section heading inside a page, with an optional action on the right.
-export function SectionTitle({ children, action }) {
-  return (
-    <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 1.5 }}>
-      <Typography variant="h2" sx={{ flex: 1, minWidth: 0 }}>
-        {children}
-      </Typography>
-      {action}
-    </Stack>
-  );
-}
-
 export const Loading = () => {
   const { t } = useTranslation();
   return (
@@ -122,21 +87,42 @@ export const Loading = () => {
 
 // Placeholder rows while a list loads (feels faster than a spinner on slow networks).
 export const ListSkeleton = ({ rows = 5 }) => (
-  <Card>
+  <Box sx={{ borderTop: 1, borderColor: 'divider' }}>
     {Array.from({ length: rows }, (_, i) => (
-      <Stack key={i} direction="row" sx={{ gap: 2, alignItems: 'center', p: 2, borderBottom: 1, borderColor: 'divider' }}>
-        <Skeleton variant="circular" width={40} height={40} />
+      <Stack key={i} direction="row" sx={{ gap: 1.5, alignItems: 'center', minHeight: 60, borderBottom: 1, borderColor: 'divider' }}>
+        <Skeleton variant="circular" width={44} height={44} />
         <Box sx={{ flex: 1 }}>
           <Skeleton width="45%" />
           <Skeleton width="30%" />
         </Box>
       </Stack>
     ))}
-  </Card>
+  </Box>
 );
+
+// A new school has no year yet: nothing went wrong, it is the first thing to set up.
+function NoYear() {
+  const { t } = useTranslation();
+  const mine = can(useAuth()?.role, 'years.manage');
+  return (
+    <EmptyState
+      icon="years"
+      title={mine ? t('years.none') : t('today.noYear')}
+      text={mine ? t('years.noneText') : undefined}
+      action={
+        mine && (
+          <Button variant="contained" component={RouterLink} to="/years">
+            {t('nav.years')}
+          </Button>
+        )
+      }
+    />
+  );
+}
 
 export function ErrorState({ error, onRetry }) {
   const { t } = useTranslation();
+  if (error?.code === 'NO_ACTIVE_YEAR') return <NoYear />;
   return (
     <Alert
       severity="error"
@@ -203,14 +189,17 @@ export function useTitle(title) {
   const { t } = useTranslation();
   const app = t('common.appName');
   useEffect(() => {
-    document.title = title ? `${title} · ${app}` : app;
+    document.title = title ? `${title} | ${app}` : app;
   }, [title, app]);
 }
 
+// Nothing here yet: says so, and what to do about it.
 export function EmptyState({ title, text, action, icon = 'info' }) {
+  const I = useIcons();
+  const Icon = I[icon];
   return (
     <Stack sx={{ alignItems: 'center', textAlign: 'center', py: 5, px: 2, color: 'text.secondary', gap: 1 }}>
-      <IconTile name={icon} size={64} sx={{ mb: 1 }} />
+      <Icon aria-hidden sx={{ fontSize: 44, color: 'primary.main' }} />
       <Typography variant="h3" component="p" sx={{ color: 'text.primary' }}>
         {title}
       </Typography>
@@ -220,90 +209,42 @@ export function EmptyState({ title, text, action, icon = 'info' }) {
   );
 }
 
-// Status shown with colour AND a letter, so it never relies on colour alone.
-export function StatusChip({ status, size = 'small' }) {
-  const { t } = useTranslation();
-  if (!status) return <Chip size={size} variant="outlined" label={t('attendance.notMarked')} />;
-  return (
-    <Chip
-      size={size}
-      sx={(th) => ({ bgcolor: statusColours(th, status).bg, color: statusColours(th, status).text })}
-      label={`${t(`attendance.short.${status}`)} · ${t(`attendance.status.${status}`)}`}
-    />
-  );
-}
-
-// A number with its meaning. `tone` colours the value (with the label it never relies on colour alone). The number stands
-// above its label, but is read out after it: "Students, 155".
-export function Stat({ label, value, tone, hint }) {
-  return (
-    <Card sx={{ px: { xs: 1.5, sm: 2 }, py: 1.5, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column-reverse', justifyContent: 'flex-end' }}>
-      <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.3, overflowWrap: 'anywhere' }}>
-        {label} {hint && <span style={{ whiteSpace: 'nowrap' }}>({hint})</span>}
-      </Typography>
-      <Typography
-        variant="h2"
-        component="p"
-        sx={{ color: tone ? `${tone}.main` : 'text.primary', fontVariantNumeric: 'tabular-nums', fontSize: '1.6rem', lineHeight: 1.25 }}
-      >
-        {value ?? '–'}
-      </Typography>
-    </Card>
-  );
-}
-
-// Grid of Stat cards that fits 2 per row on a 360 px phone.
-export const StatGrid = ({ children }) => (
-  <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 2 }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(auto-fit, minmax(170px, 1fr))' } }}>
-    {children}
-  </Box>
-);
-
-// Traffic-light tone for a percentage: green ≥ 75, amber ≥ 50, red below.
-export const percentTone = (p) => (p >= 75 ? 'success' : p >= 50 ? 'warning' : 'error');
-
-export function ProgressBar({ percent, label, tone }) {
+// A child's day in one word. Colour helps the eye; the word says it.
+export function DayWord({ status }) {
   const { t } = useTranslation();
   return (
-    <Box
-      sx={{ height: 10, borderRadius: 5, bgcolor: 'action.hover', overflow: 'hidden' }}
-      role="progressbar"
-      aria-label={label || t('common.percentDone', { percent })}
-      aria-valuenow={percent}
-      aria-valuemin={0}
-      aria-valuemax={100}
-    >
-      <Box
-        sx={{
-          height: '100%',
-          borderRadius: 5,
-          bgcolor: `${tone || (percent >= 100 ? 'success' : 'primary')}.main`,
-          // Slides in from the left, which the phone can do without measuring the page again.
-          transform: `translateX(${Math.min(percent, 100) - 100}%)`,
-          transition: 'transform .3s cubic-bezier(.2, 0, 0, 1)',
-        }}
-      />
+    <Box component="span" sx={{ fontWeight: 700, color: status ? `${STATUS_COLOR[status]}.main` : 'text.secondary' }}>
+      {t(status ? `attendance.status.${status}` : 'attendance.notMarked')}
     </Box>
   );
 }
 
+// Traffic-light tone for a percentage: green ≥ 75, amber ≥ 50, red below.
+export const percentTone = (p) => (p >= 75 ? 'success' : p >= 50 ? 'warning' : 'error');
+
 // One child (or person) in a list: picture or initials, name, details; the buttons stay beside the name and the details
 // get the whole width under them, so a long note does not become a narrow column on a phone.
-export function PersonRow({ name, detail, photo, to, actions, badge }) {
+// `tag`: the one fact that brought the child onto this list ("4 days"), in the colour of `tone`.
+export function PersonRow({ name, detail, photo, to, actions, tag, tone = 'error' }) {
   return (
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: '40px minmax(0, 1fr) auto',
+        gridTemplateColumns: '44px minmax(0, 1fr) auto',
         columnGap: 1.5,
         alignItems: 'center',
-        py: 1.25,
+        px: 'var(--page, 0px)',
+        py: 1,
         borderBottom: 1,
         borderColor: 'divider',
-        '&:last-of-type': { borderBottom: 0 },
       }}
     >
-      <Avatar src={photo || undefined} alt="" slotProps={{ img: { loading: 'lazy' } }} sx={{ width: 40, height: 40, fontSize: '0.95rem' }}>
+      <Avatar
+        src={photo || undefined}
+        alt=""
+        slotProps={{ img: { loading: 'lazy' } }}
+        sx={{ width: 44, height: 44, fontSize: '0.95rem', gridRow: '1 / span 2', alignSelf: 'start' }}
+      >
         {initials(name)}
       </Avatar>
       <Typography
@@ -314,7 +255,7 @@ export function PersonRow({ name, detail, photo, to, actions, badge }) {
           color: 'text.primary',
           textDecoration: 'none',
           display: 'block',
-          py: 0.5,
+          py: 0.25,
           overflowWrap: 'anywhere',
           gridColumn: actions ? 'auto' : '2 / -1',
           '&:hover': { textDecoration: to ? 'underline' : 'none' },
@@ -323,13 +264,18 @@ export function PersonRow({ name, detail, photo, to, actions, badge }) {
         {name}
       </Typography>
       {actions && <Box sx={{ display: 'flex' }}>{actions}</Box>}
-      {(detail || badge) && (
-        <Stack direction="row" sx={{ gap: 0.75, alignItems: 'center', flexWrap: 'wrap', gridColumn: '2 / -1' }}>
-          {badge}
-          <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
-            {detail}
-          </Typography>
-        </Stack>
+      {(detail || tag) && (
+        <Typography
+          sx={{ gridColumn: '2 / -1', mt: actions ? -0.75 : 0, fontSize: '0.95rem', lineHeight: 1.35, color: 'text.secondary', overflowWrap: 'anywhere' }}
+        >
+          {tag && (
+            <Box component="span" sx={{ fontWeight: 700, color: `${tone}.main` }}>
+              {tag}
+              {detail && ', '}
+            </Box>
+          )}
+          {detail}
+        </Typography>
       )}
     </Box>
   );

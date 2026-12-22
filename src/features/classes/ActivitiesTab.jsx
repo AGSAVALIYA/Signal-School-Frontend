@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Box,
   Button,
-  Card,
   Checkbox,
   DialogActions,
   DialogContent,
@@ -96,7 +95,7 @@ function MembersDialog({ group, onClose }) {
                         key={s.id}
                         sx={{ display: 'flex', minHeight: 44 }}
                         control={<Checkbox checked={ids.has(s.enrollment.id)} onChange={(e) => change([s.enrollment.id], e.target.checked)} />}
-                        label={`${s.name} · ${s.enrollment.sectionName || ''}`}
+                        label={[s.name, s.enrollment.sectionName].filter(Boolean).join(', ')}
                       />
                     ))}
                     <ShowMore q={students} />
@@ -136,25 +135,16 @@ export default function ActivitiesTab() {
   const rename = useSend(({ id, name }) => api.patch(`/activities/${id}`, { name }), { invalidate: INV });
   const remove = useSend((id) => api.delete(`/activities/${id}`), { invalidate: INV });
   return (
-    <Stack sx={{ gap: 2 }}>
+    <Stack sx={{ gap: 2.5, maxWidth: 820 }}>
       <Typography sx={{ color: 'text.secondary' }}>{t('classes.activitiesHelp')}</Typography>
-      {!readOnly && (
-        <Card sx={{ p: 2 }}>
-          <AddInline label={t('classes.activityName')} onAdd={add.mutateAsync} />
-        </Card>
-      )}
       <Query q={q}>
         {({ data }) =>
           data.length ? (
-            <Card>
+            <div>
               {data.map((g) => {
                 const count = t('classes.memberCount', { count: g.memberCount });
                 return (
-                  <Stack
-                    key={g.id}
-                    direction="row"
-                    sx={{ gap: 0.5, alignItems: 'center', flexWrap: 'wrap', pl: 2, pr: 1, py: 1, borderBottom: 1, borderColor: 'divider' }}
-                  >
+                  <Stack key={g.id} direction="row" sx={{ gap: 0.5, alignItems: 'center', flexWrap: 'wrap', py: 1, borderTop: 1, borderColor: 'divider' }}>
                     <Typography sx={{ flex: '1 1 140px', fontWeight: 600, overflowWrap: 'anywhere' }}>{g.name}</Typography>
                     {readOnly ? (
                       <Typography sx={{ color: 'text.secondary' }}>{count}</Typography>
@@ -185,12 +175,13 @@ export default function ActivitiesTab() {
                   </Stack>
                 );
               })}
-            </Card>
+            </div>
           ) : (
             <EmptyState icon="classes" title={t('classes.noActivities')} />
           )
         }
       </Query>
+      {!readOnly && <AddInline label={t('classes.activityName')} onAdd={add.mutateAsync} />}
       {members && <MembersDialog group={members} onClose={() => setMembers(null)} />}
       {editing && (
         <NameDialog

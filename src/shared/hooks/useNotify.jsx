@@ -52,7 +52,7 @@ export function useAction() {
       try {
         const r = await fn();
         if (successText) notify.success(successText);
-        return r ?? true;
+        return r || true; // a delete answers with nothing
       } catch (err) {
         notify.error(err);
         return undefined;

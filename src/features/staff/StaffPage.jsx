@@ -1,35 +1,15 @@
 import { useState } from 'react';
-import { Link as RouterLink } from 'react-router';
 import { useForm } from 'react-hook-form';
-import {
-  Alert,
-  Avatar,
-  Box,
-  Button,
-  Card,
-  Chip,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  InputAdornment,
-  List,
-  ListItemAvatar,
-  ListItemButton,
-  ListItemText,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, DialogActions, DialogContent, DialogTitle, InputAdornment, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import AppDialog from '../../shared/components/AppDialog';
 import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore } from '../../shared/components/ui';
+import { Face } from '../../shared/components/LongList';
+import { Row, Rows } from '../../shared/components/register';
 import useDebounce from '../../shared/hooks/useDebounce';
 import { useNotify } from '../../shared/hooks/useNotify';
-import { initials } from '../../shared/utils/format';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { contactBody, showStaffErrors } from './StaffFields';
 import { useIcons } from '../../theme/LookContext';
@@ -91,7 +71,7 @@ export default function StaffPage() {
           </Button>
         }
       />
-      <Tabs value={status} onChange={(_, v) => setStatus(v)} sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+      <Tabs value={status} onChange={(_, v) => setStatus(v)} sx={{ mb: 2 }}>
         <Tab value="active" label={t('staff.active')} />
         <Tab value="inactive" label={t('staff.inactive')} />
       </Tabs>
@@ -114,44 +94,23 @@ export default function StaffPage() {
       <Query q={q} loading={<ListSkeleton />}>
         {({ data, meta }) =>
           data.length ? (
-            <>
-              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }} role="status">
+            <Box sx={{ maxWidth: 820 }}>
+              <Typography sx={{ color: 'text.secondary', mb: 1 }} role="status">
                 {t('staff.count', { count: meta.total })}
               </Typography>
-              <Card>
-                <List component="div" disablePadding>
-                  {data.map((u) => (
-                    <ListItemButton key={u.id} divider component={RouterLink} to={`/staff/${u.id}`} sx={{ gap: 1, py: 1.25 }}>
-                      <ListItemAvatar>
-                        <Avatar src={u.thumbUrl || undefined} alt="" slotProps={{ img: { loading: 'lazy' } }} sx={{ width: 44, height: 44 }}>
-                          {initials(u.name)}
-                        </Avatar>
-                      </ListItemAvatar>
-                      <ListItemText
-                        primary={u.name}
-                        secondary={
-                          <>
-                            <Box component="span" sx={{ display: { xs: 'block', sm: 'none' }, color: u.role === 'teacher' ? undefined : 'primary.main' }}>
-                              {t(`staff.roles.${u.role}`)}
-                            </Box>
-                            {u.phone || u.email}
-                          </>
-                        }
-                        slotProps={{ primary: { sx: { fontWeight: 600, overflowWrap: 'anywhere' } }, secondary: { sx: { overflowWrap: 'anywhere' } } }}
-                      />
-                      <Chip
-                        size="small"
-                        color={u.role === 'teacher' ? 'default' : 'primary'}
-                        variant="outlined"
-                        label={t(`staff.roles.${u.role}`)}
-                        sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-                      />
-                    </ListItemButton>
-                  ))}
-                </List>
-                <ShowMore q={q} />
-              </Card>
-            </>
+              <Rows>
+                {data.map((u) => (
+                  <Row
+                    key={u.id}
+                    to={`/staff/${u.id}`}
+                    face={<Face name={u.name} src={u.thumbUrl} />}
+                    title={u.name}
+                    detail={[t(`staff.roles.${u.role}`), u.phone || u.email].filter(Boolean).join(', ')}
+                  />
+                ))}
+              </Rows>
+              <ShowMore q={q} />
+            </Box>
           ) : search ? (
             <EmptyState icon="search" title={t('staff.noMatch')} text={t('staff.noMatchText')} />
           ) : (

@@ -28,7 +28,7 @@ export default function DatePill({ value, onChange, max }) {
         flexShrink: 0,
         minHeight: 44,
         px: 1.5,
-        border: th.look?.surface === 'bold' ? 2 : 1,
+        border: th.look?.bold ? 2 : 1,
         borderColor: other ? 'warning.main' : 'divider',
         borderRadius: `${Math.min(th.look?.buttonRadius ?? 22, 22)}px`,
         bgcolor: 'background.paper',
@@ -40,7 +40,7 @@ export default function DatePill({ value, onChange, max }) {
       })}
     >
       <I.date fontSize="small" />
-      <span aria-hidden>{dayjs(value).format('DD MMM')}</span>
+      <span aria-hidden>{dayjs(value).format('D MMM')}</span>
       <Box
         component="input"
         type="date"

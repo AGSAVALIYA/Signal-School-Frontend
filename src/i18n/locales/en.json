@@ -25,7 +25,6 @@
     "no": "No",
     "notes": "Notes",
     "open": "Open",
-    "pending": "Not done",
     "print": "Print / Save PDF",
     "removePhoto": "Remove photo",
     "retry": "Try again",
@@ -36,13 +35,11 @@
     "showMore": "Show more ({{shown}} of {{total}})",
     "status": "Status",
     "update": "Update now",
-    "viewAll": "View all",
     "yes": "Yes",
     "reload": "Reload",
     "newer": "Newer",
     "older": "Older",
     "pageOf": "Page {{page}} of {{pages}}",
-    "percentDone": "{{percent}}% done",
     "loading": "Loading…",
     "unsavedTitle": "Your changes are not saved",
     "unsavedText": "If you leave now, what you entered will be lost.",
@@ -53,14 +50,14 @@
     "offlineShort": "No internet. You see what was loaded before.",
     "skipToContent": "Skip to the page",
     "takePhoto": "Take a photo",
-    "choosePhoto": "Choose from phone"
+    "choosePhoto": "Choose from phone",
+    "of": "{{done}} of {{total}}"
   },
   "lang": {
     "choose": "Choose your language"
   },
   "nav": {
     "today": "Today",
-    "dashboard": "Dashboard",
     "attendance": "Attendance",
     "students": "Students",
     "syllabus": "Syllabus",
@@ -119,28 +116,21 @@
   },
   "today": {
     "greeting": "Namaste, {{name}}",
-    "myClasses": "My classes",
-    "mySubjects": "My subjects",
-    "classTeacher": "Class teacher",
     "takeAttendance": "Take attendance",
-    "editAttendance": "Change attendance",
-    "attendanceDone": "Attendance done: {{present}} of {{total}} present ({{time}})",
     "attendanceNotTaken": "Attendance not taken yet",
-    "students": "Students",
     "classNote": "Class diary",
     "holiday": "Today is a holiday: {{name}}",
     "weeklyOff": "Today is a weekly holiday",
     "noYear": "The academic year has not been set up yet. Please ask the school office.",
     "noClasses": "No class is assigned to you yet",
     "noClassesText": "Ask the school office to assign your class.",
-    "pendingSummary_one": "Attendance is waiting in {{count}} class",
-    "pendingSummary_other": "Attendance is waiting in {{count}} classes",
-    "allDoneSummary": "All attendance is done for today. Well done!",
     "eventDay": "Today: {{name}}",
-    "topicsShort": "{{done}} of {{total}} topics"
+    "came": "{{present}} of {{total}} came",
+    "childrenIn": "Children in {{name}}",
+    "topicsTaught": "Topics taught"
   },
   "attendance": {
-    "title": "Attendance · {{name}}",
+    "title": "Attendance, {{name}}",
     "allPresent": "Mark everyone present",
     "save": "Save attendance",
     "savedAt": "Saved at {{time}}. You can still change it.",
@@ -169,8 +159,6 @@
     "syncFailed_one": "{{count}} attendance could not be saved. Please take it again:",
     "syncFailed_other": "{{count}} attendances could not be saved. Please take them again:",
     "unsaved": "You changed some marks. Press \"Save attendance\" to keep them.",
-    "byClass": "Classes",
-    "classSummary": "{{present}} present · {{absent}} absent",
     "queueFailed": "No internet, and this phone could not store the attendance. Stay on this page and press \"Save attendance\" again.",
     "search": "Find a child in this class",
     "noMatch": "No child with this name in this class",
@@ -179,7 +167,13 @@
     "eventDay": "On this day: {{name}}",
     "savedAtLocked": "Saved at {{time}}.",
     "savedOffline": "Saved on this phone",
-    "classesTaken": "Attendance taken: {{done}} of {{total}} classes"
+    "notTakenBy": "Not taken yet, {{name}}",
+    "registerText": "All days of a month, to print or download",
+    "absenteesText": "Call the family, or send the WhatsApp message that is already written.",
+    "nobodyAbsent": "Everybody came.",
+    "classesTaken": "{{done}} of {{total}} classes taken",
+    "allTaken": "All classes taken",
+    "allClasses": "All classes"
   },
   "students": {
     "add": "Add student",
@@ -191,7 +185,6 @@
     "moreDetails": "More details (parents, address, documents)",
     "grAuto": "Leave empty to number automatically",
     "created": "{{name}} added with register number {{gr}}",
-    "age": "Age",
     "ageYears_one": "{{count}} year",
     "ageYears_other": "{{count}} years",
     "approx": "approximate",
@@ -211,7 +204,7 @@
       "dobUnknown": "Date of birth not known",
       "approxAge": "Approximate age (years)",
       "guardianName": "Parent / guardian name",
-      "guardianRelation": "Relation",
+      "guardianRelation": "Who is this to the child?",
       "guardianPhone": "Parent mobile number",
       "guardianPhone2": "Second mobile number",
       "fatherName": "Father's name",
@@ -256,9 +249,9 @@
     },
     "tabs": {
       "details": "Details",
-      "diary": "Daily diary",
+      "diary": "Diary",
       "history": "Past years",
-      "reportCard": "Report card",
+      "reportCard": "Marks",
       "health": "Health"
     },
     "duplicates": {
@@ -267,8 +260,6 @@
       "samePhone": "same guardian phone",
       "addAnyway": "No, add as a new child"
     },
-    "monthTitle": "Attendance this month",
-    "monthTotals": "Present {{present}} · Absent {{absent}} · Leave {{leave}} · {{percent}}%",
     "dayOff": "Holiday",
     "count_one": "{{count}} child",
     "count_other": "{{count}} children",
@@ -288,7 +279,19 @@
     "chooseReason": "Please choose a reason",
     "leaveNoteHint": "Also printed on the leaving certificate",
     "studiesUntil": "Studies here until {{date}}, the end of the school year. After that: {{status}}.",
-    "moreFilters": "More filters"
+    "moreFilters": "More filters",
+    "relations": {
+      "father": "Father",
+      "mother": "Mother",
+      "grandfather": "Grandfather",
+      "grandmother": "Grandmother",
+      "uncle": "Uncle",
+      "aunt": "Aunt",
+      "sibling": "Brother or sister",
+      "other": "Guardian"
+    },
+    "rollIn": "{{class}}, roll no. {{roll}}",
+    "monthCame": "Came {{present}} of {{total}} days"
   },
   "import": {
     "title": "Import from Excel",
@@ -299,8 +302,6 @@
     "chooseFile": "Choose Excel or CSV file",
     "summary": "{{valid}} of {{total}} rows are ready. Rows with problems will be skipped.",
     "row": "Row",
-    "problems": "Problems",
-    "ok": "Ready",
     "importValid_one": "Import {{count}} student",
     "importValid_other": "Import {{count}} students",
     "done_one": "{{count}} student imported",
@@ -322,7 +323,7 @@
     "nothingNew": "All children of this file are already in the school. There is nothing to import."
   },
   "diary": {
-    "classNoteTitle": "Class diary · {{name}}",
+    "classNoteTitle": "Class diary, {{name}}",
     "addStudentNote": "Add a note about this child",
     "notePlaceholder": "What was learned today?",
     "subjects": "Subjects (optional)",
@@ -364,7 +365,9 @@
     "removeChapterConfirm": "Remove {{name}}?",
     "removeChapterText_one": "Its {{count}} topic is removed too.",
     "removeChapterText_other": "Its {{count}} topics are removed too.",
-    "notMine": "You can see this subject. Only its teacher can mark topics as taught."
+    "notMine": "You can see this subject. Only its teacher can mark topics as taught.",
+    "nextTopic": "Next topic, {{chapter}}",
+    "showOthers": "Show the other classes"
   },
   "marks": {
     "subject": "Subject",
@@ -402,11 +405,11 @@
     "grade": "Class level",
     "gradeName": "New class level (e.g. Std 1)",
     "gradesHelp": "Class levels stay the same every year. Set which level comes next, so students can be moved up automatically at the start of a new year.",
-    "nextGrade": "Next class level",
-    "finalGrade": "Last class of the school",
+    "nextGrade": "After this comes",
+    "finalGrade": "Nothing, it is the last class",
     "sectionName": "Class name (e.g. Std 1 A)",
     "noSections": "No classes in this academic year",
-    "noSectionsText": "Choose a class level above and add the first class.",
+    "noSectionsText": "Choose a class level and add the first class.",
     "classTeacher": "Class teacher",
     "subjects": "Subjects",
     "subjectName": "New subjects",
@@ -432,7 +435,6 @@
     "noClassTeacher": "No class teacher",
     "noTeachersHint": "Add teachers in Teachers & staff first",
     "subjectHint": "Several at once: Marathi, Hindi, Maths",
-    "subjectTapHint": "Tap a subject to correct its name.",
     "noSubjects": "No subjects yet",
     "renameOf": "Change the name of {{name}}",
     "moveFirst": "{{name}} cannot be deleted yet",
@@ -442,12 +444,15 @@
     "deleteGradeText": "This works only when no class of any year uses it.",
     "deleteActivityText_one": "The list of its {{count}} member is deleted. The child stays in school.",
     "deleteActivityText_other": "The list of its {{count}} members is deleted. The children stay in their classes.",
-    "needsNext": "Choose what comes next, or tick “Last class of the school”",
+    "needsNext": "Choose what comes next",
     "noActivities": "No activities yet",
     "chosen_one": "{{count}} child chosen",
     "chosen_other": "{{count}} children chosen",
     "chooseShown": "Choose all shown",
-    "unchooseShown": "Remove all shown"
+    "unchooseShown": "Remove all shown",
+    "removeSection": "Delete this class",
+    "subjectCount_one": "{{count}} subject",
+    "subjectCount_other": "{{count}} subjects"
   },
   "staff": {
     "add": "Add teacher or staff",
@@ -520,7 +525,6 @@
     "end": "End date",
     "none": "No academic year yet",
     "noneText": "Create the current academic year to start.",
-    "counts": "{{sections}} classes · {{students}} students",
     "startNew": "Start new academic year",
     "activate": "Make current",
     "activateConfirm": "Make {{name}} the current year?",
@@ -572,8 +576,6 @@
     "missingTargets_other": "{{count}} students need a new class chosen",
     "reviewSections_one": "{{count}} class will be created",
     "reviewSections_other": "{{count}} classes will be created",
-    "reviewCopy": "Copy subjects: {{subjects}} · Copy syllabus: {{syllabus}} · Same teachers: {{teachers}}",
-    "reviewPromotions": "Move up: {{promote}} · Same class: {{detain}} · Left: {{leave}} · Completed: {{graduate}}",
     "activateNow": "Make it the current year now",
     "activateNowText": "The old year will be closed and kept read-only. Everyone will see the new year immediately.",
     "activateLaterText": "The new year stays 'Planned'. Make it current from Academic years when the school reopens.",
@@ -626,7 +628,8 @@
       "holiday": "School is closed",
       "exam": "School is open, attendance is taken",
       "event": "School is open, attendance is taken"
-    }
+    },
+    "addTitle": "Add a holiday, exam or event"
   },
   "school": {
     "tabs": {
@@ -676,40 +679,37 @@
       "students": "Add students"
     },
     "doThis": "Do this",
-    "students": "Students",
-    "teachers": "Teachers",
-    "sections": "Classes",
-    "classesDone": "Classes done",
-    "attendanceRate": "Present today",
-    "absentToday": "Absent today",
-    "absentees": "Absent today",
-    "trend": "Attendance in the last 2 weeks (%)",
-    "noTrend": "No attendance yet",
-    "pendingClasses": "Attendance not taken",
-    "allDone": "All classes have taken attendance",
-    "syllabusProgress": "Syllabus progress",
+    "absentToday": "children absent",
+    "trend": "Children who came, last 2 weeks (%)",
+    "syllabusProgress": "Topics taught, class by class",
     "atRisk": "Children who often miss school",
     "atRiskHelp": "Below 75% attendance in the last 30 days",
-    "noneAtRisk": "No child below 75%",
-    "birthdays": "Birthdays today: {{names}}",
-    "mealsToday": "Meals to serve",
+    "birthdays": "Birthday today",
+    "mealsToday": "meals to serve",
     "streakTitle": "Absent several days in a row",
     "streakHelp": "Call the family now: the child may have moved away or need help.",
     "daysChip_one": "{{count}} day",
     "daysChip_other": "{{count}} days",
-    "since": "since {{date}}",
-    "today": "Today",
     "closedToday": "The school is closed today. No attendance is needed.",
-    "soFar": "so far",
     "school": "Your school",
     "yearEnds_one": "{{name}} ends in {{count}} day. Prepare the next academic year.",
     "yearEnds_other": "{{name}} ends in {{count}} days. Prepare the next academic year.",
     "yearEnded": "{{name}} ended on {{date}}. Start the next academic year.",
-    "seeList": "See the list",
-    "noSyllabus": "No chapters added yet",
     "showAll_one": "Show {{count}} child",
     "showAll_other": "Show all {{count}} children",
-    "showFewer": "Show fewer"
+    "showFewer": "Show fewer",
+    "absentees_one": "{{count}} child absent today",
+    "absentees_other": "{{count}} children absent today",
+    "mealsSoFar": "meals so far",
+    "absentSoFar": "absent so far",
+    "attendanceOf": "Attendance, {{done}} of {{total}} classes",
+    "attendanceAll": "Attendance, all classes done",
+    "setupNext": "This is the next step",
+    "cameShare": "{{percent}}% of days",
+    "teacherCount_one": "{{count}} teacher",
+    "teacherCount_other": "{{count}} teachers",
+    "classCount_one": "{{count}} class",
+    "classCount_other": "{{count}} classes"
   },
   "audit": {
     "subtitle": "Who changed what, and when",
@@ -792,10 +792,10 @@
     "textSample": "Aa"
   },
   "help": {
-    "today": "Your classes are listed here. Tap 'Take attendance' every morning. Green means attendance is done.",
+    "today": "The blue box shows what to do now. Tap 'Take attendance' every morning. Below it you find your children, the class diary and the topics you have taught.",
     "attendance": "Everyone starts as Present. Tap A for absent, L for leave, then save.",
-    "students": "Tap a student to see details, daily diary and past years. Use 'Add student' for a new admission.",
-    "syllabus": "Open a subject and press 'Mark as taught' after teaching a topic. The bar shows how much is done.",
+    "students": "Tap a child to see the details, the diary, the marks and the health check-ups. A teacher first sees the own class; choose 'All classes' to see the whole school.",
+    "syllabus": "Every piece of the line is one topic; the filled ones are taught. Open a subject and press 'Mark as taught' after teaching a topic.",
     "import": "Download the template, fill it in Excel, upload it, check the rows, then import.",
     "years": "Each year keeps its own classes, attendance and syllabus. Use 'Start new academic year' at the end of the year.",
     "yearsHistory": "To look at an old year, tap 'Open this year'. Old years can be seen but not changed.",
@@ -874,7 +874,17 @@
     "absentMessage": "Namaste. {{name}} did not come to {{school}} today ({{date}}). Please send the child to school tomorrow.",
     "lowAttendanceMessage": "Namaste. {{name}} came to {{school}} on only {{percent}}% of school days this month. Please send the child to school every day.",
     "streakMessage": "Namaste. {{name}} has not come to {{school}} for {{days}} school days. Is everything all right? Please send the child to school or call us.",
-    "followUpMessage": "Namaste. At the health check-up at {{school}} on {{date}}, the doctor asked to see {{name}} again. Please take the child to a doctor, or call us."
+    "followUpMessage": "Namaste. At the health check-up at {{school}} on {{date}}, the doctor asked to see {{name}} again. Please take the child to a doctor, or call us.",
+    "callFamily": "Call the family",
+    "callRelation": {
+      "father": "Call father",
+      "mother": "Call mother",
+      "grandfather": "Call grandfather",
+      "grandmother": "Call grandmother",
+      "uncle": "Call uncle",
+      "aunt": "Call aunt",
+      "sibling": "Call brother or sister"
+    }
   },
   "health": {
     "add": "Add health check-up",
@@ -933,8 +943,7 @@
       "classic": "Quiet teal and white, the original simple look.",
       "clear": "Black on white with thick borders and bigger letters: best for weak eyesight and bright sunlight."
     },
-    "profileHint": "Change the colours and icons of the app for your whole school.",
-    "choose": "Choose a look"
+    "profileHint": "Change the colours and icons of the app for your whole school."
   },
   "followUps": {
     "subtitle": "Children the doctor wants to see again, longest waiting first",

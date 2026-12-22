@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { Alert, Box, Button, ButtonBase, Card, CardContent, Chip, Grid, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useGet } from '../../api/hooks';
-import { EmptyState, ListSkeleton, PageHeader, PersonRow, ProgressBar, Query, SectionTitle, Stat, percentTone } from '../../shared/components/ui';
+import { ListSkeleton, PageHeader, PersonRow, Query, percentTone } from '../../shared/components/ui';
+import { Figure, Figures, Now, NowButton, Row, Rows, Section, Topics } from '../../shared/components/register';
+import ClassLines from '../../shared/components/ClassLines';
 import { useIcons } from '../../theme/LookContext';
-import { fmtDate, isDayOff, todayISO } from '../../shared/utils/format';
+import { fmtDate, fmtDay, isDayOff, todayISO } from '../../shared/utils/format';
 import { can } from '../../shared/utils/permissions';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
@@ -25,48 +27,22 @@ const SETUP = [
 const SHOWN = 5;
 const WARN_DAYS = 45;
 
-// All numbers of a group in one row, also on a phone.
-const Tiles = ({ columns, children }) => (
-  <Box sx={{ display: 'grid', gap: { xs: 1, sm: 2 }, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{children}</Box>
-);
-
-// A number that opens the screen behind it (when this person may open that screen).
-function Tile({ to, ...stat }) {
-  if (!to) return <Stat {...stat} />;
-  return (
-    <ButtonBase component={RouterLink} to={to} sx={{ display: 'grid', justifyContent: 'stretch', alignItems: 'stretch', textAlign: 'start', borderRadius: 2 }}>
-      <Stat {...stat} />
-    </ButtonBase>
-  );
-}
-
 function Trend({ rows }) {
   const { t } = useTranslation();
-  const box = useRef(null);
-  // On a phone the days do not all fit: begin at the newest one.
-  useEffect(() => {
-    if (box.current) box.current.scrollLeft = box.current.scrollWidth;
-  }, [rows]);
-  if (!rows.length) return <Typography sx={{ color: 'text.secondary' }}>{t('dashboard.noTrend')}</Typography>;
   const days = rows.map((r) => ({ ...r, pct: r.marked ? Math.round((100 * r.present) / r.marked) : 0 }));
   return (
     <Stack
-      ref={box}
       direction="row"
-      sx={{ gap: 0.5, alignItems: 'flex-end', height: 150, overflowX: 'auto' }}
+      // All days fit on a small phone, also with large letters.
+      sx={{ gap: 0.25, alignItems: 'flex-end', height: 150, borderBottom: 1, borderColor: 'divider', '& p': { fontSize: 'min(0.85rem, 3.4vw)' } }}
       role="img"
       aria-label={`${t('dashboard.trend')}: ${days.map((r) => `${fmtDate(r.date)} ${r.pct}%`).join(', ')}`}
-      tabIndex={0}
     >
       {days.map((r) => (
-        <Stack key={r.date} sx={{ alignItems: 'center', minWidth: 28, flex: 1 }} title={`${fmtDate(r.date)}: ${r.pct}%`}>
-          <Typography variant="caption" sx={{ fontWeight: 600 }}>
-            {r.pct}
-          </Typography>
-          <Box sx={{ width: '70%', maxWidth: 36, height: `${r.pct}px`, bgcolor: `${percentTone(r.pct)}.main`, borderRadius: '6px 6px 2px 2px' }} />
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: r.date === todayISO() ? 700 : 400 }}>
-            {dayjs(r.date).format('DD')}
-          </Typography>
+        <Stack key={r.date} sx={{ alignItems: 'center', minWidth: 0, flex: 1 }} title={`${fmtDate(r.date)}: ${r.pct}%`}>
+          <Typography sx={{ fontWeight: 600 }}>{r.pct}</Typography>
+          <Box sx={{ width: '70%', maxWidth: 36, height: `${r.pct}px`, bgcolor: `${percentTone(r.pct)}.main`, borderRadius: '2px 2px 0 0' }} />
+          <Typography sx={{ color: 'text.secondary', fontWeight: r.date === todayISO() ? 700 : 400 }}>{dayjs(r.date).format('D')}</Typography>
         </Stack>
       ))}
     </Stack>
@@ -78,164 +54,156 @@ function Children({ rows, render }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   return (
-    <Box sx={{ mt: 1 }}>
-      {(all ? rows : rows.slice(0, SHOWN)).map(render)}
+    <>
+      <Rows>{(all ? rows : rows.slice(0, SHOWN)).map(render)}</Rows>
       {rows.length > SHOWN && (
-        <Button size="small" onClick={() => setAll((a) => !a)} aria-expanded={all}>
+        <Button onClick={() => setAll((a) => !a)} aria-expanded={all} sx={{ mt: 0.5, ml: -2.25 }}>
           {all ? t('dashboard.showFewer') : t('dashboard.showAll', { count: rows.length })}
         </Button>
       )}
-    </Box>
+    </>
   );
 }
 
+// Two numbers for the kitchen and the office, then the attendance of every class.
 function Today({ today }) {
   const { t } = useTranslation();
   const I = useIcons();
   if (isDayOff(today.holiday))
     return (
       <Alert severity="info" icon={<I.holidays />}>
-        <Typography sx={{ fontWeight: 700 }}>
-          {today.holiday.type === 'weekly_off' ? t('today.weeklyOff') : t('today.holiday', { name: today.holiday.name })}
-        </Typography>
-        {t('dashboard.closedToday')}
+        <b>{today.holiday.type === 'weekly_off' ? t('today.weeklyOff') : t('today.holiday', { name: today.holiday.name })}</b>. {t('dashboard.closedToday')}
       </Alert>
     );
   const done = today.sections.filter((s) => s.submittedAt);
-  const waiting = today.sections.filter((s) => !s.submittedAt);
   const present = done.reduce((n, s) => n + (s.present || 0), 0);
-  const soFar = done.length > 0 && waiting.length > 0 ? t('dashboard.soFar') : undefined;
+  const absent = today.absentees.length;
+  const soFar = done.length > 0 && done.length < today.sections.length;
+  const known = (n) => (done.length ? n : null);
   return (
-    <Stack sx={{ gap: { xs: 1.5, sm: 2 } }}>
+    <Stack sx={{ gap: 3 }}>
       {today.holiday && <Alert severity="info">{t('today.eventDay', { name: today.holiday.name })}</Alert>}
-      <Card sx={{ p: 2 }}>
-        <Typography variant="h3" sx={{ mb: 1 }}>
-          {t('attendance.classesTaken', { done: done.length, total: today.sections.length })}
-        </Typography>
-        <ProgressBar percent={Math.round((100 * done.length) / today.sections.length)} />
-        {waiting.length > 0 ? (
-          <>
-            <Typography sx={{ mt: 1.5, color: 'warning.main', fontWeight: 600 }}>{t('dashboard.pendingClasses')}</Typography>
-            <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
-              {waiting.map((s) => (
-                <Button key={s.id} variant="outlined" color="warning" component={RouterLink} to={`/attendance/${s.id}`} endIcon={<I.chevron />}>
-                  {s.name}
-                </Button>
-              ))}
-            </Stack>
-          </>
-        ) : (
-          <Stack direction="row" sx={{ mt: 1.5, gap: 1, alignItems: 'center', color: 'success.main' }}>
-            <I.done />
-            <Typography sx={{ fontWeight: 600 }}>{t('dashboard.allDone')}</Typography>
-          </Stack>
-        )}
-      </Card>
-      <Tiles columns={2}>
-        <Tile
+      <Figures>
+        <Figure value={known(present)} label={t(soFar ? 'dashboard.mealsSoFar' : 'dashboard.mealsToday')} />
+        <Figure
           to="/attendance"
-          label={t('dashboard.absentToday')}
-          value={done.length ? today.absentees.length : null}
-          tone={done.length && today.absentees.length ? 'error' : undefined}
-          hint={soFar}
+          value={known(absent)}
+          tone={done.length && absent ? 'error' : undefined}
+          label={t(soFar ? 'dashboard.absentSoFar' : 'dashboard.absentToday')}
         />
-        <Tile label={t('dashboard.mealsToday')} value={done.length ? present : null} hint={soFar} />
-      </Tiles>
+      </Figures>
+      <Section title={soFar || !done.length ? t('dashboard.attendanceOf', { done: done.length, total: today.sections.length }) : t('dashboard.attendanceAll')}>
+        <ClassLines sections={today.sections} />
+      </Section>
     </Stack>
   );
 }
 
+// First-time setup. The steps build on each other, so the first open one is the one to do now; the others wait below it.
 function Setup({ setup, role }) {
   const { t } = useTranslation();
   const I = useIcons();
-  // The steps build on each other, so the first open one is the one to do now.
-  const next = SETUP.find(([k]) => !setup[k])?.[0];
+  const [next, to, perm] = SETUP.find(([k]) => !setup[k]);
   return (
-    <Card>
-      <CardContent>
-        <Typography variant="h2" gutterBottom>
-          {t('dashboard.setupTitle')}
-        </Typography>
-        {SETUP.map(([k, to, perm]) => (
-          <Stack key={k} direction="row" sx={{ gap: 1, alignItems: 'center', minHeight: 48 }}>
-            {setup[k] ? <I.done color="success" /> : <I.todo color="disabled" />}
-            <Typography sx={{ flex: 1, fontWeight: k === next ? 700 : 400 }}>{t(`dashboard.setup.${k}`)}</Typography>
-            {!setup[k] && can(role, perm) && (
-              <Button size="small" variant={k === next ? 'contained' : 'text'} component={RouterLink} to={to}>
-                {t('dashboard.doThis')}
-              </Button>
-            )}
-          </Stack>
+    <Section title={t('dashboard.setupTitle')}>
+      <Now title={t(`dashboard.setup.${next}`)} level="h3" note={t('dashboard.setupNext')} sx={{ '& h3': { fontSize: '1.5rem' } }}>
+        {can(role, perm) && (
+          <NowButton component={RouterLink} to={to}>
+            {t('dashboard.doThis')}
+          </NowButton>
+        )}
+      </Now>
+      <Rows sx={{ borderTop: 0 }}>
+        {SETUP.filter(([k]) => k !== next).map(([k, link, need]) => (
+          <Row
+            key={k}
+            to={!setup[k] && can(role, need) ? link : undefined}
+            face={<span className="icon">{setup[k] ? <I.done color="success" titleAccess={t('common.done')} /> : <I.todo color="disabled" />}</span>}
+            title={t(`dashboard.setup.${k}`)}
+          />
         ))}
-      </CardContent>
-    </Card>
+      </Rows>
+    </Section>
   );
 }
 
-// Something to act on: the button sits under the text, so both stay readable on a phone.
-function Notice({ severity, icon, to, button, children }) {
-  return (
-    <Alert severity={severity} icon={icon}>
-      {children}
-      <Box sx={{ mt: 1 }}>
-        <Button variant="outlined" color="inherit" size="small" component={RouterLink} to={to}>
-          {button}
-        </Button>
-      </Box>
-    </Alert>
-  );
-}
-
-function YearEnds({ year }) {
+// What else wants to be done: one line each, the line opens the screen for it.
+function ToDo({ data, yearEnds, birthdays }) {
   const { t } = useTranslation();
-  const days = dayjs(year.endDate).diff(dayjs(todayISO()), 'day');
-  if (days > WARN_DAYS) return null;
-  return (
-    <Notice severity={days < 0 ? 'warning' : 'info'} to="/years" button={t('nav.years')}>
-      {days < 0 ? t('dashboard.yearEnded', { name: year.name, date: fmtDate(year.endDate) }) : t('dashboard.yearEnds', { name: year.name, count: days })}
-    </Notice>
-  );
+  const ends = yearEnds && dayjs(data.year.endDate).diff(dayjs(todayISO()), 'day');
+  const lines = [
+    data.counts.healthFollowUps > 0 && (
+      <Row key="health" to="/follow-ups" icon="health" title={t('health.followUpsAlert', { count: data.counts.healthFollowUps })} />
+    ),
+    yearEnds && ends <= WARN_DAYS && (
+      <Row
+        key="year"
+        to="/years"
+        icon="years"
+        wait={ends < 0}
+        title={
+          ends < 0
+            ? t('dashboard.yearEnded', { name: data.year.name, date: fmtDate(data.year.endDate) })
+            : t('dashboard.yearEnds', { name: data.year.name, count: ends })
+        }
+      />
+    ),
+    birthdays.length > 0 && (
+      <Row key="birthday" icon="birthday" title={t('dashboard.birthdays')} detail={birthdays.map((b) => `${b.name} (${b.sectionName})`).join(', ')} />
+    ),
+  ].filter(Boolean);
+  return lines.length > 0 && <Rows>{lines}</Rows>;
 }
 
 export default function DashboardPage() {
   const { t } = useTranslation();
   const q = useGet('/dashboard');
   const { school, role } = useAuth();
-  const { isPast } = useYear();
-  const I = useIcons();
+  const { isPast, selected } = useYear();
+  const title = isPast ? selected.name : t('nav.today');
   const link = (perm, to) => (can(role, perm) ? to : undefined);
+  const date = q.data?.data.today?.date;
   return (
     <>
-      <PageHeader title={t('nav.dashboard')} subtitle={q.data?.data.today && !isPast ? fmtDate(q.data.data.today.date) : undefined} />
+      <PageHeader title={title} subtitle={date && !isPast ? fmtDay(date) : undefined} />
       <Query q={q} loading={<ListSkeleton />}>
         {({ data }) => {
           const { today, counts, year } = data;
-          const settingUp = SETUP.some(([k]) => !data.setup[k]);
+          const settingUp = !isPast && SETUP.some(([k]) => !data.setup[k]);
           const taught = data.syllabus.filter((s) => s.total > 0);
+          const call = (s, message, params) => (
+            <ContactButtons
+              phone={s.guardianPhone}
+              language={s.guardianLanguage}
+              message={message}
+              params={{ name: s.name, school: school?.name, ...params }}
+            />
+          );
           return (
-            <Stack sx={{ gap: 3 }}>
-              {settingUp && !isPast && <Setup setup={data.setup} role={role} />}
-              {today?.sections.length > 0 && !isPast && (
-                <Box component="section">
-                  <SectionTitle>{t('dashboard.today')}</SectionTitle>
-                  <Today today={today} />
-                </Box>
-              )}
-              {!isPast && counts.healthFollowUps > 0 && (
-                <Notice severity="warning" icon={<I.health />} to="/follow-ups" button={t('dashboard.seeList')}>
-                  {t('health.followUpsAlert', { count: counts.healthFollowUps })}
-                </Notice>
-              )}
-              {year?.status === 'active' && can(role, 'years.manage') && <YearEnds year={year} />}
-              {data.consecutiveAbsences?.length > 0 && !isPast && (
-                <Card component="section">
-                  <CardContent>
-                    <Typography variant="h3" component="h2">
-                      {t('dashboard.streakTitle')}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      {t('dashboard.streakHelp')}
-                    </Typography>
+            // On a computer: today on the left, what to follow up on the right.
+            <Box
+              sx={{
+                display: 'grid',
+                columnGap: 6,
+                rowGap: 4,
+                alignItems: 'start',
+                gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+              }}
+            >
+              <Stack sx={{ gap: 4 }}>
+                {settingUp && <Setup setup={data.setup} role={role} />}
+                {today?.sections.length > 0 && !isPast && <Today today={today} />}
+                {data.trend.length > 0 && (
+                  <Section title={t('dashboard.trend')}>
+                    <Trend rows={data.trend} />
+                  </Section>
+                )}
+                {isPast && <SchoolFigures counts={counts} link={link} />}
+              </Stack>
+              <Stack sx={{ gap: 4 }}>
+                {!isPast && <ToDo data={data} birthdays={data.birthdays} yearEnds={year?.status === 'active' && can(role, 'years.manage')} />}
+                {data.consecutiveAbsences?.length > 0 && !isPast && (
+                  <Section title={t('dashboard.streakTitle')} note={t('dashboard.streakHelp')}>
                     <Children
                       rows={data.consecutiveAbsences}
                       render={(s) => (
@@ -244,122 +212,67 @@ export default function DashboardPage() {
                           photo={s.thumbUrl}
                           name={s.name}
                           to={`/students/${s.id}`}
-                          badge={<Chip size="small" color="error" label={t('dashboard.daysChip', { count: s.days })} />}
-                          detail={`${s.sectionName} · ${t('dashboard.since', { date: fmtDate(s.since) })}`}
-                          actions={
-                            <ContactButtons
-                              phone={s.guardianPhone}
-                              language={s.guardianLanguage}
-                              message="contact.streakMessage"
-                              params={{ name: s.name, school: school?.name, days: s.days }}
-                            />
-                          }
+                          tag={t('dashboard.daysChip', { count: s.days })}
+                          detail={s.sectionName}
+                          actions={call(s, 'contact.streakMessage', { days: s.days })}
                         />
                       )}
                     />
-                  </CardContent>
-                </Card>
-              )}
-              <Box component="section">
-                <SectionTitle>{t('dashboard.school')}</SectionTitle>
-                <Tiles columns={3}>
-                  <Tile to="/students" label={t('dashboard.students')} value={counts.students} />
-                  <Tile to={link('users.manage', '/staff')} label={t('dashboard.teachers')} value={counts.teachers} />
-                  <Tile to={link('structure.manage', '/classes')} label={t('dashboard.sections')} value={counts.sections} />
-                </Tiles>
-              </Box>
-              <Grid container spacing={2}>
-                {(!isPast || data.trend.length > 0) && (
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Card component="section" sx={{ height: '100%' }}>
-                      <CardContent>
-                        <Typography variant="h3" component="h2" gutterBottom>
-                          {t('dashboard.trend')}
-                        </Typography>
-                        <Trend rows={data.trend} />
-                      </CardContent>
-                    </Card>
-                  </Grid>
+                  </Section>
                 )}
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <Card component="section" sx={{ height: '100%' }}>
-                    <CardContent>
-                      <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-                        <Typography variant="h3" component="h2" sx={{ flex: 1 }}>
-                          {t('dashboard.syllabusProgress')}
-                        </Typography>
-                        <Button size="small" component={RouterLink} to="/syllabus">
-                          {t('common.viewAll')}
-                        </Button>
-                      </Stack>
-                      {taught.map((s) => (
-                        <Box key={s.sectionId} sx={{ mt: 1.5 }}>
-                          <Stack direction="row" sx={{ mb: 0.5 }}>
-                            <Typography
-                              component={RouterLink}
-                              to={`/syllabus?sectionId=${s.sectionId}`}
-                              sx={{ flex: 1, fontWeight: 600, color: 'text.primary', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
-                            >
-                              {s.sectionName}
-                            </Typography>
-                            <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{s.percent}%</Typography>
-                          </Stack>
-                          <ProgressBar percent={s.percent} label={`${s.sectionName}: ${s.percent}%`} />
-                        </Box>
-                      ))}
-                      {!taught.length && <EmptyState icon="syllabus" title={t('dashboard.noSyllabus')} />}
-                    </CardContent>
-                  </Card>
-                </Grid>
-                {!isPast && data.trend.length > 0 && (
-                  <Grid size={{ xs: 12 }}>
-                    <Card component="section">
-                      <CardContent>
-                        <Typography variant="h3" component="h2">
-                          {t('dashboard.atRisk')}
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                          {t('dashboard.atRiskHelp')}
-                        </Typography>
-                        <Children
-                          rows={data.atRisk}
-                          render={(s) => (
-                            <PersonRow
-                              key={s.id}
-                              photo={s.thumbUrl}
-                              name={s.name}
-                              to={`/students/${s.id}`}
-                              detail={s.sectionName}
-                              badge={<Chip size="small" color={percentTone(s.percent)} label={`${s.percent}%`} />}
-                              actions={
-                                <ContactButtons
-                                  phone={s.guardianPhone}
-                                  language={s.guardianLanguage}
-                                  message="contact.lowAttendanceMessage"
-                                  params={{ name: s.name, school: school?.name, percent: s.percent }}
-                                />
-                              }
-                            />
-                          )}
+                {!isPast && data.trend.length > 0 && data.atRisk.length > 0 && (
+                  <Section title={t('dashboard.atRisk')} note={t('dashboard.atRiskHelp')}>
+                    <Children
+                      rows={data.atRisk}
+                      render={(s) => (
+                        <PersonRow
+                          key={s.id}
+                          photo={s.thumbUrl}
+                          name={s.name}
+                          to={`/students/${s.id}`}
+                          tag={t('dashboard.cameShare', { percent: s.percent })}
+                          tone={percentTone(s.percent)}
+                          detail={s.sectionName}
+                          actions={call(s, 'contact.lowAttendanceMessage', { percent: s.percent })}
                         />
-                        {!data.atRisk.length && <Typography sx={{ color: 'success.main' }}>{t('dashboard.noneAtRisk')}</Typography>}
-                      </CardContent>
-                    </Card>
-                  </Grid>
+                      )}
+                    />
+                  </Section>
                 )}
-                {!isPast && data.birthdays.length > 0 && (
-                  <Grid size={{ xs: 12 }}>
-                    <Alert severity="success" icon={<I.birthday />}>
-                      {t('dashboard.birthdays', { names: data.birthdays.map((b) => `${b.name} (${b.sectionName})`).join(', ') })}
-                    </Alert>
-                  </Grid>
+                {taught.length > 0 && (
+                  <Section title={t('dashboard.syllabusProgress')}>
+                    <Rows sx={{ '& .row': { minHeight: 48 }, '& .main': { flex: '0 0 28%' }, '& .light': { flex: 1 }, '& .end': { minWidth: 44 } }}>
+                      {taught.map((s) => (
+                        <Row key={s.sectionId} to={`/syllabus?sectionId=${s.sectionId}`} title={s.sectionName}>
+                          <span className="light">
+                            <Topics aria-hidden plain done={s.done} total={s.total} />
+                          </span>
+                          <span className="end">{`${s.percent}%`}</span>
+                        </Row>
+                      ))}
+                    </Rows>
+                  </Section>
                 )}
-              </Grid>
-              <InstallCard dismissible />
-            </Stack>
+                {!isPast && !settingUp && <SchoolFigures counts={counts} link={link} />}
+                <InstallCard dismissible />
+              </Stack>
+            </Box>
           );
         }}
       </Query>
     </>
+  );
+}
+
+function SchoolFigures({ counts, link }) {
+  const { t } = useTranslation();
+  return (
+    <Section title={t('dashboard.school')}>
+      <Rows>
+        <Row to="/students" icon="students" title={t('students.count', { count: counts.students })} />
+        <Row to={link('users.manage', '/staff')} icon="staff" title={t('dashboard.teacherCount', { count: counts.teachers })} />
+        <Row to={link('structure.manage', '/classes')} icon="classes" title={t('dashboard.classCount', { count: counts.sections })} />
+      </Rows>
+    </Section>
   );
 }

@@ -14,7 +14,7 @@ const contrast = (a, b) => {
 const firstColour = (css) => css.match(/#[0-9a-f]{6}/i)[0];
 
 describe.each(LOOK_IDS)('look "%s"', (id) => {
-  const { palette: p, bar } = LOOKS[id];
+  const { palette: p, bar, now } = LOOKS[id];
 
   test('text is readable on every surface (≥ 4.5:1)', () => {
     for (const bg of [p.background.default, p.background.paper]) {
@@ -26,6 +26,8 @@ describe.each(LOOK_IDS)('look "%s"', (id) => {
       expect(contrast(p[c].main, p.background.paper), `${c} as text`).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast(bar.fg, firstColour(bar.bg))).toBeGreaterThanOrEqual(4.5);
+    // The strong block, and its white button with letters in the colour of the block.
+    for (const c of [now.fg, now.note]) expect(contrast(c, now.bg)).toBeGreaterThanOrEqual(4.5);
   });
 
   test('is a light look and builds a theme', () => {

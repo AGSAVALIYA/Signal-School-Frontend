@@ -37,7 +37,7 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 | `src/app/`                            | `App.jsx`, `routes.jsx` (lazy + `perm`), `AppLayout.jsx` (`NAV`, side menu, phone bottom tabs + "More" sheet), `AuthContext`, `YearContext`, `YearBanner`, `ErrorBoundary`                                                                                                                                                            |
 | `src/theme/`                          | School looks: `looks.js` (tokens per look), `build.jsx` (MUI theme from a look), `LookContext.jsx` (`useLook`, `useIcons`), `fonts.js`, `icons/<look>.js` (generated)                                                                                                                                                                 |
 | `src/features/<area>/`                | One folder per screen area (today, attendance, students, diary, syllabus, marks, health, classes, staff, years, holidays, school, dashboard, audit, profile, auth)                                                                                                                                                                    |
-| `src/shared/`                         | `components/` (ui, fields, AppDialog, LongList, SaveButton, DatePill, InstallCard, PhotoPicker, SectionSelect, ContactButtons), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useHint, useInstall, useTextSize…), `motion/` (pages and dialogs that open out of the tapped button), `utils/` (format, permissions) |
+| `src/shared/`                         | `components/` (register = the lines, sections and the blue block every screen is made of; ui, fields, AppDialog, LongList, SaveButton, DatePill, InstallCard, PhotoPicker, SectionSelect, ContactButtons), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useHint, useInstall, useTextSize…), `motion/` (pages and dialogs that open out of the tapped button), `utils/` (format, permissions) |
 | `src/i18n/locales/{en,hi,mr,gu}.json` | Every visible string                                                                                                                                                                                                                                                                                                                  |
 | `e2e/`                                | Playwright: `smoke` (all pages × roles, journeys), `students` and `setup` (office and principal journeys), `network` (lost answers, slow and broken connections), `offline` (installed app without internet), `a11y` (axe WCAG 2.1 AA scan of every screen), `motion` (movement, install button), `looks`, `screenshots`              |
 | `manual-qa/`                          | Hand-testing pack for non-technical testers (PDF guide, Excel test cases, upload files). Built by `scripts/manual-qa/`; names the API's QA seed data (`npm run db:seed:qa`, its `scripts/demo/qa.js`). When a screen, label or flow changes, update the test cases and rebuild                                                        |
@@ -71,9 +71,17 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
     (meanings listed in `scripts/icons.mjs`; add one there for every look, then `npm run icons`). Colours come from the
     palette (`primary.main`, `success.main`…), never hex values in screens. A new look goes in `looks.js` (and its id in
     the API's `src/modules/schools/themes.js`), must pass `looks.test.js` (contrast) and `e2e/looks.spec.js`. No dark looks.
-12. **Calm screens.** One filled button per screen: the thing people came for; the rest is outlined or plain text. `error` red
-    only for absent and mistakes. No icon beside every title or number, no gradients, no text that explains what the screen
-    shows already. A longer explanation goes behind the "?" (`help`), or shows the first few times only (`useHint`).
+12. **Screens look like the school's paper register.** Build them from `shared/components/register.jsx`: `Section` with `Rows` of
+    `Row` (thin lines from edge to edge), `Facts` for label and value, `Figure` for a number that matters, `SignalBar` for a
+    day's attendance, `BottomBar` for the buttons of a long form. No cards, chips, shadows or small number tiles (ESLint
+    refuses `Card`, `Chip`, `Paper`).
+    - **One strong thing per screen:** the blue `Now` block, or one filled button, for what to do now. The rest is a row,
+      outlined or plain text. What waits is amber and comes first; `error` red only for absent and mistakes.
+    - **Whole words:** "16 of 17 came", not "16 · P". Facts are joined with a comma, never with "·" or "|". No ALL CAPS.
+      A repeated fact (the class in a list of one class) is left out. Colour always has a word or a number beside it.
+    - A tap on a row opens it; pencil and bin stand at the end of a row. What deletes or ends something is at the bottom of its
+      own page. No text that explains what the screen shows already: a longer explanation goes behind the "?" (`help`), or
+      shows the first few times only (`useHint`).
 13. **Movement** (`shared/motion/`) animates only `transform` and `opacity`, takes at most 0.3 s, never delays or swallows a
     tap, never loops, and is off with "remove animations". Pages opened by a tap and `AppDialog` get it by themselves. Don't
     add an animation library, staggered lists or animated numbers that count up.
@@ -81,7 +89,7 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 ## Adding a screen (checklist)
 
 - [ ] `src/features/<area>/<Page>.jsx`, route in `app/routes.jsx` with `perm`, menu entry in `NAV` if needed.
-- [ ] `PageHeader`, shared pieces from `shared/components/ui.jsx` (`Stat`, `StatGrid`, `PersonRow`, `EmptyState`, `SectionTitle`).
+- [ ] `PageHeader`, then the pieces of `shared/components/register.jsx` (invariant 12) and `ui.jsx` (`PersonRow`, `EmptyState`, `Query`).
 - [ ] Strings in en/hi/mr/gu.
 - [ ] Add the path for the relevant roles to `PAGES` in `e2e/smoke.spec.js` and `e2e/a11y.spec.js`; add a journey test if it has a task flow.
 - [ ] `npm run lint && npm test && npm run build`, and e2e against a seeded API.

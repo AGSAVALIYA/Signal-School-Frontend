@@ -3,7 +3,6 @@ import { Link as RouterLink, useSearchParams } from 'react-router';
 import {
   Box,
   Button,
-  Card,
   IconButton,
   MenuItem,
   Stack,
@@ -24,6 +23,7 @@ import { useYear } from '../../app/YearContext';
 import { useAuth } from '../../app/AuthContext';
 import { can } from '../../shared/utils/permissions';
 import { EmptyState, ErrorState, Loading, PageHeader, Query } from '../../shared/components/ui';
+import { BottomBar } from '../../shared/components/register';
 import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
@@ -84,7 +84,20 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
   );
   if (phone)
     return (
-      <Box id={`marks-${r.enrollmentId}`} sx={{ p: 2, pt: 1, borderBottom: 1, borderColor: 'divider', display: 'grid', gap: 1, scrollMarginTop: 80 }}>
+      <Box
+        id={`marks-${r.enrollmentId}`}
+        sx={{
+          mx: 'calc(-1 * var(--page, 0px))',
+          px: 'var(--page, 0px)',
+          pt: 0.5,
+          pb: 1.5,
+          borderTop: 1,
+          borderColor: 'divider',
+          display: 'grid',
+          gap: 1,
+          scrollMarginTop: 80,
+        }}
+      >
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography sx={{ fontWeight: 600 }}>
             {r.rollNumber ? `${r.rollNumber}. ` : ''}
@@ -127,7 +140,7 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
   );
 });
 
-function MarksSheet({ data, term, onSave, readOnly, aboveTabs }) {
+function MarksSheet({ data, term, onSave, readOnly }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
@@ -160,9 +173,9 @@ function MarksSheet({ data, term, onSave, readOnly, aboveTabs }) {
   if (!rows.length) return <EmptyState icon="students" title={t('marks.noChildren')} />;
   const row = (r, i) => <MarkRow key={r.enrollmentId} r={r} i={i} phone={phone} readOnly={readOnly} term={term} onSet={set} />;
   return (
-    <Card sx={{ overflow: 'visible' }} data-marks>
+    <Box data-marks>
       {!readOnly && (
-        <Stack direction="row" sx={{ gap: 1, p: 2, alignItems: 'flex-start', borderBottom: 1, borderColor: 'divider' }}>
+        <Stack direction="row" sx={{ gap: 1, pb: 2, alignItems: 'flex-start' }}>
           <TextField
             size="small"
             type="number"
@@ -201,21 +214,7 @@ function MarksSheet({ data, term, onSave, readOnly, aboveTabs }) {
         </Box>
       )}
       {!readOnly && (
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          sx={{
-            gap: 1,
-            p: 2,
-            alignItems: { xs: 'stretch', sm: 'center' },
-            position: 'sticky',
-            zIndex: 2,
-            bottom: { xs: aboveTabs ? 'calc(72px + env(safe-area-inset-bottom, 0px))' : 0, md: 0 },
-            bgcolor: 'background.paper',
-            borderTop: 1,
-            borderColor: 'divider',
-            borderRadius: 'inherit',
-          }}
-        >
+        <BottomBar sx={{ flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' } }}>
           {wrong ? (
             <Button
               color="error"
@@ -239,9 +238,9 @@ function MarksSheet({ data, term, onSave, readOnly, aboveTabs }) {
           >
             {t('common.save')}
           </SaveButton>
-        </Stack>
+        </BottomBar>
       )}
-    </Card>
+    </Box>
   );
 }
 
@@ -318,7 +317,6 @@ export default function MarksPage() {
               data={data}
               term={term}
               readOnly={readOnly || !can(role, 'marks.write')}
-              aboveTabs={role === 'teacher'}
               onSave={(entries) => run(() => save.mutateAsync(entries))}
             />
           )}

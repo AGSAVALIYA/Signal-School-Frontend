@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login } from './helpers';
+import { login, openAttendance } from './helpers';
 
 // The installed app without any internet. Needs a production build, because the service worker exists only there:
 //   npm run build && npx vite preview --port 4173     then     PWA_URL=http://localhost:4173 npx playwright test e2e/offline.spec.js
@@ -12,11 +12,7 @@ test('the app starts, shows the class and takes attendance with no internet at a
   await login(page, 'sunita@demo.test');
   await workerReady(page);
   await page.reload(); // from here on the service worker answers
-  const open = () =>
-    page
-      .getByRole('link', { name: /Take attendance|Change attendance/ })
-      .first()
-      .click();
+  const open = () => openAttendance(page);
   await open();
   const child = page.locator('[role=group]').first();
   await expect(child).toBeVisible();
@@ -24,7 +20,7 @@ test('the app starts, shows the class and takes attendance with no internet at a
 
   await context.setOffline(true);
   await page.goto('/');
-  await expect(page.getByText('My classes')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Namaste/ })).toBeVisible();
   await open();
   await child.locator('button[aria-pressed=false]').last().click();
   const chosen = await child.locator('button[aria-pressed=true]').getAttribute('data-status');
@@ -43,7 +39,7 @@ test('the next user of a shared phone never sees the data of the one before', as
   await login(page, 'sunita@demo.test');
   await workerReady(page);
   await page.reload();
-  await expect(page.getByText('My classes')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Namaste/ })).toBeVisible();
   await page.goto('/me');
   await page.getByRole('button', { name: 'Log out' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();

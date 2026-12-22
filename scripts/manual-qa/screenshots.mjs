@@ -37,7 +37,7 @@ await (await open()).shot('login');
 
 const teacher = await open('sunita');
 await teacher.shot('today');
-await teacher.page.getByRole('link', { name: 'Take attendance' }).first().click();
+await teacher.page.getByRole('link', { name: 'Take attendance' }).click();
 await teacher.page.getByRole('button', { name: 'Aryan Mhatre: Absent' }).click();
 await teacher.page.getByRole('button', { name: 'Bhagyashree Lamani: Leave' }).click();
 await teacher.page.evaluate(() => globalThis.scrollTo(0, 0));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Card, Checkbox, FormControlLabel, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
@@ -32,13 +32,10 @@ export default function GradesTab() {
           run(() => order.mutateAsync(data.map((g, k) => ({ id: g.id, sortOrder: k === i ? j : k === j ? i : k }))));
         };
         return (
-          <Stack sx={{ gap: 2 }}>
+          <Stack sx={{ gap: 2.5, maxWidth: 960 }}>
             <Typography sx={{ color: 'text.secondary' }}>{t('classes.gradesHelp')}</Typography>
-            <Card sx={{ p: 2 }}>
-              <AddInline label={t('classes.gradeName')} onAdd={add.mutateAsync} />
-            </Card>
             {data.length ? (
-              <Card>
+              <div>
                 {data.map((g, i) => {
                   const open = !g.isFinal && !g.nextGradeId;
                   return (
@@ -48,12 +45,10 @@ export default function GradesTab() {
                         display: 'grid',
                         gap: 1,
                         alignItems: 'center',
-                        gridTemplateColumns: { xs: '1fr', md: '1fr 280px auto' },
-                        px: 2,
+                        gridTemplateColumns: { xs: '1fr', sm: '1fr 280px' },
                         py: 1.5,
-                        borderBottom: 1,
+                        borderTop: 1,
                         borderColor: 'divider',
-                        '&:last-of-type': { borderBottom: 0 },
                       }}
                     >
                       <Stack direction="row" sx={{ alignItems: 'center' }}>
@@ -86,11 +81,16 @@ export default function GradesTab() {
                         select
                         size="small"
                         label={t('classes.nextGrade')}
-                        value={g.nextGradeId ?? ''}
-                        disabled={g.isFinal || busy}
+                        value={g.isFinal ? 'last' : (g.nextGradeId ?? '')}
+                        disabled={busy}
                         error={open}
                         helperText={open ? t('classes.needsNext') : undefined}
-                        onChange={(e) => run(() => patch.mutateAsync({ id: g.id, nextGradeId: e.target.value || null }), t('common.saved'))}
+                        onChange={({ target: { value } }) =>
+                          run(
+                            () => patch.mutateAsync({ id: g.id, isFinal: value === 'last', nextGradeId: value === 'last' ? null : value || null }),
+                            t('common.saved'),
+                          )
+                        }
                       >
                         <MenuItem value="">–</MenuItem>
                         {data
@@ -100,29 +100,16 @@ export default function GradesTab() {
                               {x.name}
                             </MenuItem>
                           ))}
+                        <MenuItem value="last">{t('classes.finalGrade')}</MenuItem>
                       </TextField>
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={g.isFinal}
-                            disabled={busy}
-                            onChange={(e) =>
-                              run(
-                                () => patch.mutateAsync({ id: g.id, isFinal: e.target.checked, ...(e.target.checked ? { nextGradeId: null } : {}) }),
-                                t('common.saved'),
-                              )
-                            }
-                          />
-                        }
-                        label={t('classes.finalGrade')}
-                      />
                     </Box>
                   );
                 })}
-              </Card>
+              </div>
             ) : (
               <EmptyState icon="classes" title={t('classes.noGrades')} text={t('classes.noGradesText')} />
             )}
+            <AddInline label={t('classes.gradeName')} onAdd={add.mutateAsync} />
             {editing && (
               <NameDialog
                 title={t('classes.renameOf', { name: editing.name })}

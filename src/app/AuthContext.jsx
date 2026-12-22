@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import i18n from '../i18n';
 import { api } from '../api/client';
 import { queryClient } from '../api/queryClient';
+import { saveLanguage } from '../api/language';
 import { session } from '../api/session';
 import { useSession } from '../api/hooks';
 import { clearQueue } from '../features/attendance/offlineQueue';
@@ -32,8 +33,12 @@ export function AuthProvider({ children }) {
       session.set({ userId: user.id, schoolId: current?.id ?? null });
       // Everyone in a school sees the look the principal chose.
       if (current?.theme) setLook(current.theme);
-      const lng = user.preferredLanguage || session.get().language || current?.defaultLanguage;
+      // A language tapped on this phone (also on the login screen) and not saved yet wins over the one in the profile.
+      const { language, languagePicked } = session.get();
+      const lng = (languagePicked && language) || user.preferredLanguage || language || current?.defaultLanguage;
       if (lng && lng !== i18n.language) i18n.changeLanguage(lng);
+      if (lng && lng !== user.preferredLanguage) saveLanguage(lng);
+      else session.set({ languagePicked: false });
     },
     [setLook],
   );
@@ -60,14 +65,8 @@ export function AuthProvider({ children }) {
   const login = useCallback(
     async (identifier, password) => {
       const { data } = await api.post('/auth/login', { identifier, password });
-      // A language tapped on the login screen of this device wins over the one saved in the profile, and is saved.
-      const { language, languagePicked } = session.get();
-      const picked = languagePicked ? language : null;
-      session.set({ accessToken: data.accessToken, refreshToken: data.refreshToken, logoutReason: null, yearId: null, languagePicked: false });
-      const user = picked && picked !== data.user.preferredLanguage ? { ...data.user, preferredLanguage: picked } : data.user;
-      applyMe(user);
-      if (user.preferredLanguage !== data.user.preferredLanguage || !data.user.preferredLanguage)
-        api.patch('/me', { preferredLanguage: user.preferredLanguage || i18n.language }).catch(() => {});
+      session.set({ accessToken: data.accessToken, refreshToken: data.refreshToken, logoutReason: null, yearId: null });
+      applyMe(data.user);
       return data.user;
     },
     [applyMe],

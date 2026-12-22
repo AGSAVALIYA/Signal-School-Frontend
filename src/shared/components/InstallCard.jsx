@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Card, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useIcons } from '../../theme/LookContext';
 import useInstall, { install } from '../hooks/useInstall';
@@ -31,7 +31,7 @@ export default function InstallCard({ dismissible = false }) {
   };
   const Icon = way === 'share' ? I.share : I.install;
   return (
-    <Card sx={{ p: 2 }}>
+    <Box component="aside" sx={{ py: 2, borderTop: 1, borderBottom: 1, borderColor: 'divider' }}>
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'flex-start' }}>
         <Icon color="primary" />
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -51,6 +51,6 @@ export default function InstallCard({ dismissible = false }) {
           )}
         </Stack>
       )}
-    </Card>
+    </Box>
   );
 }

@@ -13,15 +13,7 @@ export function buildTheme(id, icons) {
   const p = look.palette;
   const r = look.radius;
   const inputRadius = Math.min(r, 12);
-  const bold = look.surface === 'bold';
-  const soft = look.surface === 'soft';
-  const shadow = `0 1px 2px ${alpha(p.text.primary, 0.06)}, 0 6px 20px ${alpha(p.text.primary, 0.06)}`;
-  const card = {
-    soft: { border: 'none', boxShadow: shadow },
-    outlined: { border: `1px solid ${p.divider}` },
-    ruled: { border: `1px solid ${p.divider}`, borderLeft: `4px solid ${alpha(p.secondary.main, 0.55)}` },
-    bold: { border: '2px solid #000' },
-  }[look.surface];
+  const { bold } = look;
   const A = icons || {};
 
   return createTheme({
@@ -33,12 +25,11 @@ export function buildTheme(id, icons) {
     typography: {
       fontFamily: look.font,
       fontSize: look.fontSize || 15,
-      h1: { fontFamily: look.headingFont, fontSize: '1.65rem', fontWeight: 700, letterSpacing: '-0.01em' },
-      h2: { fontFamily: look.headingFont, fontSize: '1.3rem', fontWeight: 700 },
-      h3: { fontFamily: look.headingFont, fontSize: '1.12rem', fontWeight: 700 },
+      h1: { fontFamily: look.headingFont, fontSize: '1.7rem', lineHeight: 1.18, fontWeight: 700, letterSpacing: '-0.01em' },
+      h2: { fontFamily: look.headingFont, fontSize: '1.2rem', lineHeight: 1.3, fontWeight: 700 },
+      h3: { fontFamily: look.headingFont, fontSize: '1.08rem', lineHeight: 1.35, fontWeight: 700 },
       button: { textTransform: 'none', fontWeight: bold ? 700 : 600, fontSize: '1rem' },
-      body1: { lineHeight: 1.6 },
-      overline: { fontWeight: 700, letterSpacing: '0.08em' },
+      body1: { lineHeight: 1.5 },
     },
     components: {
       MuiCssBaseline: {
@@ -59,11 +50,10 @@ export function buildTheme(id, icons) {
           sizeLarge: { minHeight: 52, fontSize: '1.05rem' },
           sizeSmall: { minHeight: 44, paddingInline: 14, fontSize: '0.95rem' },
           outlined: bold ? { borderWidth: 2, borderColor: '#000', '&:hover': { borderWidth: 2 } } : { borderColor: alpha(p.primary.main, 0.45) },
-          contained: soft ? { boxShadow: `0 4px 14px ${alpha(p.primary.main, 0.25)}` } : {},
         },
       },
       MuiIconButton: { styleOverrides: { root: { minWidth: 44, minHeight: 44, ...press(0.88) } } },
-      MuiFab: { styleOverrides: { root: { borderRadius: look.buttonRadius === 999 ? 999 : look.buttonRadius * 2, ...press(0.95) } } },
+      MuiFab: { styleOverrides: { root: { borderRadius: Math.max(look.buttonRadius, 12), ...press(0.95) } } },
       MuiTextField: { defaultProps: { fullWidth: true } },
       MuiOutlinedInput: {
         styleOverrides: {
@@ -76,7 +66,7 @@ export function buildTheme(id, icons) {
       },
       MuiChip: {
         styleOverrides: {
-          root: { borderRadius: look.buttonRadius === 999 ? 999 : Math.max(4, r / 2), ...(bold && { border: '2px solid #000' }) },
+          root: { borderRadius: Math.max(4, r / 2), ...(bold && { border: '2px solid #000' }) },
           label: { fontWeight: 600 },
         },
       },
@@ -95,15 +85,10 @@ export function buildTheme(id, icons) {
       MuiAvatar: {
         styleOverrides: { colorDefault: { backgroundColor: p.primary.light, color: p.primary.dark, fontWeight: 700 } },
       },
-      MuiCard: {
-        defaultProps: { variant: 'outlined' },
-        styleOverrides: { root: { borderRadius: r, ...card } },
-      },
-      // Rows and cards that open a page: a light tint under the finger (moving a whole card would be restless).
-      MuiCardActionArea: { styleOverrides: { root: { '&:active': { backgroundColor: alpha(p.primary.main, 0.08) } } } },
+      // Rows that open a page: a light tint under the finger.
       MuiListItemButton: { styleOverrides: { root: { transition: 'none', '&:active': { backgroundColor: alpha(p.primary.main, 0.08) } } } },
       MuiPaper: {
-        styleOverrides: { outlined: { borderRadius: Math.min(r, 16), ...card }, rounded: { borderRadius: Math.min(r, 16) } },
+        styleOverrides: { outlined: { borderRadius: r, border: bold ? '2px solid #000' : `1px solid ${p.divider}` }, rounded: { borderRadius: r } },
       },
       MuiDialog: {
         defaultProps: { fullWidth: true, maxWidth: 'sm', slots: { transition: GrowDialog }, transitionDuration: { enter: 200, exit: 130 } },
@@ -119,16 +104,37 @@ export function buildTheme(id, icons) {
             error: <A.error fontSize="inherit" />,
           },
         },
-        styleOverrides: { root: { borderRadius: Math.min(r, 14), ...(bold && { border: '2px solid currentColor' }) } },
+        styleOverrides: { root: { borderRadius: Math.min(r, 12), fontSize: '0.95rem', ...(bold && { border: '2px solid currentColor' }) } },
       },
+      // Chapters that unfold: lines like every other row.
+      MuiAccordion: {
+        defaultProps: { elevation: 0, square: true, disableGutters: true },
+        styleOverrides: {
+          root: {
+            marginInline: 'calc(-1 * var(--page, 0px))',
+            backgroundColor: 'transparent',
+            borderBottom: `1px solid ${p.divider}`,
+            '&::before': { display: 'none' },
+          },
+        },
+      },
+      MuiAccordionSummary: { styleOverrides: { root: { minHeight: 56, paddingInline: 'var(--page, 0px)' } } },
+      MuiAccordionDetails: { styleOverrides: { root: { padding: '0 var(--page, 0px) 8px' } } },
       MuiTableCell: {
         styleOverrides: {
-          head: { fontWeight: 700, color: p.text.secondary, backgroundColor: alpha(p.primary.main, 0.05) },
+          head: { fontWeight: 600, color: p.text.secondary, backgroundColor: p.background.default },
           root: bold ? { borderBottom: '1px solid #000' } : {},
         },
       },
-      MuiTab: { styleOverrides: { root: { minHeight: 48, fontWeight: 600 } } },
-      MuiTabs: { styleOverrides: { indicator: { height: 3, borderRadius: 3 } } },
+      // Words on a line, the open one underlined.
+      MuiTab: { styleOverrides: { root: { minHeight: 48, minWidth: 0, padding: '10px 0', fontWeight: 600, fontSize: '1rem' } } },
+      MuiTabs: {
+        styleOverrides: {
+          root: { borderBottom: `1px solid ${p.divider}`, marginInline: 'calc(-1 * var(--page, 0px))', paddingInline: 'var(--page, 0px)' },
+          list: { gap: 24 },
+          indicator: { height: 3 },
+        },
+      },
       MuiBottomNavigationAction: {
         styleOverrides: {
           root: { minWidth: 0, padding: '6px 4px', transition: 'none', '&.Mui-selected': { color: p.primary.main } },

@@ -8,7 +8,6 @@ import {
   BottomNavigationAction,
   Box,
   Button,
-  ButtonBase,
   Drawer,
   IconButton,
   List,
@@ -30,14 +29,15 @@ import { fmtDate, initials } from '../shared/utils/format';
 import useOnline from '../shared/hooks/useOnline';
 import { useIcons } from '../theme/LookContext';
 import { pageArrived } from '../shared/motion/motion';
+import { Row, Rows } from '../shared/components/register';
 
-const DRAWER = 264;
+const DRAWER = 256;
 const BAR = { xs: 56, sm: 64 };
 
 // Navigation is data, filtered by permission: add a page by adding one entry. `group` orders the side menu.
 const NAV = [
   { to: '/', key: 'today', icon: 'today', group: 'daily', show: (r) => !isStaff(r) && r !== 'clerk' },
-  { to: '/dashboard', key: 'dashboard', icon: 'dashboard', group: 'daily', show: (r) => can(r, 'reports.view') && r !== 'teacher' },
+  { to: '/dashboard', key: 'today', icon: 'today', group: 'daily', show: (r) => can(r, 'reports.view') && r !== 'teacher' },
   { to: '/attendance', key: 'attendance', icon: 'attendance', group: 'daily', show: () => true },
   { to: '/students', key: 'students', icon: 'students', group: 'daily', show: () => true },
   { to: '/syllabus', key: 'syllabus', icon: 'syllabus', group: 'daily', show: () => true },
@@ -61,13 +61,13 @@ const isActive = (pathname, to) => (to === '/' ? pathname === '/' : pathname ===
 function navItemSx(theme) {
   const { nav } = theme.look;
   const p = theme.palette.primary;
-  const base = { minHeight: 48, mx: 1, my: 0.25, borderRadius: nav === 'pill' ? 999 : `${Math.min(theme.look.radius, 8)}px` };
+  const base = { minHeight: 48, my: 0.25, mx: nav === 'pill' ? 1 : 0, borderRadius: nav === 'pill' ? 999 : 0 };
   const selected = {
     pill: { bgcolor: p.light, color: p.dark, '& .MuiListItemIcon-root': { color: p.main } },
     bar: {
       bgcolor: alpha(p.main, 0.08),
       color: p.dark,
-      boxShadow: `inset 4px 0 0 ${theme.look.focus ? '#000' : p.main}`,
+      boxShadow: `inset 4px 0 0 ${p.main}`,
       '& .MuiListItemIcon-root': { color: p.main },
     },
     tab: { bgcolor: p.main, color: p.contrastText, '& .MuiListItemIcon-root': { color: p.contrastText } },
@@ -98,10 +98,8 @@ function SideMenu({ items, pathname, onPick }) {
                   bgcolor: 'transparent',
                   lineHeight: '32px',
                   mt: 1,
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  fontSize: '0.72rem',
+                  fontWeight: 600,
+                  fontSize: '0.92rem',
                 }}
               >
                 {t(`nav.groups.${g}`)}
@@ -126,64 +124,29 @@ function SideMenu({ items, pathname, onPick }) {
   );
 }
 
-// "More" on phones: big tiles, two taps at most to any screen.
+// "More" on phones: every other screen on one list, two taps at most.
 function MoreSheet({ open, onClose, items, pathname }) {
   const { t } = useTranslation();
-  const I = useIcons();
+  const { look } = useTheme();
+  const corner = `${Math.min(look.radius + 4, 20)}px`;
   return (
     <Drawer
       anchor="bottom"
       open={open}
       onClose={onClose}
-      slotProps={{ paper: { sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, pb: 'calc(16px + env(safe-area-inset-bottom, 0px))' } } }}
+      slotProps={{
+        paper: { sx: { borderTopLeftRadius: corner, borderTopRightRadius: corner, maxHeight: '88vh', pb: 'calc(8px + env(safe-area-inset-bottom, 0px))' } },
+      }}
     >
-      <Box sx={{ width: 40, height: 4, borderRadius: 2, bgcolor: 'divider', mx: 'auto', mt: 1.5, mb: 1 }} />
-      <Typography variant="h3" component="h2" sx={{ px: 2.5, pb: 1 }}>
+      <Typography variant="h2" sx={{ px: 2, pt: 2, pb: 1 }}>
         {t('nav.more')}
       </Typography>
-      <Box component="nav" aria-label={t('nav.more')} sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, px: 1.5 }}>
-        {items.map((n) => {
-          const Icon = I[n.icon];
-          const on = isActive(pathname, n.to);
-          return (
-            <ButtonBase
-              key={n.to}
-              component={Link}
-              to={n.to}
-              onClick={onClose}
-              aria-current={on ? 'page' : undefined}
-              sx={{
-                flexDirection: 'column',
-                gap: 0.75,
-                py: 1.5,
-                px: 0.5,
-                minHeight: 88,
-                borderRadius: 3,
-                textAlign: 'center',
-                bgcolor: on ? 'primary.light' : 'transparent',
-                color: on ? 'primary.dark' : 'text.primary',
-                '&:hover': { bgcolor: 'action.hover' },
-              }}
-            >
-              <Box
-                sx={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: '50%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  bgcolor: on ? 'background.paper' : 'primary.light',
-                  color: 'primary.main',
-                }}
-              >
-                <Icon />
-              </Box>
-              <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.25 }}>
-                {t(`nav.${n.key}`)}
-              </Typography>
-            </ButtonBase>
-          );
-        })}
+      <Box component="nav" aria-label={t('nav.more')} sx={{ '--page': '16px', px: 2 }}>
+        <Rows sx={{ '& .row': { minHeight: 52 }, '& [aria-current]': { bgcolor: 'primary.light' } }}>
+          {items.map((n) => (
+            <Row key={n.to} to={n.to} icon={n.icon} title={t(`nav.${n.key}`)} onClick={onClose} aria-current={isActive(pathname, n.to) ? 'page' : undefined} />
+          ))}
+        </Rows>
       </Box>
     </Drawer>
   );
@@ -253,9 +216,6 @@ export default function AppLayout() {
             >
               {school?.name}
             </Typography>
-            <Typography component="div" noWrap variant="caption" sx={{ display: { xs: 'none', sm: 'block' }, opacity: 0.8 }}>
-              {t('common.appName')}
-            </Typography>
           </Box>
           {(!online || pending > 0) && (
             <I.offline
@@ -294,10 +254,12 @@ export default function AppLayout() {
           outline: 'none',
           flex: 1,
           minWidth: 0,
-          px: { xs: 2, md: 4 },
+          // Rows run into this space, on a phone to the edge of the screen (shared/components/LongList).
+          '--page': { xs: '16px', md: '12px' },
+          px: { xs: 2, md: 5 },
           pt: { xs: `${BAR.xs + stripe + 16}px`, sm: `${BAR.sm + stripe + 24}px` },
           pb: desktop ? 5 : 'calc(96px + env(safe-area-inset-bottom, 0px))',
-          maxWidth: 1240,
+          maxWidth: 1120,
           mx: 'auto',
           width: '100%',
         }}
@@ -345,55 +307,31 @@ export default function AppLayout() {
               right: 0,
               height: 'calc(68px + env(safe-area-inset-bottom, 0px))',
               pb: 'env(safe-area-inset-bottom, 0px)',
-              borderTop: look.surface === 'bold' ? '2px solid #000' : 1,
+              borderTop: look.bold ? '2px solid #000' : 1,
               borderColor: 'divider',
-              boxShadow: look.surface === 'soft' ? `0 -4px 20px ${alpha(theme.palette.text.primary, 0.06)}` : 'none',
               zIndex: 10,
-              // The pill behind the chosen icon opens from its middle.
-              '& .pill': { position: 'relative', isolation: 'isolate', px: 2, py: 0.25, display: 'grid', placeItems: 'center' },
-              '& .pill::before': {
+              // The line over the open screen grows from its middle.
+              '& a, & button': { position: 'relative' },
+              '& a::before, & button::before': {
                 content: '""',
                 position: 'absolute',
-                inset: 0,
-                zIndex: -1,
-                borderRadius: 999,
-                bgcolor: 'primary.light',
-                transform: 'scaleX(.3)',
-                opacity: 0,
-                transition: 'transform .22s cubic-bezier(.2, 0, 0, 1), opacity .12s',
+                top: -1,
+                left: 0,
+                right: 0,
+                height: 3,
+                bgcolor: 'primary.main',
+                transform: 'scaleX(0)',
+                transition: 'transform .22s cubic-bezier(.2, 0, 0, 1)',
               },
-              '& .Mui-selected .pill::before': { transform: 'none', opacity: 1 },
+              '& .Mui-selected::before': { transform: 'none' },
             }}
           >
             {tabs.map((n) => {
               const Icon = I[n.icon];
-              return (
-                <BottomNavigationAction
-                  key={n.key}
-                  value={n.key}
-                  label={t(`nav.${n.key}`)}
-                  icon={
-                    <span className="pill">
-                      <Icon />
-                    </span>
-                  }
-                  component={Link}
-                  to={n.to}
-                />
-              );
+              return <BottomNavigationAction key={n.key} value={n.key} label={t(`nav.${n.key}`)} icon={<Icon />} component={Link} to={n.to} />;
             })}
             {rest.length > 0 && (
-              <BottomNavigationAction
-                value="more"
-                label={t('nav.more')}
-                aria-haspopup="dialog"
-                icon={
-                  <span className="pill">
-                    <I.more />
-                  </span>
-                }
-                onClick={() => setMore(true)}
-              />
+              <BottomNavigationAction value="more" label={t('nav.more')} aria-haspopup="dialog" icon={<I.more />} onClick={() => setMore(true)} />
             )}
           </BottomNavigation>
           <MoreSheet open={more} onClose={() => setMore(false)} items={rest} pathname={pathname} />

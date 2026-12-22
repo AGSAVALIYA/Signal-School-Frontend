@@ -1,5 +1,4 @@
-import { Link as RouterLink } from 'react-router';
-import { Box, Button, Card, CardContent, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { api } from '../../api/client';
@@ -10,28 +9,11 @@ import ChangePasswordForm from '../auth/ChangePasswordForm';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { PageHeader } from '../../shared/components/ui';
+import { Row, Rows, Section } from '../../shared/components/register';
 import { can } from '../../shared/utils/permissions';
 import { useQueueCount } from '../attendance/offlineQueue';
 import useTextSize, { setTextSize, TEXT_SIZES } from '../../shared/hooks/useTextSize';
 import { useIcons } from '../../theme/LookContext';
-
-// A settings card with the look's icon beside its title.
-function Setting({ icon, title, children }) {
-  const Icon = useIcons()[icon];
-  return (
-    <Card>
-      <CardContent>
-        <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', mb: 1.5 }}>
-          <Icon color="primary" />
-          <Typography variant="h3" component="h2">
-            {title}
-          </Typography>
-        </Stack>
-        {children}
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function ProfilePage() {
   const { t } = useTranslation();
@@ -48,25 +30,19 @@ export default function ProfilePage() {
   };
   return (
     <Box sx={{ maxWidth: 680, mx: 'auto' }}>
-      <PageHeader title={t('nav.me')} />
-      <Stack sx={{ gap: 2 }}>
-        <Card>
-          <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-            <PhotoPicker url={me.photoUrl} name={me.name} onUpload={upload} />
-            <Box>
-              <Typography variant="h2">{me.name}</Typography>
-              <Typography sx={{ color: 'text.secondary' }}>{[me.phone, me.email].filter(Boolean).join(' · ')}</Typography>
-              <Typography sx={{ color: 'text.secondary' }}>
-                {school?.name} · {t(`staff.roles.${school?.role}`)}
-              </Typography>
-            </Box>
-          </CardContent>
-        </Card>
+      <PageHeader
+        title={me.name}
+        tabTitle={t('nav.me')}
+        subtitle={[t(`staff.roles.${school?.role}`), school?.name].filter(Boolean).join(', ')}
+        lead={<PhotoPicker size={64} url={me.photoUrl} name={me.name} onUpload={upload} />}
+      />
+      <Typography sx={{ color: 'text.secondary', mb: 2 }}>{[me.phone, me.email].filter(Boolean).join(', ')}</Typography>
+      <Stack sx={{ gap: 4 }}>
         <InstallCard />
-        <Setting icon="language" title={t('profile.language')}>
+        <Section title={t('profile.language')}>
           <LanguagePicker />
-        </Setting>
-        <Setting icon="textSize" title={t('profile.textSize')}>
+        </Section>
+        <Section title={t('profile.textSize')}>
           <ToggleButtonGroup exclusive fullWidth value={textSize} onChange={(_, v) => v && setTextSize(v)} aria-label={t('profile.textSize')}>
             {Object.keys(TEXT_SIZES).map((k) => (
               <ToggleButton key={k} value={k} sx={{ flexDirection: 'column', gap: 0.5, textTransform: 'none', py: 1 }}>
@@ -80,34 +56,27 @@ export default function ProfilePage() {
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
-        </Setting>
+        </Section>
         {can(school?.role, 'school.manage') && (
-          <Setting icon="look" title={t('school.tabs.look')}>
-            <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>{t('look.profileHint')}</Typography>
-            <Button variant="outlined" component={RouterLink} to="/school?tab=look">
-              {t('look.choose')}
-            </Button>
-          </Setting>
+          <Rows>
+            <Row to="/school?tab=look" icon="look" title={t('school.tabs.look')} detail={t('look.profileHint')} />
+          </Rows>
         )}
         {me.schools.length > 1 && (
-          <Card>
-            <CardContent>
-              <TextField select label={t('profile.school')} value={school?.id ?? ''} onChange={(e) => switchSchool(Number(e.target.value))}>
-                {me.schools.map((s) => (
-                  <MenuItem key={s.id} value={s.id}>
-                    {s.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </CardContent>
-          </Card>
+          <TextField select label={t('profile.school')} value={school?.id ?? ''} onChange={(e) => switchSchool(Number(e.target.value))}>
+            {me.schools.map((s) => (
+              <MenuItem key={s.id} value={s.id}>
+                {s.name}
+              </MenuItem>
+            ))}
+          </TextField>
         )}
-        <Setting icon="lock" title={t('auth.changePassword')}>
+        <Section title={t('auth.changePassword')}>
           <ChangePasswordForm />
-        </Setting>
-        <Setting icon="help" title={t('profile.help')}>
+        </Section>
+        <Section title={t('profile.help')}>
           <Typography sx={{ color: 'text.secondary' }}>{t('profile.helpText')}</Typography>
-        </Setting>
+        </Section>
         <Button
           color="error"
           variant="outlined"

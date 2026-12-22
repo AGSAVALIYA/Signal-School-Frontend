@@ -1,26 +1,13 @@
 import { useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  LinearProgress,
-  List,
-  ListItem,
-  ListItemText,
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, LinearProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { contentKey, withKey } from '../../api/once';
 import { invalidate } from '../../api/queryClient';
 import { useYear } from '../../app/YearContext';
 import { PageHeader } from '../../shared/components/ui';
+import { Row, Rows, Section } from '../../shared/components/register';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { useIcons } from '../../theme/LookContext';
@@ -44,42 +31,28 @@ const FIELD = {
 const AFFECTED = ['/students', '/sections', '/attendance', '/today', '/dashboard', '/marks'];
 const PAGE = 50;
 
-function Step({ title, children }) {
-  return (
-    <Card>
-      <CardContent>
-        <Typography variant="h3" gutterBottom>
-          {title}
-        </Typography>
-        {children}
-      </CardContent>
-    </Card>
-  );
-}
-
 // The rows of one kind (with problems, or ready), a page at a time: a file may have 2,000 children.
-function Rows({ rows }) {
+function Found({ rows }) {
   const { t } = useTranslation();
   const [shown, setShown] = useState(PAGE);
   return (
     <>
-      <List disablePadding>
+      <Rows>
         {rows.slice(0, shown).map((r) => (
-          <ListItem key={r.row} divider disableGutters sx={{ alignItems: 'flex-start', gap: 1.5 }}>
-            <Typography sx={{ color: 'text.secondary', minWidth: 72, flexShrink: 0, pt: 0.5 }}>
-              {t('import.row')} {r.row}
-            </Typography>
-            <ListItemText
-              primary={[r.data.name, r.data.className].filter(Boolean).join(' · ') || '–'}
-              secondary={Object.entries(r.errors)
-                .map(([k, code]) => `${FIELD[k] ? t(FIELD[k]) : k}: ${t(`fieldErrors.${code}`, { defaultValue: t('fieldErrors.INVALID') })}`)
-                .join(' · ')}
-              slotProps={{ secondary: { sx: { color: 'error.main' } } }}
-              sx={{ my: 0.5, overflowWrap: 'anywhere' }}
-            />
-          </ListItem>
+          <Row
+            key={r.row}
+            title={[r.data.name, r.data.className].filter(Boolean).join(', ') || '–'}
+            detail={
+              <Box component="span" sx={{ color: 'error.main' }}>
+                {Object.entries(r.errors)
+                  .map(([k, code]) => `${FIELD[k] ? t(FIELD[k]) : k}: ${t(`fieldErrors.${code}`, { defaultValue: t('fieldErrors.INVALID') })}`)
+                  .join('. ')}
+              </Box>
+            }
+            end={`${t('import.row')} ${r.row}`}
+          />
         ))}
-      </List>
+      </Rows>
       {rows.length > shown && (
         <Box sx={{ textAlign: 'center', pt: 2 }}>
           <Button variant="outlined" onClick={() => setShown((n) => n + PAGE)}>
@@ -175,9 +148,9 @@ export default function ImportStudentsPage() {
   return (
     <>
       <PageHeader title={t('import.title')} back="/students" help={t('help.import')} />
-      <Stack sx={{ gap: 2 }}>
+      <Stack sx={{ gap: 3.5, maxWidth: 820 }}>
         {readOnly && <Alert severity="warning">{t('errors.YEAR_CLOSED')}</Alert>}
-        <Step title={t('import.step1')}>
+        <Section title={t('import.step1')}>
           <Typography sx={{ color: 'text.secondary', mb: 2 }}>{t('import.step1Text')}</Typography>
           <Button
             startIcon={<I.download />}
@@ -186,8 +159,8 @@ export default function ImportStudentsPage() {
           >
             {t('import.downloadTemplate')}
           </Button>
-        </Step>
-        <Step title={t('import.step2')}>
+        </Section>
+        <Section title={t('import.step2')}>
           <input ref={input} hidden type="file" accept=".xlsx,.csv" onChange={choose} />
           <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
             <Button
@@ -207,9 +180,9 @@ export default function ImportStudentsPage() {
               <LinearProgress aria-label={t('import.checking')} />
             </Box>
           )}
-        </Step>
+        </Section>
         {preview && (
-          <Step title={t('import.step3')}>
+          <Section title={t('import.step3')}>
             <Stack sx={{ gap: 2 }}>
               {preview.imported > 0 && !progress && (
                 <Alert
@@ -246,10 +219,10 @@ export default function ImportStudentsPage() {
                 </ToggleButtonGroup>
               )}
               {problems.length + ready.length > 0 && (
-                <Rows key={tab} rows={(problems.length && ready.length ? tab === 'problems' : problems.length) ? problems : ready} />
+                <Found key={tab} rows={(problems.length && ready.length ? tab === 'problems' : problems.length) ? problems : ready} />
               )}
             </Stack>
-          </Step>
+          </Section>
         )}
       </Stack>
     </>

@@ -1,27 +1,12 @@
 import { useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  Checkbox,
-  FormControlLabel,
-  MenuItem,
-  Paper,
-  Stack,
-  Step,
-  StepLabel,
-  Stepper,
-  Switch,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Stack, Step, StepLabel, Stepper, Switch, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useGet, useSend } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
-import { EmptyState, PageHeader, Query, SectionTitle } from '../../shared/components/ui';
+import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
+import { BottomBar, Fact, Facts, Section } from '../../shared/components/register';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDate } from '../../shared/utils/format';
@@ -78,7 +63,7 @@ function Classes({ plan, setPlan, grades }) {
   return (
     <Stack sx={{ gap: 2, maxWidth: 720 }}>
       <Typography sx={{ color: 'text.secondary' }}>{t('rollover.classesHelp')}</Typography>
-      <Card sx={{ p: 1 }}>
+      <Box sx={{ ml: -1.25 }}>
         {plan.sections.map((s, i) => {
           const problem = !s.include ? null : !s.name.trim() ? 'fieldErrors.REQUIRED' : twice.has(s.name.trim()) ? 'rollover.nameTwice' : null;
           const grade = grades.find((g) => g.id === s.gradeId)?.name;
@@ -104,10 +89,9 @@ function Classes({ plan, setPlan, grades }) {
             </Stack>
           );
         })}
-      </Card>
-      <Card sx={{ p: 2 }} component="form" onSubmit={add}>
-        <SectionTitle>{t('rollover.addClass')}</SectionTitle>
-        <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      </Box>
+      <Section title={t('rollover.addClass')}>
+        <Stack component="form" onSubmit={add} direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <TextField
             select
             size="small"
@@ -130,7 +114,7 @@ function Classes({ plan, setPlan, grades }) {
             {t('common.add')}
           </Button>
         </Stack>
-      </Card>
+      </Section>
     </Stack>
   );
 }
@@ -157,19 +141,21 @@ function Review({ plan, setPlan }) {
   const yes = (v) => t(v ? 'common.yes' : 'common.no');
   return (
     <Stack sx={{ gap: 2, maxWidth: 720 }}>
-      <Card sx={{ p: 2, display: 'grid', gap: 1 }}>
-        <Typography variant="h2">{plan.name}</Typography>
-        <Typography sx={{ color: 'text.secondary' }}>
-          {fmtDate(plan.startDate)} – {fmtDate(plan.endDate)}
-        </Typography>
-        <Typography>{t('rollover.reviewSections', { count: plan.sections.filter((s) => s.include).length })}</Typography>
-        <Typography>
-          {t('rollover.reviewCopy', { subjects: yes(plan.copy.subjects), syllabus: yes(plan.copy.syllabus), teachers: yes(plan.copy.assignments) })}
-        </Typography>
-        <Typography>
-          {t('rollover.reviewPromotions', { promote: count('promote'), detain: count('detain'), leave: count('leave'), graduate: count('graduate') })}
-        </Typography>
-      </Card>
+      <Section
+        title={plan.name}
+        note={`${fmtDate(plan.startDate)} – ${fmtDate(plan.endDate)}, ${t('rollover.reviewSections', { count: plan.sections.filter((s) => s.include).length })}`}
+      >
+        <Facts>
+          {['promote', 'detain', 'leave', 'graduate'].map((a) => (
+            <Fact key={a} label={t(`rollover.actions.${a}`)}>
+              {t('classes.studentCount', { count: count(a) })}
+            </Fact>
+          ))}
+          <Fact label={t('rollover.copySubjects')}>{yes(plan.copy.subjects)}</Fact>
+          <Fact label={t('rollover.copySyllabus')}>{yes(plan.copy.syllabus)}</Fact>
+          <Fact label={t('rollover.copyAssignments')}>{yes(plan.copy.assignments)}</Fact>
+        </Facts>
+      </Section>
       <FormControlLabel
         control={<Switch checked={plan.activate} onChange={(e) => setPlan({ ...plan, activate: e.target.checked })} />}
         label={t('rollover.activateNow')}
@@ -299,7 +285,7 @@ function Wizard({ years, source, grades }) {
         </Typography>
         <Stack direction="row" aria-hidden sx={{ gap: 0.5, mt: 1 }}>
           {STEPS.map((s, i) => (
-            <Box key={s} sx={{ flex: 1, height: 6, borderRadius: 3, bgcolor: i <= step ? 'primary.main' : 'action.selected' }} />
+            <Box key={s} sx={{ flex: 1, height: 6, bgcolor: i <= step ? 'primary.main' : 'action.selected' }} />
           ))}
         </Stack>
       </Box>
@@ -308,26 +294,14 @@ function Wizard({ years, source, grades }) {
       {step === 2 && <Copy plan={plan} setPlan={setPlan} />}
       {step === 3 && <PromotionStep plan={plan} setPlan={setPlan} />}
       {step === 4 && <Review plan={plan} setPlan={setPlan} />}
-      <Paper
-        elevation={4}
-        sx={{
-          display: 'flex',
-          gap: 1,
-          mt: 3,
-          p: 1,
-          position: 'sticky',
-          bottom: { xs: 'calc(80px + env(safe-area-inset-bottom, 0px))', md: 16 },
-          zIndex: 5,
-          maxWidth: 720,
-        }}
-      >
+      <BottomBar sx={{ mt: 3 }}>
         <Button onClick={() => (step ? goTo(step - 1) : navigate('/years'))} disabled={busy}>
           {t(step ? 'common.back' : 'common.cancel')}
         </Button>
-        <Button variant="contained" size="large" disabled={!canNext || busy} onClick={next} sx={{ flex: 1 }}>
+        <Button variant="contained" size="large" disabled={!canNext || busy} onClick={next} sx={{ flex: 1, maxWidth: 420 }}>
           {busy ? t(last ? 'common.saving' : 'common.loading') : last ? t('rollover.create') : t('common.next')}
         </Button>
-      </Paper>
+      </BottomBar>
     </>
   );
 }

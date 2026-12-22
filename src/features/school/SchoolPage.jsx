@@ -19,13 +19,7 @@ export default function SchoolPage() {
   return (
     <>
       <PageHeader title={t('nav.school')} />
-      <Tabs
-        value={tab}
-        onChange={(_, v) => setParams({ tab: v }, { replace: true })}
-        variant="scrollable"
-        scrollButtons={false}
-        sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', '& .MuiTab-root': { minWidth: 0, px: { xs: 1.25, sm: 2 } } }}
-      >
+      <Tabs value={tab} onChange={(_, v) => setParams({ tab: v }, { replace: true })} variant="scrollable" scrollButtons={false} sx={{ mb: 2.5 }}>
         {tabs.map((k) => (
           <Tab key={k} value={k} label={t(`school.tabs.${k}`)} />
         ))}

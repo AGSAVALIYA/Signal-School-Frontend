@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { login } from './helpers';
+import { login, openAttendance } from './helpers';
 
 // Finished screens, not one that is still fading in.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
@@ -42,10 +42,7 @@ test('screens for the docs', async ({ page, request }) => {
   await login(page, 'sunita@demo.test');
   await settle(page);
   await shot(page, 'teacher-today');
-  await page
-    .getByRole('link', { name: /Take attendance|Change attendance/ })
-    .first()
-    .click();
+  await openAttendance(page);
   await settle(page);
   await page
     .getByRole('button', { name: /: Absent$/ })
@@ -55,7 +52,10 @@ test('screens for the docs', async ({ page, request }) => {
   await shot(page, 'take-attendance');
 
   await page.goto('/me');
+  // The page is loaded again below: only once the choice is saved.
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH');
   await page.getByRole('button', { name: 'मराठी' }).click();
+  await saved;
   await page.goto('/');
   await settle(page);
   await shot(page, 'teacher-today-marathi');

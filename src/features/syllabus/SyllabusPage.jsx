@@ -1,19 +1,22 @@
 import { useSearchParams } from 'react-router';
-import { Box, Typography } from '@mui/material';
+import { useState } from 'react';
+import { Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import SectionSelect from '../../shared/components/SectionSelect';
 import { EmptyState, ListSkeleton, PageHeader, Query } from '../../shared/components/ui';
+import { Section } from '../../shared/components/register';
 import SubjectRows from '../../shared/components/SubjectRows';
 
-// Teachers see their own subjects first; everyone can open any subject of the school.
+// Teachers see their own subjects; the rest of the school is one tap away. The office sees every class.
 export default function SyllabusPage() {
   const { t } = useTranslation();
   const { role } = useAuth();
   const progress = useGet('/syllabus/progress');
   const mine = useGet(role === 'teacher' ? '/today' : null);
   const mineIds = new Set((mine.data?.data.subjects || []).map((s) => s.id));
+  const [others, showOthers] = useState(false);
   const [params, setParams] = useSearchParams();
   const sectionId = Number(params.get('sectionId')) || null;
   return (
@@ -28,8 +31,10 @@ export default function SyllabusPage() {
       <Query q={progress} loading={<ListSkeleton />}>
         {({ data: all }) => {
           if (role === 'teacher' && mine.isLoading) return <ListSkeleton />; // own subjects come first, without jumping there later
-          const data = sectionId ? all.filter((r) => r.sectionId === sectionId) : all;
+          const onlyMine = role === 'teacher' && mineIds.size > 0 && !sectionId && !others;
+          const data = onlyMine ? all.filter((r) => mineIds.has(r.subjectId)) : sectionId ? all.filter((r) => r.sectionId === sectionId) : all;
           if (!data.length) return <EmptyState icon="syllabus" title={t('syllabus.noSubjects')} />;
+          const severalClasses = new Set(data.filter((r) => mineIds.has(r.subjectId)).map((r) => r.sectionId)).size > 1;
           const groups = [];
           const sorted = role === 'teacher' ? [...data].sort((a, b) => Number(mineIds.has(b.subjectId)) - Number(mineIds.has(a.subjectId))) : data;
           sorted.forEach((r) => {
@@ -40,17 +45,26 @@ export default function SyllabusPage() {
           });
           return (
             // Computers: several classes side by side.
-            <Box sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))' }}>
+            <Box
+              sx={{ display: 'grid', columnGap: 5, rowGap: 3, alignItems: 'start', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}
+            >
               {groups.map((g) => (
-                <Box key={g.key}>
-                  <Typography variant="h2" gutterBottom>
-                    {g.key === 'mine' ? t('syllabus.mySubjects') : g.key}
-                  </Typography>
+                <Section key={g.key} title={g.key === 'mine' ? t('syllabus.mySubjects') : g.key}>
                   <SubjectRows
-                    subjects={g.items.map((r) => ({ ...r, id: r.subjectId, name: g.key === 'mine' ? `${r.subjectName} · ${r.sectionName}` : r.subjectName }))}
+                    subjects={g.items.map((r) => ({
+                      ...r,
+                      id: r.subjectId,
+                      name: r.subjectName,
+                      className: g.key === 'mine' && severalClasses ? r.sectionName : undefined,
+                    }))}
                   />
-                </Box>
+                </Section>
               ))}
+              {onlyMine && all.length > data.length && (
+                <Button onClick={() => showOthers(true)} sx={{ gridColumn: '1 / -1', justifySelf: 'start', ml: -1 }}>
+                  {t('syllabus.showOthers')}
+                </Button>
+              )}
             </Box>
           );
         }}

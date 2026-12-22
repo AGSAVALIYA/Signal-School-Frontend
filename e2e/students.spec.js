@@ -46,7 +46,8 @@ test('the list keeps its filters, and says what to do when nothing matches', asy
   await page.goto('/students');
   await choose(page, page, 'Class', 'Std 2 A');
   await expect(page).toHaveURL(/sectionId=\d+/);
-  await expect(rows(page).first()).toContainText('Std 2 A');
+  // One class is chosen: its name is not repeated on every line.
+  await expect(rows(page).first()).not.toContainText('Std 2 A');
   const name = (await rows(page).first().locator('b').textContent()).trim();
   await page.getByLabel('Search', { exact: true }).fill(name);
   await expect(page).toHaveURL(/q=/);
@@ -161,9 +162,9 @@ test('office marks a child as left, corrects the record and re-admits the child'
   await choose(page, dialog, 'Reason', 'Family moved away');
   await dialog.getByRole('button', { name: 'Mark as left school' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText(/^Left school · .* · Family moved away$/)).toBeVisible();
+  await expect(page.getByText(/^Left school, .*, Family moved away$/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Edit student' }).click();
   await dialog.getByLabel('Parent / guardian name').fill('Test Guardian');
   await dialog.getByRole('button', { name: 'Save student' }).click();
   await expect(dialog).toBeHidden();
@@ -183,26 +184,32 @@ test('a child who left in an earlier year can be edited, and shows the right mon
   await login(page, 'clerk@demo.test');
   await page.goto('/students?q=Aarav+Shaikh&allYears=true&status=left');
   await rows(page).first().click();
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Edit student' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('combobox', { name: /^Class/ })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Save student' }).click();
   await expect(dialog).toBeHidden();
 
-  // The tab is part of the address; the calendar opens at the last month in school, not at an empty one.
-  await page.getByRole('tab', { name: 'Past years' }).click();
-  await expect(page).toHaveURL(/tab=history/);
-  await page.reload();
-  const month = page.getByRole('list', { name: /^Attendance in April \d{4}$/ });
+  // The calendar opens at the last month in school, not at an empty one.
+  const month = page.getByRole('region', { name: /^Attendance in April \d{4}$/ });
   await expect(month).toBeVisible();
   await expect(month.getByRole('listitem', { name: /: Present$/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
   await page.getByRole('button', { name: 'Previous month' }).click();
-  await expect(page.getByRole('list', { name: /^Attendance in March \d{4}$/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: /^Attendance in March \d{4}$/ })).toBeVisible();
 
+  // The tab is part of the address.
+  await page.getByRole('tab', { name: 'Past years' }).click();
+  await expect(page).toHaveURL(/tab=history/);
+  await page.reload();
   await page.getByRole('button', { name: 'Open this year' }).first().click();
   await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('main .MuiChip-root', { hasText: 'Std 4 A' })).toBeVisible();
+  await expect(
+    page
+      .locator('main')
+      .getByText(/^Std 4 A/)
+      .first(),
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -210,7 +217,7 @@ test('a second diary note for the same day does not wipe out the first', async (
   const errors = watchErrors(page);
   await login(page, 'sunita@demo.test');
   await addChild(page, newName('Diary'));
-  await page.getByRole('tab', { name: 'Daily diary' }).click();
+  await page.getByRole('tab', { name: 'Diary' }).click();
   const add = page.getByRole('button', { name: 'Add a note about this child' });
   const dialog = page.getByRole('dialog');
   const note = dialog.getByLabel('What did you notice?');
@@ -233,7 +240,7 @@ test('a second diary note for the same day does not wipe out the first', async (
   await expect(page.locator('main').getByText('Reads short words. Helps others.')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  const card = page.locator('main .MuiCard-root', { hasText: 'Reads short words' });
+  const card = page.locator('main article', { hasText: 'Reads short words' });
   await card.getByRole('button', { name: /^Delete: / }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.locator('main').getByText('Reads short words')).toBeHidden();
@@ -244,8 +251,8 @@ test('the phone’s back button closes the open dialog and stays on the page', a
   const errors = watchErrors(page);
   await login(page, 'sunita@demo.test');
   await page.goto('/students');
-  await rows(page).filter({ hasText: 'Std 1 A' }).first().click();
-  await page.getByRole('tab', { name: 'Daily diary' }).click();
+  await rows(page).first().click(); // the teacher's own class
+  await page.getByRole('tab', { name: 'Diary' }).click();
   await page.getByRole('button', { name: 'Add a note about this child' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -299,10 +306,10 @@ test('Excel import survives a bad connection and lists what is left to correct',
   await expect(page.getByText('File: children.csv')).toBeVisible();
   await page.getByRole('button', { name: 'Check this file again' }).click();
   await expect(page.getByText('2 of 3 rows are ready.', { exact: false })).toBeVisible();
-  await expect(page.getByText(`${name} Bad · Std 99 Z`)).toBeVisible();
-  await expect(page.getByText(/Class: Class not found · Date of birth: Wrong date/)).toBeVisible();
+  await expect(page.getByText(`${name} Bad, Std 99 Z`)).toBeVisible();
+  await expect(page.getByText(/Class: Class not found\. Date of birth: Wrong date/)).toBeVisible();
   await page.getByRole('button', { name: 'Ready (2)' }).click();
-  await expect(page.getByText(`${name} One · Std 2 A`)).toBeVisible();
+  await expect(page.getByText(`${name} One, Std 2 A`)).toBeVisible();
 
   // The server saves the children, but its answer never arrives: importing again must not add them twice.
   await loseAnswer(page, '**/api/v1/students-import');
@@ -310,7 +317,7 @@ test('Excel import survives a bad connection and lists what is left to correct',
   await expect(page.getByText('No internet', { exact: false }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Import 2 students' }).click();
   await expect(page.getByText('These rows were not imported.', { exact: false })).toBeVisible();
-  await expect(page.getByText(`${name} Bad · Std 99 Z`)).toBeVisible();
+  await expect(page.getByText(`${name} Bad, Std 99 Z`)).toBeVisible();
   await expect(page.getByText(`${name} One`)).toBeHidden();
   await expectNoHorizontalScroll(page);
 
@@ -375,7 +382,7 @@ test('marks typed while saving are kept, and leaving unsaved marks asks first', 
     .click();
   await expect(page.getByRole('combobox', { name: 'Term' })).toHaveText('Annual');
   await expect(page.getByRole('cell', { name: '7 / 50' })).toBeVisible();
-  await expect(page).toHaveTitle(/^Report card · /);
+  await expect(page).toHaveTitle(/^Report card, /);
   await expectNoHorizontalScroll(page);
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(marks.nth(1)).toHaveValue('7');

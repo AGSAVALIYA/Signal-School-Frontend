@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { Alert, Box, Button, InputAdornment, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useIcons } from '../../theme/LookContext';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { invalidate } from '../../api/queryClient';
 import { session } from '../../api/session';
 import { PageHeader, Query } from '../../shared/components/ui';
 import LongList, { Face } from '../../shared/components/LongList';
+import { Row as Line, Rows, SignalBar } from '../../shared/components/register';
 import DatePill from '../../shared/components/DatePill';
 import SaveButton from '../../shared/components/SaveButton';
 import Count from '../../shared/motion/Count';
@@ -63,9 +64,10 @@ const Row = memo(function Row({ row, status, onChange, disabled, t }) {
 
 // Absent and leave rows stand out, so a teacher can check the list at a glance before saving.
 const rowsSx = (th) => ({
-  '& .row': { px: { xs: 2, sm: 1.5 }, py: 0.5, gap: { xs: 1, sm: 1.5 } },
+  borderTop: 0,
+  '& .row': { py: 0.5, gap: { xs: 1, sm: 1.5 } },
   '& [data-row=A]': { bgcolor: alpha(th.palette.error.main, 0.07) },
-  '& [data-row=L]': { bgcolor: alpha(th.palette.warning.main, 0.07) },
+  '& [data-row=L]': { bgcolor: alpha(th.palette.warning.main, 0.08) },
   '& .roll': { width: 20, flexShrink: 0, color: 'text.secondary', fontVariantNumeric: 'tabular-nums' },
   '& .face': { display: { xs: 'none', sm: 'grid' }, width: 36, height: 36, fontSize: '0.9rem' },
   '& .main': { fontSize: '1.05rem', lineHeight: 1.3 },
@@ -109,6 +111,7 @@ function Sheet({ sheet, sectionId, date, hint: [hint, closeHint] }) {
     Object.values(marks).forEach((s) => (c[s] += 1));
     return c;
   }, [marks]);
+  const came = counts.P + counts.LATE;
   const rows = sheet.rows.filter((r) => !search || r.name.toLowerCase().includes(search.trim().toLowerCase()));
   const savedAt = sheet.session?.submittedAt || null;
   const taken = Boolean(savedAt || queued);
@@ -128,7 +131,7 @@ function Sheet({ sheet, sectionId, date, hint: [hint, closeHint] }) {
       await forget({ sectionId, date });
       // Also refreshes the copy of this sheet that is kept for offline use.
       invalidate(['/today', '/attendance', '/dashboard']);
-      sayJust({ text: t('attendance.savedSummary', { present: counts.P + counts.LATE, absent: counts.A }) });
+      sayJust({ text: t('attendance.savedSummary', { present: came, absent: counts.A }) });
       navigator.vibrate?.(80);
     } catch (err) {
       if (err.code !== 'NETWORK') return notify.error(err);
@@ -176,39 +179,38 @@ function Sheet({ sheet, sectionId, date, hint: [hint, closeHint] }) {
           {t('help.attendance')}
         </Alert>
       )}
-      {/* How many, always in sight while the list scrolls. */}
-      <Paper
+      {/* How many, always in sight while the list scrolls. The traffic light moves with every tap. */}
+      <Box
         sx={{
           position: 'sticky',
-          top: { xs: 68, sm: 76 },
+          top: { xs: 60, sm: 68 },
           zIndex: 4,
-          px: 1,
-          py: 0.75,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-          // Covers the names that scroll away above it.
-          '&::before': { content: '""', position: 'absolute', inset: '-9px -16px 50%', zIndex: -1, bgcolor: 'background.default' },
-          '&::after': { content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', bgcolor: 'background.paper' },
+          mx: 'calc(-1 * var(--page, 0px))',
+          px: 'var(--page, 0px)',
+          pt: 0.75,
+          pb: 1,
+          bgcolor: 'background.default',
+          borderBottom: 1,
+          borderColor: 'divider',
         }}
-        variant="outlined"
         aria-live="polite"
       >
-        {['P', 'A', 'L'].map((c) => {
-          const n = counts[c] + (c === 'P' ? counts.LATE : 0);
-          return (
-            <Typography
-              key={c}
-              component="div"
-              sx={{ textAlign: 'center', lineHeight: 1.25, fontSize: '0.9rem', color: 'text.secondary', overflowWrap: 'anywhere' }}
-            >
-              <Box component="span" sx={{ mr: 0.75, fontSize: '1.3rem', fontWeight: 700, color: n ? `${STATUS_COLOR[c]}.main` : 'text.secondary' }}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1, mb: 0.5 }}>
+          {[
+            ['P', came],
+            ['L', counts.L],
+            ['A', counts.A],
+          ].map(([c, n]) => (
+            <Typography key={c} component="div" sx={{ fontSize: '0.95rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+              <Box component="span" sx={{ mr: 0.6, fontSize: '1.35rem', fontWeight: 700, color: n ? `${STATUS_COLOR[c]}.main` : 'text.secondary' }}>
                 <Count value={n} />
               </Box>
               {t(`attendance.status.${c}`)}
             </Typography>
-          );
-        })}
-      </Paper>
+          ))}
+        </Stack>
+        <SignalBar present={came} leave={counts.L} absent={counts.A} />
+      </Box>
       {sheet.rows.length > 20 && (
         <TextField
           type="search"
@@ -228,18 +230,16 @@ function Sheet({ sheet, sectionId, date, hint: [hint, closeHint] }) {
           }}
         />
       )}
-      {/* On a phone the list uses the whole width: longer names fit on one line. */}
-      <Paper variant="outlined" sx={{ mx: { xs: -2, sm: 0 }, borderRadius: { xs: 0, sm: undefined }, borderInlineWidth: { xs: 0, sm: undefined } }}>
-        {rows.length ? (
-          <LongList sx={rowsSx}>
-            {rows.map((r) => (
-              <Row key={r.studentId} row={r} status={marks[r.studentId]} disabled={!sheet.editable} onChange={mark} t={t} />
-            ))}
-          </LongList>
-        ) : (
-          <Typography sx={{ color: 'text.secondary', p: 3 }}>{t(sheet.rows.length ? 'attendance.noMatch' : 'attendance.noStudents')}</Typography>
-        )}
-      </Paper>
+      {rows.length ? (
+        // Pulled up to the numbers: one line between them is enough.
+        <LongList sx={[rowsSx, sheet.rows.length <= 20 && { mt: -1.5 }]}>
+          {rows.map((r) => (
+            <Row key={r.studentId} row={r} status={marks[r.studentId]} disabled={!sheet.editable} onChange={mark} t={t} />
+          ))}
+        </LongList>
+      ) : (
+        <Typography sx={{ color: 'text.secondary', py: 3 }}>{t(sheet.rows.length ? 'attendance.noMatch' : 'attendance.noStudents')}</Typography>
+      )}
       {sheet.editable && counts.P < sheet.rows.length && (
         <Button onClick={() => setEdits(Object.fromEntries(sheet.rows.map((r) => [r.studentId, 'P'])))} sx={{ alignSelf: 'center' }}>
           {t('attendance.allPresent')}
@@ -252,6 +252,10 @@ function Sheet({ sheet, sectionId, date, hint: [hint, closeHint] }) {
           </SaveButton>
         </Box>
       )}
+      {/* A teacher with one class has no list of classes in between, so the whole month opens from here. */}
+      <Rows sx={{ mt: 1 }}>
+        <Line to={`/attendance/register?section=${sectionId}`} icon="register" title={t('attendance.registerTitle')} detail={t('attendance.registerText')} />
+      </Rows>
     </Stack>
   );
 }
