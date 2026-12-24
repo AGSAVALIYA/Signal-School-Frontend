@@ -1,25 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
-import {
-  Alert,
-  AppBar,
-  Avatar,
-  BottomNavigation,
-  BottomNavigationAction,
-  Box,
-  Button,
-  Drawer,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  ListSubheader,
-  Toolbar,
-  Typography,
-  useMediaQuery,
-} from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
+import { Alert, AppBar, Avatar, Box, Button, Drawer, IconButton, Toolbar, Typography, useMediaQuery } from '@mui/material';
+import { styled, useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import { can, isStaff } from '../shared/utils/permissions';
@@ -27,12 +9,14 @@ import YearBanner from './YearBanner';
 import { dismissFailures, useQueue } from '../features/attendance/offlineQueue';
 import { fmtDate, initials } from '../shared/utils/format';
 import useOnline from '../shared/hooks/useOnline';
-import { useIcons } from '../theme/LookContext';
+import { I } from '../theme/icons';
 import { pageArrived } from '../shared/motion/motion';
-import { Row, Rows } from '../shared/components/register';
+import { SPRING } from '../shared/motion/springs';
+import { NAV_SPACE } from '../shared/utils/layout';
+import { Row, Rows } from '../shared/components/pieces';
 
 const DRAWER = 256;
-const BAR = { xs: 56, sm: 64 };
+const BAR = { xs: 60, sm: 68 };
 
 // Navigation is data, filtered by permission: add a page by adding one entry. `group` orders the side menu.
 const NAV = [
@@ -58,92 +42,132 @@ const TABS = 4;
 
 const isActive = (pathname, to) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
 
-// Side-menu item styled by the look: a filled pill, a bar on the left, or a solid tab.
-function navItemSx(theme) {
-  const { nav } = theme.look;
-  const p = theme.palette.primary;
-  const base = { minHeight: 48, my: 0.25, mx: nav === 'pill' ? 1 : 0, borderRadius: nav === 'pill' ? 999 : 0 };
-  const selected = {
-    pill: { bgcolor: p.light, color: p.dark, '& .MuiListItemIcon-root': { color: p.main } },
-    bar: {
-      bgcolor: alpha(p.main, 0.08),
-      color: p.dark,
-      boxShadow: `inset 4px 0 0 ${p.main}`,
-      '& .MuiListItemIcon-root': { color: p.main },
-    },
-    tab: { bgcolor: p.main, color: p.contrastText, '& .MuiListItemIcon-root': { color: p.contrastText } },
-  }[nav];
-  return { ...base, '&.Mui-selected, &.Mui-selected:hover': selected, '& .MuiListItemText-primary': { fontWeight: 600 } };
-}
+// One page of the menu. The coloured pill behind the open one grows from its middle.
+const MenuLink = styled(Link)(({ theme: th }) => ({
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 14,
+  minHeight: 48,
+  padding: '4px 18px',
+  borderRadius: 24,
+  color: th.md.onSurfaceVariant,
+  fontWeight: 600,
+  lineHeight: 1.25,
+  textDecoration: 'none',
+  isolation: 'isolate',
+  WebkitTapHighlightColor: 'transparent',
+  '&:hover': { backgroundColor: th.palette.action.hover },
+  '&:focus-visible': { outline: `3px solid ${th.md.primary}`, outlineOffset: -3 },
+  '&[aria-current]': { color: th.md.onPrimary },
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    zIndex: -1,
+    borderRadius: 24,
+    backgroundColor: th.md.primary,
+    transform: 'scaleX(.4)',
+    opacity: 0,
+    transition: `transform ${SPRING.fast}, opacity ${SPRING.fade}`,
+  },
+  '&[aria-current]::before': { transform: 'none', opacity: 1 },
+}));
 
-function SideMenu({ items, pathname, onPick }) {
+function SideMenu({ items, pathname }) {
   const { t } = useTranslation();
-  const I = useIcons();
-  const theme = useTheme();
-  const sx = navItemSx(theme);
   return (
-    <Box component="nav" aria-label={t('common.menu')} sx={{ py: 1 }}>
+    <Box component="nav" aria-label={t('common.menu')} sx={{ px: 1.5, py: 1, display: 'grid', gap: 0.25 }}>
       {GROUPS.map((g) => {
         const list = items.filter((n) => n.group === g);
         if (!list.length) return null;
         return (
-          <List
-            key={g}
-            component="div"
-            dense
-            subheader={
-              <ListSubheader
-                component="div"
-                disableSticky
-                sx={{
-                  bgcolor: 'transparent',
-                  lineHeight: '32px',
-                  mt: 1,
-                  fontWeight: 600,
-                  fontSize: '0.92rem',
-                }}
-              >
-                {t(`nav.groups.${g}`)}
-              </ListSubheader>
-            }
-          >
+          <Fragment key={g}>
+            <Typography sx={{ px: 2.25, pt: 1.5, pb: 0.5, fontWeight: 600, fontSize: '0.92rem', color: 'text.secondary' }}>{t(`nav.groups.${g}`)}</Typography>
             {list.map((n) => {
               const Icon = I[n.icon];
               return (
-                <ListItemButton key={n.to} component={Link} to={n.to} selected={isActive(pathname, n.to)} onClick={onPick} sx={sx}>
-                  <ListItemIcon>
-                    <Icon />
-                  </ListItemIcon>
-                  <ListItemText primary={t(`nav.${n.key}`)} />
-                </ListItemButton>
+                <MenuLink key={n.to} to={n.to} aria-current={isActive(pathname, n.to) ? 'page' : undefined}>
+                  <Icon />
+                  {t(`nav.${n.key}`)}
+                </MenuLink>
               );
             })}
-          </List>
+          </Fragment>
         );
       })}
     </Box>
   );
 }
 
+// The menu at the lower edge of a phone: the picture of the open page stands on a pill that grows from its middle.
+const Bar = styled('nav')(({ theme: th }) => ({
+  position: 'fixed',
+  insetInline: 0,
+  bottom: 0,
+  zIndex: 10,
+  display: 'flex',
+  height: NAV_SPACE,
+  padding: '0 4px env(safe-area-inset-bottom, 0px)',
+  boxSizing: 'border-box',
+  backgroundColor: th.md.surface,
+  ...(th.md.strong && { borderTop: `2px solid ${th.md.outline}` }),
+  '& > *': {
+    flex: '1 1 0',
+    minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    padding: 0,
+    border: 0,
+    background: 'none',
+    font: 'inherit',
+    fontSize: '0.8rem',
+    fontWeight: 600,
+    lineHeight: 1.15,
+    textAlign: 'center',
+    textDecoration: 'none',
+    color: th.md.onSurfaceVariant,
+    cursor: 'pointer',
+    WebkitTapHighlightColor: 'transparent',
+    '&:focus-visible': { outline: `3px solid ${th.md.primary}`, outlineOffset: -4, borderRadius: 16 },
+  },
+  '& i': { position: 'relative', display: 'grid', placeItems: 'center', width: 60, height: 34, isolation: 'isolate' },
+  '& i::before': {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    zIndex: -1,
+    borderRadius: 17,
+    backgroundColor: th.md.primary,
+    transform: 'scaleX(.3)',
+    opacity: 0,
+    transition: `transform ${SPRING.fast}, opacity ${SPRING.fade}`,
+  },
+  '& [data-on]': { color: th.md.primary },
+  '& [data-on] i': { color: th.md.onPrimary },
+  '& [data-on] i::before': { transform: 'none', opacity: 1 },
+}));
+
 // "More" on phones: every other screen on one list, two taps at most.
 function MoreSheet({ open, onClose, items, pathname }) {
   const { t } = useTranslation();
-  const { look } = useTheme();
-  const corner = `${Math.min(look.radius + 4, 20)}px`;
   return (
     <Drawer
       anchor="bottom"
       open={open}
       onClose={onClose}
       slotProps={{
-        paper: { sx: { borderTopLeftRadius: corner, borderTopRightRadius: corner, maxHeight: '88vh', pb: 'calc(8px + env(safe-area-inset-bottom, 0px))' } },
+        paper: { sx: { bgcolor: 'background.default', borderRadius: '28px 28px 0 0', maxHeight: '88vh', pb: 'calc(16px + env(safe-area-inset-bottom, 0px))' } },
       }}
     >
-      <Typography variant="h2" sx={{ px: 2, pt: 2, pb: 1 }}>
+      <Typography variant="h2" sx={{ px: 2.5, pt: 2.5, pb: 1.25 }}>
         {t('nav.more')}
       </Typography>
-      <Box component="nav" aria-label={t('nav.more')} sx={{ '--page': '16px', px: 2 }}>
-        <Rows sx={{ '& .row': { minHeight: 52 }, '& [aria-current]': { bgcolor: 'primary.light' } }}>
+      <Box component="nav" aria-label={t('nav.more')} sx={{ px: 2 }}>
+        <Rows sx={{ '& .row': { minHeight: 56 }, '& [aria-current]': { bgcolor: 'primary.light' } }}>
           {items.map((n) => (
             <Row key={n.to} to={n.to} icon={n.icon} title={t(`nav.${n.key}`)} onClick={onClose} aria-current={isActive(pathname, n.to) ? 'page' : undefined} />
           ))}
@@ -156,8 +180,6 @@ function MoreSheet({ open, onClose, items, pathname }) {
 export default function AppLayout() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const I = useIcons();
-  const { look } = theme;
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
   const { role, school, me } = useAuth();
   const [more, setMore] = useState(false);
@@ -170,9 +192,7 @@ export default function AppLayout() {
   const teacher = role === 'teacher';
   const tabs = items.filter((n) => n.group === 'daily').slice(0, teacher ? TABS + 1 : TABS);
   const rest = teacher ? [] : items.filter((n) => !tabs.includes(n));
-  const tabValue = tabs.find((n) => isActive(pathname, n.to))?.key || (rest.some((n) => isActive(pathname, n.to)) ? 'more' : false);
-  const stripe = look.bar.stripe ? 4 : 0;
-  const onBar = look.bar.fg;
+  const moreOpen = !tabs.some((n) => isActive(pathname, n.to)) && rest.some((n) => isActive(pathname, n.to));
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100%' }}>
@@ -194,14 +214,7 @@ export default function AppLayout() {
       <AppBar
         position="fixed"
         elevation={0}
-        sx={{
-          background: look.bar.bg,
-          color: onBar,
-          borderBottom: look.bar.stripe ? 0 : 1,
-          borderColor: 'divider',
-          zIndex: (th) => th.zIndex.drawer + 1,
-          '&::after': look.bar.stripe ? { content: '""', display: 'block', height: stripe, background: look.bar.stripe } : undefined,
-        }}
+        sx={{ bgcolor: 'background.default', color: 'text.primary', borderRadius: 0, zIndex: (th) => th.zIndex.drawer + 1 }}
       >
         <Toolbar sx={{ gap: 1.25, minHeight: BAR, px: { xs: 1.5, sm: 2 } }}>
           <Box
@@ -211,22 +224,15 @@ export default function AppLayout() {
             sx={{ height: { xs: 36, sm: 44 }, width: { xs: 36, sm: 44 }, borderRadius: '50%', bgcolor: '#fff', p: '2px', flexShrink: 0, objectFit: 'contain' }}
           />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography
-              component="div"
-              noWrap
-              sx={{ fontFamily: look.headingFont, fontWeight: 700, fontSize: { xs: '1.02rem', sm: '1.15rem' }, lineHeight: 1.2 }}
-            >
+            <Typography component="div" noWrap sx={{ fontWeight: 700, fontSize: { xs: '1.05rem', sm: '1.2rem' }, lineHeight: 1.25 }}>
               {school?.name}
             </Typography>
           </Box>
           {(!online || pending > 0) && (
-            <I.offline
-              sx={{ color: look.bar.bg === '#FFFFFF' ? 'warning.main' : 'inherit' }}
-              titleAccess={pending ? t('attendance.pendingSync', { count: pending }) : t('common.offlineShort')}
-            />
+            <I.offline sx={{ color: 'warning.main' }} titleAccess={pending ? t('attendance.pendingSync', { count: pending }) : t('common.offlineShort')} />
           )}
           <IconButton component={Link} to="/me" aria-label={t('nav.me')} sx={{ p: 0.5 }}>
-            <Avatar src={me?.thumbUrl || undefined} alt="" sx={{ width: 36, height: 36, fontSize: '0.95rem', border: `2px solid ${alpha(onBar, 0.35)}` }}>
+            <Avatar src={me?.thumbUrl || undefined} alt="" sx={{ width: 38, height: 38, fontSize: '0.95rem' }}>
               {initials(me?.name || '')}
             </Avatar>
           </IconButton>
@@ -236,14 +242,9 @@ export default function AppLayout() {
       {desktop && (
         <Drawer
           variant="permanent"
-          sx={{
-            width: DRAWER,
-            flexShrink: 0,
-            '& .MuiDrawer-paper': { width: DRAWER, boxSizing: 'border-box', borderRight: 1, borderColor: 'divider', bgcolor: 'background.paper' },
-          }}
+          sx={{ width: DRAWER, flexShrink: 0, '& .MuiDrawer-paper': { width: DRAWER, boxSizing: 'border-box', borderRight: 0, bgcolor: 'background.default' } }}
         >
           <Toolbar sx={{ minHeight: BAR }} />
-          <Box sx={{ height: stripe }} />
           <SideMenu items={items} pathname={pathname} />
         </Drawer>
       )}
@@ -256,11 +257,11 @@ export default function AppLayout() {
           outline: 'none',
           flex: 1,
           minWidth: 0,
-          // Rows run into this space, on a phone to the edge of the screen (shared/components/LongList).
+          // What sticks to an edge (BottomBar, the bar of the attendance sheet) covers this space at its sides too.
           '--page': { xs: '16px', md: '12px' },
           px: { xs: 2, md: 5 },
-          pt: { xs: `${BAR.xs + stripe + 16}px`, sm: `${BAR.sm + stripe + 24}px` },
-          pb: desktop ? 5 : 'calc(96px + env(safe-area-inset-bottom, 0px))',
+          pt: { xs: `${BAR.xs + 8}px`, sm: `${BAR.sm + 16}px` },
+          pb: desktop ? 5 : `calc(28px + ${NAV_SPACE})`,
           maxWidth: 1120,
           mx: 'auto',
           width: '100%',
@@ -297,45 +298,28 @@ export default function AppLayout() {
 
       {!desktop && (
         <>
-          <BottomNavigation
-            component="nav"
-            aria-label={t('common.menu')}
-            showLabels
-            value={tabValue}
-            sx={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 'calc(68px + env(safe-area-inset-bottom, 0px))',
-              pb: 'env(safe-area-inset-bottom, 0px)',
-              borderTop: look.bold ? '2px solid #000' : 1,
-              borderColor: 'divider',
-              zIndex: 10,
-              // The line over the open screen grows from its middle.
-              '& a, & button': { position: 'relative' },
-              '& a::before, & button::before': {
-                content: '""',
-                position: 'absolute',
-                top: -1,
-                left: 0,
-                right: 0,
-                height: 3,
-                bgcolor: 'primary.main',
-                transform: 'scaleX(0)',
-                transition: 'transform .22s cubic-bezier(.2, 0, 0, 1)',
-              },
-              '& .Mui-selected::before': { transform: 'none' },
-            }}
-          >
+          <Bar aria-label={t('common.menu')}>
             {tabs.map((n) => {
               const Icon = I[n.icon];
-              return <BottomNavigationAction key={n.key} value={n.key} label={t(`nav.${n.key}`)} icon={<Icon />} component={Link} to={n.to} />;
+              const on = isActive(pathname, n.to);
+              return (
+                <Link key={n.key} to={n.to} data-on={on || undefined} aria-current={on ? 'page' : undefined}>
+                  <i>
+                    <Icon />
+                  </i>
+                  {t(`nav.${n.key}`)}
+                </Link>
+              );
             })}
             {rest.length > 0 && (
-              <BottomNavigationAction value="more" label={t('nav.more')} aria-haspopup="dialog" icon={<I.more />} onClick={() => setMore(true)} />
+              <button type="button" aria-haspopup="dialog" data-on={moreOpen || undefined} onClick={() => setMore(true)}>
+                <i>
+                  <I.more />
+                </i>
+                {t('nav.more')}
+              </button>
             )}
-          </BottomNavigation>
+          </Bar>
           <MoreSheet open={more} onClose={() => setMore(false)} items={rest} pathname={pathname} />
         </>
       )}

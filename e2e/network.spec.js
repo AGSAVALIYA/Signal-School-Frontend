@@ -140,7 +140,7 @@ test('a language chosen without a connection stays chosen and is saved later', a
   await page.goto('/me');
   const app = page.locator('html');
   await page.route(/\/api\/v1\/me$/, (route) => (route.request().method() === 'PATCH' ? route.abort() : route.continue()));
-  await page.getByRole('button', { name: 'मराठी' }).click();
+  await page.getByRole('radio', { name: 'मराठी' }).click();
   await expect(app).toHaveAttribute('lang', 'mr');
   // The profile still says English: the choice made on this phone counts.
   const saved = (r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH' && r.ok();
@@ -153,7 +153,7 @@ test('a language chosen without a connection stays chosen and is saved later', a
   await later;
   await expect(app).toHaveAttribute('lang', 'mr');
   const back = page.waitForResponse(saved);
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
   await back;
   await page.reload();
   await expect(app).toHaveAttribute('lang', 'en');
@@ -164,7 +164,7 @@ test('changing the password keeps the language chosen a moment ago', async ({ pa
   await page.goto('/me');
   const saved = () => page.waitForResponse((r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH');
   let done = saved();
-  await page.getByRole('button', { name: 'हिंदी' }).click();
+  await page.getByRole('radio', { name: 'हिंदी' }).click();
   await done;
   // The answer of the server, without really changing the password of this demo login.
   const { accessToken, refreshToken } = await page.evaluate(() => JSON.parse(localStorage.getItem('ss.session')));
@@ -177,6 +177,6 @@ test('changing the password keeps the language chosen a moment ago', async ({ pa
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
   done = saved();
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
   await done;
 });

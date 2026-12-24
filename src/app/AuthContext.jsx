@@ -31,8 +31,8 @@ export function AuthProvider({ children }) {
       setError(null);
       const current = user.schools.find((x) => x.id === session.get().schoolId) || user.schools.find((x) => x.isDefault) || user.schools[0];
       session.set({ userId: user.id, schoolId: current?.id ?? null });
-      // Everyone in a school sees the look the principal chose.
-      if (current?.theme) setLook(current.theme);
+      // The person's own colours, else those the principal chose for the school.
+      setLook(user.look ?? current?.look);
       // A language tapped on this phone (also on the login screen) and not saved yet wins over the one in the profile.
       const { language, languagePicked } = session.get();
       const lng = (languagePicked && language) || user.preferredLanguage || language || current?.defaultLanguage;
@@ -88,7 +88,7 @@ export function AuthProvider({ children }) {
       session.set({ schoolId, yearId: null });
       queryClient.clear();
       const next = me?.schools.find((x) => x.id === schoolId);
-      if (next?.theme) setLook(next.theme);
+      setLook(me?.look ?? next?.look);
     },
     [me, setLook],
   );

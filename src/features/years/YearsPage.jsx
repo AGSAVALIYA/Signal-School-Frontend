@@ -8,11 +8,11 @@ import { api } from '../../api/client';
 import { isUnlocked, useYear } from '../../app/YearContext';
 import AppDialog from '../../shared/components/AppDialog';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
+import { Block, Row, Rows, Section } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, fmtDateTime } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import YearFields from './YearFields';
 import { yearProblems } from './yearForm';
 
@@ -120,7 +120,6 @@ function stateOf(t, y, phase) {
 
 function Year({ y, phase, current, opened, onOpen, lock, discard, onEdit, onUnlock }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const confirm = useConfirm();
   const unlocked = isUnlocked(y);
@@ -136,50 +135,50 @@ function Year({ y, phase, current, opened, onOpen, lock, discard, onEdit, onUnlo
     if (ok) run(() => discard.mutateAsync(y.id), t('common.saved'));
   };
   return (
-    <Section
-      title={y.name}
-      note={t(`year.status.${y.status}`)}
-      sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}
-      action={
-        (y.status !== 'closed' || unlocked) && (
-          <IconButton color="primary" aria-label={`${t('common.edit')}: ${y.name}`} disabled={busy} onClick={onEdit}>
-            <I.edit />
-          </IconButton>
-        )
-      }
-    >
-      <Typography>
-        {fmtDate(y.startDate)} – {fmtDate(y.endDate)}
-      </Typography>
-      <Typography>{[t('dashboard.classCount', { count: y.sectionCount }), t('classes.studentCount', { count: y.studentCount })].join(', ')}</Typography>
-      {text && <Typography sx={{ fontWeight: 600, color: y.status === 'planned' && y.sectionCount ? 'success.main' : 'warning.main' }}>{text}</Typography>}
-      {y.status !== 'closed' && y.sectionCount > 0 && <WithoutClass y={y} />}
-      {y.status !== 'active' && (
-        <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
-          {!opened && (
-            <Button variant="outlined" disabled={busy} onClick={onOpen}>
-              {t('students.viewYear')}
-            </Button>
-          )}
-          {y.status === 'closed' && (
-            <Button variant="outlined" disabled={busy} onClick={() => (unlocked ? run(() => lock.mutateAsync(y.id), t('common.saved')) : onUnlock())}>
-              {t(unlocked ? 'years.lockAgain' : 'years.unlock')}
-            </Button>
-          )}
-          {y.status === 'planned' && (
-            <Button variant="outlined" color="error" disabled={busy} onClick={takeBack}>
-              {t('years.discard')}
-            </Button>
-          )}
-        </Stack>
-      )}
-    </Section>
+    <Block>
+      <Section
+        title={y.name}
+        note={t(`year.status.${y.status}`)}
+        action={
+          (y.status !== 'closed' || unlocked) && (
+            <IconButton color="primary" aria-label={`${t('common.edit')}: ${y.name}`} disabled={busy} onClick={onEdit}>
+              <I.edit />
+            </IconButton>
+          )
+        }
+      >
+        <Typography>
+          {fmtDate(y.startDate)} – {fmtDate(y.endDate)}
+        </Typography>
+        <Typography>{[t('dashboard.classCount', { count: y.sectionCount }), t('classes.studentCount', { count: y.studentCount })].join(', ')}</Typography>
+        {text && <Typography sx={{ fontWeight: 600, color: y.status === 'planned' && y.sectionCount ? 'success.main' : 'warning.main' }}>{text}</Typography>}
+        {y.status !== 'closed' && y.sectionCount > 0 && <WithoutClass y={y} />}
+        {y.status !== 'active' && (
+          <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
+            {!opened && (
+              <Button variant="tonal" disabled={busy} onClick={onOpen}>
+                {t('students.viewYear')}
+              </Button>
+            )}
+            {y.status === 'closed' && (
+              <Button variant="tonal" disabled={busy} onClick={() => (unlocked ? run(() => lock.mutateAsync(y.id), t('common.saved')) : onUnlock())}>
+                {t(unlocked ? 'years.lockAgain' : 'years.unlock')}
+              </Button>
+            )}
+            {y.status === 'planned' && (
+              <Button variant="tonal" color="error" disabled={busy} onClick={takeBack}>
+                {t('years.discard')}
+              </Button>
+            )}
+          </Stack>
+        )}
+      </Section>
+    </Block>
   );
 }
 
 export default function YearsPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { current, selected, phase, setYear } = useYear();
   const navigate = useNavigate();
   // An old year is there to be looked at; a planned one to get its classes and subjects ready.
@@ -208,7 +207,7 @@ export default function YearsPage() {
         actions={
           current &&
           !prepared && (
-            <Button variant={soon ? 'contained' : 'outlined'} startIcon={<I.rollover />} component={RouterLink} to="/years/new">
+            <Button variant={soon ? 'contained' : 'tonal'} startIcon={<I.rollover />} component={RouterLink} to="/years/new">
               {t('years.startNew')}
             </Button>
           )
@@ -218,7 +217,7 @@ export default function YearsPage() {
         {({ data: years }) => (
           <>
             {years.length ? (
-              <Stack sx={{ gap: 3, maxWidth: 820 }}>
+              <Stack sx={{ gap: 1.5, maxWidth: 820 }}>
                 {years.map((y) => (
                   <Year
                     key={y.id}

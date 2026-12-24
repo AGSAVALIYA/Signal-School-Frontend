@@ -56,7 +56,7 @@ export default function NoteDialog({ title, label, subjects = [], date, onDate, 
                 <Box sx={{ mt: 1 }}>
                   <Button
                     color="inherit"
-                    variant="outlined"
+                    variant="tonal"
                     onClick={() => edit({ note: [entry.note, now.note.trim()].filter(Boolean).join('\n'), basedOn: entry.id })}
                   >
                     {t('diary.keepOld')}
@@ -88,7 +88,7 @@ export default function NoteDialog({ title, label, subjects = [], date, onDate, 
           )}
           {oldPhoto && (
             <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-              <Box component="img" src={oldPhoto} alt="" sx={{ height: 64, borderRadius: 1 }} />
+              <Box component="img" src={oldPhoto} alt="" sx={{ height: 64, borderRadius: '12px' }} />
               <Button onClick={() => edit({ noPhoto: entry.id })}>{t('common.removePhoto')}</Button>
             </Stack>
           )}

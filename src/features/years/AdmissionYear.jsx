@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ToggleButton, ToggleButtonGroup, Typography, Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import Segments from '../../shared/components/Segments';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 
@@ -22,24 +23,22 @@ export function AdmissionYear({ choice, onChange }) {
   const { value, current, next } = choice;
   return (
     <Box>
-      <Typography component="div" id="admission-year" sx={{ mb: 0.5, fontWeight: 600 }}>
+      <Typography component="div" id="admission-year" sx={{ mb: 0.75, fontWeight: 600 }}>
         {t('students.forYear')}
       </Typography>
-      <ToggleButtonGroup
-        exclusive
-        fullWidth
-        color="primary"
-        value={value}
+      <Segments
+        kind="choice"
         aria-labelledby="admission-year"
-        onChange={(_, v) => {
-          if (!v || v === value) return;
+        value={value}
+        onChange={(v) => {
           choice.onChange(v);
           onChange?.();
         }}
-      >
-        <ToggleButton value={current.id}>{current.name}</ToggleButton>
-        <ToggleButton value={next.id}>{t('students.yearFrom', { name: next.name, date: dayjs(next.startDate).format('D MMM') })}</ToggleButton>
-      </ToggleButtonGroup>
+        items={[
+          { value: current.id, label: current.name },
+          { value: next.id, label: t('students.yearFrom', { name: next.name, date: dayjs(next.startDate).format('D MMM') }) },
+        ]}
+      />
     </Box>
   );
 }

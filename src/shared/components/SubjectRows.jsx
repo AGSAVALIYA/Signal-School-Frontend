@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { fmtDate } from '../utils/format';
-import { Rows, Topics } from './register';
+import { Rows, Topics } from './pieces';
 
 const rowSx = {
   '& .row': { display: 'block', py: 1.25 },

@@ -4,14 +4,16 @@ import { login, watchErrors, openAttendance } from './helpers';
 // The movement of pages and dialogs: it is there, it only moves what a cheap phone can move smoothly, it is never in the
 // way, and people who switched animations off do not get it.
 
-// Notes every surface that grows and everything that is ever animated, from before the first page on.
+// Notes every surface that grows (a page: `.grow`, a dialog: itself) and everything that is ever animated, from before the first page on.
 async function watchMotion(page) {
   await page.addInitScript(() => {
     globalThis.grown = [];
+    globalThis.dialogs = 0;
     globalThis.moved = new Set();
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
       frames.forEach((f) => Object.keys(f).forEach((k) => k !== 'offset' && globalThis.moved.add(k)));
+      if (this.classList.contains('MuiDialog-paper') && /scale/.test(frames[0].transform)) globalThis.dialogs += 1;
       if (this.classList.contains('grow')) globalThis.grown.push(getComputedStyle(this).pointerEvents);
       return animate.call(this, frames, options);
     };
@@ -42,11 +44,13 @@ test('a button opens into its page or dialog, and Back folds it up again', async
   await gone(page);
 
   const before = await grown(page);
+  const dialogs = await page.evaluate(() => globalThis.dialogs);
   await page.getByRole('button', { name: 'Class diary' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  expect(await grown(page)).toBeGreaterThan(before);
+  expect(await page.evaluate(() => globalThis.dialogs)).toBe(dialogs + 1);
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(() => grown(page)).toBeGreaterThan(before);
   await gone(page);
 
   // Only what the graphics chip moves by itself, and always see-through for taps.
@@ -65,7 +69,7 @@ test('no movement for people who switched animations off', async ({ page }) => {
   await page.getByRole('button', { name: 'Class diary' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(await grown(page)).toBe(0);
+  expect(await page.evaluate(() => globalThis.grown.length + globalThis.dialogs)).toBe(0);
 });
 
 test.describe('a phone that does not have the page yet', () => {

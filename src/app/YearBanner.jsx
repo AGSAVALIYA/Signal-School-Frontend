@@ -31,7 +31,7 @@ export default function YearBanner() {
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
         <Box sx={{ flex: '1 1 220px' }}>{t(text, { name: selected.name })}</Box>
         {current && (
-          <Button color="inherit" variant="outlined" size="small" onClick={back}>
+          <Button color="inherit" variant="tonal" size="small" onClick={back}>
             {t('year.backToCurrent', { name: current.name })}
           </Button>
         )}

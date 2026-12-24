@@ -38,13 +38,13 @@ test('the next year is prepared, announced everywhere and can be discarded again
   // The office can admit children for it, into its classes.
   await page.goto('/students');
   await page.getByRole('button', { name: 'Add student' }).click();
-  await expect(dialog(page).getByRole('button', { name: '2026-27', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog(page).getByRole('radio', { name: '2026-27', exact: true })).toBeChecked();
   let asked;
   await page.route('**/api/v1/sections*', (route) => {
     asked = route.request().headers()['x-academic-year'];
     return route.continue();
   });
-  await dialog(page).getByRole('button', { name: '2027-28, from 15 Jun' }).click();
+  await dialog(page).getByRole('radio', { name: '2027-28, from 15 Jun' }).click();
   await dialog(page)
     .getByRole('combobox', { name: /^Class/ })
     .click();

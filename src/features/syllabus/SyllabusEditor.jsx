@@ -1,16 +1,15 @@
 import { useState } from 'react';
 import { Box, Button, IconButton, Stack, TextField, Tooltip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { BottomBar } from '../../shared/components/register';
+import { Block, BottomBar } from '../../shared/components/pieces';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { useMayLeave, useUnsaved } from '../../shared/hooks/useUnsaved';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import { addPasted, move, newChapter, toBody, toTree, unnamed } from './tree';
 
 // Edits chapters/topics in place (ids kept), so teachers' "taught" ticks survive renames and reordering.
 export default function SyllabusEditor({ chapters, onSave, onCancel, saving }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const confirm = useConfirm();
   const mayLeave = useMayLeave();
   const [start] = useState(() => (chapters.length ? toTree(chapters) : [newChapter()]));
@@ -44,7 +43,7 @@ export default function SyllabusEditor({ chapters, onSave, onCancel, saving }) {
       {tree.map((c, i) => {
         const problem = tried && nameless.has(c.key);
         return (
-          <Box key={c.key} sx={{ pb: 3, borderBottom: 1, borderColor: 'divider' }}>
+          <Block key={c.key}>
             <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-start', flexWrap: 'wrap' }}>
               <TextField
                 label={t('syllabus.chapterName')}
@@ -114,10 +113,10 @@ export default function SyllabusEditor({ chapters, onSave, onCancel, saving }) {
                 {t('syllabus.addTheseTopics')}
               </Button>
             </Stack>
-          </Box>
+          </Block>
         );
       })}
-      <Button startIcon={<I.add />} variant="outlined" onClick={() => setTree((tr) => [...tr, newChapter()])} sx={{ alignSelf: 'flex-start' }}>
+      <Button startIcon={<I.add />} variant="tonal" onClick={() => setTree((tr) => [...tr, newChapter()])} sx={{ alignSelf: 'flex-start' }}>
         {t('syllabus.addChapter')}
       </Button>
       <BottomBar>

@@ -3,6 +3,7 @@ import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { useSession } from '../../api/hooks';
+import { Shape } from '../../shared/components/Shape';
 import LanguagePicker from '../../shared/components/LanguagePicker';
 import useShowPassword from '../../shared/hooks/useShowPassword';
 import { forgetInvite, getInvite } from './invite';
@@ -38,21 +39,22 @@ export default function LoginPage() {
   return (
     <Box sx={{ minHeight: '100%', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
       <Box
-        sx={(th) => ({
+        sx={{
           display: { xs: 'none', md: 'flex' },
           flexDirection: 'column',
           justifyContent: 'center',
           gap: 3,
           p: 6,
-          color: th.look?.bar.fg === '#FFFFFF' ? '#fff' : th.palette.primary.contrastText,
-          background: th.look?.bar.fg === '#FFFFFF' ? th.look.bar.bg : `linear-gradient(140deg, ${th.palette.primary.main}, ${th.palette.primary.dark})`,
+          m: 2,
+          color: 'primary.contrastText',
+          bgcolor: 'primary.main',
+          borderRadius: '36px',
           position: 'relative',
           overflow: 'hidden',
-          '&::after': th.look?.bar.stripe
-            ? { content: '""', position: 'absolute', left: 0, right: 0, bottom: 0, height: 8, background: th.look.bar.stripe }
-            : undefined,
-        })}
+        }}
       >
+        <Shape name="sun" size={420} className="turn-in" sx={{ position: 'absolute', top: -110, right: -120, opacity: 0.1 }} />
+        <Shape name="clover" size={220} className="turn-in" sx={{ position: 'absolute', bottom: -50, right: 90, opacity: 0.08 }} />
         <Box component="img" src="/sslogo.png" alt="" sx={{ width: 120, height: 120, borderRadius: '50%', bgcolor: '#fff', p: 1 }} />
         <Typography variant="h1" component="p" sx={{ fontSize: '2.4rem', color: 'inherit' }}>
           {t('common.appName')}

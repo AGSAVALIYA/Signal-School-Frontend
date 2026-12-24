@@ -1,0 +1,240 @@
+import { alpha, createTheme, darken, lighten } from '@mui/material/styles';
+import GrowDialog from '../shared/motion/GrowDialog';
+import { SPRING } from '../shared/motion/springs';
+import { I } from './icons';
+import { clipOf } from './shapes';
+
+// The colours with a meaning are the same in every look: green came, orange on leave, red absent or wrong.
+const MEANING = {
+  success: ['#0F6B31', '#C8F0D0', '#0B4A23'],
+  warning: ['#7E4E00', '#FFDEB0', '#573500'],
+  error: ['#BA1A1A', '#FFDAD6', '#8C0009'],
+  info: ['#0B5394', '#D6E3FF', '#0C3B6E'],
+};
+const colour = ([main, light, dark]) => ({ main, light, dark, contrastText: '#FFFFFF' });
+
+// A button is a pill; under the finger it becomes a rounder square and springs back.
+export const press = (round, square = 12) => ({
+  borderRadius: `${round}px`, // with its unit: in `sx` a number means that many times the usual corner
+  transition: `border-radius ${SPRING.fast}, background-color ${SPRING.fade}, color ${SPRING.fade}`,
+  '&:active': { borderRadius: `${square}px`, transitionDuration: '80ms' },
+});
+
+// The MUI theme for a set of colours (colours.js). `theme.md` holds the Material 3 roles; the palette names them for MUI:
+// light = container, dark = letters on that container. Shared by every look: 44 px touch targets, no capitals on buttons
+// (they break Indian scripts).
+export function buildTheme(c, { strong = false } = {}) {
+  const heading = { fontWeight: 700, letterSpacing: '-0.01em' };
+  const field = { borderRadius: 16, backgroundColor: c.surface };
+  const tonal = (bg, fg) => ({
+    backgroundColor: bg,
+    color: fg,
+    ...(strong && { boxShadow: `inset 0 0 0 2px ${fg}` }),
+    '&:hover': { backgroundColor: darken(bg, 0.05) },
+    '&.Mui-disabled': { backgroundColor: alpha(c.onSurface, 0.08), boxShadow: 'none' },
+  });
+  const line = `1px solid ${c.outlineVariant}`;
+
+  return createTheme({
+    md: { ...c, strong },
+    palette: {
+      mode: 'light',
+      primary: { main: c.primary, light: c.primaryContainer, dark: c.onPrimaryContainer, contrastText: c.onPrimary },
+      secondary: { main: c.secondary, light: c.secondaryContainer, dark: c.onSecondaryContainer, contrastText: '#FFFFFF' },
+      ...Object.fromEntries(Object.entries(MEANING).map(([k, v]) => [k, colour(v)])),
+      background: { default: c.page, paper: c.surface },
+      text: { primary: c.onSurface, secondary: c.onSurfaceVariant },
+      divider: c.outlineVariant,
+      action: { hover: alpha(c.onSurface, 0.05), selected: c.secondaryContainer },
+    },
+    shape: { borderRadius: 16 },
+    motion: { reducedMotion: 'system' },
+    focusVisible: true,
+    typography: {
+      fontFamily: '"Google Sans", system-ui, "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif',
+      fontSize: 15,
+      h1: { ...heading, fontSize: '1.95rem', lineHeight: 1.18 },
+      h2: { ...heading, fontSize: '1.25rem', lineHeight: 1.3 },
+      h3: { ...heading, fontSize: '1.1rem', lineHeight: 1.35 },
+      button: { textTransform: 'none', fontWeight: 600, fontSize: '1rem', lineHeight: 1.3 },
+      body1: { lineHeight: 1.45 },
+    },
+    components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          ':root': { '--cookie': clipOf('cookie'), '--wait': c.primary },
+          '::selection': { background: alpha(c.primary, 0.2) },
+          '@media print': { body: { background: '#fff' } },
+        },
+      },
+      MuiButtonBase: { defaultProps: { disableRipple: true } },
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+          root: {
+            minHeight: 44,
+            paddingInline: 20,
+            ...press(22),
+            variants: [
+              // The second choice beside a filled button: a pale pill of the same colour.
+              { props: { variant: 'tonal' }, style: tonal(c.secondaryContainer, c.onSecondaryContainer) },
+              ...['warning', 'error'].map((k) => ({ props: { variant: 'tonal', color: k }, style: tonal(MEANING[k][1], MEANING[k][2]) })),
+              // On a coloured background (a message): white with the letters of the message.
+              { props: { variant: 'tonal', color: 'inherit' }, style: { ...tonal(c.surface, 'inherit'), boxShadow: 'none' } },
+              { props: { variant: 'contained', color: 'primary' }, style: { '&:hover': { backgroundColor: lighten(c.primary, 0.12) } } },
+            ],
+          },
+          sizeLarge: { minHeight: 56, fontSize: '1.1rem', ...press(28, 16) },
+          sizeSmall: { minHeight: 44, paddingInline: 16, fontSize: '0.95rem' },
+          text: { paddingInline: 14 },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: { root: { minWidth: 44, minHeight: 44, ...press(22) }, colorPrimary: tonal(c.secondaryContainer, c.onSecondaryContainer) },
+      },
+      MuiFab: {
+        styleOverrides: {
+          root: {
+            ...press(20, 28),
+            fontSize: '1.05rem',
+            boxShadow: `0 4px 12px ${alpha(c.onSurface, 0.28)}`,
+            '&:active': { borderRadius: 28, boxShadow: 'none' },
+          },
+          extended: { height: 60, paddingInline: 22, borderRadius: 20 },
+          primary: { '&:hover': { backgroundColor: lighten(c.primary, 0.12) } },
+        },
+      },
+      MuiTextField: { defaultProps: { fullWidth: true } },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            ...field,
+            '& .MuiOutlinedInput-notchedOutline': { borderColor: c.outline, borderWidth: strong ? 2 : 1 },
+            // Searching is no question on a form: a pill without a border.
+            '&:has(input[type=search])': { borderRadius: 28, '& .MuiOutlinedInput-notchedOutline': { borderColor: strong ? c.outline : 'transparent' } },
+            '&.Mui-focused:has(input[type=search]) .MuiOutlinedInput-notchedOutline': { borderColor: c.primary },
+          },
+        },
+      },
+      MuiFormHelperText: { styleOverrides: { root: { fontSize: '0.88rem' } } },
+      MuiSwitch: {
+        styleOverrides: {
+          root: { width: 52, height: 32, padding: 0, flexShrink: 0, overflow: 'visible' },
+          track: { borderRadius: 16, opacity: 1, boxSizing: 'border-box', backgroundColor: c.surfaceHigh, border: `2px solid ${c.outline}` },
+          thumb: { width: 24, height: 24, boxShadow: 'none', backgroundColor: c.outline, transform: 'scale(.67)', transition: `transform ${SPRING.fast}` },
+          switchBase: {
+            padding: 4,
+            transition: `transform ${SPRING.fast}`,
+            '&:active .MuiSwitch-thumb': { transform: 'scale(1.12)' },
+            '&.Mui-checked': {
+              transform: 'translateX(20px)',
+              '& .MuiSwitch-thumb': { transform: 'none', backgroundColor: '#fff' },
+              '&:active .MuiSwitch-thumb': { transform: 'scale(1.12)' },
+              '& + .MuiSwitch-track': { opacity: 1, backgroundColor: c.primary, borderColor: c.primary },
+            },
+          },
+        },
+      },
+      MuiAvatar: { styleOverrides: { colorDefault: { backgroundColor: c.primaryContainer, color: c.onPrimaryContainer, fontWeight: 700 } } },
+      // Rows that open a page: a light tint under the finger.
+      MuiListItemButton: { styleOverrides: { root: { transition: 'none', '&:active': { backgroundColor: alpha(c.primary, 0.1) } } } },
+      MuiPaper: { styleOverrides: { rounded: { borderRadius: 16 } } },
+      MuiMenu: {
+        styleOverrides: {
+          paper: { backgroundColor: c.surfaceLow, borderRadius: 20, boxShadow: `0 6px 24px ${alpha(c.onSurface, 0.22)}` },
+          list: { padding: 6 },
+        },
+      },
+      MuiMenuItem: {
+        styleOverrides: {
+          root: {
+            minHeight: 48,
+            borderRadius: 14,
+            whiteSpace: 'normal',
+            '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: c.secondaryContainer, fontWeight: 600 },
+          },
+        },
+      },
+      MuiDialog: {
+        defaultProps: { fullWidth: true, maxWidth: 'sm', slots: { transition: GrowDialog }, transitionDuration: { enter: 200, exit: 130 } },
+        styleOverrides: {
+          paper: { borderRadius: 28, backgroundColor: c.surfaceLow, backgroundImage: 'none', margin: 16, ...(strong && { border: `2px solid ${c.outline}` }) },
+        },
+      },
+      MuiDialogTitle: { styleOverrides: { root: { ...heading, fontSize: '1.4rem', padding: '22px 24px 10px' } } },
+      MuiDialogActions: { styleOverrides: { root: { padding: '12px 24px 22px', gap: 8, '& > :not(style) ~ :not(style)': { marginLeft: 0 } } } },
+      MuiAlert: {
+        defaultProps: {
+          iconMapping: {
+            success: <I.tick fontSize="inherit" />,
+            info: <I.info fontSize="inherit" />,
+            warning: <I.warning fontSize="inherit" />,
+            error: <I.error fontSize="inherit" />,
+          },
+        },
+        styleOverrides: {
+          root: { borderRadius: 20, fontSize: '1rem', lineHeight: 1.4, padding: '8px 16px', alignItems: 'center' },
+          // The sign stands on a small cookie.
+          icon: {
+            flexShrink: 0,
+            width: 32,
+            height: 32,
+            padding: 0,
+            marginRight: 12,
+            display: 'grid',
+            placeItems: 'center',
+            fontSize: 19,
+            opacity: 1,
+            clipPath: 'var(--cookie)',
+          },
+          standard: {
+            variants: Object.entries(MEANING).map(([severity, [main, light, dark]]) => ({
+              props: { severity },
+              style: {
+                backgroundColor: severity === 'info' ? c.secondaryContainer : light,
+                color: severity === 'info' ? c.onSecondaryContainer : dark,
+                ...(strong && { boxShadow: `inset 0 0 0 2px ${dark}` }),
+                '& .MuiAlert-icon': { backgroundColor: severity === 'info' ? c.primary : main, color: '#fff' },
+              },
+            })),
+          },
+          filled: { boxShadow: `0 6px 20px ${alpha(c.onSurface, 0.3)}`, '& .MuiAlert-icon': { backgroundColor: '#fff', color: 'inherit' } },
+          action: { alignItems: 'center', padding: '0 0 0 12px', marginRight: -4 },
+        },
+      },
+      MuiAccordion: {
+        defaultProps: { elevation: 0, disableGutters: true },
+        styleOverrides: {
+          root: {
+            backgroundColor: c.surface,
+            '&::before': { display: 'none' },
+          },
+        },
+      },
+      MuiAccordionSummary: { styleOverrides: { root: { minHeight: 60 }, expandIconWrapper: { transition: `transform ${SPRING.fast}` } } },
+      MuiAccordionDetails: { styleOverrides: { root: { padding: '0 16px 12px' } } },
+      // Lines between the rows and between the columns, so that the eye does not slip. The frame around it is <TableBox>.
+      MuiTable: {
+        styleOverrides: {
+          root: { borderCollapse: 'separate', borderSpacing: 0, backgroundColor: c.surface },
+        },
+      },
+      MuiTableCell: {
+        styleOverrides: {
+          root: { borderBottom: line, borderRight: line, fontSize: '0.95rem', '&:last-child': { borderRight: 0 }, 'tr:last-child > &': { borderBottom: 0 } },
+          head: { fontWeight: 600, color: c.onSurface, backgroundColor: c.surfaceHigh, 'tr:last-child > &': { borderBottom: line } },
+        },
+      },
+      // Only turns: a circle that also changes its length is redrawn by the phone's processor 60 times a second.
+      MuiCircularProgress: { defaultProps: { disableShrink: true } },
+      MuiLinearProgress: { styleOverrides: { root: { height: 10, borderRadius: 5, backgroundColor: c.surfaceHigh }, bar: { borderRadius: 5 } } },
+      MuiListItemIcon: { styleOverrides: { root: { minWidth: 40, color: 'inherit' } } },
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: { fontSize: '0.88rem', backgroundColor: c.inverseSurface, color: c.inverseOnSurface, borderRadius: 8, padding: '6px 10px' },
+        },
+      },
+      MuiBackdrop: { styleOverrides: { root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: alpha(c.onSurface, 0.45) } } } },
+    },
+  });
+}

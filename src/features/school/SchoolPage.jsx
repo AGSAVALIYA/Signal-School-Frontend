@@ -1,11 +1,11 @@
 import { useSearchParams } from 'react-router';
-import { Tab, Tabs } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { can } from '../../shared/utils/permissions';
 import { PageHeader, Query } from '../../shared/components/ui';
-import LookPicker from './LookPicker';
+import Segments from '../../shared/components/Segments';
+import SchoolLook from '../look/SchoolLook';
 import SchoolForm from './SchoolForm';
 import TrustSchools from './TrustSchools';
 
@@ -19,13 +19,15 @@ export default function SchoolPage() {
   return (
     <>
       <PageHeader title={t('nav.school')} />
-      <Tabs value={tab} onChange={(_, v) => setParams({ tab: v }, { replace: true })} variant="scrollable" scrollButtons={false} sx={{ mb: 2.5 }}>
-        {tabs.map((k) => (
-          <Tab key={k} value={k} label={t(`school.tabs.${k}`)} />
-        ))}
-      </Tabs>
+      <Segments
+        aria-label={t('nav.school')}
+        value={tab}
+        onChange={(v) => setParams({ tab: v }, { replace: true })}
+        items={tabs.map((k) => ({ value: k, label: t(`school.tabs.${k}`) }))}
+        sx={{ mb: 2.5 }}
+      />
       {tab === 'school' && <Query q={q}>{({ data }) => <SchoolForm key={data.id} school={data} />}</Query>}
-      {tab === 'look' && <Query q={q}>{({ data }) => <LookPicker school={data} />}</Query>}
+      {tab === 'look' && <Query q={q}>{({ data }) => <SchoolLook school={data} />}</Query>}
       {tab === 'organization' && <TrustSchools />}
     </>
   );

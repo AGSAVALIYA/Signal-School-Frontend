@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, Box, Button, DialogActions, DialogContent, DialogTitle, InputAdornment, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, DialogActions, DialogContent, DialogTitle, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
+import Segments from '../../shared/components/Segments';
 import AppDialog from '../../shared/components/AppDialog';
 import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore } from '../../shared/components/ui';
 import { Face } from '../../shared/components/LongList';
-import { Row, Rows } from '../../shared/components/register';
+import { Row, Rows } from '../../shared/components/pieces';
 import useDebounce from '../../shared/hooks/useDebounce';
 import { useNotify } from '../../shared/hooks/useNotify';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { contactBody, showStaffErrors } from './StaffFields';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 function AddDialog({ onClose, onCreated }) {
   const { t } = useTranslation();
@@ -54,7 +55,6 @@ function AddDialog({ onClose, onCreated }) {
 
 export default function StaffPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const [status, setStatus] = useState('active');
   const [text, setText] = useState('');
   const search = useDebounce(text.trim());
@@ -71,10 +71,13 @@ export default function StaffPage() {
           </Button>
         }
       />
-      <Tabs value={status} onChange={(_, v) => setStatus(v)} sx={{ mb: 2 }}>
-        <Tab value="active" label={t('staff.active')} />
-        <Tab value="inactive" label={t('staff.inactive')} />
-      </Tabs>
+      <Segments
+        aria-label={t('nav.staff')}
+        value={status}
+        onChange={setStatus}
+        items={['active', 'inactive'].map((k) => ({ value: k, label: t(`staff.${k}`) }))}
+        sx={{ mb: 2 }}
+      />
       <TextField
         placeholder={t('staff.searchPlaceholder')}
         value={text}

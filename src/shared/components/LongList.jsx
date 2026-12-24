@@ -1,53 +1,80 @@
 import { alpha, styled } from '@mui/material/styles';
+import { SPRING } from '../motion/springs';
 import { initials } from '../utils/format';
 import { statusColours } from '../utils/statusColours';
 
-// Rows like the lines of a school register: no boxes, a thin line under each, on a phone from edge to edge. Also the lists
-// that teachers open many times a day are made of it (a class's attendance sheet, the children, the subjects). The rows
-// are plain elements that this one component styles: a phone builds a list of 50 several times faster than with MUI
-// components in every row. For a few rows use <Row> (register.jsx), for long lists write the elements out and give the
-// rows `t` as a prop: useTranslation in every row costs as much as the row itself.
+// The rows of every list: white blocks with a small gap between them, together one rounded shape. Also the lists that
+// teachers open many times a day are made of it (a class's attendance sheet, the children, the subjects). The rows are plain
+// elements that this one component styles: a phone builds a list of 50 several times faster than with MUI components in
+// every row. For a few rows use <Row> (pieces.jsx), for long lists write the elements out and give the rows `t` as a prop:
+// useTranslation in every row costs as much as the row itself.
 //   <LongList><a className="row"><Face …/><span className="main"><b>Name</b><small>Details</small></span></a></LongList>
-// `--page` is the space beside the page's text (AppLayout); in a dialog there is none.
+export const ROUND = 20; // the corners of a whole list
+export const INNER = 5; // the corners between its rows
 const LongList = styled('div')(({ theme: th }) => {
-  const { palette: p, typography: ty } = th;
-  const bold = th.look?.bold;
-  const corner = Math.min(th.look?.radius ?? 8, 12);
+  const { palette: p, typography: ty, md } = th;
   const status = (s) => {
     const c = statusColours(th, s);
     return { backgroundColor: c.bg, color: c.text };
   };
   return {
-    marginInline: 'calc(-1 * var(--page, 0px))',
-    borderTop: `1px solid ${p.divider}`,
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: 2,
+    // Clips its rows, so that only the outer corners are round, whatever stands first and last.
+    borderRadius: ROUND,
+    overflow: 'clip',
     '& .row': {
       ...ty.body1,
       display: 'flex',
       alignItems: 'center',
-      gap: 12,
+      gap: 14,
       width: '100%',
-      padding: '8px var(--page, 0px)',
-      minHeight: 56,
+      padding: '10px 16px',
+      minHeight: 60,
       boxSizing: 'border-box',
       color: p.text.primary,
       textAlign: 'start',
       textDecoration: 'none',
-      border: 0,
-      borderBottom: `1px solid ${p.divider}`,
-      background: 'none',
+      border: md.strong ? `1px solid ${md.outline}` : 0,
+      borderRadius: INNER,
+      backgroundColor: md.surface,
     },
+    // A person whose details may be long: they get the whole width under the name and the buttons beside it.
+    '& .row.person': { display: 'grid', gridTemplateColumns: '44px minmax(0, 1fr) auto', rowGap: 0 },
+    '& .person .face': { gridRow: '1 / span 2', alignSelf: 'start' },
+    '& .person .name': { padding: '2px 0', fontWeight: 600, color: 'inherit', textDecoration: 'none', overflowWrap: 'anywhere' },
+    '& .person .name.wide': { gridColumn: '2 / -1' },
+    '& .person a.name:hover': { textDecoration: 'underline' },
+    '& .person small': { gridColumn: '2 / -1', lineHeight: 1.35, overflowWrap: 'anywhere' },
+    '& .person .acts': { display: 'flex', gap: 4 },
+    // The row under the finger gets rounder, like every button.
     '& a.row, & button.row': {
       cursor: 'pointer',
       WebkitTapHighlightColor: 'transparent',
-      '@media (hover: hover)': { '&:hover': { backgroundColor: p.action.hover } },
-      '&:active': { backgroundColor: alpha(p.primary.main, 0.08) },
-      '&:focus-visible': { outline: `2px solid ${p.primary.main}`, outlineOffset: -2 },
+      transition: `border-radius ${SPRING.fast}, background-color ${SPRING.fade}`,
+      '@media (hover: hover)': { '&:hover': { backgroundColor: md.surfaceLow } },
+      '&:active': { backgroundColor: md.primaryContainer, borderRadius: ROUND, transitionDuration: '80ms' },
+      '&:focus-visible': { outline: `3px solid ${p.primary.main}`, outlineOffset: -3 },
     },
     // What still has to be done.
-    '& .row.wait, & a.row.wait:hover': { backgroundColor: bold ? p.background.paper : WAIT },
-    '& .wait small': { color: p.warning.main, fontWeight: 600 },
-    '& .icon': { display: 'grid', color: p.primary.main },
-    '& .go': { display: 'grid', color: p.text.secondary, marginInlineEnd: -6 },
+    '& .row.wait, & a.row.wait:hover': { backgroundColor: p.warning.light },
+    '& .wait small': { color: p.warning.dark, fontWeight: 600 },
+    '& .wait .go, & .wait .icon': { color: p.warning.dark },
+    '& .wait .icon': { backgroundColor: alpha(p.warning.main, 0.14) },
+    // The picture at the start of a row stands on a coloured round.
+    '& .icon': {
+      display: 'grid',
+      placeItems: 'center',
+      flexShrink: 0,
+      width: 40,
+      height: 40,
+      borderRadius: '50%',
+      backgroundColor: md.primaryContainer,
+      color: md.onPrimaryContainer,
+      '& svg': { fontSize: 23 },
+    },
+    '& .go': { display: 'grid', color: p.text.secondary, marginInlineEnd: -8 },
     '& .main': { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
     '& .main b': { display: 'block', fontWeight: 600 },
     '& small': { ...ty.body2, fontSize: '0.92rem', color: p.text.secondary },
@@ -62,26 +89,30 @@ const LongList = styled('div')(({ theme: th }) => {
       height: 44,
       borderRadius: '50%',
       overflow: 'hidden',
-      backgroundColor: p.primary.light,
-      color: p.primary.dark,
+      backgroundColor: md.primaryContainer,
+      color: md.onPrimaryContainer,
       fontWeight: 700,
       '& img': { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' },
     },
     // A child's day in one word; what is not the normal case stands out.
-    '& .day': { flexShrink: 0, fontSize: '0.92rem', color: p.text.secondary },
+    '& .day': { flexShrink: 0, fontSize: '0.92rem', fontWeight: 600, color: p.text.secondary },
     '& .day[data-status=P]': { color: p.success.main },
-    '& .day[data-status=A]': { color: p.error.main, fontWeight: 700 },
-    '& .day[data-status=L]': { color: p.warning.main, fontWeight: 700 },
-    '& .day[data-status=LATE]': { color: p.info.main, fontWeight: 700 },
-    // One choice out of a few, side by side (P / A / L).
-    '& .picks': { display: 'flex', flexShrink: 0 },
+    '& .day[data-status=A], & .day[data-status=L], & .day[data-status=LATE]': { padding: '3px 10px', borderRadius: 12 },
+    ...Object.fromEntries(
+      Object.entries({ A: 'error', L: 'warning', LATE: 'info' }).map(([k, c]) => [
+        `& .day[data-status=${k}]`,
+        { backgroundColor: p[c].light, color: p[c].dark },
+      ]),
+    ),
+    // One choice out of a few, side by side (P / A / L), joined like <Segments>: round only at the two outer ends.
+    '& .picks': { display: 'flex', flexShrink: 0, gap: 2, borderRadius: 22, overflow: 'clip' },
     '& .pick': {
       minWidth: 46,
       minHeight: 44,
       padding: '0 8px',
-      marginInlineStart: -1,
-      border: bold ? '2px solid #000' : `1px solid ${p.divider}`,
-      background: 'none',
+      border: 0,
+      backgroundColor: md.strong ? '#fff' : md.surfaceHigh,
+      ...(md.strong && { boxShadow: `inset 0 0 0 1px ${md.outline}` }),
       color: p.text.secondary,
       font: 'inherit',
       fontWeight: 700,
@@ -89,20 +120,15 @@ const LongList = styled('div')(({ theme: th }) => {
       userSelect: 'none',
       touchAction: 'manipulation',
       WebkitTapHighlightColor: 'transparent',
-      '&:first-of-type': { borderStartStartRadius: corner, borderEndStartRadius: corner },
-      '&:last-of-type': { borderStartEndRadius: corner, borderEndEndRadius: corner },
-      '&:focus-visible': { outline: `2px solid ${p.primary.main}`, outlineOffset: 2, zIndex: 1 },
-      '&:disabled': { cursor: 'default', color: p.action.disabled },
-      ...Object.fromEntries(['P', 'A', 'L', 'LATE'].map((s) => [`&[aria-pressed=true][data-status=${s}]`, status(s)])),
+      '&:focus-visible': { outline: `3px solid ${p.primary.main}`, outlineOffset: -3 },
+      '&:disabled': { cursor: 'default', opacity: 0.7 },
+      ...Object.fromEntries(['P', 'A', 'L', 'LATE'].map((s) => [`&[aria-pressed=true][data-status=${s}]`, { ...status(s), opacity: 1 }])),
       '& span': { display: 'none', marginInlineStart: 4, fontWeight: 600 },
       [th.breakpoints.up('md')]: { minWidth: 88, '& span': { display: 'inline' } },
     },
   };
 });
 export default LongList;
-
-// The light amber behind a row that waits for somebody.
-export const WAIT = '#FFF4E0';
 
 // A child's photo, or the first letters of the name (also when the photo does not load).
 export const Face = ({ name, src }) => (

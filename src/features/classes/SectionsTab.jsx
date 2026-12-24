@@ -5,7 +5,7 @@ import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, Query } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useNotify } from '../../shared/hooks/useNotify';
 import AddInline from './AddInline';
 import { INV } from './shared';

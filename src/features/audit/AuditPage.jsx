@@ -4,7 +4,7 @@ import { Box, Button, MenuItem, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Row, Rows } from '../../shared/components/register';
+import { Row, Rows } from '../../shared/components/pieces';
 import { fmtDateTime } from '../../shared/utils/format';
 
 const PAGE = 50;

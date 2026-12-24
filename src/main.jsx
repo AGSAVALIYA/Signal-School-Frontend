@@ -3,10 +3,10 @@ import ReactDOM from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { QueryClientProvider } from '@tanstack/react-query';
-import './theme/fonts';
+import './theme/fonts.css';
 import { i18nReady } from './i18n';
 import './styles.css';
-import { LookProvider, lookReady } from './theme/LookContext';
+import { LookProvider } from './theme/LookContext';
 import { AuthProvider } from './app/AuthContext';
 import { NotifyProvider } from './shared/hooks/useNotify';
 import { ConfirmProvider } from './shared/hooks/useConfirm';
@@ -47,15 +47,17 @@ watchTaps();
 watchPages(router);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
-// Render once the starting language and look are loaded (instant from the offline cache; English and plain icons on error).
-Promise.allSettled([i18nReady, lookReady]).then(() =>
-  root.render(
-    <React.StrictMode>
-      <LookProvider>
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
-        </QueryClientProvider>
-      </LookProvider>
-    </React.StrictMode>,
-  ),
-);
+// Render once the starting language is loaded (instant from the offline cache; English on error).
+i18nReady
+  .catch(() => {})
+  .finally(() =>
+    root.render(
+      <React.StrictMode>
+        <LookProvider>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} />
+          </QueryClientProvider>
+        </LookProvider>
+      </React.StrictMode>,
+    ),
+  );

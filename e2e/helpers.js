@@ -5,7 +5,7 @@ export const PASSWORD = 'password123';
 // Logs in through the real login form and waits for the app shell.
 export async function login(page, identifier) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
   await page.getByLabel(/Mobile number or email/i).fill(identifier);
   await page.getByLabel(/^Password/i).fill(PASSWORD);
   await page.getByRole('button', { name: /^Log in$/i }).click();

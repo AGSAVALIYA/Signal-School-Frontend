@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { api } from '../../api/client';
 import { EmptyState, Loading, PageHeader, Query } from '../../shared/components/ui';
+import { TableBox } from '../../shared/components/pieces';
 import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 import { monthISO } from '../../shared/utils/format';
 import { useAction } from '../../shared/hooks/useNotify';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import useMyClasses from '../students/useMyClasses';
 
 const monthName = (month) => dayjs(`${month}-01`).format('MMMM YYYY');
@@ -16,7 +17,6 @@ const monthName = (month) => dayjs(`${month}-01`).format('MMMM YYYY');
 // Monthly register (students × days). Printing uses the browser, so every script prints correctly.
 export default function RegisterPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { sections, isLoading } = useSections();
   const { mine, loading: mineLoading } = useMyClasses();
   const sectionsLoading = isLoading || mineLoading;
@@ -35,12 +35,12 @@ export default function RegisterPage() {
         back="/attendance"
         actions={
           <>
-            <Button startIcon={<I.print />} onClick={() => window.print()} variant="outlined" className="no-print">
+            <Button startIcon={<I.print />} onClick={() => window.print()} variant="tonal" className="no-print">
               {t('common.print')}
             </Button>
             <Button
               startIcon={<I.download />}
-              variant="outlined"
+              variant="tonal"
               className="no-print"
               onClick={() => run(() => api.download('/attendance/register', { sectionId: section, month, format: 'xlsx' }, `attendance-${month}.xlsx`))}
             >
@@ -68,84 +68,86 @@ export default function RegisterPage() {
         <Query q={q}>
           {({ data }) => (
             // The wide table scrolls by itself; focusable so keyboard users can scroll it too.
-            <Box sx={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={`${data.section.name}, ${monthName(data.month)}`}>
+            <>
               <Typography variant="h3" sx={{ p: 2 }} className="print-only">
                 {data.section.name}, {monthName(data.month)}
               </Typography>
-              <Table
-                size="small"
-                sx={{
-                  // Narrow enough for 31 days beside the menu on a small computer.
-                  '& td, & th': { px: { xs: 0.5, md: 0.3 }, py: 0.5, textAlign: 'center', whiteSpace: 'nowrap' },
-                  // The name stays in view while the days scroll under it.
-                  '& td:nth-of-type(2), & th:nth-of-type(2)': {
-                    textAlign: 'left',
-                    position: 'sticky',
-                    left: 0,
-                    zIndex: 1,
-                    bgcolor: 'background.default',
-                    pr: 1,
-                    maxWidth: { xs: 140, sm: 'none' },
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    '@media print': { position: 'static', maxWidth: 'none' },
-                  },
-                }}
-              >
-                <TableHead>
-                  <TableRow>
-                    <TableCell>#</TableCell>
-                    <TableCell>{t('common.name')}</TableCell>
-                    {data.days.map((d) => (
-                      <TableCell key={d.date} sx={{ color: d.off ? 'text.secondary' : undefined }}>
-                        {Number(d.date.slice(8))}
-                      </TableCell>
-                    ))}
-                    <TableCell>{t('attendance.short.P')}</TableCell>
-                    <TableCell>{t('attendance.short.A')}</TableCell>
-                    <TableCell>%</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {data.students.map((s) => (
-                    <TableRow key={s.studentId}>
-                      <TableCell>{s.rollNumber ?? ''}</TableCell>
-                      <TableCell>{s.name}</TableCell>
+              <TableBox tabIndex={0} role="region" aria-label={`${data.section.name}, ${monthName(data.month)}`}>
+                <Table
+                  size="small"
+                  sx={{
+                    // Narrow enough for 31 days beside the menu on a small computer.
+                    '& td, & th': { px: { xs: 0.5, md: 0.3 }, py: 0.5, textAlign: 'center', whiteSpace: 'nowrap' },
+                    // The name stays in view while the days scroll under it.
+                    '& td:nth-of-type(2), & th:nth-of-type(2)': {
+                      textAlign: 'left',
+                      position: 'sticky',
+                      left: 0,
+                      zIndex: 1,
+                      pr: 1,
+                      maxWidth: { xs: 140, sm: 'none' },
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      '@media print': { position: 'static', maxWidth: 'none' },
+                    },
+                    '& td:nth-of-type(2)': { bgcolor: 'background.paper' },
+                  }}
+                >
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>#</TableCell>
+                      <TableCell>{t('common.name')}</TableCell>
                       {data.days.map((d) => (
-                        <TableCell
-                          key={d.date}
-                          sx={{
-                            bgcolor: d.off ? 'action.hover' : undefined,
-                            color: s.statuses[d.date] === 'A' ? 'error.main' : undefined,
-                            fontWeight: s.statuses[d.date] === 'A' ? 700 : 400,
-                          }}
-                        >
-                          {d.off ? '' : s.statuses[d.date] ? t(`attendance.short.${s.statuses[d.date]}`) : ''}
+                        <TableCell key={d.date} sx={{ color: d.off ? 'text.secondary' : undefined }}>
+                          {Number(d.date.slice(8))}
                         </TableCell>
                       ))}
-                      <TableCell>{s.totals.present}</TableCell>
-                      <TableCell>{s.totals.absent}</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: s.totals.percent !== null && s.totals.percent < 75 ? 'error.main' : undefined }}>
-                        {s.totals.percent ?? '–'}
-                      </TableCell>
+                      <TableCell>{t('attendance.short.P')}</TableCell>
+                      <TableCell>{t('attendance.short.A')}</TableCell>
+                      <TableCell>%</TableCell>
                     </TableRow>
-                  ))}
-                  <TableRow>
-                    <TableCell />
-                    <TableCell sx={{ fontWeight: 700 }}>{t('attendance.presentPerDay')}</TableCell>
-                    {data.days.map((d) => (
-                      <TableCell key={d.date}>{d.off ? '' : data.dayTotals[d.date] || ''}</TableCell>
+                  </TableHead>
+                  <TableBody>
+                    {data.students.map((s) => (
+                      <TableRow key={s.studentId}>
+                        <TableCell>{s.rollNumber ?? ''}</TableCell>
+                        <TableCell>{s.name}</TableCell>
+                        {data.days.map((d) => (
+                          <TableCell
+                            key={d.date}
+                            sx={{
+                              bgcolor: d.off ? 'background.default' : undefined,
+                              color: s.statuses[d.date] === 'A' ? 'error.main' : undefined,
+                              fontWeight: s.statuses[d.date] === 'A' ? 700 : 400,
+                            }}
+                          >
+                            {d.off ? '' : s.statuses[d.date] ? t(`attendance.short.${s.statuses[d.date]}`) : ''}
+                          </TableCell>
+                        ))}
+                        <TableCell>{s.totals.present}</TableCell>
+                        <TableCell>{s.totals.absent}</TableCell>
+                        <TableCell sx={{ fontWeight: 700, color: s.totals.percent !== null && s.totals.percent < 75 ? 'error.main' : undefined }}>
+                          {s.totals.percent ?? '–'}
+                        </TableCell>
+                      </TableRow>
                     ))}
-                    <TableCell colSpan={3} />
-                  </TableRow>
-                </TableBody>
-              </Table>
+                    <TableRow>
+                      <TableCell />
+                      <TableCell sx={{ fontWeight: 700 }}>{t('attendance.presentPerDay')}</TableCell>
+                      {data.days.map((d) => (
+                        <TableCell key={d.date}>{d.off ? '' : data.dayTotals[d.date] || ''}</TableCell>
+                      ))}
+                      <TableCell colSpan={3} />
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </TableBox>
               <Box sx={{ py: 2 }}>
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t('attendance.registerLegend')}
                 </Typography>
               </Box>
-            </Box>
+            </>
           )}
         </Query>
       )}

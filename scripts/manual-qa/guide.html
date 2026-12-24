@@ -112,7 +112,7 @@
         never been to school. <b>Signal Shala</b> (“signal school”) started in 2016 right under the Teen Hath Naka flyover in Thane, Maharashtra, in classrooms made
         from shipping containers. It is run by the trust <b>Samarth Bharat Vyaspeeth</b> together with the Thane Municipal Corporation.
       </p>
-      <p>The school gives these children lessons, a meal, health check-ups and a safe place, and helps them move on to regular schools.</p>
+      <p>The school gives these children lessons, health check-ups and a safe place, and helps them move on to regular schools.</p>
 
       <div class="box blue">
         <h3>Why this matters for testing</h3>
@@ -133,7 +133,7 @@
             <li><b>Children’s records</b>: photo, parents, phone, health</li>
             <li><b>Diary</b>: notes about a child or the whole class</li>
             <li><b>Syllabus</b>: tick topics as they are taught</li>
-            <li><b>Today</b> for the principal: meals, who is absent, who stays away</li>
+            <li><b>Today</b> for the principal: who came, who is absent, who stays away</li>
             <li><b>Health follow-ups</b>: who needs to see a doctor again</li>
           </ul>
         </div>
@@ -144,7 +144,7 @@
             <li><b>Import</b> many children from Excel</li>
             <li><b>Leaving certificate</b> when a child leaves</li>
             <li><b>New academic year</b>: move children up a class</li>
-            <li><b>Looks</b>: 6 colour styles for the whole school</li>
+            <li><b>Colours</b>: one for the whole school, or your own</li>
           </ul>
         </div>
       </div>
@@ -159,7 +159,7 @@
         <tr><th style="width: 22%">Role</th><th style="width: 18%">First screen</th><th>What they do</th></tr>
         <tr><td><b>Teacher</b></td><td>Today</td><td>Takes attendance of their class, writes the diary, ticks syllabus topics, enters marks, looks at children’s records. Only on a phone.</td></tr>
         <tr><td><b>Office clerk</b></td><td>Today</td><td>Admits new children, imports from Excel, records health check-ups, marks children as left, prints leaving certificates. Can <u>see</u> attendance but not take it.</td></tr>
-        <tr><td><b>Principal</b> (admin)</td><td>Today</td><td>Everything in the school: teachers and staff, classes and subjects, holidays, academic years, school settings and look, activity log.</td></tr>
+        <tr><td><b>Principal</b> (admin)</td><td>Today</td><td>Everything in the school: teachers and staff, classes and subjects, holidays, academic years, school settings and colours, activity log.</td></tr>
         <tr><td><b>Trust owner</b></td><td>Today</td><td>Like the principal, but for all schools of the trust (Thane and Nerul), and can add schools.</td></tr>
       </table>
 
@@ -171,7 +171,7 @@
         <tr><td><b>Roll no.</b></td><td>The child’s number inside the class list (in name order).</td></tr>
         <tr><td><b>P · A · L · LT</b></td><td>Present · Absent · Leave · Late (attendance marks).</td></tr>
         <tr><td><b>Academic year</b></td><td>School year, e.g. <span class="mono">2026-27</span> (June to April). Old years can be seen but not changed (“Closed”). The next year is prepared early and starts by itself on its first day; nobody switches it.</td></tr>
-        <tr><td><b>Look</b></td><td>The colours, letters and icons of the app. The principal chooses one for the whole school.</td></tr>
+        <tr><td><b>Colours</b></td><td>The principal chooses one colour for the whole school; everybody can have their own under Me.</td></tr>
         <tr><td><b>Re-admit</b></td><td>A child who left comes back: the old record is reused, nothing is lost.</td></tr>
         <tr><td><b>Activity log</b></td><td>A list of who changed what and when (for the principal).</td></tr>
       </table>
@@ -188,11 +188,11 @@
       </div>
       <div class="cols3" style="margin-top: 10pt">
         <div class="shot"><img src="img/profile.jpg" alt="" /><div class="cap"><b>Child’s page</b> – opens with “Studies”: this month’s calendar, attendance and marks of the year. Tabs for diary, health, details, past years.</div></div>
-        <div class="shot"><img src="img/dashboard.jpg" alt="" /><div class="cap"><b>Today</b> (principal) – meals and absent children, then one line per class. Amber classes still wait.</div></div>
+        <div class="shot"><img src="img/dashboard.jpg" alt="" /><div class="cap"><b>Today</b> (principal) – how many came and how many are absent, then one line per class. Amber classes still wait.</div></div>
         <div class="shot"><img src="img/calendar.jpg" alt="" /><div class="cap"><b>Which day?</b> – the date on the attendance page opens the month: how many came, a forgotten day in amber with “!”, holidays in grey.</div></div>
       </div>
       <p style="margin-top: 10pt; color: var(--muted)">On a phone the menu is the bar at the bottom: <b>Today, Attendance, Students, Syllabus</b> and <b>Marks</b> (office and principal: <b>More</b>). On a computer it is on the left side.
-        Pages look like a paper register: tap a line to open it. Red is used only for absent children and mistakes.</p>
+        Tap a line to open it. Red is used only for absent children and mistakes.</p>
     </section>
 
     <!-- 5. How to test -->
@@ -201,7 +201,7 @@
       <div class="signal"><i></i><i></i><i></i></div>
       <h3>Before you start</h3>
       <ul>
-        <li>An <b>Android phone</b> with Chrome, and a <b>computer</b> with Chrome. (A second phone helps for the “Looks” tests.)</li>
+        <li>An <b>Android phone</b> with Chrome, and a <b>computer</b> with Chrome. (A second phone helps for the “Colours” tests.)</li>
         <li>The <b>app link</b> you received. Open it in Chrome, log in and tap <b>Install</b> on the card “Put Signal School on your phone”. It then opens from the home screen like any other app. There is no Play Store app; new versions arrive by themselves.</li>
         <li>Copy the folder <b>test-files</b> to the phone (e.g. through Google Drive or a USB cable) so you can upload photos and sheets from the phone.</li>
         <li>Open <b>Signal-School-Test-Cases.xlsx</b> (Excel or Google Sheets). Read the sheet “Start here”.</li>
@@ -237,7 +237,7 @@
         <tr><th style="width: 18%">Day</th><th>Sheet “Test cases”, rows starting with…</th></tr>
         <tr><td><b>Day 1</b></td><td><b>LG</b> (Login) and <b>TC</b> (Teacher) – on a phone</td></tr>
         <tr><td><b>Day 2</b></td><td><b>CL</b> (Office clerk) and <b>PR</b> (Principal) – computer and phone</td></tr>
-        <tr><td><b>Day 3</b></td><td><b>OW</b> (Trust owner), <b>LK</b> (Looks) and <b>GN</b> (General) – then re-check every Fail</td></tr>
+        <tr><td><b>Day 3</b></td><td><b>OW</b> (Trust owner), <b>LK</b> (Colours) and <b>GN</b> (General) – then re-check every Fail</td></tr>
       </table>
     </section>
 
@@ -265,7 +265,7 @@
           <li>Change the <b>dates of an academic year</b>: they decide which year is the current one, and all classes could change for everyone.</li>
           <li>Add a holiday for <b>today</b>, or change the school’s <b>weekly holidays</b> – attendance tests would stop working.</li>
           <li>Use real children’s names, photos or phone numbers.</li>
-          <li>Forget to set the look back to <b>“Signal Shala”</b> at the end (test LK-12).</li>
+          <li>Forget to set the colour back to <b>“Blue”</b> at the end (test LK-12).</li>
         </ul>
       </div>
 
@@ -283,7 +283,7 @@
     <section class="page">
       <h2><span class="n">8</span>Logins and test data</h2>
       <div class="signal"><i></i><i></i><i></i></div>
-      <p>Two made-up schools: <b>Signal Shala, Thane</b> (Balwadi to Std 7, blue “Signal Shala” look) and <b>Signal Shala, Nerul</b> (Balwadi to Std 2, “Marigold” look). <b>Closed on Sundays</b>: test attendance on another day, or ask for a test data reset (that day is always a school day).</p>
+      <p>Two made-up schools: <b>Signal Shala, Thane</b> (Balwadi to Std 7, blue) and <b>Signal Shala, Nerul</b> (Balwadi to Std 2, orange). <b>Closed on Sundays</b>: test attendance on another day, or ask for a test data reset (that day is always a school day).</p>
       <table>
         <tr><th>Role</th><th>Name</th><th>Login</th><th>Password</th><th>Notes</th></tr>
         <tr><td>Teacher</td><td>Sunita Patil</td><td>sunita@demo.test<br />9820000004</td><td>password123</td><td>Class teacher Std 1 A (not taken today)</td></tr>

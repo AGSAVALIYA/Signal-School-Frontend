@@ -1,23 +1,22 @@
-import { Box, Button, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { api } from '../../api/client';
 import LanguagePicker from '../../shared/components/LanguagePicker';
 import InstallCard from '../../shared/components/InstallCard';
+import Segments from '../../shared/components/Segments';
 import PhotoPicker from '../../shared/components/PhotoPicker';
 import ChangePasswordForm from '../auth/ChangePasswordForm';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { PageHeader } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
-import { can } from '../../shared/utils/permissions';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useQueueCount } from '../attendance/offlineQueue';
 import useTextSize, { setTextSize, TEXT_SIZES } from '../../shared/hooks/useTextSize';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 export default function ProfilePage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { me, school, logout, switchSchool, applyMe } = useAuth();
   const pending = useQueueCount();
   const textSize = useTextSize();
@@ -43,25 +42,27 @@ export default function ProfilePage() {
           <LanguagePicker />
         </Section>
         <Section title={t('profile.textSize')}>
-          <ToggleButtonGroup exclusive fullWidth value={textSize} onChange={(_, v) => v && setTextSize(v)} aria-label={t('profile.textSize')}>
-            {Object.keys(TEXT_SIZES).map((k) => (
-              <ToggleButton key={k} value={k} sx={{ flexDirection: 'column', gap: 0.5, textTransform: 'none', py: 1 }}>
-                {/* A sample letter at that size (scaled from 1rem, so it previews the choice) */}
-                <Box component="span" aria-hidden sx={{ fontSize: `${(TEXT_SIZES[k] / 100) * 1.25}rem`, lineHeight: 1, fontWeight: 700 }}>
+          <Segments
+            kind="choice"
+            aria-label={t('profile.textSize')}
+            value={textSize}
+            onChange={setTextSize}
+            items={Object.entries(TEXT_SIZES).map(([value, percent]) => ({
+              value,
+              label: t(`profile.textSizes.${value}`),
+              // A letter at that size (from 1rem, so it shows the choice)
+              sample: (
+                <Box component="span" aria-hidden sx={{ fontSize: `${(percent / 100) * 1.3}rem`, lineHeight: 1, fontWeight: 700 }}>
                   {t('profile.textSample')}
                 </Box>
-                <Box component="span" sx={{ fontSize: '0.8rem', lineHeight: 1.2 }}>
-                  {t(`profile.textSizes.${k}`)}
-                </Box>
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
+              ),
+            }))}
+            sx={{ '& button': { flexDirection: 'column', minHeight: 68, whiteSpace: 'normal', flex: '1 1 0' } }}
+          />
         </Section>
-        {can(school?.role, 'school.manage') && (
-          <Rows>
-            <Row to="/school?tab=look" icon="look" title={t('school.tabs.look')} detail={t('look.profileHint')} />
-          </Rows>
-        )}
+        <Rows>
+          <Row to="/me/look" icon="look" title={t('look.mine')} detail={t('look.mineHint')} />
+        </Rows>
         {me.schools.length > 1 && (
           <TextField select label={t('profile.school')} value={school?.id ?? ''} onChange={(e) => switchSchool(Number(e.target.value))}>
             {me.schools.map((s) => (
@@ -79,7 +80,7 @@ export default function ProfilePage() {
         </Section>
         <Button
           color="error"
-          variant="outlined"
+          variant="tonal"
           size="large"
           startIcon={<I.logout />}
           onClick={async () =>

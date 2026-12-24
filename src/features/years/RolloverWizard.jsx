@@ -6,11 +6,11 @@ import { api } from '../../api/client';
 import { useGet, useSend } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { BottomBar, Fact, Facts, Section } from '../../shared/components/register';
+import { BottomBar, Fact, Facts, Section } from '../../shared/components/pieces';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDate, todayISO } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import PromotionStep from './PromotionStep';
 import YearFields from './YearFields';
 import { suggestNext, yearProblems } from './yearForm';
@@ -30,7 +30,6 @@ function Details({ form, setForm, source, problems }) {
 
 function Classes({ plan, setPlan, grades }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const [gradeId, setGradeId] = useState('');
   const [name, setName] = useState('');
   const twice = sameNames(plan.sections);

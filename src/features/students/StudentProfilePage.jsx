@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import { Alert, Box, Button, IconButton, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Alert, Box, Button, IconButton, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api, inYear } from '../../api/client';
@@ -8,7 +8,8 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
 import { PageHeader, Query } from '../../shared/components/ui';
-import { Fact, Facts, Row, Rows, Section } from '../../shared/components/register';
+import { Fact, Facts, Row, Rows, Section } from '../../shared/components/pieces';
+import Segments from '../../shared/components/Segments';
 import PhotoPicker from '../../shared/components/PhotoPicker';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { fmtDate, localName, todayISO } from '../../shared/utils/format';
@@ -22,14 +23,14 @@ import ReadmitDialog from './ReadmitDialog';
 import useMyClasses from './useMyClasses';
 import YearResults from './YearResults';
 import { lastTerm } from '../marks/marks';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // Side by side on a computer, one below the other on a phone.
 const Columns = ({ left = '1fr', children }) => (
   <Box
     sx={{
       display: 'grid',
-      columnGap: 7,
+      columnGap: 3,
       rowGap: 3,
       alignItems: 'start',
       gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: `minmax(0, ${left}) minmax(0, 1fr)` },
@@ -104,11 +105,12 @@ function Details({ s, children }) {
   );
 }
 
-const TABS = ['studies', 'diary', 'health', 'details', 'history'];
+// The tabs with their pictures; the first one opens by itself.
+const TABS = { studies: 'marks', diary: 'note', health: 'health', details: 'details', history: 'history' };
+const FIRST = 'studies';
 
 export default function StudentProfilePage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { id } = useParams();
   const { role } = useAuth();
   const { readOnly, selected, setYear } = useYear();
@@ -117,8 +119,8 @@ export default function StudentProfilePage() {
   const run = useAction();
   // The open tab is part of the address: back, reload and shared links come back to it.
   const [params, setParams] = useSearchParams();
-  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : TABS[0];
-  const setTab = (v) => setParams(v === TABS[0] ? {} : { tab: v }, { replace: true, preventScrollReset: true });
+  const tab = TABS[params.get('tab')] ? params.get('tab') : FIRST;
+  const setTab = (v) => setParams(v === FIRST ? {} : { tab: v }, { replace: true, preventScrollReset: true });
   const [open, setOpen] = useState(null); // 'edit' | 'leave' | 'readmit'
   const close = () => setOpen(null);
   const q = useGet(`/students/${id}`);
@@ -197,7 +199,7 @@ export default function StudentProfilePage() {
                           {t('students.readmit')}
                         </Button>
                       )}
-                      <Button component={RouterLink} to={`/students/${s.id}/certificate`} startIcon={<I.certificate />} color="inherit" variant="outlined">
+                      <Button component={RouterLink} to={`/students/${s.id}/certificate`} startIcon={<I.certificate />} color="inherit" variant="tonal">
                         {t('certificate.open')}
                       </Button>
                     </Stack>
@@ -216,27 +218,18 @@ export default function StudentProfilePage() {
                     : t('students.noClassThisYear', { year: selected.name })}
                 </Alert>
               )}
-              {/* All five are in sight on a small phone; with large letters they can be pushed sideways. */}
-              <Tabs
+              <Segments
+                aria-label={s.name}
                 value={tab}
-                onChange={(_, v) => setTab(v)}
-                variant="scrollable"
-                scrollButtons={false}
-                sx={{
-                  mb: 2.5,
-                  '& .MuiTabs-list': { gap: { xs: 1.5, sm: 4 }, justifyContent: { xs: 'space-between', sm: 'flex-start' } },
-                  '& .MuiTab-root': { fontSize: { xs: '0.95rem', sm: '1rem' }, flexShrink: 0 },
-                }}
-              >
-                {TABS.map((x) => (
-                  <Tab key={x} value={x} label={t(`students.tabs.${x}`)} />
-                ))}
-              </Tabs>
+                onChange={setTab}
+                items={Object.entries(TABS).map(([value, icon]) => ({ value, icon, label: t(`students.tabs.${value}`) }))}
+                sx={{ mb: 2.5 }}
+              />
               {tab === 'studies' && <Studies s={s} history={history} year={selected} />}
               {tab === 'details' && (
                 <Details s={s}>
                   {canLeave && active && !readOnly && (
-                    <Button color="warning" variant="outlined" onClick={() => setOpen('leave')} sx={{ justifySelf: 'start' }}>
+                    <Button color="warning" variant="tonal" onClick={() => setOpen('leave')} sx={{ justifySelf: 'start' }}>
                       {t('students.markLeft')}
                     </Button>
                   )}
@@ -248,7 +241,7 @@ export default function StudentProfilePage() {
                   id={s.id}
                   onOpenYear={(yearId) => {
                     setYear(yearId);
-                    setTab(TABS[0]);
+                    setTab(FIRST);
                     window.scrollTo({ top: 0 });
                   }}
                 />

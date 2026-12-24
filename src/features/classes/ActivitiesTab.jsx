@@ -19,11 +19,12 @@ import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
 import AppDialog from '../../shared/components/AppDialog';
 import { EmptyState, ListSkeleton, Query, ShowMore } from '../../shared/components/ui';
+import { Block, Blocks } from '../../shared/components/pieces';
 import SectionSelect from '../../shared/components/SectionSelect';
 import useDebounce from '../../shared/hooks/useDebounce';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import AddInline from './AddInline';
 import NameDialog from './NameDialog';
 import { INV } from './shared';
@@ -31,7 +32,6 @@ import { INV } from './shared';
 // Which children take part. The choice covers the whole school: searching or changing the class never loses a tick.
 function MembersDialog({ group, onClose }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const [sectionId, setSectionId] = useState(null);
   const [text, setText] = useState('');
@@ -124,7 +124,6 @@ function MembersDialog({ group, onClose }) {
 
 export default function ActivitiesTab() {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const confirm = useConfirm();
   const { readOnly } = useYear();
@@ -140,17 +139,17 @@ export default function ActivitiesTab() {
       <Query q={q}>
         {({ data }) =>
           data.length ? (
-            <div>
+            <Blocks>
               {data.map((g) => {
                 const count = t('classes.memberCount', { count: g.memberCount });
                 return (
-                  <Stack key={g.id} direction="row" sx={{ gap: 0.5, alignItems: 'center', flexWrap: 'wrap', py: 1, borderTop: 1, borderColor: 'divider' }}>
+                  <Block key={g.id} sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap', py: 1 }}>
                     <Typography sx={{ flex: '1 1 140px', fontWeight: 600, overflowWrap: 'anywhere' }}>{g.name}</Typography>
                     {readOnly ? (
                       <Typography sx={{ color: 'text.secondary' }}>{count}</Typography>
                     ) : (
                       <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Button size="small" variant="outlined" startIcon={<I.students />} onClick={() => setMembers(g)} aria-label={`${g.name}: ${count}`}>
+                        <Button size="small" variant="tonal" startIcon={<I.students />} onClick={() => setMembers(g)} aria-label={`${g.name}: ${count}`}>
                           {count}
                         </Button>
                         <IconButton aria-label={t('classes.renameOf', { name: g.name })} onClick={() => setEditing(g)}>
@@ -172,10 +171,10 @@ export default function ActivitiesTab() {
                         </IconButton>
                       </Box>
                     )}
-                  </Stack>
+                  </Block>
                 );
               })}
-            </div>
+            </Blocks>
           ) : (
             <EmptyState icon="classes" title={t('classes.noActivities')} />
           )

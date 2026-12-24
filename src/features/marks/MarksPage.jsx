@@ -23,12 +23,12 @@ import { useYear } from '../../app/YearContext';
 import { useAuth } from '../../app/AuthContext';
 import { can } from '../../shared/utils/permissions';
 import { EmptyState, ErrorState, Loading, PageHeader, Query } from '../../shared/components/ui';
-import { BottomBar } from '../../shared/components/register';
+import { Block, Blocks, BottomBar, TableBox } from '../../shared/components/pieces';
 import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import useDraft from '../../shared/hooks/useDraft';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import SaveButton from '../../shared/components/SaveButton';
 import useJustNow from '../../shared/hooks/useJustNow';
 import { LastYearMarks } from '../years/YearPhase';
@@ -48,7 +48,6 @@ const leaveOnWheel = (e) => e.currentTarget.blur();
 // (typing lagged ~190 ms per key on a slow phone before).
 const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const problem = markProblem(r);
   // Phones: most children get no remark, so its box opens on demand and more children fit on the screen.
   // Once open it stays, also while its text is deleted to write it anew.
@@ -85,20 +84,7 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
   );
   if (phone)
     return (
-      <Box
-        id={`marks-${r.enrollmentId}`}
-        sx={{
-          mx: 'calc(-1 * var(--page, 0px))',
-          px: 'var(--page, 0px)',
-          pt: 0.5,
-          pb: 1.5,
-          borderTop: 1,
-          borderColor: 'divider',
-          display: 'grid',
-          gap: 1,
-          scrollMarginTop: 80,
-        }}
-      >
+      <Block id={`marks-${r.enrollmentId}`} sx={{ pt: 0.5, display: 'grid', gap: 1, scrollMarginTop: 80 }}>
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography sx={{ fontWeight: 600 }}>
             {r.rollNumber ? `${r.rollNumber}. ` : ''}
@@ -126,7 +112,7 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
             </Button>
           )
         )}
-      </Box>
+      </Block>
     );
   return (
     <TableRow id={`marks-${r.enrollmentId}`}>
@@ -188,16 +174,16 @@ function MarksSheet({ data, term, onSave, readOnly }) {
             sx={{ flex: '1 1 200px', maxWidth: 320 }}
             slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal', min: 1, step: 'any', onWheel: leaveOnWheel } }}
           />
-          <Button variant="outlined" disabled={!allMax || Boolean(badMax)} onClick={() => setRows((rs) => rs.map((r) => ({ ...r, maxMarks: allMax })))}>
+          <Button variant="tonal" disabled={!allMax || Boolean(badMax)} onClick={() => setRows((rs) => rs.map((r) => ({ ...r, maxMarks: allMax })))}>
             {t('marks.applyToAll')}
           </Button>
         </Stack>
       )}
       {phone ? (
         // Phones: one block per child, no sideways scrolling.
-        <Box>{rows.map(row)}</Box>
+        <Blocks>{rows.map(row)}</Blocks>
       ) : (
-        <Box sx={{ overflowX: 'auto' }}>
+        <TableBox>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -212,7 +198,7 @@ function MarksSheet({ data, term, onSave, readOnly }) {
             </TableHead>
             <TableBody>{rows.map(row)}</TableBody>
           </Table>
-        </Box>
+        </TableBox>
       )}
       {!readOnly && (
         <BottomBar sx={{ flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' } }}>

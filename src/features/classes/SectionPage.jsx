@@ -6,10 +6,10 @@ import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import AddInline from './AddInline';
 import NameDialog from './NameDialog';
 import { INV } from './shared';
@@ -50,7 +50,6 @@ function ClassTeacher({ s, readOnly }) {
 
 function Subjects({ s, readOnly }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(null);
@@ -116,7 +115,6 @@ function Subjects({ s, readOnly }) {
 
 function ClassDetails({ s, readOnly }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const navigate = useNavigate();
   const run = useAction();
   const confirm = useConfirm();

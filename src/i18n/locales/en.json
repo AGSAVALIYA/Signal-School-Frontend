@@ -665,7 +665,7 @@
     "tabs": {
       "school": "This school",
       "organization": "All schools",
-      "look": "Look"
+      "look": "Colours"
     },
     "name": "School name",
     "location": "Area / city",
@@ -715,7 +715,6 @@
     "atRisk": "Children who often miss school",
     "atRiskHelp": "Below 75% attendance in the last 30 days",
     "birthdays": "Birthday today",
-    "mealsToday": "meals to serve",
     "streakTitle": "Absent several days in a row",
     "streakHelp": "The child may have moved away or need help.",
     "daysChip_one": "{{count}} day",
@@ -729,7 +728,6 @@
     "showFewer": "Show fewer",
     "absentees_one": "{{count}} child absent today",
     "absentees_other": "{{count}} children absent today",
-    "mealsSoFar": "meals so far",
     "absentSoFar": "absent so far",
     "attendanceOf": "Attendance, {{done}} of {{total}} classes",
     "attendanceAll": "Attendance, all classes done",
@@ -739,7 +737,9 @@
     "teacherCount_other": "{{count}} teachers",
     "classCount_one": "{{count}} class",
     "classCount_other": "{{count}} classes",
-    "yearReady": "{{name}} is prepared"
+    "yearReady": "{{name}} is prepared",
+    "presentToday": "children came",
+    "presentSoFar": "came so far"
   },
   "audit": {
     "subtitle": "Who changed what, and when",
@@ -933,30 +933,41 @@
     "openChild": "Open the child's page"
   },
   "look": {
-    "help": "Choose the colours, letters and pictures of the app for everyone in this school. Tap a look to try it on this screen; nothing changes for others until you press “Use for the whole school”.",
-    "tip": "Each person can still make the letters bigger on their own phone from the “Me” page.",
+    "help": "Tap a colour to try it on this screen. The others see it only after you press “Use for the whole school”.",
     "sample": "Std 3 A",
-    "current": "In use",
-    "trying": "You are trying “{{name}}”. Only you can see it.",
     "use": "Use for the whole school",
-    "saved": "Everyone in the school now sees “{{name}}”.",
-    "names": {
-      "signal": "Signal Shala",
-      "chalkboard": "Blackboard",
-      "notebook": "Notebook",
-      "marigold": "Marigold",
-      "classic": "Calm teal",
-      "clear": "Easy to read"
+    "saved": "Everyone in the school now sees these colours.",
+    "color": "Colour",
+    "other": "Any other colour",
+    "fromLogo": "From the school's logo",
+    "fromPhoto": "From a photo",
+    "noColour": "This picture has no strong colour. Please take another one.",
+    "pictureFailed": "This picture could not be read. Please tap a colour instead.",
+    "strength": "How colourful",
+    "tones": {
+      "soft": "Soft",
+      "clear": "Clear",
+      "bright": "Bright"
     },
-    "about": {
-      "signal": "Calm deep blue on white, friendly round shapes. Red means only “absent” or a mistake. The school's traffic-light stripe stays on top.",
-      "chalkboard": "Green board, chalk-yellow marks and handwritten headings, like a classroom.",
-      "notebook": "Blue ink on ruled pages with a margin line, neat and sharp.",
-      "marigold": "Warm saffron and maroon, soft round letters, festive and cheerful.",
-      "classic": "Quiet teal and white, the original simple look.",
-      "clear": "Black on white with thick borders and bigger letters: best for weak eyesight and bright sunlight."
-    },
-    "profileHint": "Change the colours and icons of the app for your whole school."
+    "strong": "Easier to read",
+    "strongHelp": "Darker letters and thicker lines, for weak eyes and bright sun.",
+    "mine": "My colours",
+    "mineHint": "Choose the colours of the app, only for you",
+    "asSchool": "Same as the school",
+    "own": "My own",
+    "youHaveOwn": "You use your own colours. This page shows the school's.",
+    "colors": {
+      "blue": "Blue",
+      "sky": "Sky blue",
+      "teal": "Blue-green",
+      "green": "Green",
+      "olive": "Olive",
+      "gold": "Gold",
+      "orange": "Orange",
+      "pink": "Pink",
+      "purple": "Purple",
+      "violet": "Violet"
+    }
   },
   "followUps": {
     "subtitle": "Children the doctor wants to see again, longest waiting first",

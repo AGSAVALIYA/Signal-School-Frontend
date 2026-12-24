@@ -1,12 +1,15 @@
-// Movement in the app: a button opens into the page or the dialog behind it, so that people see where they went and how
-// to get back. Three rules keep it pleasant on cheap phones:
+import { spring } from './springs';
+
+// Movement in the app: a button turns into the page or the dialog behind it, so that people see where they went and how to
+// get back. The timings are the springs of Material 3 Expressive (springs.js). Three rules keep it pleasant on cheap phones:
 //  1. only `transform` and `opacity` move. The graphics chip draws those by itself, so the movement stays smooth while
 //     the page behind it is still being built;
-//  2. nothing waits for a movement. It lies over the page, taps go through it, and it is gone within 0.4 s;
+//  2. nothing waits for a movement: what one came for can be tapped at once, and all is still after half a second;
 //  3. a phone that is set to "remove animations" (also most battery savers) gets none.
-const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
-const OPEN = 260;
-const CLOSE = 180;
+const FAST_START = 'cubic-bezier(0.05, 0.7, 0.1, 1)'; // covers most of the way at once, for a page that is waited for
+const FAST_END = 'cubic-bezier(0.4, 0, 0.6, 1)';
+const OPEN = 330;
+const CLOSE = 200;
 const FADE = 110;
 // A page or dialog that opens later than this was not opened by that tap.
 const FRESH = 1000;
@@ -17,10 +20,10 @@ const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-redu
 export const still = () => Boolean(calm?.matches) || !Element.prototype.animate;
 
 const screenRect = () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
-const place = (from, to) =>
+export const place = (from, to) =>
   `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${Math.max(from.width / to.width, 0.01)}, ${Math.max(from.height / to.height, 0.01)})`;
 
-// The colour someone sees behind an element: its own, or that of the card it lies on.
+// The colour someone sees behind an element: its own, or that of the block it lies on.
 function colourOf(el) {
   for (let e = el; e && e !== document.body; e = e.parentElement) {
     const c = getComputedStyle(e).backgroundColor;
@@ -33,17 +36,24 @@ function colourOf(el) {
 let tap = null;
 const freshTap = () => (tap && performance.now() - tap.at < FRESH && tap.rect.width ? tap : null);
 
-// A small bounce under the finger, e.g. on P / A / L.
-export const pop = (el) =>
-  !still() &&
-  el?.animate([{ transform: 'scale(.88)' }, { transform: 'scale(1.07)', offset: 0.55 }, { transform: 'none' }], { duration: 230, easing: 'ease-out' });
+// A small bounce, e.g. of P / A / L under the finger or of a number that changed.
+export const pop = (el, from = 0.8) => !still() && el?.animate([{ transform: `scale(${from})` }, { transform: 'none' }], spring('fast'));
+
+// Which way the finger went in the menu: to the right (or down) of the open page, or back.
+function wayOf(el) {
+  const now = el.closest('nav')?.querySelector('[aria-current=page]');
+  if (!now || now === el) return 0;
+  const [a, b] = [now.getBoundingClientRect(), el.getBoundingClientRect()];
+  return Math.sign(b.left - a.left) || Math.sign(b.top - a.top);
+}
 
 export function watchTaps() {
   const seen = (e) => {
     const el = e.target.closest?.('a, button, [role="button"], [role="menuitem"]');
     if (!el || still()) return;
-    if (el.matches('.pick, .MuiToggleButton-root')) pop(el);
-    tap = { el, at: performance.now(), rect: el.getBoundingClientRect(), colour: colourOf(el), inBar: Boolean(el.closest('nav')) };
+    if (el.matches('.pick')) pop(el);
+    const inBar = Boolean(el.closest('nav'));
+    tap = { el, at: performance.now(), rect: el.getBoundingClientRect(), colour: colourOf(el), inBar, way: inBar ? wayOf(el) : 0 };
   };
   document.addEventListener('click', seen, true);
 }
@@ -70,14 +80,11 @@ function surface({ box, colour, into, zIndex, radius = 0 }) {
     if (options) inner.animate([{ opacity: 0 }, { opacity: 1 }], { fill: 'both', ...options });
   };
   // The first moment is see-through, which hides that a stretched surface has other corners than the button.
-  layer(colour, into && { duration: 60 });
-  if (into) layer(into, { duration: OPEN * 0.6, delay: OPEN * 0.1 });
+  layer(colour, into && { duration: 50 });
+  if (into) layer(into, { duration: OPEN * 0.35, delay: OPEN * 0.1 });
   document.body.append(el);
   return el;
 }
-
-// From the tapped button to the final size.
-const grow = (el, from, box) => el.animate([{ transform: place(from, box) }, { transform: 'none' }], { duration: OPEN, easing: EASE, fill: 'both' });
 
 const leave = (el, delay = 0) => {
   el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, delay, fill: 'both' }).onfinish = () => el.remove();
@@ -85,7 +92,7 @@ const leave = (el, delay = 0) => {
 
 // --- Pages ----------------------------------------------------------------------------------------------------------
 let opening = null; // the surface over a page that is on its way
-let arriving = null; // what to do when the page is there: 'fade' or { back }
+let arriving = null; // what to do when the page is there: { back } or { way }
 let page = null; // the element that holds the page
 let dim = null; // the old page pales while the next one takes a moment: the tap was heard
 let nativeBack = false; // the phone already showed its own movement for this "back"
@@ -113,13 +120,13 @@ function pageLeaves({ action, key, from, back }) {
   if (still() || action === 'REPLACE') return;
   if (action === 'POP') {
     if (nativeBack) return;
-    arriving = { back: back && openedFrom.get(from) };
+    arriving = { back: back && openedFrom.get(from), way: back ? -1 : 1 };
     pale();
     return;
   }
   const source = freshTap();
   if (!source || source.inBar) {
-    arriving = 'fade';
+    arriving = { way: source?.way ?? 0 };
     pale();
     return;
   }
@@ -127,9 +134,18 @@ function pageLeaves({ action, key, from, back }) {
   const box = screenRect();
   const el = surface({ box, colour: source.colour, into: pageColour(), zIndex: OVER_PAGE });
   el.classList.add('grow-page'); // shows a spinner when the page takes long
-  grow(el, source.rect, box);
+  el.animate([{ transform: place(source.rect, box) }, { transform: 'none' }], { duration: OPEN, easing: FAST_START, fill: 'both' });
   // A page that never comes (no internet) must not leave the screen empty.
   opening = { el, at: performance.now(), timer: setTimeout(endOpening, 10000) };
+}
+
+// The first rows of the page come up one after the other (styles.css), also when they are loaded a moment later.
+let risen;
+function rowsRise(content) {
+  if (!content) return;
+  clearTimeout(risen);
+  content.dataset.arriving = '';
+  risen = setTimeout(() => delete content.dataset.arriving, 800);
 }
 
 // The new page is on the screen (called by the layout, before the browser paints it).
@@ -141,19 +157,23 @@ export function pageArrived(content) {
     const { el, at, timer } = opening;
     clearTimeout(timer);
     opening = null;
-    const covered = Math.max(0, OPEN * 0.7 - (performance.now() - at));
+    const covered = Math.max(0, OPEN * 0.45 - (performance.now() - at));
     // A page that is there at once waits under the surface: seen before it, it would come, go and come again.
     if (covered) content?.animate([{ opacity: 0 }, { opacity: 0 }], { duration: covered });
     leave(el, covered);
+    rowsRise(content);
   } else if (arriving?.back) {
     // Back: the page folds into the button it came from.
     const { rect, colour } = arriving.back;
     const box = screenRect();
     const el = surface({ box, colour: pageColour(), into: colour, zIndex: OVER_PAGE });
-    el.animate([{ transform: 'none' }, { transform: place(rect, box) }], { duration: CLOSE, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'both' });
+    el.animate([{ transform: 'none' }, { transform: place(rect, box) }], { duration: CLOSE, easing: FAST_END, fill: 'both' });
     leave(el, CLOSE - FADE);
   } else if (arriving) {
-    content?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+    // Another page of the menu comes in from the side on which it stands there.
+    content?.animate([{ transform: `translateX(${arriving.way * 48}px)` }, { transform: 'none' }], spring('normal'));
+    content?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    if (!arriving.way) rowsRise(content);
   }
   arriving = null;
 }
@@ -173,34 +193,37 @@ export function watchPages(router) {
 // --- Dialogs --------------------------------------------------------------------------------------------------------
 const dialogFrom = new WeakMap();
 
+// The dialog itself starts at the size and place of the button and springs to its own; the button's colour lies over it at
+// first and fades away.
 export function dialogOpens(paper) {
   if (still() || !paper) return;
   const source = freshTap();
   if (!source) {
-    paper.animate(
-      [
-        { opacity: 0, transform: 'scale(.94)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 180, easing: EASE },
-    );
+    paper.animate([{ transform: 'scale(.85)' }, { transform: 'none' }], spring('normal'));
+    paper.animate([{ opacity: 0 }, { opacity: 1 }], 120);
     return;
   }
   dialogFrom.set(paper, source);
   const box = paper.getBoundingClientRect();
-  const style = getComputedStyle(paper);
-  const el = surface({ box, colour: source.colour, into: style.backgroundColor, zIndex: OVER_DIALOG, radius: parseFloat(style.borderRadius) || 0 });
-  grow(el, source.rect, box);
-  // The dialog itself appears under the surface once that covers it.
-  paper.animate([{ opacity: 0 }, { opacity: 0, offset: 0.65 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }], { duration: OPEN });
-  leave(el, OPEN * 0.7);
+  const cover = (background, from, to) => {
+    const el = document.createElement('div');
+    el.className = 'cover';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.background = background;
+    paper.append(el);
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: to - from, delay: from, fill: 'both' }).onfinish = () => el.remove();
+  };
+  cover(getComputedStyle(paper).backgroundColor, 130, 260);
+  cover(source.colour, 40, 180);
+  paper.style.transformOrigin = '0 0';
+  paper.animate([{ transform: place(source.rect, box) }, { transform: 'none' }], spring('normal')).onfinish = () => (paper.style.transformOrigin = '');
 }
 
 // A dialog that fades out by itself (see GrowDialog) draws back a little meanwhile.
-export const dialogFades = (paper) => !still() && paper?.animate([{ transform: 'none' }, { transform: 'scale(.94)' }], { duration: 130, fill: 'forwards' });
+export const dialogFades = (paper) => !still() && paper?.animate([{ transform: 'none' }, { transform: 'scale(.9)' }], { duration: 130, fill: 'forwards' });
 
 // Measured while the dialog is still there; plays once it is gone. Only an empty surface shrinks, never a copy of the
-// form, so nothing on the page exists twice.
+// form, so nothing on the page exists twice. The button it came from takes it with a small bounce.
 export function dialogCloses(paper) {
   if (still() || !paper) return undefined;
   const box = paper.getBoundingClientRect();
@@ -208,15 +231,12 @@ export function dialogCloses(paper) {
   const source = dialogFrom.get(paper);
   return () => {
     if (paper.isConnected) return;
-    const shade = surface({ box: screenRect(), colour: 'rgba(0, 0, 0, 0.5)', zIndex: OVER_DIALOG });
+    const shade = surface({ box: screenRect(), colour: 'rgba(0, 0, 0, 0.45)', zIndex: OVER_DIALOG });
     leave(shade);
     const el = surface({ box, colour, zIndex: OVER_DIALOG, radius: parseFloat(borderRadius) || 0 });
     const to = source?.el.isConnected && source.el.getBoundingClientRect();
-    el.animate([{ transform: 'none' }, { transform: to && to.width ? place(to, box) : 'scale(.94)' }], {
-      duration: CLOSE,
-      easing: 'cubic-bezier(0.4, 0, 0.6, 1)',
-      fill: 'both',
-    });
+    el.animate([{ transform: 'none' }, { transform: to && to.width ? place(to, box) : 'scale(.9)' }], { duration: CLOSE, easing: FAST_END, fill: 'both' });
     leave(el, CLOSE - FADE);
+    if (to && to.width) setTimeout(() => pop(source.el, 0.94), CLOSE - 40);
   };
 }

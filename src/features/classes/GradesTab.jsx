@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Box, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { EmptyState, Query } from '../../shared/components/ui';
+import { Block, Blocks } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import AddInline from './AddInline';
 import NameDialog from './NameDialog';
 import { INV } from './shared';
@@ -14,7 +15,6 @@ import { INV } from './shared';
 // The levels of the school (Balwadi, Std 1, …), the same every year, and which one follows which.
 export default function GradesTab() {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(null);
@@ -35,20 +35,17 @@ export default function GradesTab() {
           <Stack sx={{ gap: 2.5, maxWidth: 960 }}>
             <Typography sx={{ color: 'text.secondary' }}>{t('classes.gradesHelp')}</Typography>
             {data.length ? (
-              <div>
+              <Blocks>
                 {data.map((g, i) => {
                   const open = !g.isFinal && !g.nextGradeId;
                   return (
-                    <Box
+                    <Block
                       key={g.id}
                       sx={{
                         display: 'grid',
                         gap: 1,
                         alignItems: 'center',
                         gridTemplateColumns: { xs: '1fr', sm: '1fr 280px' },
-                        py: 1.5,
-                        borderTop: 1,
-                        borderColor: 'divider',
                       }}
                     >
                       <Stack direction="row" sx={{ alignItems: 'center' }}>
@@ -102,10 +99,10 @@ export default function GradesTab() {
                           ))}
                         <MenuItem value="last">{t('classes.finalGrade')}</MenuItem>
                       </TextField>
-                    </Box>
+                    </Block>
                   );
                 })}
-              </div>
+              </Blocks>
             ) : (
               <EmptyState icon="classes" title={t('classes.noGrades')} text={t('classes.noGradesText')} />
             )}

@@ -1,12 +1,14 @@
-import { Alert, Avatar, Box, Button, CircularProgress, IconButton, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
+import { Alert, Box, Button, IconButton, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useIcons } from '../../theme/LookContext';
-import { initials } from '../utils/format';
+import { I } from '../../theme/icons';
 import { STATUS_COLOR } from '../utils/statusColours';
 import { can } from '../utils/permissions';
 import { useAuth } from '../../app/AuthContext';
+import { Face } from './LongList';
+import { Loader, Shape } from './Shape';
+import { Blocks, Block } from './pieces';
 
 // `aside`: something small that stays beside the title, also on a phone (the date of a sheet).
 // `tabTitle`: the name of the screen in the browser tab, when the heading is something else (a greeting).
@@ -14,7 +16,6 @@ import { useAuth } from '../../app/AuthContext';
 export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, help, lead }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const I = useIcons();
   const { key } = useLocation();
   useTitle(tabTitle || (typeof title === 'string' ? title : undefined));
   // Opened from a link or a new tab, there is no page to go back to inside the app.
@@ -22,10 +23,10 @@ export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, he
   return (
     <Stack
       direction="row"
-      sx={{ columnGap: aside && !lead ? 1 : 1.5, rowGap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: aside ? 1.5 : 2, sm: 2.5 } }}
+      sx={{ columnGap: aside && !lead ? 1 : 1.5, rowGap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: aside ? 1.5 : 2, sm: 3 } }}
     >
       {back && (
-        <IconButton aria-label={t('common.back')} onClick={goBack} edge="start">
+        <IconButton aria-label={t('common.back')} onClick={goBack} sx={{ bgcolor: 'background.paper', '&:hover': { bgcolor: 'action.selected' } }}>
           <I.back />
         </IconButton>
       )}
@@ -36,7 +37,12 @@ export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, he
           variant="h1"
           component="h1"
           // Beside a picture the name gets smaller letters, so that a long one is not cut in the middle of a word.
-          sx={{ textWrap: 'balance', overflowWrap: 'anywhere', ...(lead && { fontSize: { xs: 'min(1.35rem, 6.2vw)', sm: '1.7rem' } }) }}
+          sx={{
+            textWrap: 'balance',
+            overflowWrap: 'anywhere',
+            ...(back && { fontSize: { xs: '1.65rem', sm: '1.95rem' } }),
+            ...(lead && { fontSize: { xs: 'min(1.35rem, 6.2vw)', sm: '1.7rem' } }),
+          }}
         >
           {title}
         </Typography>
@@ -58,7 +64,6 @@ export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, he
 
 export function HelpTip({ text }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -76,28 +81,25 @@ export function HelpTip({ text }) {
   );
 }
 
-export const Loading = () => {
-  const { t } = useTranslation();
-  return (
-    <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}>
-      <CircularProgress aria-label={t('common.loading')} />
-    </Box>
-  );
-};
+export const Loading = () => (
+  <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}>
+    <Loader />
+  </Box>
+);
 
 // Placeholder rows while a list loads (feels faster than a spinner on slow networks).
 export const ListSkeleton = ({ rows = 5 }) => (
-  <Box sx={{ borderTop: 1, borderColor: 'divider' }}>
+  <Blocks>
     {Array.from({ length: rows }, (_, i) => (
-      <Stack key={i} direction="row" sx={{ gap: 1.5, alignItems: 'center', minHeight: 60, borderBottom: 1, borderColor: 'divider' }}>
+      <Block key={i} sx={{ display: 'flex', gap: 1.75, alignItems: 'center', minHeight: 64, py: 1 }}>
         <Skeleton variant="circular" width={44} height={44} />
         <Box sx={{ flex: 1 }}>
           <Skeleton width="45%" />
           <Skeleton width="30%" />
         </Box>
-      </Stack>
+      </Block>
     ))}
-  </Box>
+  </Blocks>
 );
 
 // A new school has no year yet: nothing went wrong, it is the first thing to set up.
@@ -177,7 +179,7 @@ export function ShowMore({ q }) {
   return (
     <Stack sx={{ p: 2, gap: 1, alignItems: 'center' }}>
       {failed && <ErrorState error={failed} />}
-      <Button variant="outlined" onClick={more} disabled={q.isFetchingNextPage}>
+      <Button variant="tonal" onClick={more} disabled={q.isFetchingNextPage}>
         {q.isFetchingNextPage ? t('common.loading') : t('common.showMore', { shown: q.data.data.length, total: q.data.meta.total })}
       </Button>
     </Stack>
@@ -195,11 +197,13 @@ export function useTitle(title) {
 
 // Nothing here yet: says so, and what to do about it.
 export function EmptyState({ title, text, action, icon = 'info' }) {
-  const I = useIcons();
   const Icon = I[icon];
   return (
     <Stack sx={{ alignItems: 'center', textAlign: 'center', py: 5, px: 2, color: 'text.secondary', gap: 1 }}>
-      <Icon aria-hidden sx={{ fontSize: 44, color: 'primary.main' }} />
+      <Box aria-hidden sx={{ position: 'relative', display: 'grid', placeItems: 'center', mb: 1, color: 'primary.dark', '& svg': { gridArea: '1 / 1' } }}>
+        <Shape name="sun" size={104} className="turn-in" sx={{ color: 'primary.light' }} />
+        <Icon sx={{ fontSize: 46, position: 'relative' }} />
+      </Box>
       <Typography variant="h3" component="p" sx={{ color: 'text.primary' }}>
         {title}
       </Typography>
@@ -222,61 +226,29 @@ export function DayWord({ status }) {
 // Traffic-light tone for a percentage: green ≥ 75, amber ≥ 50, red below.
 export const percentTone = (p) => (p >= 75 ? 'success' : p >= 50 ? 'warning' : 'error');
 
-// One child (or person) in a list: picture or initials, name, details; the buttons stay beside the name and the details
-// get the whole width under them, so a long note does not become a narrow column on a phone.
+// One child (or person) in a list (<Rows>): picture or initials, name, details; the buttons stay beside the name and the
+// details get the whole width under them, so a long note does not become a narrow column on a phone.
 // `tag`: the one fact that brought the child onto this list ("4 days"), in the colour of `tone`.
 export function PersonRow({ name, detail, photo, to, actions, tag, tone = 'error' }) {
+  const Name = to ? RouterLink : 'span';
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: '44px minmax(0, 1fr) auto',
-        columnGap: 1.5,
-        alignItems: 'center',
-        px: 'var(--page, 0px)',
-        py: 1,
-        borderBottom: 1,
-        borderColor: 'divider',
-      }}
-    >
-      <Avatar
-        src={photo || undefined}
-        alt=""
-        slotProps={{ img: { loading: 'lazy' } }}
-        sx={{ width: 44, height: 44, fontSize: '0.95rem', gridRow: '1 / span 2', alignSelf: 'start' }}
-      >
-        {initials(name)}
-      </Avatar>
-      <Typography
-        component={to ? RouterLink : 'p'}
-        to={to}
-        sx={{
-          fontWeight: 600,
-          color: 'text.primary',
-          textDecoration: 'none',
-          display: 'block',
-          py: 0.25,
-          overflowWrap: 'anywhere',
-          gridColumn: actions ? 'auto' : '2 / -1',
-          '&:hover': { textDecoration: to ? 'underline' : 'none' },
-        }}
-      >
+    <div className="row person">
+      <Face name={name} src={photo} />
+      <Name to={to} className={actions ? 'name' : 'name wide'}>
         {name}
-      </Typography>
-      {actions && <Box sx={{ display: 'flex' }}>{actions}</Box>}
+      </Name>
+      {actions && <span className="acts">{actions}</span>}
       {(detail || tag) && (
-        <Typography
-          sx={{ gridColumn: '2 / -1', mt: actions ? -0.75 : 0, fontSize: '0.95rem', lineHeight: 1.35, color: 'text.secondary', overflowWrap: 'anywhere' }}
-        >
+        <small>
           {tag && (
-            <Box component="span" sx={{ fontWeight: 700, color: `${tone}.main` }}>
+            <Box component="b" sx={{ fontWeight: 700, color: `${tone}.main` }}>
               {tag}
               {detail && ', '}
             </Box>
           )}
           {detail}
-        </Typography>
+        </small>
       )}
-    </Box>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, Query } from '../../shared/components/ui';
-import { Section } from '../../shared/components/register';
+import { Section } from '../../shared/components/pieces';
 import YearResults from './YearResults';
 
 // The other years at this school with class, attendance and results; each can be opened from here. The open year stands
@@ -25,7 +25,7 @@ export default function HistoryTab({ id, onOpenYear }) {
                 title={`${h.yearName}, ${h.sectionName}`}
                 note={t(`students.enrollmentStatus.${h.status}`)}
                 action={
-                  <Button variant="outlined" onClick={() => onOpenYear(h.academicYearId)}>
+                  <Button variant="tonal" onClick={() => onOpenYear(h.academicYearId)}>
                     {t('students.viewYear')}
                   </Button>
                 }

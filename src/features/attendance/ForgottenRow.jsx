@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { Row } from '../../shared/components/register';
+import { Row } from '../../shared/components/pieces';
 
 // School days of the last week on which nobody took this class's attendance (the server lists those that can still be
 // filled in). One day opens its sheet, several open the calendar. `named`: a list of several classes.

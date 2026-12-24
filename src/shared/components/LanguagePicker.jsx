@@ -1,30 +1,25 @@
-import { Button, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES } from '../../i18n';
 import { saveLanguage } from '../../api/language';
+import Segments from './Segments';
 
-// Big native-script buttons; saves to the profile when logged in.
-export default function LanguagePicker({ size = 'medium' }) {
-  const { i18n } = useTranslation();
+// The languages in their own letters, side by side; saves to the profile when logged in.
+export default function LanguagePicker() {
+  const { t, i18n } = useTranslation();
   const change = (code) => {
     saveLanguage(code);
     i18n.changeLanguage(code);
   };
   return (
-    <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
-      {LANGUAGES.map((l) => (
-        <Button
-          key={l.code}
-          size={size}
-          variant={i18n.language === l.code ? 'contained' : 'outlined'}
-          onClick={() => change(l.code)}
-          lang={l.code}
-          // The phone's own letters: the web fonts for these three names would be 90 KB more before the first login.
-          sx={{ px: 1.5, minWidth: 0, fontFamily: 'system-ui, sans-serif' }}
-        >
-          {l.native}
-        </Button>
-      ))}
-    </Stack>
+    <Segments
+      kind="choice"
+      again // the marked one is only the phone's language until somebody taps it
+      aria-label={t('lang.choose')}
+      value={i18n.language}
+      onChange={change}
+      items={LANGUAGES.map((l) => ({ value: l.code, label: l.native, lang: l.code }))}
+      // The phone's own letters: the web fonts for these names would be 90 KB more before the first login.
+      sx={{ '& button': { px: 1, fontFamily: 'system-ui, sans-serif' } }}
+    />
   );
 }

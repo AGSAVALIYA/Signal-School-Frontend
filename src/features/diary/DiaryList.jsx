@@ -8,12 +8,12 @@ import { useYear } from '../../app/YearContext';
 import { isStaff } from '../../shared/utils/permissions';
 import AppDialog from '../../shared/components/AppDialog';
 import { DayWord, EmptyState, Query, ShowMore } from '../../shared/components/ui';
-import { Entry } from '../../shared/components/register';
+import { Block, Blocks } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, todayISO } from '../../shared/utils/format';
 import NoteDialog from './NoteDialog';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // The diary mixes notes about the child with notes for the whole class; both are numbered from 1.
 const keyOf = (e) => `${e.kind}-${e.id}`;
@@ -24,7 +24,6 @@ const select = ({ pages }) => ({
 
 export default function DiaryList({ studentId, canWrite }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const { me, role } = useAuth();
   const { readOnly } = useYear();
   const run = useAction();
@@ -46,16 +45,16 @@ export default function DiaryList({ studentId, canWrite }) {
   return (
     <Stack sx={{ gap: 2, maxWidth: 720 }}>
       {canWrite && (
-        <Button startIcon={<I.add />} variant="outlined" onClick={() => setWriting(todayISO())} sx={{ alignSelf: 'flex-start' }}>
+        <Button startIcon={<I.add />} variant="tonal" onClick={() => setWriting(todayISO())} sx={{ alignSelf: 'flex-start' }}>
           {t('diary.addStudentNote')}
         </Button>
       )}
       <Query q={q}>
         {({ data }) =>
           data.length ? (
-            <div>
+            <Blocks>
               {data.map((e) => (
-                <Entry key={keyOf(e)}>
+                <Block as="article" key={keyOf(e)}>
                   <Stack direction="row" sx={{ alignItems: 'center', minHeight: 44 }}>
                     <Typography sx={{ flex: 1 }}>
                       <b>{fmtDate(e.date)}</b>
@@ -80,17 +79,23 @@ export default function DiaryList({ studentId, canWrite }) {
                   </Stack>
                   {e.note && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{e.note}</Typography>}
                   {e.photoUrl && (
-                    <ButtonBase aria-label={t('diary.openPhoto')} onClick={() => setPhoto(e.photoUrl)} sx={{ mt: 1, borderRadius: 1, maxWidth: '100%' }}>
-                      <Box component="img" src={e.photoUrl} alt="" loading="lazy" sx={{ height: 160, maxWidth: '100%', objectFit: 'cover', borderRadius: 1 }} />
+                    <ButtonBase aria-label={t('diary.openPhoto')} onClick={() => setPhoto(e.photoUrl)} sx={{ mt: 1, borderRadius: '16px', maxWidth: '100%' }}>
+                      <Box
+                        component="img"
+                        src={e.photoUrl}
+                        alt=""
+                        loading="lazy"
+                        sx={{ height: 160, maxWidth: '100%', objectFit: 'cover', borderRadius: '16px' }}
+                      />
                     </ButtonBase>
                   )}
                   <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>
                     {[e.subjects?.join(', '), e.author && t('diary.byAuthor', { name: e.author })].filter(Boolean).join(', ')}
                   </Typography>
-                </Entry>
+                </Block>
               ))}
               <ShowMore q={q} />
-            </div>
+            </Blocks>
           ) : (
             <EmptyState icon="note" title={t('diary.empty')} />
           )

@@ -1,52 +1,73 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { CssBaseline, ThemeProvider, useTheme } from '@mui/material';
-import { LOOKS, lookOf } from './looks';
-import { buildTheme } from './build';
+import { CssBaseline, ThemeProvider } from '@mui/material';
+import { DEFAULT_COLOURS, DEFAULT_LOOK, cleanLook, sameLook } from './look';
+import { buildTheme } from './theme';
 
-// The school's look (colours, fonts, shapes, icons). Remembered on this device so the next visit (and the login
-// screen) opens in it straight away; the school's saved choice from /me wins after login.
+// The look on this screen: a person's own one, else the school's (AuthContext decides). Remembered on this device with its
+// colours, so that the next visit and the login screen open in it at once.
 const KEY = 'ss.look';
-const icons = {};
-// If an icon set cannot load (first visit offline), icons render as blank space instead of breaking the page.
-const Blank = () => <span style={{ display: 'inline-block', width: '1em', height: '1em' }} />;
-const FALLBACK = new Proxy({}, { get: () => Blank });
+const FIRST = { look: DEFAULT_LOOK, colours: DEFAULT_COLOURS };
 
 const stored = () => {
   try {
-    return lookOf(localStorage.getItem(KEY));
+    const s = JSON.parse(localStorage.getItem(KEY));
+    return s?.colours?.onPrimaryContainer && sameLook(cleanLook(s.look), s.look) ? s : FIRST;
   } catch {
-    return lookOf(null);
+    return FIRST;
   }
 };
 
-// Loads a look's icon set (its own chunk). Resolves with the id to use.
-export async function loadLook(id) {
-  const look = lookOf(id);
-  if (!icons[look]) icons[look] = (await LOOKS[look].icons()).default;
-  return look;
+// The code that works out colours is only loaded for a look other than the usual blue.
+async function coloursOf(look) {
+  if (sameLook(look, DEFAULT_LOOK)) return DEFAULT_COLOURS;
+  return (await import('./colours')).makeColours(look);
 }
 
-// Started before the first render, like the language.
-export const lookReady = loadLook(stored()).catch(() => {});
+// The new colours spread as a circle from where the finger was.
+function spread(change, at) {
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!at || calm || !document.startViewTransition) return change();
+  const far = Math.hypot(Math.max(at.x, innerWidth - at.x), Math.max(at.y, innerHeight - at.y));
+  const circle = (r) => `circle(${r}px at ${at.x}px ${at.y}px)`;
+  document.documentElement.dataset.spread = '';
+  const move = document.startViewTransition(change);
+  move.ready.then(
+    () =>
+      document.documentElement.animate(
+        { clipPath: [circle(0), circle(far)] },
+        { duration: 450, easing: 'cubic-bezier(0.2, 0, 0, 1)', pseudoElement: '::view-transition-new(root)' },
+      ),
+    () => {},
+  );
+  move.finished.finally(() => delete document.documentElement.dataset.spread);
+  return undefined;
+}
 
-const LookContext = createContext({ look: lookOf(null), setLook: () => {} });
+const LookContext = createContext({ look: DEFAULT_LOOK, setLook: () => {} });
 
 export function LookProvider({ children }) {
-  const [look, setState] = useState(stored);
-  // persist=false previews a look without remembering it (School settings).
-  const setLook = useCallback(async (id, { persist = true } = {}) => {
-    const next = await loadLook(id);
+  const [shown, setShown] = useState(stored);
+  // persist: false tries a look without remembering it. at: { x, y } where the new colours start.
+  const setLook = useCallback(async (wanted, { persist = true, at } = {}) => {
+    const look = cleanLook(wanted);
+    let colours;
+    try {
+      colours = await coloursOf(look);
+    } catch {
+      return; // no internet: the colours stay as they are, and come with the next visit
+    }
+    const next = { look, colours };
     if (persist) {
       try {
-        localStorage.setItem(KEY, next);
+        localStorage.setItem(KEY, JSON.stringify(next));
       } catch {
         /* storage blocked: keep for this visit */
       }
     }
-    setState(next);
+    spread(() => setShown((now) => (sameLook(now.look, look) ? now : next)), at);
   }, []);
-  const theme = useMemo(() => buildTheme(look, icons[look] || FALLBACK), [look]);
-  const value = useMemo(() => ({ look, setLook }), [look, setLook]);
+  const theme = useMemo(() => buildTheme(shown.colours, shown.look), [shown]);
+  const value = useMemo(() => ({ look: shown.look, setLook }), [shown, setLook]);
   return (
     <LookContext.Provider value={value}>
       <ThemeProvider theme={theme}>
@@ -58,9 +79,3 @@ export function LookProvider({ children }) {
 }
 
 export const useLook = () => useContext(LookContext);
-
-// The current look's icons by meaning: const I = useIcons(); <I.attendance />
-export const useIcons = () => useTheme().look?.icons || FALLBACK;
-
-// Icon sets of other looks (for the look picker).
-export const loadIcons = async (id) => icons[await loadLook(id)];

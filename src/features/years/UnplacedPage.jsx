@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useGet, useSend } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
-import { BottomBar } from '../../shared/components/register';
+import { BottomBar } from '../../shared/components/pieces';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';

@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages } from '../../api/hooks';
 import { EmptyState, ListSkeleton, PageHeader, PersonRow, Query, ShowMore } from '../../shared/components/ui';
-import { Rows } from '../../shared/components/register';
+import { Rows } from '../../shared/components/pieces';
 import { fmtDate } from '../../shared/utils/format';
 
 // One row per child; the list helpers need an `id`.

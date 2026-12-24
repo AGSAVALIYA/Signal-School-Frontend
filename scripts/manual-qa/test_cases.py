@@ -26,7 +26,7 @@ LOGINS = [
     ('Office clerk', 'Ganesh Pawar', 'clerk@demo.test', '9820000003', 'password123', 'Admits children, imports, health, leaving certificates. Cannot take attendance.'),
     ('Principal', 'Anita Deshmukh', 'principal@demo.test', '9820000002', 'password123', 'Runs Signal Shala, Thane: everything in that school.'),
     ('Trust owner', 'Meera Kulkarni', 'owner@demo.test', '9820000001', 'password123', 'Sees both schools (Thane and Nerul). Can add schools.'),
-    ('Teacher (2nd school)', 'Imran Shaikh', 'imran@demo.test', '9820000010', 'password123', 'Teacher at Signal Shala, Nerul (that school uses the "Marigold" look).'),
+    ('Teacher (2nd school)', 'Imran Shaikh', 'imran@demo.test', '9820000010', 'password123', 'Teacher at Signal Shala, Nerul (that school is orange).'),
 ]
 
 # Fixed children for testing (Signal Shala, Thane, current year).
@@ -106,7 +106,7 @@ CASES = [
     ('Teacher – Marks', 'Teacher', P, 'Marks', 'Choose Class Std 1 A, Subject Maths, Term Semester 1. In "Maximum marks for everyone" type 50 and tap "Fill in". Enter marks for 3 children. For one child tap "Add a remark" and write something. Save.', 'Marks: 45, 30, 12', 'The button turns green: "Saved". Reopen Marks: the numbers and the remark are still there.', 'High'),
     ('Teacher – Marks', 'Teacher', P, 'Marks', 'Enter marks higher than "Out of".', '60 out of 50', 'Message "More than maximum marks". Not saved.', 'Medium'),
     ('Teacher – Marks', 'Teacher', P, 'Riya Kale → Open report card', 'Tap "Open report card", choose "Semester 1", then "Print / Save PDF".', '', 'Shows school name, child details, marks, attendance line and signature lines (Class teacher, Principal, Parent). The print / save as PDF screen opens.', 'Medium'),
-    ('Teacher – Old year', 'Teacher', P, 'Riya Kale → Past years', 'Tap "Open this year" on 2025-26. Open Attendance and a child. Then tap "Back to 2026-27".', '', 'Yellow line "You are looking at 2025-26. Old years can be seen but not changed." Nothing can be saved in the old year. "Back to …" returns to the current year.', 'Medium'),
+    ('Teacher – Old year', 'Teacher', P, 'Riya Kale → Past years', 'Tap "Open this year" on 2025-26. Open Attendance and a child. Then tap "Back to 2026-27".', '', 'Coloured line "You are looking at 2025-26. Old years can be seen but not changed." Nothing can be saved in the old year. "Back to …" returns to the current year.', 'Medium'),
     ('Teacher – Me', 'Teacher', P, 'Your picture (top right) → Me → Language', 'Choose हिंदी. Open Today, Attendance, Students. Then choose English again.', '', 'The whole app (menus, buttons, messages) is in Hindi, then back to English. Note any word still in English.', 'High'),
     ('Teacher – Me', 'Teacher', P, 'Your picture (top right) → Me → Text size', 'Choose the biggest "Aa". Open Today and Take attendance. Then choose Normal again.', '', 'Text gets bigger everywhere. Nothing overlaps or is cut, no sideways scrolling. Back to normal after.', 'Medium'),
     ('Teacher – Me', 'Teacher', P, 'Your picture (top right) → Me → photo', 'Tap the camera on your own picture and choose a photo.', 'test-files/teacher-photo.jpg', 'Your photo shows on the Me page.', 'Low'),
@@ -134,7 +134,7 @@ CASES = [
     ('Office clerk – Students', 'Office clerk', C, 'Students → Excel', 'Tap "Excel" at the top right.', '', 'An Excel file with the children of the list downloads and opens.', 'Low'),
     ('Office clerk – Register', 'Office clerk', C, 'Attendance → Monthly register', 'Choose Std 1 A and this month. Tap "Download Excel", then "Print / Save PDF".', '', 'Grid of children × days with P / A / L / LT, grey holidays, "Present each day" row. Excel downloads; print shows the whole register.', 'Medium'),
     # ---- Principal
-    ('Principal – Today', 'Principal', B, 'Today', 'Log in as the principal.', 'principal@demo.test', 'Two big numbers: meals and children absent ("so far" until every class is done). Then "Attendance, x of 8 classes" with one line per class: a green, orange and red bar and "… of …". At the end "Your school": children, teachers, classes. Tapping a line opens its page.', 'High'),
+    ('Principal – Today', 'Principal', B, 'Today', 'Log in as the principal.', 'principal@demo.test', 'Two big numbers: children who came and children absent ("so far" until every class is done). Then "Attendance, x of 8 classes" with one line per class: a green, orange and red bar and "… of …". At the end "Your school": children, teachers, classes. Tapping a line opens its page.', 'High'),
     ('Principal – Today', 'Principal', B, 'Today', 'Look at the classes on top of the list.', '', 'Classes still waiting come first in amber with "Not taken yet" and the teacher\'s name (at the start: Std 1 A, Sunita Patil and Std 3 A, Kavita Jadhav). After a teacher saves, the class moves down and shows its bar.', 'High'),
     ('Principal – Today', 'Principal', B, 'Today → forgotten days', 'Find the line "1 class did not take attendance on an earlier day" and tap it. (No such line: every class has its attendance. Write "Skipped".)', '', 'Attendance opens. Under "Attendance missing on earlier days" stands each such class with the day and its teacher (with fresh test data: Std 3 A, Kavita Jadhav). A tap opens the sheet of that day.', 'High'),
     ('Principal – Today', 'Principal', P, 'Today → Absent several days in a row', 'Find Kiran Thakur (tap "Show all …" if needed). Tap her name.', 'Kiran Thakur', 'Kiran Thakur, "5 days, Std 4 A". Her page opens with "Studies": the last days are red in the calendar.', 'High'),
@@ -154,7 +154,7 @@ CASES = [
     ('Principal – Syllabus', 'Principal', C, 'Syllabus → a subject → Edit chapters', 'Add a chapter, paste 3 topics (one per line), tap "Add these topics". Remove one new topic, then Save. Look at a topic that is already taught.', 'QA Chapter; Topic A / Topic B / Topic C', 'Chapter with 3 topics appears; removing a new topic works; a taught topic has a lock instead of the delete button ("Already taught, so it cannot be removed").', 'Medium'),
     ('Principal – Holidays', 'Principal', C, 'More → Holidays', 'Add a holiday of 3 days next month: choose "First day" and "Last day". Then delete it.', 'QA Holiday, 3 days next month, type Holiday', '"3 days added". One line under "Coming up" with both dates and "3 days". Deleting removes all three. (Do NOT add a holiday for today.)', 'Medium'),
     ('Principal – Years', 'Principal', C, 'More → Academic years', 'Look at the list.', '', '2026-27 "Current", older years "Closed", each with dates, classes and number of students (not 0).', 'Medium'),
-    ('Principal – Years', 'Principal', C, 'Academic years → (closed year) → Open this year', 'Open the last closed year. Look at Today, Students and Attendance. Close the app completely and open it again.', '', 'Yellow line "You are looking at 2025-26 …" on every screen, no buttons to add or change. After opening the app again you are in 2026-27.', 'Medium'),
+    ('Principal – Years', 'Principal', C, 'Academic years → (closed year) → Open this year', 'Open the last closed year. Look at Today, Students and Attendance. Close the app completely and open it again.', '', 'Coloured line "You are looking at 2025-26 …" on every screen, no buttons to add or change. After opening the app again you are in 2026-27.', 'Medium'),
     ('Principal – Years', 'Principal', C, 'Academic years → Start new academic year', 'Go through the 4 steps for 2027-28: name and dates, classes, children, check. On the last step look at "Taken over from the old year" and leave everything on. Tap "Create the new year". Tap "Back to academic years".', '2027-28', '"2027-28 is ready" with counts. The list shows 2027-28 as "Next year" and "Starts by itself on (date)". Everybody still works in 2026-27; "Start new academic year" is gone.', 'High'),
     ('Principal – Years', 'Principal', C, 'Students → Add student', 'After the test before: tap "Add student". Look at the first question. Choose "2027-28, from …" and a class. Then tap "Cancel".', '', 'The form first asks "For which school year?" 2026-27 is chosen. After choosing 2027-28 the class box lists the classes of the new year.', 'Medium'),
     ('Principal – Years', 'Principal', C, 'Academic years → 2027-28 → Discard and prepare again', 'Tap "Discard and prepare again", read the text and confirm. Then prepare 2027-28 again as before and leave it.', '', '2027-28 disappears, and all children are in their classes of 2026-27 as before. "Start new academic year" is back. The second time works like the first.', 'High'),
@@ -164,22 +164,22 @@ CASES = [
     ('Principal – Activity log', 'Principal', C, 'More → Activity log', 'Filter Person = Sunita Patil, then Kind of change = Attendance. Use "Older" / "Newer".', '', 'Shows who changed what and when, e.g. "Saved attendance" with "Std 1 A …" and the name Sunita Patil below. Filters and pages work.', 'Medium'),
     ('Principal – Phone', 'Principal', P, 'All pages on a phone', 'On a phone, open every page from the bottom bar and "More".', '', 'Every page fits the screen (no sideways scroll), all buttons can be tapped, nothing is hidden behind the bottom bar.', 'High'),
     # ---- Owner
-    ('Trust owner', 'Trust owner', B, 'Me → School (or the school name)', 'Switch to "Signal Shala, Nerul". Then switch back to Thane.', 'owner@demo.test', 'Nerul data is shown and the app colours change to the Marigold look; back in Thane the blue Signal Shala look returns.', 'High'),
+    ('Trust owner', 'Trust owner', B, 'Me → School (or the school name)', 'Switch to "Signal Shala, Nerul". Then switch back to Thane.', 'owner@demo.test', 'Nerul data is shown and the app turns orange; back in Thane it is blue again.', 'High'),
     ('Trust owner', 'Trust owner', C, 'School settings → All schools', 'Look at the schools. Add a school. Open it with "Work in this school", then go back to Thane the same way.', 'QA School, Kalyan', 'Both schools with students, teachers and attendance. The new school is added; its Today page has a blue block with the first step to set it up.', 'Low'),
-    ('Trust owner – second school', 'Teacher (2nd school)', P, 'Today', 'Log in as Imran.', 'imran@demo.test', 'Only Signal Shala, Nerul is shown, in the Marigold look. Thane children are not visible.', 'Medium'),
-    # ---- Looks (themes)
-    ('Looks', 'Principal', B, 'More → School settings → Look', 'Open the Look tab.', '', '6 looks with a small preview each: Signal Shala (In use), Blackboard, Notebook, Marigold, Calm teal, Easy to read.', 'High'),
-    ('Looks', 'Principal', B, 'School settings → Look', 'Tap "Blackboard". Look around. Tap "Cancel".', '', '"You are trying “Blackboard”. Only you can see it." Colours, letters and icons change at once. Cancel returns to Signal Shala.', 'High'),
-    ('Looks', 'Principal + Teacher', B, 'School settings → Look', 'Tap "Notebook", then "Use for the whole school". On another phone, log in (or reload) as Sunita.', 'sunita@demo.test', '"Everyone in the school now sees “Notebook”". Sunita\'s app is in the Notebook look too.', 'High'),
-    ('Looks', 'Principal', B, 'Look: Signal Shala', 'Use this look for the school. Open Today, Take attendance, Students, a child, and Today as principal on a phone.', '', 'Calm deep blue and white with the traffic-light stripe. Red only for absent children and mistakes. All text readable, buttons clear, icons match, nothing overlaps.', 'High'),
-    ('Looks', 'Principal', B, 'Look: Blackboard', 'Same pages as above.', '', 'Green-board look with chalk-yellow and handwritten headings. Everything readable, no overlap.', 'Medium'),
-    ('Looks', 'Principal', B, 'Look: Notebook', 'Same pages as above.', '', 'Blue ink, ruled page, sharp corners. Everything readable, no overlap.', 'Medium'),
-    ('Looks', 'Principal', B, 'Look: Marigold', 'Same pages as above.', '', 'Saffron and maroon, soft round shapes. Everything readable, no overlap.', 'Medium'),
-    ('Looks', 'Principal', B, 'Look: Calm teal', 'Same pages as above.', '', 'Teal and white, simple. Everything readable, no overlap.', 'Medium'),
-    ('Looks', 'Principal', B, 'Look: Easy to read', 'Same pages as above, also outside in sunlight if possible.', '', 'Black on white, thick lines, bigger letters. Very easy to read.', 'Medium'),
-    ('Looks', 'Teacher', P, 'Your picture (top right) → Me', 'As Sunita, look for a Look/theme setting.', '', 'Teachers cannot change the school look (no Look option).', 'Medium'),
-    ('Looks', 'Any', P, 'Phone in dark mode', 'Turn on Dark mode in the phone settings. Open the app.', '', 'The app stays light (no dark mode in any look).', 'Low'),
-    ('Looks', 'Principal', B, 'School settings → Look', 'At the end of testing: choose "Signal Shala" → "Use for the whole school".', '', 'The school is back on the Signal Shala look.', 'High'),
+    ('Trust owner – second school', 'Teacher (2nd school)', P, 'Today', 'Log in as Imran.', 'imran@demo.test', 'Only Signal Shala, Nerul is shown, in orange. Thane children are not visible.', 'Medium'),
+    # ---- Colours
+    ('Colours', 'Principal', B, 'More → School settings → Colours', 'Open the Colours tab.', '', 'An example of the app on top, then 10 round colours ("Blue" has a tick), a slider "Any other colour", "From the school\'s logo" (when there is a logo) and "From a photo", "How colourful" and the switch "Easier to read".', 'High'),
+    ('Colours', 'Principal', B, 'School settings → Colours', 'Tap "Green". Look at the example. Tap "Cancel".', '', 'The new colour spreads over the whole screen from your finger. Two buttons appear: "Use for the whole school" and "Cancel". Cancel brings the blue back.', 'High'),
+    ('Colours', 'Principal + Teacher', B, 'School settings → Colours', 'Tap "Purple", then "Use for the whole school". On another phone, log in (or reload) as Sunita.', 'sunita@demo.test', '"Everyone in the school now sees these colours." Sunita\'s app is purple too.', 'High'),
+    ('Colours', 'Principal', B, 'School settings → Colours', 'Tap "Pink", but do not save: open Students from the menu.', '', 'Students has the school\'s colour again. Nobody else saw the pink.', 'Medium'),
+    ('Colours', 'Principal', B, 'Colours → Any other colour', 'Push the slider slowly from the left end to the right end and stop at a few places.', '', 'The app takes the colour under your finger. Every text stays easy to read, whatever you choose.', 'Medium'),
+    ('Colours', 'Principal', B, 'Colours → From a photo', 'Tap "From a photo" and choose the logo.', 'test-files/school-logo.png', 'The app takes the main colour of the picture.', 'Medium'),
+    ('Colours', 'Principal', B, 'Colours → How colourful', 'Choose "Orange", then "Soft", "Clear" and "Bright" one after the other.', '', 'Soft is pale, Bright is the strongest. The example changes at once.', 'Low'),
+    ('Colours', 'Principal', B, 'Colour: Orange, Bright', 'Use it for the school. Open Today, Take attendance, Students, a child, Syllabus and Marks.', '', 'All pages are orange and everything is easy to read. Absent is still red, present still green, waiting still amber.', 'High'),
+    ('Colours', 'Teacher', P, 'Your picture (top right) → Me → My colours', 'As Sunita, tap "My own", then "Blue-green" or any other colour. Close the app and open it again. Log in as Kavita on another phone.', '', 'Sunita keeps the own colour, no save button is needed. Kavita still has the school\'s colour.', 'High'),
+    ('Colours', 'Teacher', P, 'Me → My colours', 'Switch on "Easier to read". Open Today and Take attendance, also outside in the sun if possible. Then tap "Same as the school".', '', 'Darker letters and thicker lines everywhere. "Same as the school" brings the school\'s colours back.', 'High'),
+    ('Colours', 'Any', P, 'Phone in dark mode', 'Turn on Dark mode in the phone settings. Open the app.', '', 'The app stays light.', 'Low'),
+    ('Colours', 'Principal', B, 'School settings → Colours', 'At the end of testing: choose "Blue", "Clear", "Easier to read" off → "Use for the whole school".', '', 'The school is blue again.', 'High'),
     # ---- General
     ('General', 'Any', P, 'Every page', 'Use a small phone (or the smallest screen you have). Open each page.', '', 'No page scrolls sideways; text is not cut; buttons are big enough to tap with a thumb.', 'High'),
     ('General', 'Any', P, 'Any page', 'Turn the phone sideways (landscape) on Today and Take attendance.', '', 'Pages still work and look fine.', 'Low'),
@@ -261,7 +261,7 @@ def build():
     data = []
     for area, who, device, where, steps, tdata, expected, prio in CASES:
         key = area.split(' – ')[0]
-        code = {'Login': 'LG', 'Teacher': 'TC', 'Office clerk': 'CL', 'Principal': 'PR', 'Trust owner': 'OW', 'Looks': 'LK', 'General': 'GN'}[key]
+        code = {'Login': 'LG', 'Teacher': 'TC', 'Office clerk': 'CL', 'Principal': 'PR', 'Trust owner': 'OW', 'Colours': 'LK', 'General': 'GN'}[key]
         prefix[code] = prefix.get(code, 0) + 1
         data.append((f'{code}-{prefix[code]:02d}', area, who, device, where, steps, tdata, expected, prio, 'Not run', '', '', ''))
     rows(ws, data)
@@ -289,7 +289,7 @@ def build():
         c.fill, c.font = head_fill, head_font
     rows(ws, FILES)
     ws.append([])
-    ws.append(['Schools: Signal Shala, Thane (Balwadi to Std 7, look "Signal Shala") and Signal Shala, Nerul (Balwadi to Std 2, look "Marigold").'])
+    ws.append(['Schools: Signal Shala, Thane (Balwadi to Std 7, blue) and Signal Shala, Nerul (Balwadi to Std 2, orange).'])
     ws.append(['The school is closed on Sundays: then nobody is asked for attendance. Test attendance on another day, or ask for a "test data reset": the day of the reset is always a school day (after a reset on a Sunday the school is closed on Mondays instead).'])
 
     # Bugs

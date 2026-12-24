@@ -7,6 +7,7 @@ import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { DayWord, ErrorState } from '../../shared/components/ui';
+import { Block } from '../../shared/components/pieces';
 import MonthCalendar, { CalendarLegend } from '../../shared/components/MonthCalendar';
 import { can } from '../../shared/utils/permissions';
 import { fmtDay, todayISO } from '../../shared/utils/format';
@@ -77,7 +78,7 @@ export default function MonthAttendance({ student: s, enrollments = [] }) {
   const day = days.find((d) => d.date === chosen);
   const sheet = day && can(role, 'attendance.write') && !readOnly && day.date <= today && placeOf(day);
   return (
-    <Box component="section" aria-label={t('students.monthOf', { month: dayjs(`${month}-01`).format('MMMM YYYY') })} sx={{ maxWidth: 440 }}>
+    <Block as="section" aria-label={t('students.monthOf', { month: dayjs(`${month}-01`).format('MMMM YYYY') })} sx={{ maxWidth: 440, px: { xs: 1.5, sm: 2 } }}>
       <MonthCalendar
         month={month}
         onMonth={(to) => (setMonth(to), setChosen(null))}
@@ -92,6 +93,6 @@ export default function MonthAttendance({ student: s, enrollments = [] }) {
       {q.isError && !q.data && <ErrorState error={q.error} onRetry={q.refetch} />}
       {legend.length > 0 && <CalendarLegend items={legend} />}
       <DayLine day={day} sheet={sheet && mine(sheet) ? sheet : null} />
-    </Box>
+    </Block>
   );
 }

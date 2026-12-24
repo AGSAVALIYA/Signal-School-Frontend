@@ -6,11 +6,11 @@ import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Now, NowButton, Row, Rows, Section, SignalBar } from '../../shared/components/register';
+import { Now, NowButton, Row, Rows, Section, SignalBar } from '../../shared/components/pieces';
 import InstallCard from '../../shared/components/InstallCard';
 import SubjectRows from '../../shared/components/SubjectRows';
 import { fmtDay, fmtTime, isDayOff } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import ForgottenRow from '../attendance/ForgottenRow';
 import ClassNoteDialog from '../diary/ClassNoteDialog';
 import { YearPhase } from '../years/YearPhase';
@@ -27,7 +27,6 @@ export function HolidayNote({ holiday }) {
 // gets the strong block of the screen. `noSchool`: between two years there is no attendance to take at all.
 function MyClass({ s, now, dayOff, noSchool, onNote }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const to = `/attendance/${s.id}`;
   const [present, absent, leave] = [s.present || 0, s.absent || 0, s.leave || 0];
   return (
@@ -39,7 +38,7 @@ function MyClass({ s, now, dayOff, noSchool, onNote }) {
           </NowButton>
         </Now>
       )}
-      <Rows sx={now && { borderTop: 0 }}>
+      <Rows sx={now && { mt: 1 }}>
         {!now &&
           (s.submittedAt ? (
             <Row

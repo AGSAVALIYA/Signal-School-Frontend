@@ -1,15 +1,14 @@
 import { ButtonBase } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
+import { press } from '../../theme/theme';
 import { todayISO } from '../utils/format';
 
 // The date of a page as one small button that opens a calendar. Another day than today is coloured, so that nobody fills
 // in yesterday's sheet by mistake.
 export default function DatePill({ value, onClick }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const other = value !== todayISO();
   return (
     <ButtonBase
@@ -20,17 +19,15 @@ export default function DatePill({ value, onClick }) {
         gap: 0.75,
         flexShrink: 0,
         minHeight: 44,
-        px: 1.5,
+        px: 2,
         font: 'inherit',
-        border: th.look?.bold ? 2 : 1,
-        borderColor: other ? 'warning.main' : 'divider',
-        borderRadius: `${Math.min(th.look?.buttonRadius ?? 22, 22)}px`,
-        bgcolor: 'background.paper',
-        backgroundImage: other ? `linear-gradient(${alpha(th.palette.warning.main, 0.1)}, ${alpha(th.palette.warning.main, 0.1)})` : 'none',
-        color: other ? 'warning.main' : 'text.primary',
+        ...press(22),
+        ...(th.md.strong && { boxShadow: 'inset 0 0 0 2px currentColor' }),
+        bgcolor: other ? 'warning.light' : 'secondary.light',
+        color: other ? 'warning.dark' : 'secondary.dark',
         fontWeight: 600,
         whiteSpace: 'nowrap',
-        '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+        '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
       })}
     >
       <I.date fontSize="small" />

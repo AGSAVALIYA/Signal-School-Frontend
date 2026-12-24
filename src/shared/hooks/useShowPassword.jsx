@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { IconButton, InputAdornment } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // The eye that shows a password while typing it: <TextField type={type} slotProps={{ input: { endAdornment: eye } }} />
 export default function useShowPassword(shown = false) {
   const { t } = useTranslation();
-  const I = useIcons();
   const [show, setShow] = useState(shown);
   const eye = (
     <InputAdornment position="end">

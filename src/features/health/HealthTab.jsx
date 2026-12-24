@@ -7,11 +7,11 @@ import { useAuth } from '../../app/AuthContext';
 import { isStaff } from '../../shared/utils/permissions';
 import AppDialog from '../../shared/components/AppDialog';
 import { EmptyState, Query } from '../../shared/components/ui';
-import { Entry } from '../../shared/components/register';
+import { Block, Blocks } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, todayISO } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 const num = (v) => (v === '' || v === null ? null : Number(v));
 const LIMITS = { heightCm: { min: 30, max: 250 }, weightKg: { min: 2, max: 200 } };
@@ -88,7 +88,6 @@ function HealthDialog({ onSave, onClose }) {
 // Check-ups from health camps: growth (height/weight) and anything the doctor should see again.
 export default function HealthTab({ studentId, canWrite }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const { me, role } = useAuth();
   const run = useAction();
   const confirm = useConfirm();
@@ -100,7 +99,7 @@ export default function HealthTab({ studentId, canWrite }) {
   return (
     <Stack sx={{ gap: 2, maxWidth: 720 }}>
       {canWrite && (
-        <Button startIcon={<I.add />} variant="outlined" onClick={() => setAdding(true)} sx={{ alignSelf: 'flex-start' }}>
+        <Button startIcon={<I.add />} variant="tonal" onClick={() => setAdding(true)} sx={{ alignSelf: 'flex-start' }}>
           {t('health.add')}
         </Button>
       )}
@@ -114,37 +113,39 @@ export default function HealthTab({ studentId, canWrite }) {
                   {t('health.followUpNeeded')}
                 </Alert>
               )}
-              {data.map((h) => (
-                <Entry key={h.id}>
-                  <Stack direction="row" sx={{ gap: 1, alignItems: 'center', minHeight: 44 }}>
-                    <Typography sx={{ fontWeight: 700, flex: 1 }}>{fmtDate(h.checkedOn)}</Typography>
-                    {(h.createdBy === me.id || isStaff(role)) && canWrite && (
-                      <IconButton
-                        aria-label={`${t('common.delete')}: ${fmtDate(h.checkedOn)}`}
-                        onClick={async () =>
-                          (await confirm({ title: t('health.deleteConfirm'), danger: true, confirmLabel: t('common.delete') })) &&
-                          run(() => remove.mutateAsync(h.id))
-                        }
-                      >
-                        <I.delete />
-                      </IconButton>
+              <Blocks>
+                {data.map((h) => (
+                  <Block as="article" key={h.id}>
+                    <Stack direction="row" sx={{ gap: 1, alignItems: 'center', minHeight: 44 }}>
+                      <Typography sx={{ fontWeight: 700, flex: 1 }}>{fmtDate(h.checkedOn)}</Typography>
+                      {(h.createdBy === me.id || isStaff(role)) && canWrite && (
+                        <IconButton
+                          aria-label={`${t('common.delete')}: ${fmtDate(h.checkedOn)}`}
+                          onClick={async () =>
+                            (await confirm({ title: t('health.deleteConfirm'), danger: true, confirmLabel: t('common.delete') })) &&
+                            run(() => remove.mutateAsync(h.id))
+                          }
+                        >
+                          <I.delete />
+                        </IconButton>
+                      )}
+                    </Stack>
+                    <Typography>
+                      {[
+                        h.heightCm !== null && t('health.heightValue', { value: h.heightCm }),
+                        h.weightKg !== null && t('health.weightValue', { value: h.weightKg }),
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </Typography>
+                    {h.notes && <Typography sx={{ whiteSpace: 'pre-wrap' }}>{h.notes}</Typography>}
+                    {h.needsFollowUp && <Typography sx={{ color: 'warning.main', fontWeight: 600 }}>{t('health.needsFollowUp')}</Typography>}
+                    {h.author && (
+                      <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>{t('diary.byAuthor', { name: h.author })}</Typography>
                     )}
-                  </Stack>
-                  <Typography>
-                    {[
-                      h.heightCm !== null && t('health.heightValue', { value: h.heightCm }),
-                      h.weightKg !== null && t('health.weightValue', { value: h.weightKg }),
-                    ]
-                      .filter(Boolean)
-                      .join(', ')}
-                  </Typography>
-                  {h.notes && <Typography sx={{ whiteSpace: 'pre-wrap' }}>{h.notes}</Typography>}
-                  {h.needsFollowUp && <Typography sx={{ color: 'warning.main', fontWeight: 600 }}>{t('health.needsFollowUp')}</Typography>}
-                  {h.author && (
-                    <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>{t('diary.byAuthor', { name: h.author })}</Typography>
-                  )}
-                </Entry>
-              ))}
+                  </Block>
+                ))}
+              </Blocks>
             </>
           ) : (
             <EmptyState icon="health" title={t('health.empty')} text={t('health.emptyText')} />

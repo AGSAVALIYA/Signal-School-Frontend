@@ -1,0 +1,212 @@
+import { useEffect, useState } from 'react';
+import { Box, Button, FormControlLabel, Slider, Stack, Switch, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { PhotoInput } from '../../shared/components/PhotoPicker';
+import Segments from '../../shared/components/Segments';
+import { Block, Figure, Figures, Now, NowButton, Section } from '../../shared/components/pieces';
+import { useNotify } from '../../shared/hooks/useNotify';
+import { SWATCHES, TONES } from '../../theme/look';
+import { I } from '../../theme/icons';
+import { pathOf } from '../../theme/shapes';
+import { SPRING } from '../../shared/motion/springs';
+
+const HUES = Array.from({ length: 13 }, (_, i) => i * 30);
+const centre = (el) => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+
+function Swatch({ name, color, on, onClick }) {
+  const { t } = useTranslation();
+  return (
+    <Box
+      component="button"
+      type="button"
+      aria-label={t(`look.colors.${name}`)}
+      title={t(`look.colors.${name}`)}
+      aria-pressed={on}
+      onClick={onClick}
+      sx={{
+        display: 'grid',
+        placeItems: 'center',
+        width: '100%',
+        maxWidth: 64,
+        aspectRatio: '1',
+        p: 0,
+        border: 0,
+        bgcolor: 'transparent',
+        color: '#fff',
+        cursor: 'pointer',
+        borderRadius: '50%',
+        '& > *': { gridArea: '1 / 1' },
+        '& path': { transition: `d ${SPRING.fast}` },
+        '& .MuiSvgIcon-root': { fontSize: 30 },
+        '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+      }}
+    >
+      <Box component="svg" viewBox="0 0 100 100" aria-hidden sx={{ width: '100%' }}>
+        <path fill={color} d={pathOf(on ? 'cookie' : 'circle')} style={{ d: `path("${pathOf(on ? 'cookie' : 'circle')}")` }} />
+      </Box>
+      {on && <I.done className="tick" />}
+    </Box>
+  );
+}
+
+// Any colour there is: one slider, no numbers. The app takes it when the finger lets go.
+function AnyColour({ color, onPick }) {
+  const { t } = useTranslation();
+  const [tools, setTools] = useState(null);
+  const [hue, setHue] = useState(null); // while the finger moves
+  useEffect(() => {
+    let live = true;
+    import('../../theme/colours').then(
+      (m) => live && setTools(m),
+      () => {}, // no internet: the ten colours above still work
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!tools) return <Box sx={{ height: 56 }} />;
+  const value = hue ?? tools.hueOf(color);
+  return (
+    <Slider
+      aria-label={t('look.other')}
+      min={0}
+      max={359}
+      step={3}
+      value={value}
+      onChange={(_, v) => setHue(v)}
+      onChangeCommitted={(e, v) => {
+        setHue(null);
+        onPick(tools.fromHue(v));
+      }}
+      getAriaValueText={() => t('look.other')}
+      sx={{
+        display: 'block',
+        width: 'calc(100% - 36px)',
+        mx: '18px',
+        height: 28,
+        py: 1.75,
+        '& .MuiSlider-track': { display: 'none' },
+        '& .MuiSlider-rail': {
+          opacity: 1,
+          height: 28,
+          borderRadius: 14,
+          left: -18,
+          width: 'calc(100% + 36px)',
+          background: `linear-gradient(90deg, ${HUES.map((h) => tools.fromHue(h % 360)).join(', ')})`,
+        },
+        '& .MuiSlider-thumb': {
+          width: 44,
+          height: 44,
+          bgcolor: hue === null ? color : tools.fromHue(value),
+          border: '4px solid #fff',
+          boxShadow: '0 1px 6px rgb(0 0 0 / .45)',
+        },
+      }}
+    />
+  );
+}
+
+// What it looks like: the real pieces of a teacher's first screen.
+export function LookSample({ sx }) {
+  const { t } = useTranslation();
+  return (
+    <Stack aria-hidden inert sx={{ gap: 1, ...sx }}>
+      <Now title={t('look.sample')} note={t('today.attendanceNotTaken')} level="p">
+        <NowButton>{t('today.takeAttendance')}</NowButton>
+      </Now>
+      <Figures>
+        <Figure value="28" label={t('attendance.status.P')} />
+        <Figure value="3" label={t('attendance.status.A')} tone="error" />
+      </Figures>
+    </Stack>
+  );
+}
+
+// The material of the app, made by oneself: one colour, how strong it shows, and "easier to read". There is no wrong choice:
+// all shades are worked out from it so that everything stays readable. `onChange(look, at)`: at is where the finger was.
+export default function LookEditor({ look, onChange, logoUrl }) {
+  const { t } = useTranslation();
+  const notify = useNotify();
+  const [busy, setBusy] = useState(false);
+  const set = (part, at) => onChange({ ...look, ...part }, at);
+
+  const fromPicture = async (get) => {
+    setBusy(true);
+    try {
+      const { colourOfPicture } = await import('../../theme/fromPicture');
+      const color = await colourOfPicture(await get());
+      if (color) set({ color });
+      else notify.info(t('look.noColour'));
+    } catch {
+      notify.error(t('look.pictureFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const fromLogo = () =>
+    fromPicture(async () => {
+      const res = await fetch(logoUrl);
+      if (!res.ok) throw new Error('logo');
+      return res.blob();
+    });
+
+  return (
+    <Box sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 340px' } }}>
+      <LookSample sx={{ order: { md: 2 } }} />
+      <Stack sx={{ gap: 3 }}>
+        <Section title={t('look.color')}>
+          <Block>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 1.25, justifyItems: 'center', maxWidth: 420, mx: 'auto' }}>
+              {Object.entries(SWATCHES).map(([name, color]) => (
+                <Swatch key={name} name={name} color={color} on={look.color === color} onClick={(e) => set({ color }, centre(e.currentTarget))} />
+              ))}
+            </Box>
+            <Typography sx={{ mt: 2, fontWeight: 600 }}>{t('look.other')}</Typography>
+            <AnyColour color={look.color} onPick={(color) => set({ color })} />
+            <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
+              {logoUrl && (
+                <Button variant="tonal" startIcon={<I.school />} disabled={busy} onClick={fromLogo}>
+                  {t('look.fromLogo')}
+                </Button>
+              )}
+              <PhotoInput onFile={(file) => fromPicture(async () => file)}>
+                {(open) => (
+                  <Button variant="tonal" startIcon={<I.photo />} disabled={busy} onClick={open}>
+                    {t('look.fromPhoto')}
+                  </Button>
+                )}
+              </PhotoInput>
+            </Stack>
+          </Block>
+        </Section>
+        <Section title={t('look.strength')}>
+          <Segments
+            kind="choice"
+            aria-label={t('look.strength')}
+            value={look.tone}
+            onChange={(tone) => set({ tone })}
+            items={TONES.map((k) => ({ value: k, label: t(`look.tones.${k}`) }))}
+          />
+        </Section>
+        <Block>
+          <FormControlLabel
+            labelPlacement="start"
+            sx={{ m: 0, width: '100%', gap: 2, justifyContent: 'space-between' }}
+            control={<Switch checked={look.strong} onChange={(e) => set({ strong: e.target.checked }, centre(e.currentTarget))} />}
+            label={
+              <>
+                <b>{t('look.strong')}</b>
+                <Typography component="span" sx={{ display: 'block', color: 'text.secondary', fontSize: '0.95rem' }}>
+                  {t('look.strongHelp')}
+                </Typography>
+              </>
+            }
+          />
+        </Block>
+      </Stack>
+    </Box>
+  );
+}

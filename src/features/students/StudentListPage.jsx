@@ -1,6 +1,6 @@
 import { memo, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import { Box, Button, Checkbox, Fab, FormControlLabel, Grid, InputAdornment, ListItemIcon, Menu, MenuItem, Stack, TextField } from '@mui/material';
+import { Box, Button, Checkbox, FormControlLabel, Grid, InputAdornment, ListItemIcon, Menu, MenuItem, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
 import { api, inYear } from '../../api/client';
@@ -9,8 +9,9 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
 import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore } from '../../shared/components/ui';
+import FloatingButton from '../../shared/components/FloatingButton';
 import LongList, { Face } from '../../shared/components/LongList';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import SectionSelect from '../../shared/components/SectionSelect';
 import useDebounce from '../../shared/hooks/useDebounce';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
@@ -26,11 +27,10 @@ const withFilters = (params, patch) =>
 // Excel import and download are office work: buttons on a wide screen, a small menu on a phone (two big buttons
 // pushed the children off the first screen).
 const ExcelButtons = ({ items }) => {
-  const I = useIcons();
   return items.map(({ key, label, icon, ...props }) => {
     const Icon = I[icon];
     return (
-      <Button key={key} startIcon={<Icon />} variant="outlined" sx={{ display: { xs: 'none', sm: 'inline-flex' } }} {...props}>
+      <Button key={key} startIcon={<Icon />} variant="tonal" sx={{ display: { xs: 'none', sm: 'inline-flex' } }} {...props}>
         {label}
       </Button>
     );
@@ -39,7 +39,6 @@ const ExcelButtons = ({ items }) => {
 
 function ExcelMenu({ items }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const [anchor, setAnchor] = useState(null);
   if (!items.length) return null;
   return (
@@ -107,7 +106,6 @@ const StudentRow = memo(function StudentRow({ s, showToday, studying, inClass, t
 
 export default function StudentListPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const notify = useNotify();
   const { role } = useAuth();
   const { readOnly, isPast } = useYear();
@@ -266,7 +264,7 @@ export default function StudentListPage() {
               text={t('students.noMatchText')}
               action={
                 <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <Button variant="outlined" onClick={clear}>
+                  <Button variant="tonal" onClick={clear}>
                     {t('students.clearFilters')}
                   </Button>
                   {canAdd && <Button {...add} sx={{ display: { sm: 'none' } }} />}
@@ -283,28 +281,7 @@ export default function StudentListPage() {
           )
         }
       </Query>
-      {floating && (
-        // Room under the last child so the floating button never covers it.
-        <Box sx={{ display: { xs: 'block', sm: 'none' }, height: 72 }} />
-      )}
-      {floating && (
-        <Fab
-          variant="extended"
-          color="primary"
-          onClick={() => setAdding(true)}
-          sx={{
-            display: { xs: 'inline-flex', sm: 'none' },
-            position: 'fixed',
-            right: 16,
-            bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
-            zIndex: 9,
-            gap: 1,
-          }}
-        >
-          <I.addPerson />
-          {t('students.add')}
-        </Fab>
-      )}
+      {floating && <FloatingButton icon="addPerson" label={t('students.add')} onClick={() => setAdding(true)} />}
       {adding && (
         <StudentForm
           sectionId={sectionId}

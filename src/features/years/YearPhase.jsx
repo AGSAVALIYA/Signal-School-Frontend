@@ -3,16 +3,15 @@ import { Alert } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
-import { Now, NowButton, Row, Rows } from '../../shared/components/register';
+import { Now, NowButton, Row, Rows } from '../../shared/components/pieces';
 import { can } from '../../shared/utils/permissions';
 import { fmtDate } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // Between two academic years there is no attendance to take: says so instead of asking for it, and tells the principal to
 // prepare the new year when nobody has. Nothing on a normal school day.
 export function YearPhase() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { role } = useAuth();
   const { phase, current, next, isPast } = useYear();
   if (isPast || !phase || phase === 'running') return null;

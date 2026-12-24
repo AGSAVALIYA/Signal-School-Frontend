@@ -1,8 +1,9 @@
 import dayjs from 'dayjs';
 import { Box, IconButton, Stack, Typography } from '@mui/material';
-import { darken, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
+import { SPRING } from '../motion/springs';
 import { todayISO } from '../utils/format';
 
 export const addMonths = (month, n) => dayjs(`${month}-01`).add(n, 'month').format('YYYY-MM');
@@ -11,15 +12,17 @@ const datesOf = (month) => Array.from({ length: dayjs(`${month}-01`).daysInMonth
 // What a day can look like. Coming to school is the normal case and stays pale; what matters catches the eye. The colour
 // is never alone: absent, leave, late and forgotten days carry a sign as well.
 export const dayLook = (th) => {
-  const pale = { backgroundColor: '#DDF0E3', color: darken(th.palette.success.main, 0.25) };
+  const { success, warning, error, text } = th.palette;
+  const pale = { backgroundColor: success.light, color: success.dark };
+  const orange = { backgroundColor: warning.light, color: warning.dark };
   return {
     P: pale,
     LATE: pale,
     taken: pale,
-    A: { backgroundColor: th.palette.error.main, color: '#fff' },
-    L: { backgroundColor: '#FFD48A', color: '#4A2C00' },
-    missing: { backgroundColor: '#FFD48A', color: '#4A2C00' },
-    off: { backgroundColor: th.look?.bold ? '#E4E4E4' : '#EDF0F5', color: th.palette.text.secondary },
+    A: { backgroundColor: error.main, color: '#fff' },
+    L: orange,
+    missing: orange,
+    off: { backgroundColor: th.md.surfaceHigh, color: text.secondary },
   };
 };
 
@@ -38,7 +41,7 @@ const Days = styled('div')(({ theme: th }) => ({
     font: 'inherit',
     color: 'inherit',
     border: 0,
-    borderRadius: Math.min(th.look?.radius ?? 6, 6),
+    borderRadius: 12,
     background: 'none',
     fontVariantNumeric: 'tabular-nums',
   },
@@ -50,7 +53,8 @@ const Days = styled('div')(({ theme: th }) => ({
   '& button.day': {
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent',
-    '&:active': { filter: 'brightness(.93)' },
+    transition: `border-radius ${SPRING.fast}`,
+    '&:active': { borderRadius: 23, transitionDuration: '80ms' },
     '&:focus-visible': { outline: `3px solid ${th.palette.primary.main}`, outlineOffset: 1 },
   },
   '& [aria-pressed=true]': { outline: `3px solid ${th.palette.text.primary}`, outlineOffset: -1 },
@@ -61,7 +65,6 @@ const Days = styled('div')(({ theme: th }) => ({
 //   first, last: the months one can turn to; onPick(date): makes the days buttons, except those `closed(date)` says no to
 export default function MonthCalendar({ month, onMonth, first, last, note, days = {}, chosen, onPick, closed = () => false, level = 'h2' }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const dates = datesOf(month);
   const today = todayISO();
   const weekdays = Array.from({ length: 7 }, (_, i) => dayjs().day(i).format('dd'));
@@ -136,7 +139,7 @@ export function CalendarLegend({ items }) {
               minWidth: 20,
               height: 20,
               px: 0.4,
-              borderRadius: '3px',
+              borderRadius: '6px',
               display: 'grid',
               placeItems: 'center',
               fontSize: '0.75rem',

@@ -15,13 +15,13 @@ Vite 8 + vite-plugin-pwa, Vitest, Playwright.
 ```bash
 npm ci
 npm run dev            # http://localhost:5173 — proxies /api and /files to the API on :3000 (start it first)
+npm run check          # lint, unit tests, audit and build: run it before pushing, there is no CI
 npm run lint           # ESLint 9 flat config, incl. i18next/no-literal-string
 npm test               # Vitest unit tests (locale parity, offline queue, components, utils)
 npm run build          # production build + service worker
 npx playwright test    # e2e at 360×740 and 1280×800; needs the API running with `npm run db:seed` data and LOGIN_RATE_LIMIT=1000
 PWA_URL=http://localhost:4173 npx playwright test e2e/offline.spec.js   # offline start; needs `npm run build && npm run preview`
 npm run screenshots    # refresh docs/screenshots (same requirement)
-npm run icons          # regenerate src/theme/icons/<look>.js after editing scripts/icons.mjs
 E2E_BASE_URL=http://localhost:18080 npx playwright test  # e2e against the Docker stack (`npm run stack -- demo` in the API repo)
 docker build -t signal-school-web .                      # nginx image (docker/nginx.conf.template)
 ```
@@ -35,9 +35,9 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/api/`                            | `client.js` (axios, token refresh, errors → `{ code, fields }`), `hooks.js` (`useGet`, `useGetPages`, `useSend`), `queryClient.js` (network rules, `invalidate`), `session.js` (shared across tabs)                                                                                                                                                                                                                                                                                             |
 | `src/app/`                            | `App.jsx`, `routes.jsx` (lazy + `perm`), `AppLayout.jsx` (`NAV`, side menu, phone bottom tabs; "More" sheet for the office), `AuthContext`, `YearContext`, `YearBanner`, `ErrorBoundary`                                                                                                                                                                                                                                                                                                        |
-| `src/theme/`                          | School looks: `looks.js` (tokens per look), `build.jsx` (MUI theme from a look), `LookContext.jsx` (`useLook`, `useIcons`), `fonts.js`, `icons/<look>.js` (generated)                                                                                                                                                                                                                                                                                                                           |
+| `src/theme/` | Material You: `look.js` (what a look is, the usual one with its shades), `colours.js` (all shades from one colour; loaded only when a look is not the usual one), `theme.jsx` (the MUI theme), `LookContext.jsx` (`useLook`), `shapes.js`, `icons.js` (`I`) |
 | `src/features/<area>/`                | One folder per screen area (today, attendance, students, diary, syllabus, marks, health, classes, staff, years, holidays, school, dashboard, audit, profile, auth)                                                                                                                                                                                                                                                                                                                              |
-| `src/shared/`                         | `components/` (register = the lines, sections and the blue block every screen is made of; ui, fields, AppDialog, LongList, SaveButton, DatePill, MonthCalendar, InstallCard, PhotoPicker, SectionSelect), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useToday, useHint, useInstall, useTextSize…), `motion/` (pages and dialogs that open out of the tapped button), `utils/` (format, permissions)                                                       |
+| `src/shared/`                         | `components/` (pieces = the rows, blocks, sections and the strong block every screen is made of; Segments = tabs and small choices in one pill; FloatingButton, Shape; ui, fields, AppDialog, LongList, SaveButton, DatePill, MonthCalendar, InstallCard, PhotoPicker, SectionSelect), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useToday, useHint, useInstall, useTextSize…), `motion/` (pages and dialogs that open out of the tapped button), `utils/` (format, permissions)                                                       |
 | `src/i18n/locales/{en,hi,mr,gu}.json` | Every visible string                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `e2e/`                                | Playwright: `smoke` (all pages × roles, journeys), `students` and `setup` (office and principal journeys), `years` (new year by itself, discard, children without a class, admission for next year), `calendar` (month of a class and a child, forgotten days, first-login link), `network` (lost answers, slow and broken connections), `offline` (installed app without internet), `a11y` (axe WCAG 2.1 AA scan of every screen), `motion` (movement, install button), `looks`, `screenshots` |
 | `manual-qa/`                          | Hand-testing pack for non-technical testers (PDF guide, Excel test cases, upload files). Built by `scripts/manual-qa/`; names the API's QA seed data (`npm run db:seed:qa`, its `scripts/demo/qa.js`). When a screen, label or flow changes, update the test cases and rebuild                                                                                                                                                                                                                  |
@@ -71,32 +71,33 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 10. **Typed work is never lost.** Edit server data through `useDraft`, call `useUnsaved(changed)` on screens with a form or
     grid, and put forms in `AppDialog` (`unsaved` when something was typed), not MUI's `Dialog`: a tap beside it, the
     phone's back button or a background refresh would throw the text away.
-11. **Looks (themes):** never import from `@mui/icons-material` in screens; use `const I = useIcons(); <I.attendance />`
-    (meanings listed in `scripts/icons.mjs`; add one there for every look, then `npm run icons`). Colours come from the
-    palette (`primary.main`, `success.main`…), never hex values in screens. A new look goes in `looks.js` (and its id in
-    the API's `src/modules/schools/themes.js`), must pass `looks.test.js` (contrast) and `e2e/looks.spec.js`. No dark looks.
-12. **Screens look like the school's paper register.** Build them from `shared/components/register.jsx`: `Section` with `Rows` of
-    `Row` (thin lines from edge to edge), `Facts` for label and value, `Figure` for a number that matters, `SignalBar` for a
-    day's attendance, `BottomBar` for the buttons of a long form. No cards, chips, shadows or small number tiles (ESLint
-    refuses `Card`, `Chip`, `Paper`).
-    - **One strong thing per screen:** the blue `Now` block, or one filled button, for what to do now. The rest is a row,
-      outlined or plain text. What waits is amber and comes first; `error` red only for absent and mistakes.
-    - **Whole words:** "16 of 17 came", not "16 · P". Facts are joined with a comma, never with "·" or "|". No ALL CAPS.
-      A repeated fact (the class in a list of one class) is left out. Colour always has a word or a number beside it.
+11. **Material 3 Expressive, colours from one colour.** A look is `{ color, tone, strong }`, chosen for the school (School settings →
+    Colours) or by a person (Me → My colours). Every shade is worked out from it, so screens never hold hex values: use the
+    palette (`primary.main`, `success.main`…) or `theme.md.*` (`primaryContainer`, `surfaceHigh`…). `look.test.js` checks the
+    contrast of all colours, `e2e/looks.spec.js` the screens. Icons: `I.attendance` from `src/theme/icons.js`, by meaning. No dark look:
+    phones are used outdoors.
+12. **Build screens from `shared/components/pieces.jsx`:** `Section` with joined `Rows` of `Row`, `Blocks` of `Block` for bigger things,
+    `Facts` for label and value, `Figure` for a number that matters, `SignalBar` for a day's attendance, `BottomBar` for the buttons of
+    a long form, `TableBox` around every table (it draws the row and column lines).
+    - **Joined pieces are round on the outside only.** In a pill of tabs the first is round on its outer side, the last on its
+      outer side, those between not at all; rows and blocks likewise. `Segments`, `Rows` and `Blocks` do this by themselves.
+    - **One strong thing per screen:** the `Now` block or one filled button for what to do now; other buttons are `tonal` or
+      `text`. What waits is amber and comes first; `error` red only for absent and mistakes.
+    - **Whole words:** "16 of 17 came", not "16 · P". Facts are joined with a comma. No ALL CAPS. A repeated fact (the class in
+      a list of one class) is left out. Colour always has a word or a number beside it.
     - A tap on a row opens it; pencil and bin stand at the end of a row. What deletes or ends something is at the bottom of its
-      own page. No text that explains what the screen shows already: a longer explanation goes behind the "?" (`help`), or
-      shows the first few times only (`useHint`).
-13. **Movement** (`shared/motion/`) animates only `transform` and `opacity`, takes at most 0.3 s, never delays or swallows a
-    tap, never loops, and is off with "remove animations". Pages opened by a tap and `AppDialog` get it by themselves. Don't
-    add an animation library, staggered lists or animated numbers that count up.
+      own page. A longer explanation goes behind the "?" (`help`), or shows the first few times only (`useHint`).
+13. **Movement** (`shared/motion/`) uses the springs in `springs.js`, animates only `transform` and `opacity`, never delays or
+    swallows a tap, never loops (loading excepted), and is off with "remove animations". Pages opened by a tap, `AppDialog`, menus and
+    `Segments` move by themselves; a new screen needs no code for it. Measure on a slowed-down phone before adding more.
 
 ## Adding a screen (checklist)
 
 - [ ] `src/features/<area>/<Page>.jsx`, route in `app/routes.jsx` with `perm`, menu entry in `NAV` if needed.
-- [ ] `PageHeader`, then the pieces of `shared/components/register.jsx` (invariant 12) and `ui.jsx` (`PersonRow`, `EmptyState`, `Query`).
+- [ ] `PageHeader`, then the pieces of `shared/components/pieces.jsx` (invariant 12) and `ui.jsx` (`PersonRow`, `EmptyState`, `Query`).
 - [ ] Strings in en/hi/mr/gu.
 - [ ] Add the path for the relevant roles to `PAGES` in `e2e/smoke.spec.js` and `e2e/a11y.spec.js`; add a journey test if it has a task flow.
-- [ ] `npm run lint && npm test && npm run build`, and e2e against a seeded API.
+- [ ] `npm run check`, and e2e on phone and desktop size against a freshly seeded API.
 - [ ] `CHANGELOG.md` entry; update screenshots if the screen is in the README.
 
 ## Gotchas
@@ -109,8 +110,10 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 - The service worker caches some GET endpoints per user, school and year (see `vite.config.js`); logout deletes that cache.
 - `navigator.onLine` is only a hint: phones report "online" without working internet. Requests are always tried and fail
   with `NETWORK`; don't disable a button because the phone says it is offline.
-- `useIcons()` works outside a `LookProvider` (blank icons), so component tests need no theme wrapper.
-- The look is cached per device (`localStorage['ss.look']`) and replaced by the school's look from `/me` after login.
+- Component tests wrap in `LookProvider`: the pieces read `theme.md`.
+- The look and its shades are kept on the phone (`localStorage['ss.look']`) and replaced after login by the person's own look or
+  the school's from `/me`. After a change to `colours.js`, `look.test.js` prints the new `DEFAULT_COLOURS`.
+- In `sx` a number for `borderRadius` is multiplied by 16: write px.
 - Lists opened all day (attendance sheet, students, subjects) are plain elements styled by `LongList`, with `t` passed to the
   rows: MUI components in 50 rows took half a second on a cheap phone. Other lists use MUI as usual.
 - New versions of the app take over by themselves when nobody is in the middle of something (`UpdatePrompt.jsx`); unsaved

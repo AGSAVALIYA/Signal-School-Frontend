@@ -317,7 +317,7 @@ test('Excel import survives a bad connection and lists what is left to correct',
   await expect(page.getByText('2 of 3 rows are ready.', { exact: false })).toBeVisible();
   await expect(page.getByText(`${name} Bad, Std 99 Z`)).toBeVisible();
   await expect(page.getByText(/Class: Class not found\. Date of birth: Wrong date/)).toBeVisible();
-  await page.getByRole('button', { name: 'Ready (2)' }).click();
+  await page.getByRole('tab', { name: 'Ready (2)' }).click();
   await expect(page.getByText(`${name} One, Std 2 A`)).toBeVisible();
 
   // The server saves the children, but its answer never arrives: importing again must not add them twice.

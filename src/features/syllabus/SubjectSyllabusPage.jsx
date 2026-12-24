@@ -8,15 +8,14 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can, isStaff } from '../../shared/utils/permissions';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Now, NowButton, Topics } from '../../shared/components/register';
+import { Blocks, Now, NowButton, Topics } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { fmtDate, todayISO } from '../../shared/utils/format';
 import SyllabusEditor from './SyllabusEditor';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 function TopicRow({ topic, canTick, busy, onTick, onUntick, me, staff }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const done = topic.completion;
   return (
     <Stack direction="row" sx={{ columnGap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: 0.75, minHeight: 52, borderTop: 1, borderColor: 'divider' }}>
@@ -37,7 +36,7 @@ function TopicRow({ topic, canTick, busy, onTick, onUntick, me, staff }) {
             </Button>
           )
         ) : (
-          <Button size="small" variant="outlined" onClick={onTick} disabled={busy}>
+          <Button size="small" variant="tonal" onClick={onTick} disabled={busy}>
             {busy ? t('common.saving') : t('syllabus.markTaught')}
           </Button>
         ))}
@@ -49,7 +48,6 @@ const countDone = (chapter) => chapter.Topics.filter((x) => x.completion).length
 
 export default function SubjectSyllabusPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { id } = useParams();
   const { me, role } = useAuth();
   const { readOnly } = useYear();
@@ -101,7 +99,7 @@ export default function SubjectSyllabusPage() {
               can(role, 'syllabus.edit') &&
               !readOnly &&
               !editing && (
-                <Button startIcon={<I.edit />} variant="outlined" onClick={() => setEditing(true)}>
+                <Button startIcon={<I.edit />} variant="tonal" onClick={() => setEditing(true)}>
                   {t('syllabus.edit')}
                 </Button>
               )
@@ -160,34 +158,36 @@ export default function SubjectSyllabusPage() {
                   )}
                 </Stack>
               )}
-              {data.chapters.map((c) => {
-                const done = countDone(c);
-                return (
-                  <Accordion key={c.id} defaultExpanded={c.id === nextChapter?.id}>
-                    <AccordionSummary expandIcon={<I.expand />}>
-                      <Typography sx={{ fontWeight: 700, flex: 1 }}>{c.name}</Typography>
-                      {c.Topics.length > 0 && done === c.Topics.length && <I.done color="success" sx={{ mr: 0.5 }} />}
-                      <Typography sx={{ color: 'text.secondary', mr: 1, fontVariantNumeric: 'tabular-nums' }}>
-                        {t('common.of', { done, total: c.Topics.length })}
-                      </Typography>
-                    </AccordionSummary>
-                    <AccordionDetails>
-                      {c.Topics.map((x) => (
-                        <TopicRow
-                          key={x.id}
-                          topic={x}
-                          me={me}
-                          staff={staff}
-                          canTick={canTick}
-                          busy={busyWith(tick, x.id) || busyWith(untick, x.id)}
-                          onTick={() => run(() => tick.mutateAsync(x.id))}
-                          onUntick={() => run(() => untick.mutateAsync(x.id))}
-                        />
-                      ))}
-                    </AccordionDetails>
-                  </Accordion>
-                );
-              })}
+              <Blocks>
+                {data.chapters.map((c) => {
+                  const done = countDone(c);
+                  return (
+                    <Accordion key={c.id} defaultExpanded={c.id === nextChapter?.id}>
+                      <AccordionSummary expandIcon={<I.expand />}>
+                        <Typography sx={{ fontWeight: 700, flex: 1 }}>{c.name}</Typography>
+                        {c.Topics.length > 0 && done === c.Topics.length && <I.done color="success" sx={{ mx: 0.5, flexShrink: 0 }} />}
+                        <Typography sx={{ color: 'text.secondary', mr: 1, fontVariantNumeric: 'tabular-nums' }}>
+                          {t('common.of', { done, total: c.Topics.length })}
+                        </Typography>
+                      </AccordionSummary>
+                      <AccordionDetails>
+                        {c.Topics.map((x) => (
+                          <TopicRow
+                            key={x.id}
+                            topic={x}
+                            me={me}
+                            staff={staff}
+                            canTick={canTick}
+                            busy={busyWith(tick, x.id) || busyWith(untick, x.id)}
+                            onTick={() => run(() => tick.mutateAsync(x.id))}
+                            onUntick={() => run(() => untick.mutateAsync(x.id))}
+                          />
+                        ))}
+                      </AccordionDetails>
+                    </Accordion>
+                  );
+                })}
+              </Blocks>
             </>
           ) : (
             <EmptyState

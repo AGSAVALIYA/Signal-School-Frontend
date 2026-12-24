@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { Alert, Box, Button, LinearProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Alert, Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import Segments from '../../shared/components/Segments';
 import { api, inYear } from '../../api/client';
 import { contentKey, withKey } from '../../api/once';
 import { invalidate } from '../../api/queryClient';
 import { useYear } from '../../app/YearContext';
 import { PageHeader } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import { AdmissionYear, useAdmissionYear } from '../years/AdmissionYear';
 import { chunks, isReady, toImport } from './importRows';
 
@@ -56,7 +57,7 @@ function Found({ rows }) {
       </Rows>
       {rows.length > shown && (
         <Box sx={{ textAlign: 'center', pt: 2 }}>
-          <Button variant="outlined" onClick={() => setShown((n) => n + PAGE)}>
+          <Button variant="tonal" onClick={() => setShown((n) => n + PAGE)}>
             {t('common.showMore', { shown, total: rows.length })}
           </Button>
         </Box>
@@ -68,7 +69,6 @@ function Found({ rows }) {
 // Download template → choose the filled file → see the rows with problems first → import the good rows.
 export default function ImportStudentsPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const notify = useNotify();
   const run = useAction();
   const { readOnly } = useYear();
@@ -162,7 +162,7 @@ export default function ImportStudentsPage() {
           <Typography sx={{ color: 'text.secondary', mb: 2 }}>{t('import.step1Text')}</Typography>
           <Button
             startIcon={<I.download />}
-            variant="outlined"
+            variant="tonal"
             onClick={() => run(() => api.download('/students-import/template', undefined, 'students-template.xlsx', inYear(year)))}
           >
             {t('import.downloadTemplate')}
@@ -173,7 +173,7 @@ export default function ImportStudentsPage() {
           <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
             <Button
               startIcon={<I.upload />}
-              variant={preview && ready.length ? 'outlined' : 'contained'}
+              variant={preview && ready.length ? 'tonal' : 'contained'}
               disabled={checking || Boolean(progress) || readOnly}
               onClick={() => input.current.click()}
             >
@@ -221,10 +221,15 @@ export default function ImportStudentsPage() {
                 )
               )}
               {problems.length > 0 && ready.length > 0 && (
-                <ToggleButtonGroup exclusive value={tab} onChange={(_, v) => v && setTab(v)} color="primary">
-                  <ToggleButton value="problems">{t('import.showProblems', { count: problems.length })}</ToggleButton>
-                  <ToggleButton value="ready">{t('import.showReady', { count: ready.length })}</ToggleButton>
-                </ToggleButtonGroup>
+                <Segments
+                  aria-label={t('import.title')}
+                  value={tab}
+                  onChange={setTab}
+                  items={[
+                    { value: 'problems', label: t('import.showProblems', { count: problems.length }) },
+                    { value: 'ready', label: t('import.showReady', { count: ready.length }) },
+                  ]}
+                />
               )}
               {problems.length + ready.length > 0 && (
                 <Found key={tab} rows={(problems.length && ready.length ? tab === 'problems' : problems.length) ? problems : ready} />

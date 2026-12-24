@@ -1,9 +1,9 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Avatar, Box, Button, CircularProgress, IconButton, ListItemIcon, Menu, MenuItem } from '@mui/material';
+import { Avatar, Box, Button, IconButton, ListItemIcon, Menu, MenuItem } from '@mui/material';
 import imageCompression from 'browser-image-compression';
 import { useTranslation } from 'react-i18next';
 import { initials } from '../utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // Compresses on the phone before upload (≈200 KB), so photos upload fast on slow networks.
 export const compressImage = (file) =>
@@ -14,7 +14,6 @@ const touch = () => window.matchMedia?.('(pointer: coarse)').matches;
 
 export function PhotoInput({ onFile, children }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const id = useId();
   const [anchor, setAnchor] = useState(null);
   const choose = (source) => {
@@ -54,7 +53,6 @@ export function PhotoInput({ onFile, children }) {
 // Avatar with a camera button that uploads immediately via onUpload(file).
 export default function PhotoPicker({ url, name, onUpload, size = 96, disabled }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const [busy, setBusy] = useState(false);
   const upload = async (file) => {
     setBusy(true);
@@ -89,7 +87,7 @@ export default function PhotoPicker({ url, name, onUpload, size = 96, disabled }
                 '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
-              {busy ? <CircularProgress size={18} color="inherit" /> : <I.camera fontSize="small" />}
+              <Box component={I.camera} fontSize="small" sx={busy ? { animation: 'wait-turn 1.2s linear infinite' } : undefined} />
             </IconButton>
           )}
         </Box>
@@ -100,17 +98,16 @@ export default function PhotoPicker({ url, name, onUpload, size = 96, disabled }
 
 export function PhotoField({ file, onChange }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
   return (
     <PhotoInput onFile={onChange}>
       {(open) => (
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Button variant="outlined" startIcon={<I.camera />} onClick={open}>
+          <Button variant="tonal" startIcon={<I.camera />} onClick={open}>
             {file ? t('common.changePhoto') : t('common.addPhoto')}
           </Button>
-          {file && <Box component="img" src={preview} alt="" sx={{ height: 64, borderRadius: 1 }} />}
+          {file && <Box component="img" src={preview} alt="" sx={{ height: 64, borderRadius: '12px' }} />}
           {file && <Button onClick={() => onChange(null)}>{t('common.removePhoto')}</Button>}
         </Box>
       )}

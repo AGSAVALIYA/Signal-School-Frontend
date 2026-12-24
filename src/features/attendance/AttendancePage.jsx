@@ -6,7 +6,7 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { isStaff } from '../../shared/utils/permissions';
 import { EmptyState, ListSkeleton, PageHeader, PersonRow, Query } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import ClassLines from '../../shared/components/ClassLines';
 import { fmtDay, isDayOff } from '../../shared/utils/format';
 import { HolidayNote } from '../today/TodayPage';

@@ -3,15 +3,14 @@ import { Alert, Box, Button, Stack, Table, TableBody, TableCell, TableRow, Typog
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { ErrorState, Loading, PageHeader, useTitle } from '../../shared/components/ui';
-import { Sheet } from '../../shared/components/register';
+import { Sheet, TableBox } from '../../shared/components/pieces';
 import { fmtDate, todayISO } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // School leaving certificate, printed by the browser so every Indian script prints correctly.
 // Families need it to admit the child to the next (mainstream) school.
 export default function LeavingCertificatePage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { id } = useParams();
   const student = useGet(`/students/${id}`);
   const history = useGet(`/students/${id}/history`);
@@ -96,18 +95,20 @@ function Certificate({ s, sc, history }) {
       <Typography variant="h2" sx={{ textAlign: 'center', my: 2, textDecoration: 'underline' }}>
         {t('certificate.title')}
       </Typography>
-      <Table size="small">
-        <TableBody>
-          {rows
-            .filter(([, v]) => v)
-            .map(([k, v]) => (
-              <TableRow key={k}>
-                <TableCell sx={{ width: '40%', color: 'text.secondary' }}>{k}</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>{v}</TableCell>
-              </TableRow>
-            ))}
-        </TableBody>
-      </Table>
+      <TableBox>
+        <Table size="small">
+          <TableBody>
+            {rows
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <TableRow key={k}>
+                  <TableCell sx={{ width: '40%', color: 'text.secondary' }}>{k}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{v}</TableCell>
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
+      </TableBox>
       <Typography sx={{ mt: 3 }}>{t('certificate.statement', { name: s.name, school: sc.name })}</Typography>
       <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
         <Typography>{t('certificate.date', { date: fmtDate(todayISO()) })}</Typography>

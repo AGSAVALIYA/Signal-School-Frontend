@@ -38,7 +38,7 @@ for (const [user, paths] of Object.entries(PAGES)) {
     for (const path of paths) {
       await page.goto(path);
       await expect(page.locator('main h1, main h2').first(), path).toBeVisible();
-      await expect(page.getByRole('progressbar').and(page.locator('.MuiCircularProgress-root'))).toHaveCount(0, { timeout: 15000 });
+      await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });
       await expect(page.getByText('Something went wrong')).toHaveCount(0);
       await expectNoHorizontalScroll(page);
       await page.screenshot({
@@ -69,11 +69,11 @@ test('teacher takes attendance for the class in a few taps', async ({ page }) =>
 test('switching language changes the whole interface', async ({ page }) => {
   await login(page, 'sunita@demo.test');
   await page.goto('/me');
-  await page.getByRole('button', { name: 'मराठी' }).click();
+  await page.getByRole('radio', { name: 'मराठी' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/My profile|Me/);
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH');
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
   await saved;
 });
 
@@ -106,7 +106,7 @@ test('office records a health check-up and prints a leaving certificate', async 
 test('extra large text still fits a phone screen', async ({ page }) => {
   await login(page, 'sunita@demo.test');
   await page.goto('/me');
-  await page.getByRole('button', { name: 'Extra large' }).click();
+  await page.getByRole('radio', { name: 'Extra large' }).click();
   await expect(page.locator('html')).toHaveAttribute('style', /font-size: 130%/);
   for (const path of ['/', '/students', '/syllabus', '/me']) {
     await page.goto(path);
@@ -118,7 +118,7 @@ test('extra large text still fits a phone screen', async ({ page }) => {
   await expect(page.getByRole('button', { name: /: Absent$/ }).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.goto('/me');
-  await page.getByRole('button', { name: 'Normal' }).click();
+  await page.getByRole('radio', { name: 'Normal' }).click();
 });
 
 test('principal filters the activity log', async ({ page }) => {

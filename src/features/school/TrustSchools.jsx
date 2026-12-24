@@ -6,10 +6,10 @@ import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { Query } from '../../shared/components/ui';
-import { Fact, Facts, Section } from '../../shared/components/register';
+import { Fact, Facts, Section } from '../../shared/components/pieces';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import AddInline from '../classes/AddInline';
 import NameDialog from '../classes/NameDialog';
 
@@ -26,12 +26,12 @@ function SchoolLines({ s, here, onSwitch, onRestore, onArchive, busy }) {
       note={here ? t('school.current') : archived ? t('school.archived') : undefined}
       action={
         archived ? (
-          <Button variant="outlined" disabled={busy} onClick={() => onRestore(s)}>
+          <Button variant="tonal" disabled={busy} onClick={() => onRestore(s)}>
             {t('school.restore')}
           </Button>
         ) : (
           !here && (
-            <Button variant="outlined" disabled={busy} onClick={() => onSwitch(s)}>
+            <Button variant="tonal" disabled={busy} onClick={() => onSwitch(s)}>
               {t('school.switch')}
             </Button>
           )
@@ -56,7 +56,6 @@ function SchoolLines({ s, here, onSwitch, onRestore, onArchive, busy }) {
 // Trust owner: every school at a glance, open another one, add, close or open a school again.
 export default function TrustSchools() {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const notify = useNotify();
   const confirm = useConfirm();

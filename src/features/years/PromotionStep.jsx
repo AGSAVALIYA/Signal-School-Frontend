@@ -2,7 +2,8 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../shared/components/ui';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
+import { Block } from '../../shared/components/pieces';
 import { decide, staysInSchool, withoutClass } from './plan';
 
 const ACTIONS = ['promote', 'detain', 'leave', 'graduate'];
@@ -86,13 +87,12 @@ const sameRows = (a, b) =>
   a.name === b.name && a.targets === b.targets && a.onSet === b.onSet && a.rows.length === b.rows.length && a.rows.every((r, k) => r === b.rows[k]);
 const ClassBlock = memo(function ClassBlock({ name, items, rows, targets, onSet }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const [open, setOpen] = useState(false);
   const action = same(rows, 'action');
   const targetKey = same(rows, 'targetKey');
   const missing = withoutClass(rows, targets).length;
   return (
-    <Box component="section" aria-label={name} sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }}>
+    <Block as="section" aria-label={name}>
       <Box sx={COLUMNS}>
         <Box sx={{ gridColumn: { sm: '1 / -1', md: 'auto' } }}>
           <Typography variant="h3" component="h2">
@@ -113,7 +113,7 @@ const ClassBlock = memo(function ClassBlock({ name, items, rows, targets, onSet 
         {t('rollover.singleChildren')}
       </Button>
       {open && items.map((i, k) => <ChildRow key={rows[k].enrollmentId} p={rows[k]} i={i} targets={targets} onSet={onSet} />)}
-    </Box>
+    </Block>
   );
 }, sameRows);
 

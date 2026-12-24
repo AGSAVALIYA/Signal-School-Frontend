@@ -6,7 +6,7 @@ export default function Count({ value }) {
   const el = useRef(null);
   const before = useRef(value);
   useEffect(() => {
-    if (before.current !== value) pop(el.current);
+    if (before.current !== value) pop(el.current, 1.35);
     before.current = value;
   }, [value]);
   return (

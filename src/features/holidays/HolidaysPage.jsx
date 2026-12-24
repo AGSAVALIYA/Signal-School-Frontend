@@ -6,11 +6,11 @@ import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useNotify, useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, fmtDay, todayISO } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import { groupDays } from './groupDays';
 
 const TYPES = ['holiday', 'exam', 'event'];
@@ -87,7 +87,6 @@ function AddForm({ from, to, yearName }) {
 
 function Days({ groups, onDelete, deleting }) {
   const { t } = useTranslation();
-  const I = useIcons();
   return (
     <Rows>
       {groups.map((g) => (

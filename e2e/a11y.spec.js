@@ -53,7 +53,7 @@ for (const [user, paths] of Object.entries(PAGES)) {
     for (const path of paths) {
       await page.goto(path);
       await expect(page.locator('main h1, main h2').first()).toBeVisible();
-      await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });
+      await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });
       for (const v of await scan(page)) found.push(`${path}: ${v}`);
     }
     expect(found).toEqual([]);
@@ -87,7 +87,7 @@ test('the pages of a child, a class and a person have no accessibility violation
   const found = [];
   for (const tab of ['Studies', 'Diary', 'Health', 'Details', 'Past years']) {
     await page.getByRole('tab', { name: tab }).click();
-    await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });
+    await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });
     for (const v of await scan(page)) found.push(`${tab}: ${v}`);
   }
   await page.goto('/classes');
@@ -98,7 +98,7 @@ test('the pages of a child, a class and a person have no accessibility violation
   await page.locator('main a[href^="/staff/"]').first().click();
   for (const tab of ['Profile', 'Classes', 'Activity']) {
     await page.getByRole('tab', { name: tab }).click();
-    await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });
+    await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });
     for (const v of await scan(page)) found.push(`staff ${tab}: ${v}`);
   }
   expect(found).toEqual([]);

@@ -4,15 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query, useTitle } from '../../shared/components/ui';
-import { Sheet } from '../../shared/components/register';
+import { Sheet, TableBox } from '../../shared/components/pieces';
 import { fmtDate } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import { TERMS } from './marks';
 
 // Printable report card; the browser renders and prints every Indian script correctly.
 export default function ReportCardPage() {
   const { t } = useTranslation();
-  const I = useIcons();
   const { studentId } = useParams();
   const { selected } = useYear();
   const [params, setParams] = useSearchParams();
@@ -82,26 +81,28 @@ export default function ReportCardPage() {
                   </Grid>
                 ))}
               </Grid>
-              <Table size="small" sx={{ '& th, & td': { px: { xs: 0.75, sm: 2 } } }}>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>{t('marks.subject')}</TableCell>
-                    <TableCell>{t('marks.grade')}</TableCell>
-                    <TableCell>{t('marks.marks')}</TableCell>
-                    <TableCell>{t('marks.remarks')}</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {data.subjects.map((s) => (
-                    <TableRow key={s.subject}>
-                      <TableCell>{s.subject}</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>{s.grade || '–'}</TableCell>
-                      <TableCell>{s.marks !== null ? `${Number(s.marks)}${s.maxMarks ? ` / ${Number(s.maxMarks)}` : ''}` : '–'}</TableCell>
-                      <TableCell sx={{ overflowWrap: 'anywhere' }}>{s.remarks}</TableCell>
+              <TableBox>
+                <Table size="small" sx={{ '& th, & td': { px: { xs: 0.75, sm: 2 } } }}>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>{t('marks.subject')}</TableCell>
+                      <TableCell>{t('marks.grade')}</TableCell>
+                      <TableCell>{t('marks.marks')}</TableCell>
+                      <TableCell>{t('marks.remarks')}</TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHead>
+                  <TableBody>
+                    {data.subjects.map((s) => (
+                      <TableRow key={s.subject}>
+                        <TableCell>{s.subject}</TableCell>
+                        <TableCell sx={{ fontWeight: 700 }}>{s.grade || '–'}</TableCell>
+                        <TableCell>{s.marks !== null ? `${Number(s.marks)}${s.maxMarks ? ` / ${Number(s.maxMarks)}` : ''}` : '–'}</TableCell>
+                        <TableCell sx={{ overflowWrap: 'anywhere' }}>{s.remarks}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableBox>
               <Typography sx={{ mt: 3 }}>{data.attendance.total ? t('marks.attendanceLine', data.attendance) : t('students.noAttendance')}</Typography>
               <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
                 <Typography>{t('marks.classTeacherSign')}</Typography>

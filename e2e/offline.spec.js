@@ -57,7 +57,7 @@ test('the language chosen last is the one the app starts with when there is no i
   await workerReady(page);
   await page.goto('/me'); // the profile, still in English, is kept on the phone
   const kept = page.waitForResponse((r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH');
-  await page.getByRole('button', { name: 'मराठी' }).click();
+  await page.getByRole('radio', { name: 'मराठी' }).click();
   await kept;
   await page.waitForTimeout(1000); // page code and answers are being cached
   await context.setOffline(true);
@@ -66,7 +66,7 @@ test('the language chosen last is the one the app starts with when there is no i
   await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
   await context.setOffline(false);
   await page.goto('/me');
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.waitForTimeout(500);
 });

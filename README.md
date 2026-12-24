@@ -11,28 +11,21 @@ API, security, testing strategy, deployment).
 
 | Principal's day                                                                                                                    | Child's profile                                                                                                                         | Today's attendance (phone)                                                                                                    |
 | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: meals to serve, absent children and one line per class"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page: this month's calendar beside the year's attendance and marks"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
+| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: how many children came, how many are absent, and one line per class"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page: this month's calendar beside the year's attendance and marks"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
 
 | The month of a class: how many came, holidays, forgotten days                                                                                | Prepare the new school year                                                                                |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/phone-class-calendar.png" width="240" alt="Calendar of a class with the number of children who came on each day"> | <img src="docs/screenshots/desktop-new-year-wizard.png" width="360" alt="New academic year in four steps"> |
 
-### Looks
+### One design, everybody's colours
 
-The principal picks the school's look under **School settings → Look**; everyone in the school then sees it. Each look
-has its own colours, fonts, shapes and icons, and all of them pass the same contrast and accessibility checks. There is
-no dark look (phones are used outdoors, and printouts must match the screen).
+The app follows **Material 3 Expressive**: big friendly words, joined rounded rows, springy movement, and dialogs and pages that
+grow out of the button that was tapped. The school chooses **one colour** under School settings → Colours, with a tap, a
+slider, or taken from its logo; the app works out every other shade so that all texts stay readable. Each person can have
+their own under **Me → My colours**, and switch on **Easier to read** for darker letters and thicker lines. There is no dark
+look (phones are used outdoors, and printouts must match the screen).
 
-<img src="docs/screenshots/looks.png" alt="The teacher home screen in the six looks: Signal Shala, Blackboard, Notebook, Marigold, Calm teal and Easy to read">
-
-| Look                       | Feel                                                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Signal Shala** (default) | Calm deep blue on white with the school's traffic-light stripe, DM Sans and Radio Canada Big, round shapes. Red means only "absent" or a mistake |
-| **Blackboard**             | Green board, chalk-yellow accents, handwritten headings (Kalam), outlined icons                                                                  |
-| **Notebook**               | Blue ink on ruled paper with a margin line, Hind, sharp corners and icons                                                                        |
-| **Marigold**               | Saffron to maroon, Baloo letters, warm round shapes, two-tone icons                                                                              |
-| **Calm teal**              | The original quiet teal and white                                                                                                                |
-| **Easy to read**           | Black on white, thick borders, larger Atkinson Hyperlegible letters, yellow focus ring                                                           |
+<img src="docs/screenshots/looks.png" alt="The teacher home screen in six colours: deep blue, teal, green, orange, purple, and easier to read">
 
 More in [`docs/screenshots/`](docs/screenshots) (refresh with `npm run screenshots` against `npm run db:seed -- --school-day`). New here, human or AI agent?
 Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -54,6 +47,7 @@ Demo logins come from the backend seed (`npm run db:seed`, a two-school Signal S
 ## Checks
 
 ```bash
+npm run check             # lint, unit tests, audit and build in one go; there is no CI server, so run it before pushing
 npm run lint              # ESLint 9 (flat config) incl. "no untranslated text in JSX"
 npm test                  # Vitest: locale parity, look contrast, offline queue, components, utils
 npm run build
@@ -90,9 +84,9 @@ origin to the API's `CORS_ORIGINS`. Any static host works the same way; see the 
 src/
   api/        client.js (axios, token refresh, error normalisation) · hooks.js (useGet / useSend) · session.js (shared across tabs)
   app/        AuthContext, YearContext, AppLayout (side menu, phone bottom tabs), routes.jsx (lazy, permission-filtered), ErrorBoundary
-  theme/      looks.js (the six looks) · build.jsx (MUI theme) · LookContext (useLook, useIcons) · fonts.js · icons/<look>.js (generated)
+  theme/      look.js (what a look is) · colours.js (all shades from one colour) · theme.jsx (MUI theme) · LookContext (useLook) · shapes.js · icons.js
   i18n/       index.js + locales/{en,hi,mr,gu}.json   ← every visible string lives here
-  shared/     components/ (ui, fields, PhotoPicker, SectionSelect…) · hooks/ · utils/ (format, permissions)
+  shared/     components/ (pieces, Segments, ui, fields, PhotoPicker, SectionSelect…) · motion/ · hooks/ · utils/ (format, permissions)
   features/   one folder per area: today, attendance (+ calendar of a class, offline queue), students (+ leaving certificate), diary, syllabus,
               marks, health, classes, staff, years (new-year wizard, children without a class), holidays, school, dashboard, audit, profile, auth
 e2e/          Playwright smoke tests and journeys
@@ -111,7 +105,7 @@ e2e/          Playwright smoke tests and journeys
 - **Errors:** the API returns `{ error: { code, fields } }`; codes map to `errors.*` / `fieldErrors.*` translations. Screens are wrapped in an error boundary.
 - **Forms with server data:** `useDraft(source)` gives an editable copy that resets when the data refreshes.
 - **Offline:** attendance saves to IndexedDB when offline (`features/attendance/offlineQueue.js`) and syncs on reconnect; temporary errors keep the item, refusals are shown to the user; logout clears it.
-- **Looks:** icons via `useIcons()` (never imported from `@mui/icons-material` in screens), colours via the palette; see AGENTS.md.
+- **Design:** screens are built from `shared/components/pieces.jsx`, tabs and small choices from `Segments`; icons via `I` in `theme/icons.js`, colours via the palette; see AGENTS.md.
 - **Printing:** register (landscape), report card and leaving certificate (`print-portrait`) use browser print, which renders Indic scripts correctly.
 
 ## Adding a feature

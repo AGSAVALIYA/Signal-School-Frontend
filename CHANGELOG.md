@@ -5,6 +5,22 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Material 3 Expressive, in everybody's own colours
+
+- **New design for every screen**: bigger and rounder letters, white rows joined into groups on a softly tinted page, one strong
+  block for what to do now. Lists, blocks and pills are round on their outside only; what touches a neighbour is straight.
+- **Own colours instead of six fixed looks.** The school picks one colour (a tap, a slider, or taken from its logo or a photo)
+  and how strong it shows; the app works out all other shades and keeps every text readable. Everybody can have their own under
+  **Me → My colours**. "Easier to read" gives darker letters and thicker lines. A new colour spreads out from the finger.
+- **Movement with springs**: a dialog grows out of the button that opened it and shrinks back into it, menus unfold, the coloured
+  part of a tab slides to the next one, shapes turn while loading. Off with "remove animations".
+- **Tabs and small choices are one pill** with a 48 px high target for each part, usable with the arrow keys.
+- **Tables have lines between the columns** as well as between the rows, and the names stay in sight while scrolling sideways.
+- "Add student" shrinks to its picture while the list is read.
+- The number of meals is gone; Today shows how many children came and how many are absent.
+- `npm run check` runs lint, tests, audit and build. The GitHub Actions workflow is removed.
+- axios updated (two published security problems).
+
 ### For teachers: the child's studies first
 
 - **WhatsApp, ready-made messages and call buttons are gone**, and with them the "Language for messages" of a child. A parent's

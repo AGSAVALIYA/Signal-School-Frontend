@@ -25,7 +25,7 @@ import { CheckField, Field, applyServerErrors } from '../../shared/components/fi
 import { useSections } from '../../shared/components/SectionSelect';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { todayISO } from '../../shared/utils/format';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import { MORE_FIELDS, RELATIONS, formErrors, schemaFor, toBody, toForm } from './studentSchema';
 import { AdmissionYear, useAdmissionYear } from '../years/AdmissionYear';
 import useMyClasses from './useMyClasses';
@@ -33,7 +33,6 @@ import useMyClasses from './useMyClasses';
 // One form for teachers, clerks and admins: essentials first, everything else under "More details".
 export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const notify = useNotify();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
@@ -129,7 +128,7 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
             {t('students.duplicates.text')}
             <List component="div" dense disablePadding>
               {matches.map((d) => (
-                <ListItemButton key={d.id} component={RouterLink} to={`/students/${d.id}`} sx={{ borderRadius: 1 }}>
+                <ListItemButton key={d.id} component={RouterLink} to={`/students/${d.id}`} sx={{ borderRadius: '12px' }}>
                   <ListItemText
                     primary={`${d.name}, GR ${d.grNumber}`}
                     secondary={[d.lastClass, t(`students.statuses.${d.status}`), d.guardianName, d.samePhone && t('students.duplicates.samePhone')]

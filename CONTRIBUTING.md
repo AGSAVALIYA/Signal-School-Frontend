@@ -6,8 +6,9 @@ Read [AGENTS.md](AGENTS.md) first: setup, project map and the rules every change
 1. Open or pick an issue; describe the problem as the teacher or clerk experiences it.
 2. Branch from `main` (`feature/<short-name>` or `fix/<short-name>`); keep commits focused, message = what and why,
    ending with `Fixes #<issue>`.
-3. Before pushing: `npm run lint && npm test && npm run build`, and `npx playwright test` against a seeded API for UI changes.
-4. Pull request to `main` with before/after screenshots at phone width for visual changes; CI must be green.
+3. Before pushing: `npm run check`, and `npx playwright test` against a seeded API for UI changes. There is no CI server, so
+   nobody else runs them for you.
+4. Pull request to `main` with before/after screenshots at phone width for visual changes.
    If the change needs a new API, link the API pull request.
 
 ## UX rules of thumb (for non-technical users)

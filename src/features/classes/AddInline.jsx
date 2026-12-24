@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Button, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNotify } from '../../shared/hooks/useNotify';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // One box and an Add button. `onAdd(name)` returns a promise; what was typed stays until it is saved, and a problem is
 // explained under the box. `check()` may return a message about something else that is missing (e.g. no class level).
 export default function AddInline({ label, helperText, onAdd, check, suggestion = '', children }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const notify = useNotify();
   const [typed, setTyped] = useState(null);
   const [error, setError] = useState(null);

@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
-import { Alert, Box, Button, IconButton, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
+import Segments from '../../shared/components/Segments';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query, ShowMore } from '../../shared/components/ui';
-import { Row, Rows, Section } from '../../shared/components/register';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useSections } from '../../shared/components/SectionSelect';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
@@ -16,7 +17,7 @@ import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDateTime } from '../../shared/utils/format';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { contactBody, showStaffErrors } from './StaffFields';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 const toForm = (u) => ({ name: u.name, phone: u.phone || '', email: u.email || '', role: u.role });
 
@@ -191,7 +192,6 @@ function AssignForm({ u, given, onAdd, pending }) {
 
 function Assignments({ u }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const confirm = useConfirm();
   const { readOnly } = useYear();
@@ -282,11 +282,13 @@ export default function StaffDetailPage() {
             title={u.name}
             subtitle={[t(`staff.roles.${u.role}`), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')}
           />
-          <Tabs value={tab} onChange={(_, v) => setParams({ tab: v }, { replace: true })} sx={{ mb: 2.5 }}>
-            {Object.keys(TABS).map((k) => (
-              <Tab key={k} value={k} label={t(`staff.tabs.${k}`)} />
-            ))}
-          </Tabs>
+          <Segments
+            aria-label={u.name}
+            value={tab}
+            onChange={(v) => setParams({ tab: v }, { replace: true })}
+            items={Object.keys(TABS).map((k) => ({ value: k, label: t(`staff.tabs.${k}`) }))}
+            sx={{ mb: 2.5 }}
+          />
           <Panel key={u.id} u={u} />
         </>
       )}

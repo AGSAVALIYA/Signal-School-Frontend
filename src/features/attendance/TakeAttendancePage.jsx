@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGet } from '../../api/hooks';
@@ -13,7 +13,7 @@ import { invalidate } from '../../api/queryClient';
 import { session } from '../../api/session';
 import { PageHeader, Query } from '../../shared/components/ui';
 import LongList, { Face } from '../../shared/components/LongList';
-import { Row as Line, Rows, SignalBar } from '../../shared/components/register';
+import { Row as Line, Rows, SignalBar } from '../../shared/components/pieces';
 import DatePill from '../../shared/components/DatePill';
 import SaveButton from '../../shared/components/SaveButton';
 import Count from '../../shared/motion/Count';
@@ -22,6 +22,7 @@ import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import useHint from '../../shared/hooks/useHint';
 import useJustNow from '../../shared/hooks/useJustNow';
 import { fmtTime, isDayOff, todayISO } from '../../shared/utils/format';
+import { NAV_SPACE } from '../../shared/utils/layout';
 import { STATUS_COLOR } from '../../shared/utils/statusColours';
 import { enqueue, findQueued, forget, useQueue } from './offlineQueue';
 import { sheetDraft } from './sheetDraft';
@@ -67,10 +68,9 @@ const Row = memo(function Row({ row, status, onChange, disabled, t }) {
 
 // Absent and leave rows stand out, so a teacher can check the list at a glance before saving.
 const rowsSx = (th) => ({
-  borderTop: 0,
-  '& .row': { py: 0.5, gap: { xs: 1, sm: 1.5 } },
-  '& [data-row=A]': { bgcolor: alpha(th.palette.error.main, 0.07) },
-  '& [data-row=L]': { bgcolor: alpha(th.palette.warning.main, 0.08) },
+  '& .row': { py: 0.75, px: { xs: 1.25, sm: 2 }, gap: { xs: 1, sm: 1.5 } },
+  '& [data-row=A]': { bgcolor: alpha(th.palette.error.light, 0.55) },
+  '& [data-row=L]': { bgcolor: alpha(th.palette.warning.light, 0.55) },
   '& .roll': { width: 20, flexShrink: 0, color: 'text.secondary', fontVariantNumeric: 'tabular-nums' },
   '& .face': { display: { xs: 'none', sm: 'grid' }, width: 36, height: 36, fontSize: '0.9rem' },
   '& .main': { fontSize: '1.05rem', lineHeight: 1.3 },
@@ -86,7 +86,6 @@ function DayNote({ holiday }) {
 
 function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const notify = useNotify();
   const qc = useQueryClient();
   const { role } = useAuth();
@@ -165,7 +164,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
           action={
             can(role, 'diary.write') &&
             sheet.editable && (
-              <Button color="inherit" size="small" variant="outlined" onClick={() => setNoting(true)} sx={{ whiteSpace: 'nowrap' }}>
+              <Button color="inherit" size="small" variant="tonal" onClick={() => setNoting(true)} sx={{ whiteSpace: 'nowrap' }}>
                 {t('today.classNote')}
               </Button>
             )
@@ -193,8 +192,6 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
           pt: 0.75,
           pb: 1,
           bgcolor: 'background.default',
-          borderBottom: 1,
-          borderColor: 'divider',
         }}
         aria-live="polite"
       >
@@ -234,8 +231,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
         />
       )}
       {rows.length ? (
-        // Pulled up to the numbers: one line between them is enough.
-        <LongList sx={[rowsSx, sheet.rows.length <= 20 && { mt: -1.5 }]}>
+        <LongList sx={rowsSx}>
           {rows.map((r) => (
             <Row key={r.studentId} row={r} status={marks[r.studentId]} disabled={!sheet.editable} onChange={mark} t={t} />
           ))}
@@ -249,7 +245,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
         </Button>
       )}
       {sheet.editable && sheet.rows.length > 0 && (!taken || unsaved || saving || just) && (
-        <Box sx={{ position: 'sticky', bottom: { xs: 'calc(80px + env(safe-area-inset-bottom, 0px))', md: 16 }, zIndex: 5 }}>
+        <Box sx={{ position: 'sticky', bottom: { xs: `calc(10px + ${NAV_SPACE})`, md: 16 }, zIndex: 5 }}>
           <SaveButton saving={saving} saved={!unsaved && just?.text} tone={just?.tone} startIcon={<I.save />} onClick={save} sx={{ boxShadow: 4 }}>
             {t('attendance.save')}
           </SaveButton>

@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useGet } from '../../api/hooks';
 import { ListSkeleton, PageHeader, PersonRow, Query, percentTone } from '../../shared/components/ui';
-import { Figure, Figures, Now, NowButton, Row, Rows, Section, Topics } from '../../shared/components/register';
+import { Figure, Figures, Now, NowButton, Row, Rows, Section, Topics } from '../../shared/components/pieces';
 import ClassLines from '../../shared/components/ClassLines';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 import { fmtDate, fmtDay, isDayOff, todayISO } from '../../shared/utils/format';
 import { can } from '../../shared/utils/permissions';
 import { useAuth } from '../../app/AuthContext';
@@ -65,10 +65,9 @@ function Children({ rows, render }) {
   );
 }
 
-// Two numbers for the kitchen and the office, then the attendance of every class.
+// How many came and how many did not, then the attendance of every class.
 function Today({ today }) {
   const { t } = useTranslation();
-  const I = useIcons();
   if (isDayOff(today.holiday))
     return (
       <Alert severity="info" icon={<I.holidays />}>
@@ -84,7 +83,7 @@ function Today({ today }) {
     <Stack sx={{ gap: 3 }}>
       {today.holiday && <Alert severity="info">{t('today.eventDay', { name: today.holiday.name })}</Alert>}
       <Figures>
-        <Figure value={known(present)} label={t(soFar ? 'dashboard.mealsSoFar' : 'dashboard.mealsToday')} />
+        <Figure value={known(present)} label={t(soFar ? 'dashboard.presentSoFar' : 'dashboard.presentToday')} />
         <Figure
           to="/attendance"
           value={known(absent)}
@@ -102,7 +101,6 @@ function Today({ today }) {
 // First-time setup. The steps build on each other, so the first open one is the one to do now; the others wait below it.
 function Setup({ setup, role }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const [next, to, perm] = SETUP.find(([k]) => !setup[k]);
   return (
     <Section title={t('dashboard.setupTitle')}>
@@ -113,7 +111,7 @@ function Setup({ setup, role }) {
           </NowButton>
         )}
       </Now>
-      <Rows sx={{ borderTop: 0 }}>
+      <Rows sx={{ mt: 1 }}>
         {SETUP.filter(([k]) => k !== next).map(([k, link, need]) => (
           <Row
             key={k}
@@ -200,7 +198,7 @@ export default function DashboardPage() {
             <Box
               sx={{
                 display: 'grid',
-                columnGap: 6,
+                columnGap: 3,
                 rowGap: 4,
                 alignItems: 'start',
                 gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },

@@ -19,15 +19,27 @@ export default [
     plugins: { i18next },
     rules: {
       'react/prop-types': 'off',
-      // Screens look like a paper register: lines, not boxes and pills (AGENTS.md, invariant 12).
+      // Screens are built from our own pieces, which know how they join (AGENTS.md, invariant 12).
       'no-restricted-imports': [
         'error',
         {
           paths: [
             {
               name: '@mui/material',
-              importNames: ['Card', 'CardActionArea', 'CardActions', 'CardContent', 'CardHeader', 'Chip', 'Paper'],
-              message: 'Use Rows, Row, Section, Now, Figure and Facts from shared/components/register.jsx.',
+              importNames: [
+                'Card',
+                'CardActionArea',
+                'CardActions',
+                'CardContent',
+                'CardHeader',
+                'Chip',
+                'Paper',
+                'Tab',
+                'Tabs',
+                'ToggleButton',
+                'ToggleButtonGroup',
+              ],
+              message: 'Use Rows, Row, Blocks, Block, Section, Now, Figure and Facts from shared/components/pieces.jsx, and Segments.',
             },
           ],
         },

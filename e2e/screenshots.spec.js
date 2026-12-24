@@ -10,11 +10,18 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to refresh docs/screenshots');
 
 const DIR = 'docs/screenshots';
-const LOOKS = ['signal', 'chalkboard', 'notebook', 'marigold', 'classic', 'clear'];
+const LOOKS = [
+  { color: '#0B4A8F' },
+  { color: '#00696E' },
+  { color: '#2E7D32' },
+  { color: '#B3541E' },
+  { color: '#8E4585' },
+  { color: '#0B4A8F', strong: true },
+].map((look) => ({ tone: 'clear', strong: false, ...look }));
 const shot = (page, name) => page.screenshot({ path: `${DIR}/${test.info().project.name}-${name}.png` });
 const settle = async (page) => {
   await page.mouse.move(0, 0); // nothing under the mouse looks pressed
-  await expect(page.locator('.MuiCircularProgress-root')).toHaveCount(0, { timeout: 15000 });
+  await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(400);
 };
@@ -26,15 +33,15 @@ const logout = async (page) => {
     .getByRole('button', { name: /Log out/ })
     .click();
 };
-async function setLook(request, theme) {
+async function setLook(request, look) {
   const res = await request.post('/api/v1/auth/login', { data: { identifier: 'owner@demo.test', password: 'password123' } });
   const { accessToken } = (await res.json()).data;
-  await request.patch('/api/v1/school', { data: { theme }, headers: { Authorization: `Bearer ${accessToken}` } });
+  await request.patch('/api/v1/school', { data: { look }, headers: { Authorization: `Bearer ${accessToken}` } });
 }
 
 test('screens for the docs', async ({ page, request }) => {
   test.setTimeout(240000);
-  await setLook(request, 'signal');
+  await setLook(request, LOOKS[0]);
   await page.goto('/');
   await settle(page);
   await shot(page, 'login');
@@ -60,14 +67,14 @@ test('screens for the docs', async ({ page, request }) => {
   await page.goto('/me');
   // The page is loaded again below: only once the choice is saved.
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/v1/me') && r.request().method() === 'PATCH');
-  await page.getByRole('button', { name: 'मराठी' }).click();
+  await page.getByRole('radio', { name: 'मराठी' }).click();
   await saved;
   await page.goto('/');
   await settle(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
   await shot(page, 'teacher-today-marathi');
   await page.goto('/me');
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
   await logout(page);
 
   await login(page, 'principal@demo.test');
@@ -90,20 +97,20 @@ test('screens for the docs', async ({ page, request }) => {
   await shot(page, 'new-year-wizard');
   await page.goto('/school?tab=look');
   await settle(page);
-  await shot(page, 'look-picker');
+  await shot(page, 'colours');
   await logout(page);
 
-  // The teacher home in every look, side by side (phone only).
+  // The teacher home in six colours, side by side (phone only).
   if (test.info().project.name !== 'phone') return;
-  for (const look of LOOKS) {
+  for (const [i, look] of LOOKS.entries()) {
     await setLook(request, look);
     await login(page, 'sunita@demo.test');
     await settle(page);
-    await page.screenshot({ path: `e2e-results/looks/${look}.png` });
+    await page.screenshot({ path: `e2e-results/looks/${i}.png` });
     await logout(page);
   }
-  await setLook(request, 'signal');
-  const images = LOOKS.map((l) => `data:image/png;base64,${readFileSync(`e2e-results/looks/${l}.png`).toString('base64')}`);
+  await setLook(request, LOOKS[0]);
+  const images = LOOKS.map((_, i) => `data:image/png;base64,${readFileSync(`e2e-results/looks/${i}.png`).toString('base64')}`);
   // One device pixel per CSS pixel keeps the README image small.
   const sheet = await page
     .context()

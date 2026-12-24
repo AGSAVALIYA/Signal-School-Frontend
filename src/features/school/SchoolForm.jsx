@@ -9,7 +9,7 @@ import { LANGUAGES } from '../../i18n';
 import { useAction } from '../../shared/hooks/useNotify';
 import useDraft from '../../shared/hooks/useDraft';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0]; // a school week starts on Monday
 const toForm = (s) => ({
@@ -26,7 +26,6 @@ const toForm = (s) => ({
 
 export default function SchoolForm({ school }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const run = useAction();
   const { refreshMe } = useAuth();
   const [form, setForm, { touched, commit }] = useDraft(school, toForm);
@@ -77,7 +76,7 @@ export default function SchoolForm({ school }) {
         </Avatar>
         <PhotoInput onFile={(file) => run(() => logo.mutateAsync(file), t('common.saved'))}>
           {(open) => (
-            <Button onClick={open} disabled={logo.isPending} variant="outlined">
+            <Button onClick={open} disabled={logo.isPending} variant="tonal">
               {logo.isPending ? t('common.saving') : t('school.uploadLogo')}
             </Button>
           )}

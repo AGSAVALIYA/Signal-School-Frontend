@@ -6,7 +6,7 @@ import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import SectionSelect from '../../shared/components/SectionSelect';
 import { EmptyState, ListSkeleton, PageHeader, Query } from '../../shared/components/ui';
-import { Section } from '../../shared/components/register';
+import { Section } from '../../shared/components/pieces';
 import SubjectRows from '../../shared/components/SubjectRows';
 
 // Teachers see their own subjects; the rest of the school is one tap away. The office sees every class.

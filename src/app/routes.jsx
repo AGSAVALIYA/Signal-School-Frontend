@@ -30,6 +30,7 @@ const P = {
   School: page(() => import('../features/school/SchoolPage')),
   Audit: page(() => import('../features/audit/AuditPage')),
   Profile: page(() => import('../features/profile/ProfilePage')),
+  MyLook: page(() => import('../features/look/MyLookPage')),
 };
 
 export const routes = (role) =>
@@ -59,4 +60,5 @@ export const routes = (role) =>
     { path: '/school', element: <P.School />, perm: 'school.manage' },
     { path: '/audit', element: <P.Audit />, perm: 'audit.view' },
     { path: '/me', element: <P.Profile /> },
+    { path: '/me/look', element: <P.MyLook /> },
   ].filter((r) => !r.perm || can(role, r.perm));

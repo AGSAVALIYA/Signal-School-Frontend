@@ -5,13 +5,12 @@ import AppDialog from '../../shared/components/AppDialog';
 import { inviteLink } from '../auth/invite';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { useNotify } from '../../shared/hooks/useNotify';
-import { useIcons } from '../../theme/LookContext';
+import { I } from '../../theme/icons';
 
 // Shown once after creating a user or resetting a password. Nothing but "Done" (or a second question) closes it,
 // because the password cannot be shown again.
 export default function TempPasswordDialog({ name, phone, email, password, onClose }) {
   const { t } = useTranslation();
-  const I = useIcons();
   const notify = useNotify();
   const confirm = useConfirm();
   const [failed, setFailed] = useState(false);
