@@ -22,7 +22,7 @@ async function open(user, viewport = { width: 360, height: 740 }) {
     await page.screenshot({ path: path(`img/${name}.jpg`), type: 'jpeg', quality: 80 });
   };
   await page.goto('/');
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).click();
   if (user) {
     await page.locator('input[autocomplete=username]').fill(`${user}@demo.test`);
     await page.locator('input[type=password]').fill('password123');

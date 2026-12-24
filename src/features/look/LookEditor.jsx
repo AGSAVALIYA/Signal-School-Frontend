@@ -174,7 +174,6 @@ export default function LookEditor({ look, onChange, logoUrl }) {
 
   return (
     <Box sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 340px' } }}>
-      <LookSample sx={{ order: { md: 2 } }} />
       <Stack sx={{ gap: 3 }}>
         <Section title={t('look.color')}>
           <Block>
@@ -226,6 +225,8 @@ export default function LookEditor({ look, onChange, logoUrl }) {
           />
         </Block>
       </Stack>
+      {/* On a phone below the choices: the whole screen shows the new colour anyway. */}
+      <LookSample />
     </Box>
   );
 }
