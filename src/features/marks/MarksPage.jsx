@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import {
   Box,
@@ -32,7 +32,9 @@ import { I } from '../../theme/icons';
 import SaveButton from '../../shared/components/SaveButton';
 import useJustNow from '../../shared/hooks/useJustNow';
 import { LastYearMarks } from '../years/YearPhase';
-import { TERMS, markProblem, num } from './marks';
+import { kept } from '../../shared/utils/kept';
+import { typedNumber } from '../../shared/utils/number';
+import { TERMS, changedRows, markProblem, withChanges } from './marks';
 
 // Enter goes to the same box of the next child, as in a spreadsheet.
 const toNextChild = (e) => {
@@ -41,8 +43,6 @@ const toNextChild = (e) => {
   const same = [...e.currentTarget.closest('[data-marks]').querySelectorAll(`input[name="${e.currentTarget.name}"]`)];
   same[same.indexOf(e.currentTarget) + 1]?.focus();
 };
-// Scrolling the page over a focused number box must not change the marks.
-const leaveOnWheel = (e) => e.currentTarget.blur();
 
 // One child's inputs. Memoised: a keystroke re-renders only that child's row, not ~200 text fields
 // (typing lagged ~190 ms per key on a slow phone before).
@@ -60,7 +60,6 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
       size="small"
       name={key}
       label={phone ? t(`marks.${key}`) : undefined}
-      type={numeric ? 'number' : 'text'}
       value={r[key] ?? ''}
       error={problem?.field === key}
       helperText={problem?.field === key ? t(`fieldErrors.${problem.code}`) : undefined}
@@ -72,7 +71,7 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
           'aria-label': `${r.name}: ${t(`marks.${key}`)}`,
           onKeyDown: toNextChild,
           maxLength,
-          ...(numeric ? { inputMode: 'decimal', min: 0, step: 'any', onWheel: leaveOnWheel } : {}),
+          inputMode: numeric ? 'decimal' : undefined,
         },
       }}
     />
@@ -119,23 +118,33 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
       <TableCell>{r.rollNumber ?? ''}</TableCell>
       <TableCell sx={{ minWidth: 160 }}>{r.name}</TableCell>
       <TableCell>{input('grade', { width: 90, upper: true })}</TableCell>
-      <TableCell>{input('marks', { width: 110, numeric: true })}</TableCell>
-      <TableCell>{input('maxMarks', { width: 110, numeric: true })}</TableCell>
-      <TableCell sx={{ minWidth: 200 }}>{input('remarks', { maxLength: 500 })}</TableCell>
+      <TableCell>{input('marks', { width: 96, numeric: true })}</TableCell>
+      <TableCell>{input('maxMarks', { width: 96, numeric: true })}</TableCell>
+      <TableCell sx={{ minWidth: 170 }}>{input('remarks', { maxLength: 500 })}</TableCell>
       <TableCell padding="none">{card}</TableCell>
     </TableRow>
   );
 });
 
-function MarksSheet({ data, term, onSave, readOnly }) {
+function MarksSheet({ data, term, name, onSave, readOnly }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const phone = useMediaQuery(theme.breakpoints.down('sm'));
+  // The table needs some 780 px: not there on a phone, and neither on a small computer beside the menu.
+  const phone = useMediaQuery(`(max-width: 819px), (min-width: ${theme.breakpoints.values.md}px) and (max-width: 1129px)`);
   const [rows, setRows, { touched, commit }] = useDraft(data, (d) => d.rows);
   const [allMax, setAllMax] = useState('');
   const [saving, setSaving] = useState(false);
   const [just, sayJust] = useJustNow();
-  useUnsaved(touched);
+  // Not lost when the phone drops the page or the session ends while somebody types.
+  const [before] = useState(() => (readOnly ? null : kept.get(name)));
+  useEffect(() => {
+    if (before) setRows((rs) => withChanges(rs, before));
+  }, [before, setRows]);
+  useEffect(() => kept.set(name, touched ? changedRows(rows, data.rows) : null), [name, touched, rows, data]);
+  useUnsaved(
+    touched,
+    useCallback(() => kept.set(name, null), [name]),
+  );
   const set = useCallback((i, k, v) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r))), [setRows]);
   const wrong = rows.find(markProblem);
   const badMax = allMax !== '' && markProblem({ maxMarks: allMax });
@@ -145,8 +154,8 @@ function MarksSheet({ data, term, onSave, readOnly }) {
       rows.map((r) => ({
         enrollmentId: r.enrollmentId,
         grade: r.grade?.trim() || null,
-        marks: num(r.marks),
-        maxMarks: num(r.maxMarks),
+        marks: typedNumber(r.marks),
+        maxMarks: typedNumber(r.maxMarks),
         remarks: r.remarks?.trim() || null,
       })),
     );
@@ -165,14 +174,13 @@ function MarksSheet({ data, term, onSave, readOnly }) {
         <Stack direction="row" sx={{ gap: 1, pb: 2, alignItems: 'flex-start' }}>
           <TextField
             size="small"
-            type="number"
             label={t('marks.maxForAll')}
             value={allMax}
             error={Boolean(badMax)}
             helperText={badMax ? t('fieldErrors.INVALID') : undefined}
             onChange={(e) => setAllMax(e.target.value)}
             sx={{ flex: '1 1 200px', maxWidth: 320 }}
-            slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal', min: 1, step: 'any', onWheel: leaveOnWheel } }}
+            slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }}
           />
           <Button variant="tonal" disabled={!allMax || Boolean(badMax)} onClick={() => setRows((rs) => rs.map((r) => ({ ...r, maxMarks: allMax })))}>
             {t('marks.applyToAll')}
@@ -184,7 +192,7 @@ function MarksSheet({ data, term, onSave, readOnly }) {
         <Blocks>{rows.map(row)}</Blocks>
       ) : (
         <TableBox>
-          <Table size="small">
+          <Table size="small" sx={{ '& td, & th': { px: 1 } }}>
             <TableHead>
               <TableRow>
                 <TableCell>#</TableCell>
@@ -296,7 +304,12 @@ export default function MarksPage() {
       ) : sectionsLoading || mine.isLoading ? (
         <Loading />
       ) : !subject ? (
-        <EmptyState icon="marks" title={t('marks.noSubjects')} />
+        // A teacher who teaches nothing yet: it is not the class that lacks something.
+        mySubjects && !sections.length ? (
+          <EmptyState icon="classes" title={t('today.noClasses')} text={t('today.noClassesText')} />
+        ) : (
+          <EmptyState icon="marks" title={t('marks.noSubjects')} />
+        )
       ) : (
         <Query q={q}>
           {({ data }) => (
@@ -304,6 +317,7 @@ export default function MarksPage() {
               key={`${subject}-${term}`}
               data={data}
               term={term}
+              name={`marks.${subject}.${term}`}
               readOnly={readOnly || !can(role, 'marks.write')}
               onSave={(entries) => run(() => save.mutateAsync(entries))}
             />

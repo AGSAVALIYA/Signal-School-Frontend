@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { isUnlocked, useYear } from '../../app/YearContext';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import { Block, Row, Rows, Section } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
@@ -39,7 +39,7 @@ function YearDialog({ year, years, saving, onClose, onSave }) {
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button type="submit" form="year-form" variant="contained" disabled={saving}>
           {saving ? t('common.saving') : t('common.save')}
         </Button>
@@ -84,7 +84,7 @@ function UnlockDialog({ year, saving, onClose, onSave }) {
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button type="submit" form="unlock-form" variant="contained" disabled={saving}>
           {saving ? t('common.saving') : t('years.unlock')}
         </Button>
@@ -165,7 +165,7 @@ function Year({ y, phase, current, opened, onOpen, lock, discard, onEdit, onUnlo
                 {t(unlocked ? 'years.lockAgain' : 'years.unlock')}
               </Button>
             )}
-            {y.status === 'planned' && (
+            {y.status === 'planned' && y.canDiscard && (
               <Button variant="tonal" color="error" disabled={busy} onClick={takeBack}>
                 {t('years.discard')}
               </Button>

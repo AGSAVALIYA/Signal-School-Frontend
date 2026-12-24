@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Autocomplete, Box, Button, DialogActions, DialogContent, DialogTitle, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { PhotoField } from '../../shared/components/PhotoPicker';
 import { todayISO } from '../../shared/utils/format';
 
@@ -92,11 +92,11 @@ export default function NoteDialog({ title, label, subjects = [], date, onDate, 
               <Button onClick={() => edit({ noPhoto: entry.id })}>{t('common.removePhoto')}</Button>
             </Stack>
           )}
-          <PhotoField file={now.photo} onChange={(photo) => edit({ photo })} />
+          <PhotoField file={now.photo} replaces={Boolean(oldPhoto)} onChange={(photo) => edit({ photo })} />
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2, gap: 1 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button variant="contained" onClick={submit} disabled={busy || loading || empty || Boolean(wrongDate) || (Boolean(entry) && !draft)}>
           {busy ? t('common.saving') : t('common.save')}
         </Button>

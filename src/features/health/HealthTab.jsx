@@ -5,17 +5,17 @@ import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
 import { isStaff } from '../../shared/utils/permissions';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { EmptyState, Query } from '../../shared/components/ui';
 import { Block, Blocks } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { fmtDate, todayISO } from '../../shared/utils/format';
+import { typedNumber } from '../../shared/utils/number';
 import { I } from '../../theme/icons';
 
-const num = (v) => (v === '' || v === null ? null : Number(v));
 const LIMITS = { heightCm: { min: 30, max: 250 }, weightKg: { min: 2, max: 200 } };
-const outside = (k, v) => num(v) !== null && !(num(v) >= LIMITS[k].min && num(v) <= LIMITS[k].max);
+const outside = (k, v) => typedNumber(v) !== null && !(typedNumber(v) >= LIMITS[k].min && typedNumber(v) <= LIMITS[k].max);
 
 function HealthDialog({ onSave, onClose }) {
   const { t } = useTranslation();
@@ -23,26 +23,25 @@ function HealthDialog({ onSave, onClose }) {
   const [form, setForm] = useState(blank);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  const empty = form.heightCm === '' && form.weightKg === '' && !form.notes.trim();
+  const empty = !form.heightCm.trim() && !form.weightKg.trim() && !form.notes.trim();
   const wrongDate = !form.checkedOn ? 'REQUIRED' : form.checkedOn > todayISO() ? 'DATE_IN_FUTURE' : null;
   const invalid = Boolean(wrongDate) || Object.keys(LIMITS).some((k) => outside(k, form[k]));
   const submit = async (e) => {
     e.preventDefault();
     if (busy || empty || invalid) return;
     setBusy(true);
-    const ok = await onSave({ ...form, heightCm: num(form.heightCm), weightKg: num(form.weightKg), notes: form.notes.trim() || null });
+    const ok = await onSave({ ...form, heightCm: typedNumber(form.heightCm), weightKg: typedNumber(form.weightKg), notes: form.notes.trim() || null });
     setBusy(false);
     if (ok) onClose();
   };
   const measure = (k) => (
     <TextField
-      type="number"
       label={t(`health.${k}`)}
       value={form[k]}
       onChange={set(k)}
       error={outside(k, form[k])}
       helperText={outside(k, form[k]) ? t('health.range', LIMITS[k]) : undefined}
-      slotProps={{ inputLabel: { shrink: true }, htmlInput: { ...LIMITS[k], step: 'any', inputMode: 'decimal' } }}
+      slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }}
     />
   );
   return (
@@ -65,7 +64,9 @@ function HealthDialog({ onSave, onClose }) {
           </Stack>
           <TextField
             label={t('health.notes')}
-            helperText={t('health.notesHint')}
+            // The tick alone says nothing to the next one who opens it, and Save stays grey: say why.
+            helperText={form.needsFollowUp && empty ? t('health.whatFor') : t('health.notesHint')}
+            error={form.needsFollowUp && empty}
             value={form.notes}
             onChange={set('notes')}
             multiline
@@ -76,7 +77,7 @@ function HealthDialog({ onSave, onClose }) {
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2, gap: 1 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button type="submit" form="health-form" variant="contained" disabled={busy || empty || invalid}>
           {busy ? t('common.saving') : t('common.save')}
         </Button>

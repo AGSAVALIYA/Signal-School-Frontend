@@ -1,4 +1,5 @@
 import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { api } from '../../api/client';
@@ -18,6 +19,7 @@ import { I } from '../../theme/icons';
 export default function ProfilePage() {
   const { t } = useTranslation();
   const { me, school, logout, switchSchool, applyMe } = useAuth();
+  const navigate = useNavigate();
   const pending = useQueueCount();
   const textSize = useTextSize();
   const run = useAction();
@@ -83,14 +85,17 @@ export default function ProfilePage() {
           variant="tonal"
           size="large"
           startIcon={<I.logout />}
-          onClick={async () =>
-            (await confirm({
+          onClick={async () => {
+            const ok = await confirm({
               title: t('auth.logoutConfirm'),
               text: pending ? t('auth.logoutPending', { count: pending }) : null,
               danger: Boolean(pending),
               confirmLabel: t('auth.logout'),
-            })) && logout()
-          }
+            });
+            if (!ok) return;
+            logout();
+            navigate('/', { replace: true }); // the next person starts on their first screen, not here
+          }}
         >
           {t('auth.logout')}
         </Button>

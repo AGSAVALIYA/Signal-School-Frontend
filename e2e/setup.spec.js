@@ -103,7 +103,9 @@ test.describe('teachers and staff', () => {
     await expect(dialog(page).getByLabel('Mobile number')).toBeFocused();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Stay here' }).click();
+    // "Cancel" asks as well: it is as easily touched as the space beside the form.
     await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Leave without saving' }).click();
     await expect(dialog(page)).toHaveCount(0);
   });
 

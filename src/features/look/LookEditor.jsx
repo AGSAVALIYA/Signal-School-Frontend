@@ -57,7 +57,9 @@ function Swatch({ name, color, on, onClick }) {
 function AnyColour({ color, onPick }) {
   const { t } = useTranslation();
   const [tools, setTools] = useState(null);
-  const [hue, setHue] = useState(null); // while the finger moves
+  // Where the slider was put. It stays there while `color` is one that came from here: that arrives a moment later, and rounded,
+  // so that quick arrow keys would jump back.
+  const [put, setPut] = useState(null); // { hue, color, own: colours }
   useEffect(() => {
     let live = true;
     import('../../theme/colours').then(
@@ -69,19 +71,21 @@ function AnyColour({ color, onPick }) {
     };
   }, []);
   if (!tools) return <Box sx={{ height: 56 }} />;
-  const value = hue ?? tools.hueOf(color);
+  const mine = put?.own.includes(color) ? put : null;
+  const move = (hue) => {
+    const next = tools.fromHue(hue);
+    setPut({ hue, color: next, own: [...(mine?.own ?? [color]), next] });
+    return next;
+  };
   return (
     <Slider
       aria-label={t('look.other')}
       min={0}
       max={359}
       step={3}
-      value={value}
-      onChange={(_, v) => setHue(v)}
-      onChangeCommitted={(e, v) => {
-        setHue(null);
-        onPick(tools.fromHue(v));
-      }}
+      value={mine?.hue ?? tools.hueOf(color)}
+      onChange={(_, v) => move(v)}
+      onChangeCommitted={(_, v) => onPick(move(v))}
       getAriaValueText={() => t('look.other')}
       sx={{
         display: 'block',
@@ -101,7 +105,7 @@ function AnyColour({ color, onPick }) {
         '& .MuiSlider-thumb': {
           width: 44,
           height: 44,
-          bgcolor: hue === null ? color : tools.fromHue(value),
+          bgcolor: mine?.color ?? color,
           border: '4px solid #fff',
           boxShadow: '0 1px 6px rgb(0 0 0 / .45)',
         },
@@ -151,8 +155,10 @@ export default function LookEditor({ look, onChange, logoUrl }) {
     try {
       const { colourOfPicture } = await import('../../theme/fromPicture');
       const color = await colourOfPicture(await get());
-      if (color) latest.current?.({ color });
-      else if (latest.current) notify.info(t('look.noColour'));
+      if (color) {
+        latest.current?.({ color });
+        notify.clear();
+      } else if (latest.current) notify.info(t('look.noColour'));
     } catch {
       if (latest.current) notify.error(t('look.pictureFailed'));
     } finally {

@@ -24,7 +24,8 @@ export function yearProblems({ name, startDate, endDate }, others) {
     if (endDate <= startDate) problems.endDate = { key: 'fieldErrors.END_BEFORE_START' };
     else {
       const overlap = others.find((y) => y.startDate <= endDate && y.endDate >= startDate);
-      if (overlap) problems.startDate = { key: 'years.overlap', params: { name: overlap.name } };
+      // Under the date that has to be changed: a year that begins later is reached by the last day.
+      if (overlap) problems[overlap.startDate > startDate ? 'endDate' : 'startDate'] = { key: 'years.overlap', params: { name: overlap.name } };
     }
   }
   return problems;

@@ -6,7 +6,7 @@ import { api } from '../../api/client';
 import { useGet, useSend } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
 import { BottomBar } from '../../shared/components/pieces';
-import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
+import { EmptyState, ErrorState, PageHeader, Query } from '../../shared/components/ui';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDate } from '../../shared/utils/format';
@@ -68,7 +68,8 @@ export default function UnplacedPage() {
   return (
     <>
       <PageHeader back="/years" title={t('years.childrenTitle')} subtitle={year?.name} />
-      <Query q={q}>
+      {years.length > 0 && !year && <ErrorState error={{ code: 'NOT_FOUND' }} />}
+      <Query q={q} loading={years.length > 0 && !year ? <span /> : undefined}>
         {({ data }) =>
           data.promotions.length ? (
             <Choose key={data.promotions.map((p) => p.enrollmentId).join()} year={year} data={data} onSave={saveAll} saving={save.isPending} />

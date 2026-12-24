@@ -1,12 +1,13 @@
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router';
-import { Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { api } from '../../api/client';
 import { EmptyState, Loading, PageHeader, Query } from '../../shared/components/ui';
 import { TableBox } from '../../shared/components/pieces';
 import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
+import { useYear } from '../../app/YearContext';
 import { monthISO } from '../../shared/utils/format';
 import { useAction } from '../../shared/hooks/useNotify';
 import { I } from '../../theme/icons';
@@ -26,8 +27,11 @@ export default function RegisterPage() {
   const month = /^\d{4}-\d{2}$/.test(params.get('month')) ? params.get('month') : monthISO();
   // Teachers start on their own class.
   const section = Number(params.get('section')) || (sectionsLoading ? null : (sections.find((s) => mine(s.id)) ?? sections[0])?.id);
-  const q = useGet(section ? '/attendance/register' : null, { sectionId: section, month });
   const run = useAction();
+  const { selected } = useYear();
+  const [from, to] = [selected?.startDate.slice(0, 7), selected?.endDate.slice(0, 7)];
+  const outside = Boolean(selected) && (month < from || month > to);
+  const q = useGet(section && !outside ? '/attendance/register' : null, { sectionId: section, month });
   return (
     <>
       <PageHeader
@@ -50,21 +54,26 @@ export default function RegisterPage() {
         }
       />
       <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap', mb: 2 }} className="no-print">
-        <SectionSelect value={section} onChange={(id) => id && set('section', id)} sx={{ maxWidth: 260 }} />
+        <SectionSelect value={section} onChange={(id) => id && set('section', id)} sx={{ flex: '1 1 200px', maxWidth: 320 }} />
         <TextField
           type="month"
           label={t('attendance.month')}
           value={month}
           onChange={(e) => e.target.value && set('month', e.target.value)}
-          sx={{ maxWidth: 200 }}
-          slotProps={{ inputLabel: { shrink: true } }}
+          sx={{ flex: '1 1 200px', maxWidth: 320 }}
+          slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: from, max: to } }}
         />
       </Stack>
+      {outside && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          {t('attendance.monthOutside', { name: selected.name, from: monthName(from), to: monthName(to) })}
+        </Alert>
+      )}
       {sectionsLoading ? (
         <Loading />
       ) : !section ? (
         <EmptyState icon="classes" title={t('classes.noSections')} />
-      ) : (
+      ) : outside ? null : (
         <Query q={q}>
           {({ data }) => (
             // The wide table scrolls by itself; focusable so keyboard users can scroll it too.
@@ -85,12 +94,16 @@ export default function RegisterPage() {
                       left: 0,
                       zIndex: 1,
                       pr: 1,
+                      // A long name goes on in a second line instead of being cut off.
+                      minWidth: { xs: 110, sm: 150 },
                       maxWidth: { xs: 140, sm: 'none' },
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
+                      whiteSpace: 'normal',
+                      lineHeight: 1.25,
                       '@media print': { position: 'static', maxWidth: 'none' },
                     },
                     '& td:nth-of-type(2)': { bgcolor: 'background.paper' },
+                    // Printers leave colours out unless they are told: the grey of the days off, and lines to follow a child.
+                    '@media print': { '& td, & th': { border: '1px solid #999', printColorAdjust: 'exact' } },
                   }}
                 >
                   <TableHead>

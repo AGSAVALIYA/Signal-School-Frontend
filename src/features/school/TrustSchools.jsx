@@ -4,6 +4,7 @@ import { Box, Button, IconButton, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
+import { keyring, withKey } from '../../api/once';
 import { useAuth } from '../../app/AuthContext';
 import { Query } from '../../shared/components/ui';
 import { Fact, Facts, Section } from '../../shared/components/pieces';
@@ -64,7 +65,8 @@ export default function TrustSchools() {
   const org = useGet('/organization');
   const summary = useGet('/organization/summary');
   const [renaming, setRenaming] = useState(false);
-  const add = useSend((name) => api.post('/schools', { name }), { invalidate: INV });
+  const [once] = useState(keyring); // sent again after a lost answer, the school is still added once
+  const add = useSend((name) => api.post('/schools', { name }, withKey(once.keyFor(name))), { invalidate: INV });
   const restore = useSend((id) => api.post(`/schools/${id}/restore`), { invalidate: INV });
   const archive = useSend(() => api.patch('/school', { status: 'archived' }));
   const rename = useSend((name) => api.patch('/organization', { name }), { invalidate: ['/organization'] });
@@ -135,8 +137,9 @@ export default function TrustSchools() {
           helperText={t('school.addSchoolText')}
           onAdd={async (name) => {
             await add.mutateAsync(name);
+            once.done();
             await refreshMe();
-            notify.success(t('common.saved'));
+            notify.success(t('school.added', { name }));
           }}
         />
       </Section>

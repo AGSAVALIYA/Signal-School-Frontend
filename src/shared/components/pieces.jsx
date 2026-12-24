@@ -8,7 +8,7 @@ import { I } from '../../theme/icons';
 import { SIGNAL } from '../utils/statusColours';
 import { press } from '../../theme/theme';
 import { NAV_SPACE } from '../utils/layout';
-import LongList, { INNER, ROUND } from './LongList';
+import LongList, { INNER, ROUND, outlined } from './LongList';
 import { Shape } from './Shape';
 
 export const Rows = LongList;
@@ -184,13 +184,13 @@ export const Topics = styled('span', { shouldForwardProp: (k) => !['done', 'tota
       '&::before': { content: '""', flex: `0 0 ${at}%`, alignSelf: 'stretch', background: colour, mask: `${WAVE} repeat-x 0 center` },
       '&::after': { content: '""', flex: 1, height: at < 100 ? 4 : 0, borderRadius: 2, background: rest },
     };
-  const piece = 100 / Math.max(total, 1);
+  const piece = `(100% + 3px) / ${Math.max(total, 1)}`; // with the gap after it, and none after the last
   return {
     display: 'block',
     height: 10,
     borderRadius: 5,
-    background: `linear-gradient(90deg, ${colour} ${at}%, ${rest} ${at}%)`,
-    ...(total > 1 && { mask: `repeating-linear-gradient(90deg, #000 0 calc(${piece}% - 3px), transparent calc(${piece}% - 3px) ${piece}%)` }),
+    background: `linear-gradient(90deg, ${colour} calc(${done} * ${piece}), ${rest} 0)`,
+    ...(total > 1 && { mask: `repeating-linear-gradient(90deg, #000 0 calc(${piece} - 3px), transparent 0 calc(${piece}))` }),
   };
 });
 
@@ -198,14 +198,15 @@ export const Topics = styled('span', { shouldForwardProp: (k) => !['done', 'tota
 export const Facts = ({ children }) => (
   <Box
     component="dl"
-    sx={{
+    sx={(th) => ({
       m: 0,
       display: 'grid',
-      gap: '2px',
+      gap: th.md.strong ? '1px' : '2px',
+      ...(th.md.strong && { border: `1px solid ${th.md.outline}`, '&& > *': { borderRadius: 0, boxShadow: `0 0 0 1px ${th.md.outline}` } }),
       borderRadius: `${ROUND}px`,
       overflow: 'clip',
       gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))',
-    }}
+    })}
   >
     {children}
   </Box>
@@ -254,14 +255,15 @@ export const Block = styled('div')(({ theme: th }) => ({
   backgroundColor: th.md.surface,
   ...(th.md.strong && { border: `1px solid ${th.md.outline}` }),
 }));
-export const Blocks = styled('div')({
+export const Blocks = styled('div')(({ theme: th }) => ({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
   gap: 2,
   borderRadius: ROUND,
   overflow: 'clip',
   '&& > *': { borderRadius: INNER },
-});
+  ...outlined(th, '&& > *'),
+}));
 
 // A sheet of paper on the screen: what is printed (report card, leaving certificate).
 export const Sheet = styled('article')(({ theme: th }) => ({

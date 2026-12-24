@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { AdmissionYear, useAdmissionYear } from '../years/AdmissionYear';
 import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 
@@ -30,7 +30,7 @@ export default function ReadmitDialog({ name, sectionId, onSubmit, onClose }) {
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2, gap: 1, flexWrap: 'wrap' }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button variant="contained" onClick={submit} disabled={!section || busy}>
           {busy ? t('common.saving') : t('students.readmit')}
         </Button>

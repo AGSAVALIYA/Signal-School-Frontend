@@ -29,7 +29,7 @@ export const dayLook = (th) => {
 const Days = styled('div')(({ theme: th }) => ({
   display: 'grid',
   gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-  gap: 4,
+  gap: 2,
   textAlign: 'center',
   color: th.palette.text.secondary,
   '& .day': {

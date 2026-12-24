@@ -11,6 +11,11 @@ import { statusColours } from '../utils/statusColours';
 //   <LongList><a className="row"><Face …/><span className="main"><b>Name</b><small>Details</small></span></a></LongList>
 export const ROUND = 20; // the corners of a whole list
 export const INNER = 5; // the corners between its rows
+// "Easier to read": one line around the whole shape and one between its pieces. (A line around every piece would be cut off
+// at the round corners.)
+export const outlined = ({ md }, piece) =>
+  md.strong && { gap: 1, border: `1px solid ${md.outline}`, backgroundColor: md.outline, [piece]: { border: 0, borderRadius: 0 } };
+
 const LongList = styled('div')(({ theme: th }) => {
   const { palette: p, typography: ty, md } = th;
   const status = (s) => {
@@ -24,6 +29,7 @@ const LongList = styled('div')(({ theme: th }) => {
     // Clips its rows, so that only the outer corners are round, whatever stands first and last.
     borderRadius: ROUND,
     overflow: 'clip',
+    ...outlined(th, '& > *'),
     '& .row': {
       ...ty.body1,
       display: 'flex',
@@ -36,8 +42,8 @@ const LongList = styled('div')(({ theme: th }) => {
       color: p.text.primary,
       textAlign: 'start',
       textDecoration: 'none',
-      border: md.strong ? `1px solid ${md.outline}` : 0,
-      borderRadius: INNER,
+      border: 0,
+      borderRadius: md.strong ? 0 : INNER,
       backgroundColor: md.surface,
     },
     // A person whose details may be long: they get the whole width under the name and the buttons beside it.
@@ -105,14 +111,13 @@ const LongList = styled('div')(({ theme: th }) => {
       ]),
     ),
     // One choice out of a few, side by side (P / A / L), joined like <Segments>: round only at the two outer ends.
-    '& .picks': { display: 'flex', flexShrink: 0, gap: 2, borderRadius: 22, overflow: 'clip' },
+    '& .picks': { display: 'flex', flexShrink: 0, gap: 2, borderRadius: 22, overflow: 'clip', ...outlined(th, '& > *') },
     '& .pick': {
       minWidth: 46,
       minHeight: 44,
       padding: '0 8px',
       border: 0,
       backgroundColor: md.strong ? '#fff' : md.surfaceHigh,
-      ...(md.strong && { boxShadow: `inset 0 0 0 1px ${md.outline}` }),
       color: p.text.secondary,
       font: 'inherit',
       fontWeight: 700,

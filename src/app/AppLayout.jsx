@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Alert, AppBar, Avatar, Box, Button, Drawer, IconButton, Toolbar, Typography, useMediaQuery } from '@mui/material';
 import { styled, useTheme } from '@mui/material/styles';
@@ -13,9 +13,11 @@ import { I } from '../theme/icons';
 import { pageArrived } from '../shared/motion/motion';
 import { SPRING } from '../shared/motion/springs';
 import { NAV_SPACE } from '../shared/utils/layout';
+import { useNotify } from '../shared/hooks/useNotify';
 import { Row, Rows } from '../shared/components/pieces';
 
 const DRAWER = 256;
+const LOGO = '/sslogo.png';
 const BAR = { xs: 60, sm: 68 };
 
 // Navigation is data, filtered by permission: add a page by adding one entry. `group` orders the side menu.
@@ -187,6 +189,8 @@ export default function AppLayout() {
   const { pathname } = useLocation();
   const page = useRef(null);
   useLayoutEffect(() => pageArrived(page.current), [pathname]);
+  const notify = useNotify();
+  useEffect(() => notify.clear(1000), [pathname, notify]);
   const { count: pending, failed } = useQueue();
   const online = useOnline();
   const items = NAV.filter((n) => n.show(role));
@@ -202,6 +206,7 @@ export default function AppLayout() {
       {/* For keyboards and screen readers: the first stop jumps over the menus. */}
       <Button
         component="a"
+        className="no-print"
         href="#content"
         variant="contained"
         onClick={(e) => {
@@ -220,7 +225,12 @@ export default function AppLayout() {
         <Toolbar sx={{ gap: 1.25, minHeight: BAR, px: { xs: 1.5, sm: 2 } }}>
           <Box
             component="img"
-            src="/sslogo.png"
+            // The school's own logo, once it has one (its address is valid for some hours, a copy without internet longer).
+            key={school?.logoUrl}
+            src={school?.logoUrl || LOGO}
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith(LOGO)) e.currentTarget.src = LOGO;
+            }}
             alt=""
             sx={{ height: { xs: 36, sm: 44 }, width: { xs: 36, sm: 44 }, borderRadius: '50%', bgcolor: '#fff', p: '2px', flexShrink: 0, objectFit: 'contain' }}
           />
@@ -271,7 +281,7 @@ export default function AppLayout() {
       >
         {!online && (
           <Alert severity="warning" icon={<I.offline fontSize="inherit" />} sx={{ mb: 2 }}>
-            {can(role, 'attendance.write') ? t('common.offline') : t('common.offlineShort')}
+            {teacher ? t('common.offline') : t('common.offlineShort')}
           </Alert>
         )}
         {pending > 0 && (

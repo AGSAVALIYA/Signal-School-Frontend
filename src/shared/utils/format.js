@@ -19,3 +19,10 @@ export const initials = (name = '') => (name || '').split(/\s+/).filter(Boolean)
 
 // Exam and event days are in the school calendar too, but the school is open on them.
 export const isDayOff = (holiday) => Boolean(holiday) && ['holiday', 'weekly_off'].includes(holiday.type);
+
+// The day a form starts with: today, or the day of a school year that is over (or not begun) that is nearest to it.
+export const dayIn = (year) => {
+  const today = todayISO();
+  if (!year) return today;
+  return today > year.endDate ? year.endDate : today < year.startDate ? year.startDate : today;
+};

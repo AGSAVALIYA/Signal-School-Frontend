@@ -15,6 +15,7 @@ import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDateTime } from '../../shared/utils/format';
+import { auditDetail } from '../audit/detail';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { contactBody, showStaffErrors } from './StaffFields';
 import { I } from '../../theme/icons';
@@ -250,7 +251,7 @@ function Activity({ u }) {
                 <Row
                   key={l.id}
                   title={t(`audit.actions.${l.action}`, { defaultValue: l.action })}
-                  detail={[l.summary, fmtDateTime(l.createdAt)].filter(Boolean).join(', ')}
+                  detail={[auditDetail(t, l), fmtDateTime(l.createdAt)].filter(Boolean).join(', ')}
                 />
               ))}
             </Rows>

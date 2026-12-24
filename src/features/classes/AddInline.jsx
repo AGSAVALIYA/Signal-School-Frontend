@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNotify } from '../../shared/hooks/useNotify';
@@ -13,6 +13,7 @@ export default function AddInline({ label, helperText, onAdd, check, suggestion 
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const value = typed ?? suggestion;
+  const form = useRef(null);
   const submit = async (e) => {
     e.preventDefault();
     if (check?.()) return;
@@ -24,6 +25,8 @@ export default function AddInline({ label, helperText, onAdd, check, suggestion 
     try {
       await onAdd(value.trim());
       setTyped(null);
+      // The list above has grown by one: the box for the next one stays in sight.
+      setTimeout(() => form.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
     } catch (err) {
       if (err.code === 'DUPLICATE') setError(t('classes.nameTaken'));
       else notify.error(err);
@@ -31,7 +34,7 @@ export default function AddInline({ label, helperText, onAdd, check, suggestion 
     setSaving(false);
   };
   return (
-    <Stack component="form" direction="row" onSubmit={submit} noValidate sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+    <Stack ref={form} component="form" direction="row" onSubmit={submit} noValidate sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {children}
       <TextField
         size="small"

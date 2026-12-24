@@ -2,7 +2,8 @@ import { Controller } from 'react-hook-form';
 import { Checkbox, FormControlLabel, MenuItem, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
-// TextField bound to react-hook-form; error codes (client or server) are translated.
+// TextField bound to react-hook-form; error codes (client or server) are translated. `type="number"`: a text box for a number
+// (see typedNumber), whose schema turns the text into the number.
 export function Field({ control, name, label, select, options = [], type = 'text', required, helperText, slotProps, ...rest }) {
   const { t } = useTranslation();
   return (
@@ -14,16 +15,16 @@ export function Field({ control, name, label, select, options = [], type = 'text
           {...field}
           inputRef={ref} // the box itself, so that a wrong field gets the cursor
           value={field.value ?? ''}
-          onChange={(e) => field.onChange(type === 'number' ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value)}
+          onChange={(e) => field.onChange(select && type === 'number' ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value)}
           label={required ? `${label} *` : label}
-          type={type}
+          type={type === 'number' ? 'text' : type}
           select={select}
           error={Boolean(fieldState.error)}
           helperText={fieldState.error ? t(`fieldErrors.${fieldState.error.message}`, { defaultValue: t('fieldErrors.INVALID') }) : helperText}
           {...rest}
           slotProps={{
             ...slotProps,
-            htmlInput: { ...(required && { 'aria-required': true }), ...slotProps?.htmlInput },
+            htmlInput: { ...(required && { 'aria-required': true }), ...(type === 'number' && { inputMode: 'numeric' }), ...slotProps?.htmlInput },
             inputLabel: type === 'date' ? { shrink: true, ...slotProps?.inputLabel } : slotProps?.inputLabel,
           }}
         >

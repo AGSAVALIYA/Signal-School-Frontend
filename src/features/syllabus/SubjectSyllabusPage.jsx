@@ -71,6 +71,13 @@ export default function SubjectSyllabusPage() {
   const teachesIt = staff || (mine.data?.data ?? []).some((a) => a.role === 'class_teacher' || a.subjectId === subject?.id);
   const mayTick = can(role, 'syllabus.complete') && !readOnly;
   const canTick = mayTick && teachesIt;
+  // The next topic takes the place of the one just marked: a second tap of a quick finger must not mark that one too.
+  const [resting, setResting] = useState(false);
+  const tickNext = async (topicId) => {
+    setResting(true);
+    await run(() => tick.mutateAsync(topicId));
+    setTimeout(() => setResting(false), 700);
+  };
   const busyWith = (m, topicId) => m.isPending && m.variables === topicId;
 
   // Open at the chapter being taught now; finished and later chapters stay folded.
@@ -123,7 +130,7 @@ export default function SubjectSyllabusPage() {
               {/* The topic that is next, with one big button; the whole list is below. */}
               {canTick && next && (
                 <Now title={next.content} note={t('syllabus.nextTopic', { chapter: nextChapter.name })} sx={{ mb: 2, '& h2': { fontSize: '1.4rem' } }}>
-                  <NowButton onClick={() => run(() => tick.mutateAsync(next.id))} disabled={tick.isPending} startIcon={<I.tick />}>
+                  <NowButton onClick={() => tickNext(next.id)} disabled={tick.isPending || resting} startIcon={<I.tick />}>
                     {busyWith(tick, next.id) ? t('common.saving') : t('syllabus.markTaught')}
                   </NowButton>
                 </Now>
@@ -193,6 +200,7 @@ export default function SubjectSyllabusPage() {
             <EmptyState
               icon="syllabus"
               title={t('syllabus.empty')}
+              text={can(role, 'syllabus.edit') ? undefined : t('syllabus.emptyText')}
               action={
                 can(role, 'syllabus.edit') &&
                 !readOnly && (

@@ -49,7 +49,8 @@ class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error) {
-    if (isChunkError(error) && !storage.get()) {
+    // Without internet the page would only be gone as well.
+    if (isChunkError(error) && navigator.onLine && !storage.get()) {
       storage.set();
       window.location.reload();
     }
@@ -62,11 +63,12 @@ class ErrorBoundary extends Component {
   render() {
     const { t } = this.props;
     if (!this.state.error) return this.props.children;
+    const offline = isChunkError(this.state.error) && !navigator.onLine;
     return (
       <Box role="alert" sx={{ textAlign: 'center', py: 6, px: 2, display: 'grid', gap: 2, justifyItems: 'center' }}>
-        <Typography variant="h2">{t('errors.crashTitle')}</Typography>
+        <Typography variant="h2">{t(offline ? 'errors.offlineTitle' : 'errors.crashTitle')}</Typography>
         <Typography color="text.secondary" sx={{ maxWidth: 420 }}>
-          {t('errors.crashText')}
+          {t(offline ? 'errors.offlineText' : 'errors.crashText')}
         </Typography>
         <Button variant="contained" size="large" onClick={() => window.location.reload()}>
           {t('common.reload')}

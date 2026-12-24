@@ -3,11 +3,14 @@ import { Box, Button, Grid, MenuItem, Stack, Table, TableBody, TableCell, TableH
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
-import { EmptyState, PageHeader, Query, useTitle } from '../../shared/components/ui';
+import { EmptyState, PageHeader, Query, useTitle, wholeYears } from '../../shared/components/ui';
 import { Sheet, TableBox } from '../../shared/components/pieces';
 import { fmtDate } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
 import { TERMS } from './marks';
+
+// Many families know only the year: "2018 (approximate)".
+const bornOn = (t, { dob, estimatedBirthYear: year }) => (dob ? fmtDate(dob) : year && `${year} (${t('students.approx')})`);
 
 // Printable report card; the browser renders and prints every Indian script correctly.
 export default function ReportCardPage() {
@@ -62,7 +65,7 @@ export default function ReportCardPage() {
                 </Box>
               </Stack>
               <Typography variant="h2" gutterBottom sx={{ textAlign: 'center' }}>
-                {t('marks.reportCard')}, {t(`marks.terms.${data.term}`)} {data.year.name}
+                {t('marks.reportCard')}, {t(`marks.terms.${data.term}`)} {wholeYears(data.year.name)}
               </Typography>
               <Grid container spacing={2} sx={{ my: 2 }}>
                 {[
@@ -70,7 +73,7 @@ export default function ReportCardPage() {
                   [t('students.fields.class'), data.section],
                   [t('students.fields.rollNumber'), data.rollNumber],
                   [t('students.fields.grNumber'), data.student.grNumber],
-                  [t('students.fields.dob'), fmtDate(data.student.dob)],
+                  [t('students.fields.dob'), bornOn(t, data.student)],
                   [t('students.fields.guardianName'), data.student.guardianName],
                 ].map(([k, v]) => (
                   <Grid size={{ xs: 6 }} key={k}>
@@ -96,8 +99,10 @@ export default function ReportCardPage() {
                       <TableRow key={s.subject}>
                         <TableCell>{s.subject}</TableCell>
                         <TableCell sx={{ fontWeight: 700 }}>{s.grade || '–'}</TableCell>
-                        <TableCell>{s.marks !== null ? `${Number(s.marks)}${s.maxMarks ? ` / ${Number(s.maxMarks)}` : ''}` : '–'}</TableCell>
-                        <TableCell sx={{ overflowWrap: 'anywhere' }}>{s.remarks}</TableCell>
+                        <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                          {s.marks !== null ? `${Number(s.marks)}${s.maxMarks ? ` / ${Number(s.maxMarks)}` : ''}` : '–'}
+                        </TableCell>
+                        <TableCell sx={{ overflowWrap: 'break-word' }}>{s.remarks}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

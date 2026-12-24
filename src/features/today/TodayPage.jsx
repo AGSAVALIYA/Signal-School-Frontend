@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Alert, Box, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
@@ -12,6 +11,7 @@ import SubjectRows from '../../shared/components/SubjectRows';
 import { fmtDay, fmtTime, isDayOff } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
 import ForgottenRow from '../attendance/ForgottenRow';
+import { isWaiting, useSchoolDay, useSheetsAhead } from '../attendance/schoolDay';
 import ClassNoteDialog from '../diary/ClassNoteDialog';
 import { YearPhase } from '../years/YearPhase';
 
@@ -48,11 +48,13 @@ function MyClass({ s, now, dayOff, noSchool, onNote }) {
               detail={
                 <>
                   <SignalBar present={present} leave={leave} absent={absent} />
-                  <span style={{ display: 'block', marginTop: 4 }}>{t('attendance.savedAtLocked', { time: fmtTime(s.submittedAt) })}</span>
+                  <span style={{ display: 'block', marginTop: 4 }}>
+                    {s.onPhone ? t('attendance.offlineQueued') : t('attendance.savedAtLocked', { time: fmtTime(s.submittedAt) })}
+                  </span>
                 </>
               }
             />
-          ) : noSchool ? null : (
+          ) : noSchool || !isWaiting(s) ? null : (
             <Row to={to} icon="attendance" wait={!dayOff} title={t('today.takeAttendance')} detail={dayOff ? undefined : t('today.attendanceNotTaken')} />
           ))}
         <ForgottenRow section={s} />
@@ -67,24 +69,26 @@ function MyClass({ s, now, dayOff, noSchool, onNote }) {
 export default function TodayPage() {
   const { t } = useTranslation();
   const { me } = useAuth();
-  const { phase } = useYear();
-  const q = useGet('/today');
+  const { phase, isPast, readOnly } = useYear();
+  const q = useSchoolDay('/today');
+  useSheetsAhead(isPast ? undefined : q.data?.data);
   const [note, setNote] = useState(null);
   return (
     <Query q={q}>
       {({ data }) => {
-        const noSchool = phase === 'over' || phase === 'before';
+        // Also in another year than the current one: its attendance is under Attendance, day by day.
+        const noSchool = isPast || phase === 'over' || phase === 'before';
         const dayOff = noSchool || isDayOff(data.holiday);
         // What waits comes first, and the first of it is the strong block (one at a time).
-        const sections = dayOff ? data.sections : [...data.sections].sort((a, b) => Number(Boolean(a.submittedAt)) - Number(Boolean(b.submittedAt)));
-        const next = dayOff ? undefined : sections.find((s) => !s.submittedAt)?.id;
+        const sections = dayOff ? data.sections : [...data.sections].sort((a, b) => Number(isWaiting(b)) - Number(isWaiting(a)));
+        const next = dayOff ? undefined : sections.find(isWaiting)?.id;
         const several = sections.length > 1;
         return (
           <>
             <PageHeader
               title={t('today.greeting', { name: me.name.split(' ')[0] })}
               tabTitle={t('nav.today')}
-              subtitle={fmtDay(data.date)}
+              subtitle={isPast ? undefined : fmtDay(data.date)}
               help={t('help.today')}
             />
             {!data.year ? (
@@ -101,7 +105,7 @@ export default function TodayPage() {
                 <Stack sx={{ gap: 3 }}>
                   {noSchool ? <YearPhase /> : <HolidayNote holiday={data.holiday} />}
                   {sections.map((s) => (
-                    <MyClass key={s.id} s={s} now={s.id === next} dayOff={dayOff} noSchool={noSchool} onNote={setNote} />
+                    <MyClass key={s.id} s={s} now={s.id === next} dayOff={dayOff} noSchool={noSchool} onNote={readOnly || isPast ? undefined : setNote} />
                   ))}
                   {!sections.length && <EmptyState icon="classes" title={t('today.noClasses')} text={t('today.noClassesText')} />}
                   <InstallCard dismissible />

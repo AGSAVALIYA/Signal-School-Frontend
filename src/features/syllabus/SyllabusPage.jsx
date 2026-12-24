@@ -4,7 +4,7 @@ import { Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
-import SectionSelect from '../../shared/components/SectionSelect';
+import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 import { EmptyState, ListSkeleton, PageHeader, Query } from '../../shared/components/ui';
 import { Section } from '../../shared/components/pieces';
 import SubjectRows from '../../shared/components/SubjectRows';
@@ -18,7 +18,10 @@ export default function SyllabusPage() {
   const mineIds = new Set((mine.data?.data.subjects || []).map((s) => s.id));
   const [others, showOthers] = useState(false);
   const [params, setParams] = useSearchParams();
-  const sectionId = Number(params.get('sectionId')) || null;
+  // A class of another year or school in the address: all classes, as the box above the list says.
+  const { sections, isSuccess } = useSections();
+  const wanted = Number(params.get('sectionId')) || null;
+  const sectionId = isSuccess && !sections.some((s) => s.id === wanted) ? null : wanted;
   return (
     <>
       <PageHeader title={t('nav.syllabus')} help={t('help.syllabus')} />

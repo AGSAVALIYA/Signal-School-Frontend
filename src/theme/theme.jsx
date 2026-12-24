@@ -30,7 +30,7 @@ export function buildTheme(c, { strong = false } = {}) {
     backgroundColor: bg,
     color: fg,
     ...(strong && { boxShadow: `inset 0 0 0 2px ${fg}` }),
-    '&:hover': { backgroundColor: darken(bg, 0.05) },
+    '&:hover:not(.Mui-disabled)': { backgroundColor: darken(bg, 0.05) },
     '&.Mui-disabled': { backgroundColor: alpha(c.onSurface, 0.08), boxShadow: 'none' },
   });
   const line = `1px solid ${c.outlineVariant}`;
@@ -81,7 +81,9 @@ export function buildTheme(c, { strong = false } = {}) {
               ...['warning', 'error'].map((k) => ({ props: { variant: 'tonal', color: k }, style: tonal(MEANING[k][1], MEANING[k][2]) })),
               // On a coloured background (a message): white with the letters of the message.
               { props: { variant: 'tonal', color: 'inherit' }, style: { ...tonal(c.surface, 'inherit'), boxShadow: 'none' } },
-              { props: { variant: 'contained', color: 'primary' }, style: { '&:hover': { backgroundColor: lighten(c.primary, 0.12) } } },
+              { props: { variant: 'contained', color: 'primary' }, style: { '&:hover:not(.Mui-disabled)': { backgroundColor: lighten(c.primary, 0.12) } } },
+              // A button that is switched off under the pointer must not keep the colour of "hover".
+              { props: { variant: 'contained' }, style: { '&.Mui-disabled:hover': { backgroundColor: alpha(c.onSurface, 0.12) } } },
             ],
           },
           sizeLarge: { minHeight: 56, fontSize: '1.1rem', ...press(28, 16) },
@@ -101,7 +103,7 @@ export function buildTheme(c, { strong = false } = {}) {
             '&:active': { borderRadius: 28, boxShadow: 'none' },
           },
           extended: { height: 60, paddingInline: 22, borderRadius: 20 },
-          primary: { '&:hover': { backgroundColor: lighten(c.primary, 0.12) } },
+          primary: { '&:hover:not(.Mui-disabled)': { backgroundColor: lighten(c.primary, 0.12) } },
         },
       },
       MuiTextField: { defaultProps: { fullWidth: true } },
@@ -109,12 +111,17 @@ export function buildTheme(c, { strong = false } = {}) {
         styleOverrides: {
           root: {
             ...field,
+            '&.MuiInputBase-sizeSmall': { minHeight: 44 },
             '& .MuiOutlinedInput-notchedOutline': { borderColor: c.outline, borderWidth: strong ? 2 : 1 },
             // Searching is no question on a form: a pill without a border.
             '&:has(input[type=search])': { borderRadius: 28, '& .MuiOutlinedInput-notchedOutline': { borderColor: strong ? c.outline : 'transparent' } },
             '&.Mui-focused:has(input[type=search]) .MuiOutlinedInput-notchedOutline': { borderColor: c.primary },
           },
         },
+      },
+      // The × of a chosen subject, big enough for a thumb.
+      MuiChip: {
+        styleOverrides: { root: { height: 40, borderRadius: 20 }, deleteIcon: { boxSizing: 'content-box', padding: 9, margin: '0 -4px 0 -8px', fontSize: 22 } },
       },
       MuiFormHelperText: { styleOverrides: { root: { fontSize: '0.88rem' } } },
       MuiSwitch: {
@@ -159,6 +166,7 @@ export function buildTheme(c, { strong = false } = {}) {
         defaultProps: { fullWidth: true, maxWidth: 'sm', slots: { transition: GrowDialog }, transitionDuration: { enter: 200, exit: 130 } },
         styleOverrides: {
           paper: { borderRadius: 28, backgroundColor: c.surfaceLow, backgroundImage: 'none', margin: 16, ...(strong && { border: `2px solid ${c.outline}` }) },
+          paperFullScreen: { margin: 0, borderRadius: 0, border: 0 },
         },
       },
       MuiDialogTitle: { styleOverrides: { root: { ...heading, fontSize: '1.4rem', padding: '22px 24px 10px' } } },
@@ -173,7 +181,14 @@ export function buildTheme(c, { strong = false } = {}) {
           },
         },
         styleOverrides: {
-          root: { borderRadius: 20, fontSize: '1rem', lineHeight: 1.4, padding: '8px 16px', alignItems: 'center' },
+          root: {
+            borderRadius: 20,
+            fontSize: '1rem',
+            lineHeight: 1.4,
+            padding: '8px 16px',
+            alignItems: 'center',
+            '&:has(.MuiAlertTitle-root)': { alignItems: 'flex-start' },
+          },
           // The sign stands on a small cookie.
           icon: {
             flexShrink: 0,

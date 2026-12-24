@@ -187,7 +187,11 @@
     "forgotten": "Not taken",
     "howMany": "How many came",
     "whichDay": "{{name}}: which day?",
-    "byClass": "Classes"
+    "byClass": "Classes",
+    "oldList": "No internet. This is the list of children of {{date}}. You can take attendance: it is kept on this phone and sent later.",
+    "unmarked_one": "{{count}} child has no mark on this day yet. Tap P, A or L and save.",
+    "unmarked_other": "{{count}} children have no mark on this day yet. Tap P, A or L and save.",
+    "monthOutside": "This month is not in the school year {{name}} ({{from}} to {{to}})."
   },
   "students": {
     "add": "Add student",
@@ -303,7 +307,7 @@
       "sibling": "Brother or sister",
       "other": "Guardian"
     },
-    "rollIn": "{{class}}, roll no. {{roll}}",
+    "rollIn": "{{class}}, roll no. {{roll}}",
     "monthCame": "Came {{present}} of {{total}} days",
     "excel": "Excel",
     "openDay": "Open this day's attendance",
@@ -312,7 +316,8 @@
     "startsLater": "Starts on {{date}} in {{class}} ({{year}}).",
     "yearTitle": "School year {{name}}",
     "noMarks": "No marks yet",
-    "noOtherYears": "No other year at this school"
+    "noOtherYears": "No other year at this school",
+    "typedBefore": "What you typed before is still here."
   },
   "import": {
     "title": "Import from Excel",
@@ -358,7 +363,8 @@
     "keepOld": "Add the old text to mine",
     "deleteClassText": "This note is in the diary of every child of the class. It will be deleted for all of them.",
     "openPhoto": "Open the photo",
-    "notePlaceholderChild": "What did you notice?"
+    "notePlaceholderChild": "What did you notice?",
+    "editNote": "Change my note"
   },
   "syllabus": {
     "mySubjects": "My subjects",
@@ -388,7 +394,8 @@
     "removeChapterText_other": "Its {{count}} topics are removed too.",
     "notMine": "You can see this subject. Only its teacher can mark topics as taught.",
     "nextTopic": "Next topic, {{chapter}}",
-    "showOthers": "Show the other classes"
+    "showOthers": "Show the other classes",
+    "emptyText": "The principal adds the chapters and topics."
   },
   "marks": {
     "subject": "Subject",
@@ -475,7 +482,8 @@
     "unchooseShown": "Remove all shown",
     "removeSection": "Delete this class",
     "subjectCount_one": "{{count}} subject",
-    "subjectCount_other": "{{count}} subjects"
+    "subjectCount_other": "{{count}} subjects",
+    "addSection": "Add a class"
   },
   "staff": {
     "add": "Add teacher or staff",
@@ -658,7 +666,8 @@
       "exam": "School is open, attendance is taken",
       "event": "School is open, attendance is taken"
     },
-    "addTitle": "Add a holiday, exam or event"
+    "addTitle": "Add a holiday, exam or event",
+    "hadAttendance": "Attendance was already taken then: it is kept, but no longer counted."
   },
   "school": {
     "tabs": {
@@ -695,7 +704,10 @@
     "archiveText": "Its teachers can no longer log in to it. Nothing is deleted, and you can open it again here at any time.",
     "switched": "You are now in {{name}}",
     "renameTrust": "Change the name of the trust",
-    "addSchoolText": "The new school starts empty. All trust owners can open it at once."
+    "addSchoolText": "The new school starts empty. All trust owners can open it at once.",
+    "udiseDigits": "The UDISE code has 11 digits",
+    "oneSchoolDay": "Leave at least one day on which school is open",
+    "added": "{{name}} is added. Tap \"Work in this school\" to set it up."
   },
   "dashboard": {
     "setupTitle": "Set up your school",
@@ -705,7 +717,8 @@
       "sections": "Add classes for this year",
       "subjects": "Add subjects",
       "teachers": "Add teachers",
-      "students": "Add students"
+      "students": "Add students",
+      "classTeacher": "Choose the class teachers"
     },
     "doThis": "Do this",
     "absentToday": "children absent",
@@ -738,7 +751,11 @@
     "classCount_other": "{{count}} classes",
     "yearReady": "{{name}} is prepared",
     "presentToday": "children came",
-    "presentSoFar": "came so far"
+    "presentSoFar": "came so far",
+    "withoutTeacher_one": "{{count}} class has no class teacher",
+    "withoutTeacher_other": "{{count}} classes have no class teacher",
+    "withoutSubjects_one": "{{count}} class has no subjects",
+    "withoutSubjects_other": "{{count}} classes have no subjects"
   },
   "audit": {
     "subtitle": "Who changed what, and when",
@@ -805,13 +822,14 @@
       "years": "Academic years",
       "setup": "School setup"
     },
-    "noneText": "Nothing was changed for this choice."
+    "noneText": "Nothing was changed for this choice.",
+    "logo": "School logo"
   },
   "profile": {
     "language": "Language",
     "school": "School",
     "help": "Need help?",
-    "helpText": "Tap the ? button on any screen for a short explanation. For login problems, ask the school office.",
+    "helpText": "Where you see a ? button, tap it for a short explanation. For login problems, ask the school office.",
     "textSize": "Text size",
     "textSizes": {
       "normal": "Normal",
@@ -821,7 +839,7 @@
     "textSample": "Aa"
   },
   "help": {
-    "today": "The blue box shows what to do now. Tap 'Take attendance' every morning. Below it you find your children, the class diary and the topics you have taught.",
+    "today": "The coloured box shows what to do now. Tap 'Take attendance' every morning. Below it you find your children, the class diary and the topics you have taught.",
     "attendance": "Everyone starts as Present. Tap A for absent, L for leave, then save.",
     "students": "Tap a child to see the details, the diary, the marks and the health check-ups. A teacher first sees the own class; choose 'All classes' to see the whole school.",
     "syllabus": "Every piece of the line is one topic; the filled ones are taught. Open a subject and press 'Mark as taught' after teaching a topic.",
@@ -851,7 +869,7 @@
     "NOT_FOUND": "Not found",
     "NO_SCHOOL": "Your account is not linked to a school. Contact the office.",
     "NO_ACTIVE_YEAR": "There is no academic year yet. Ask the principal to add one.",
-    "YEAR_CLOSED": "This academic year is closed. Ask the admin to unlock it.",
+    "YEAR_CLOSED": "This academic year is closed. The principal can open it for corrections under Academic years.",
     "YEAR_HAS_DATA": "This year has begun, or children were admitted into it already. It can no longer be deleted.",
     "YEAR_OVERLAP": "These dates overlap another academic year",
     "DUPLICATE": "This already exists",
@@ -873,7 +891,14 @@
     "LAST_SCHOOL": "This is your only open school, so it cannot be archived.",
     "TOO_MANY_ROWS": "The file has too many rows. Import at most 2,000 children at a time.",
     "SHARED_ACCOUNT": "This person also works in another school. Only the trust owner can change their login.",
-    "YEAR_DATES_IN_USE": "Attendance was taken from {{from}} to {{to}}. The year has to include these days."
+    "YEAR_DATES_IN_USE": "Attendance was taken from {{from}} to {{to}}. The year has to include these days.",
+    "ROLL_TAKEN": "Roll number {{roll}} already belongs to {{name}}",
+    "GRADE_CIRCLE": "These class levels would follow each other in a circle. Choose another one.",
+    "IMPORT_HEADINGS": "These columns are missing in the file: {{missing}}. Please use the template.",
+    "OTHER_CLASS": "This is not your class. You can see its attendance, but not change it.",
+    "notFoundText": "It may have been deleted, or belong to another school.",
+    "offlineTitle": "No internet",
+    "offlineText": "This screen was not opened on this phone before. Try again when there is internet."
   },
   "fieldErrors": {
     "REQUIRED": "Required",
@@ -896,7 +921,10 @@
     "DATE_IN_FUTURE": "The date cannot be in the future",
     "END_BEFORE_START": "The last day is before the first day",
     "SAME_PASSWORD": "Choose a password different from the old one",
-    "ALREADY_THERE": "Already in this class"
+    "ALREADY_THERE": "Already in this class",
+    "BEFORE_ADMISSION": "Before the child was admitted",
+    "KNOWN_CHILD": "This child is already in the school records",
+    "TWICE_IN_FILE": "Twice in this file"
   },
   "health": {
     "add": "Add health check-up",
@@ -914,7 +942,8 @@
     "emptyText": "Add one after each health camp to see how the child is growing.",
     "followUpsAlert_one": "{{count}} child needs to see a doctor again (from the last health camp).",
     "followUpsAlert_other": "{{count}} children need to see a doctor again (from the last health camp).",
-    "range": "Enter a number from {{min}} to {{max}}"
+    "range": "Enter a number from {{min}} to {{max}}",
+    "whatFor": "Write what the doctor should look at again"
   },
   "certificate": {
     "title": "School Leaving Certificate",

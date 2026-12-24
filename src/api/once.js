@@ -6,6 +6,19 @@ export const withKey = (key, config) => ({ ...config, headers: { ...config?.head
 // For one opened form. (crypto.randomUUID exists only on https, and schools also run the app on their own network.)
 export const newKey = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
 
+// For a form that stays open: the same content keeps its key until it is saved (`done`), a corrected one gets a new key.
+export function keyring() {
+  let last = {};
+  return {
+    keyFor(body) {
+      const text = JSON.stringify(body);
+      if (last.text !== text) last = { text, key: newKey() };
+      return last.key;
+    },
+    done: () => (last = {}),
+  };
+}
+
 // For content that is the same when it is chosen again, such as a part of an Excel file: 53-bit hash (cyrb53).
 export function contentKey(value) {
   const text = JSON.stringify(value);

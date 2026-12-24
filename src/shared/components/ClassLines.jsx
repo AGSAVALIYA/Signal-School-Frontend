@@ -1,14 +1,16 @@
 import { Box, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { SIGNAL } from '../utils/statusColours';
+import { isTaken, isWaiting } from '../../features/attendance/schoolDay';
 import { Row, Rows, SignalBar } from './pieces';
 
 // Today's attendance, one line per class: the classes that are still missing come first, each with the teacher to ask;
 // then every other class with its traffic light. On a day off nothing is missing.
 export default function ClassLines({ sections, dayOff }) {
   const { t } = useTranslation();
-  const waiting = sections.filter((s) => !s.submittedAt);
-  const done = sections.filter((s) => s.submittedAt);
+  const waiting = sections.filter(isWaiting);
+  const done = sections.filter(isTaken);
+  const empty = sections.filter((s) => !isWaiting(s) && !isTaken(s));
   const missing = (s) => (s.teacherName ? t('attendance.notTakenBy', { name: s.teacherName }) : t('today.attendanceNotTaken'));
   return (
     <>
@@ -33,6 +35,9 @@ export default function ClassLines({ sections, dayOff }) {
             </Row>
           );
         })}
+        {empty.map((s) => (
+          <Row key={s.id} to={`/attendance/${s.id}`} title={s.name} detail={t('attendance.noStudents')} />
+        ))}
       </Rows>
       {done.length > 0 && <SignalLegend />}
     </>

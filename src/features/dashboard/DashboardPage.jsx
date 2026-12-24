@@ -14,14 +14,17 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import InstallCard from '../../shared/components/InstallCard';
 import { YearPhase } from '../years/YearPhase';
+import { isTaken, isWaiting } from '../attendance/schoolDay';
 
-// First-time setup: what is needed, where it is done, and who may do it.
+// First-time setup: what is needed, where it is done, and who may do it. Subjects and the class teacher are chosen on the
+// page of a class: `linkOf` leads straight to the first one.
 const SETUP = [
   ['year', '/years', 'years.manage'],
   ['grades', '/classes?tab=grades', 'structure.manage'],
   ['sections', '/classes', 'structure.manage'],
   ['subjects', '/classes', 'structure.manage'],
   ['teachers', '/staff', 'users.manage'],
+  ['classTeacher', '/classes', 'users.manage'],
   ['students', '/students', 'students.import'],
 ];
 const SHOWN = 5;
@@ -74,10 +77,11 @@ function Today({ today }) {
         <b>{today.holiday.type === 'weekly_off' ? t('today.weeklyOff') : t('today.holiday', { name: today.holiday.name })}</b>. {t('dashboard.closedToday')}
       </Alert>
     );
-  const done = today.sections.filter((s) => s.submittedAt);
+  const done = today.sections.filter(isTaken);
+  const total = done.length + today.sections.filter(isWaiting).length;
   const present = done.reduce((n, s) => n + (s.present || 0), 0);
   const absent = today.absentees.length;
-  const soFar = done.length > 0 && done.length < today.sections.length;
+  const soFar = done.length > 0 && done.length < total;
   const known = (n) => (done.length ? n : null);
   return (
     <Stack sx={{ gap: 3 }}>
@@ -91,22 +95,27 @@ function Today({ today }) {
           label={t(soFar ? 'dashboard.absentSoFar' : 'dashboard.absentToday')}
         />
       </Figures>
-      <Section title={soFar || !done.length ? t('dashboard.attendanceOf', { done: done.length, total: today.sections.length }) : t('dashboard.attendanceAll')}>
+      <Section title={soFar || !done.length ? t('dashboard.attendanceOf', { done: done.length, total }) : t('dashboard.attendanceAll')}>
         <ClassLines sections={today.sections} />
       </Section>
     </Stack>
   );
 }
 
+const linkOf = (key, to, sections = []) => {
+  const first = { subjects: sections[0], classTeacher: sections.find((s) => !s.teacherName) }[key];
+  return first ? `/classes/${first.id}` : to;
+};
+
 // First-time setup. The steps build on each other, so the first open one is the one to do now; the others wait below it.
-function Setup({ setup, role }) {
+function Setup({ setup, sections, role }) {
   const { t } = useTranslation();
   const [next, to, perm] = SETUP.find(([k]) => !setup[k]);
   return (
     <Section title={t('dashboard.setupTitle')}>
       <Now title={t(`dashboard.setup.${next}`)} level="h3" note={t('dashboard.setupNext')} sx={{ '& h3': { fontSize: '1.5rem' } }}>
         {can(role, perm) && (
-          <NowButton component={RouterLink} to={to}>
+          <NowButton component={RouterLink} to={linkOf(next, to, sections)}>
             {t('dashboard.doThis')}
           </NowButton>
         )}
@@ -115,7 +124,7 @@ function Setup({ setup, role }) {
         {SETUP.filter(([k]) => k !== next).map(([k, link, need]) => (
           <Row
             key={k}
-            to={!setup[k] && can(role, need) ? link : undefined}
+            to={!setup[k] && can(role, need) ? linkOf(k, link, sections) : undefined}
             face={<span className="icon">{setup[k] ? <I.done color="success" titleAccess={t('common.done')} /> : <I.todo color="disabled" />}</span>}
             title={t(`dashboard.setup.${k}`)}
           />
@@ -126,7 +135,7 @@ function Setup({ setup, role }) {
 }
 
 // What else wants to be done: one line each, the line opens the screen for it.
-function ToDo({ data, birthdays }) {
+function ToDo({ data, birthdays, settingUp }) {
   const { t } = useTranslation();
   const { role } = useAuth();
   const { current, next, phase } = useYear();
@@ -153,6 +162,13 @@ function ToDo({ data, birthdays }) {
         title={t('years.withoutClass', { count: data.counts.withoutClass })}
         detail={t('years.chooseClasses')}
       />
+    ),
+    // Nobody takes the attendance of a class without a class teacher, and nobody can enter marks without subjects.
+    !settingUp && can(role, 'structure.manage') && data.counts.withoutTeacher > 0 && (
+      <Row key="teacher" to="/classes" icon="staff" wait title={t('dashboard.withoutTeacher', { count: data.counts.withoutTeacher })} />
+    ),
+    !settingUp && can(role, 'structure.manage') && data.counts.withoutSubjects > 0 && (
+      <Row key="subjects" to="/classes" icon="classes" wait title={t('dashboard.withoutSubjects', { count: data.counts.withoutSubjects })} />
     ),
     data.counts.healthFollowUps > 0 && (
       <Row key="health" to="/follow-ups" icon="health" title={t('health.followUpsAlert', { count: data.counts.healthFollowUps })} />
@@ -205,7 +221,7 @@ export default function DashboardPage() {
               }}
             >
               <Stack sx={{ gap: 4 }}>
-                {settingUp && <Setup setup={data.setup} role={role} />}
+                {settingUp && <Setup setup={data.setup} sections={today?.sections} role={role} />}
                 {!settingUp && <YearPhase />}
                 {today?.sections.length > 0 && !isPast && phase === 'running' && <Today today={today} />}
                 {data.trend.length > 0 && (
@@ -216,7 +232,7 @@ export default function DashboardPage() {
                 {isPast && <SchoolFigures counts={counts} link={link} />}
               </Stack>
               <Stack sx={{ gap: 4 }}>
-                {!isPast && <ToDo data={data} birthdays={data.birthdays} />}
+                {!isPast && <ToDo data={data} birthdays={data.birthdays} settingUp={settingUp} />}
                 {data.consecutiveAbsences?.length > 0 && !isPast && (
                   <Section title={t('dashboard.streakTitle')} note={t('dashboard.streakHelp')}>
                     <Children

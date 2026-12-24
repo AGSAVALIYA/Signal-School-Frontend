@@ -11,7 +11,7 @@ import { DayWord, EmptyState, Query, ShowMore } from '../../shared/components/ui
 import { Block, Blocks } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
-import { fmtDate, todayISO } from '../../shared/utils/format';
+import { dayIn, fmtDate, todayISO } from '../../shared/utils/format';
 import NoteDialog from './NoteDialog';
 import { I } from '../../theme/icons';
 
@@ -22,10 +22,11 @@ const select = ({ pages }) => ({
   meta: pages.at(-1).meta,
 });
 
-export default function DiaryList({ studentId, canWrite }) {
+export default function DiaryList({ studentId, canWrite: allowed }) {
   const { t } = useTranslation();
   const { me, role } = useAuth();
-  const { readOnly } = useYear();
+  const { readOnly, selected } = useYear();
+  const day = dayIn(selected); // today, unless an old year is open
   const run = useAction();
   const confirm = useConfirm();
   const [writing, setWriting] = useState(null); // the date of the note that is open
@@ -33,7 +34,9 @@ export default function DiaryList({ studentId, canWrite }) {
   const q = useGetPages(`/diary/students/${studentId}`, undefined, { select });
   const save = useSend((fd) => api.put(`/diary/students/${studentId}/${writing}`, fd), { invalidate: ['/diary'] });
   const remove = useSend(({ kind, id }) => api.delete(`/diary/entries/${kind}/${id}`), { invalidate: ['/diary'] });
+  const canWrite = allowed && day <= todayISO();
   const mine = (e) => e.kind === 'student' && e.createdBy === me.id;
+  const written = q.data?.data.find((e) => mine(e) && e.date === writing);
   const askRemove = async (e) =>
     (await confirm({
       title: t('diary.deleteConfirm'),
@@ -45,7 +48,7 @@ export default function DiaryList({ studentId, canWrite }) {
   return (
     <Stack sx={{ gap: 2, maxWidth: 720 }}>
       {canWrite && (
-        <Button startIcon={<I.add />} variant="tonal" onClick={() => setWriting(todayISO())} sx={{ alignSelf: 'flex-start' }}>
+        <Button startIcon={<I.add />} variant="tonal" onClick={() => setWriting(day)} sx={{ alignSelf: 'flex-start' }}>
           {t('diary.addStudentNote')}
         </Button>
       )}
@@ -103,11 +106,11 @@ export default function DiaryList({ studentId, canWrite }) {
       </Query>
       {writing !== null && (
         <NoteDialog
-          title={t('diary.addStudentNote')}
+          title={t(written ? 'diary.editNote' : 'diary.addStudentNote')}
           label={t('diary.notePlaceholderChild')}
           date={writing}
           onDate={setWriting}
-          entry={q.data?.data.find((e) => mine(e) && e.date === writing)}
+          entry={written}
           onClose={() => setWriting(null)}
           onSubmit={(fd) => run(() => save.mutateAsync(fd), t('diary.saved'))}
         />

@@ -4,8 +4,9 @@ import { Alert, Box, Button, DialogActions, DialogContent, DialogTitle, InputAdo
 import { useTranslation } from 'react-i18next';
 import { useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
+import { keyring, withKey } from '../../api/once';
 import Segments from '../../shared/components/Segments';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore } from '../../shared/components/ui';
 import { Face } from '../../shared/components/LongList';
 import { Row, Rows } from '../../shared/components/pieces';
@@ -20,7 +21,9 @@ function AddDialog({ onClose, onCreated }) {
   const notify = useNotify();
   const [duplicate, setDuplicate] = useState(false);
   const { control, handleSubmit, setError, formState } = useForm({ defaultValues: { name: '', email: '', phone: '', role: 'teacher' } });
-  const create = useSend((body) => api.post('/users', body), { invalidate: ['/users'] });
+  // Sent again after a lost answer, the person is still added once.
+  const [once] = useState(keyring);
+  const create = useSend((body) => api.post('/users', body, withKey(once.keyFor(body))), { invalidate: ['/users', '/dashboard', '/organization'] });
   const submit = handleSubmit(async (values) => {
     setDuplicate(false);
     if (!values.name.trim()) return setError('name', { message: 'REQUIRED' }, { shouldFocus: true });
@@ -44,7 +47,7 @@ function AddDialog({ onClose, onCreated }) {
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button type="submit" form="add-user" variant="contained" disabled={create.isPending}>
           {create.isPending ? t('common.saving') : t('common.add')}
         </Button>

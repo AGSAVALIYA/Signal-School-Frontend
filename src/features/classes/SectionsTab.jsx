@@ -18,7 +18,7 @@ function AddSection({ grades }) {
   const add = useSend((name) => api.post('/sections', { gradeId, name }), { invalidate: INV });
   const grade = grades.find((g) => g.id === gradeId);
   return (
-    <Section form title={t('rollover.addClass')}>
+    <Section form title={t('classes.addSection')}>
       <Stack>
         <AddInline
           label={t('classes.sectionName')}

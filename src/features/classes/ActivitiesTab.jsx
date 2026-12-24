@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { useGet, useGetPages, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { EmptyState, ListSkeleton, Query, ShowMore } from '../../shared/components/ui';
 import { Block, Blocks } from '../../shared/components/pieces';
 import SectionSelect from '../../shared/components/SectionSelect';
@@ -109,7 +109,7 @@ function MembersDialog({ group, onClose }) {
         </Query>
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button
           variant="contained"
           disabled={!picked || save.isPending}

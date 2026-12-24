@@ -113,6 +113,19 @@ test('a teacher makes own colours: every tap counts at once, also after a reload
   expect(errors).toEqual([]);
 });
 
+test('the colour slider follows quick arrow keys', async ({ page }) => {
+  await login(page, 'rahul@demo.test');
+  await page.goto('/me/look');
+  await page.getByRole('radio', { name: 'My own' }).click();
+  const slider = page.getByRole('slider', { name: 'Any other colour' });
+  await slider.focus();
+  await page.keyboard.press('Home');
+  for (let i = 0; i < 10; i += 1) await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue('30');
+  await page.waitForTimeout(800); // saved meanwhile
+  await expect(slider).toHaveValue('30');
+});
+
 test.describe('while the new colours spread', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 

@@ -10,16 +10,32 @@ import { Face } from './LongList';
 import { Loader, Shape } from './Shape';
 import { Blocks, Block } from './pieces';
 
+// "2026-27" is never broken into two lines.
+export const wholeYears = (text) =>
+  text.split(/(\d+[-–]\d+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} style={{ whiteSpace: 'nowrap' }}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
+// One page back, or to the page `to`. Opened from a link or a new tab, there is no page to go back to inside the app.
+function useBack(to) {
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  return () => (typeof to === 'string' ? navigate(to) : key === 'default' ? navigate('/') : navigate(-1));
+}
+
 // `aside`: something small that stays beside the title, also on a phone (the date of a sheet).
 // `tabTitle`: the name of the screen in the browser tab, when the heading is something else (a greeting).
 // `lead`: a picture before the title (a child's photo).
 export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, help, lead }) {
-  const navigate = useNavigate();
   const { t } = useTranslation();
-  const { key } = useLocation();
+  const goBack = useBack(back);
   useTitle(tabTitle || (typeof title === 'string' ? title : undefined));
-  // Opened from a link or a new tab, there is no page to go back to inside the app.
-  const goBack = () => (typeof back === 'string' ? navigate(back) : key === 'default' ? navigate('/') : navigate(-1));
   return (
     <Stack
       direction="row"
@@ -32,19 +48,22 @@ export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, he
       )}
       {lead}
       {/* Title takes the row; actions wrap underneath on narrow phones instead of overlapping it. */}
-      <Box sx={{ flex: aside ? '1 1 80px' : '1 1 220px', minWidth: 0 }}>
+      {/* On a phone the title asks only for its longest word: what stands beside it stays there, and no word is broken. */}
+      <Box
+        sx={{ flex: { xs: '1 1 auto', sm: aside ? '1 1 auto' : '1 1 220px' }, width: { xs: 'min-content', sm: aside ? 'min-content' : 'auto' }, minWidth: 0 }}
+      >
         <Typography
           variant="h1"
           component="h1"
           // Beside a picture the name gets smaller letters, so that a long one is not cut in the middle of a word.
           sx={{
             textWrap: 'balance',
-            overflowWrap: 'anywhere',
+            overflowWrap: 'break-word',
             ...(back && { fontSize: { xs: '1.65rem', sm: '1.95rem' } }),
             ...(lead && { fontSize: { xs: 'min(1.35rem, 6.2vw)', sm: '1.7rem' } }),
           }}
         >
-          {title}
+          {typeof title === 'string' ? wholeYears(title) : title}
         </Typography>
         {subtitle && <Typography sx={{ color: 'text.secondary', mt: 0.25 }}>{subtitle}</Typography>}
       </Box>
@@ -67,7 +86,7 @@ export function HelpTip({ text }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Tooltip title={t('common.help')}>
+      <Tooltip title={open ? '' : t('common.help')}>
         <IconButton aria-label={t('common.help')} aria-expanded={open} onClick={() => setOpen((o) => !o)} color={open ? 'primary' : 'default'}>
           <I.help />
         </IconButton>
@@ -122,9 +141,28 @@ function NoYear() {
   );
 }
 
+// Asking again would not find it either, so this leads back.
+function NotFound() {
+  const { t } = useTranslation();
+  const goBack = useBack();
+  return (
+    <EmptyState
+      icon="search"
+      title={t('errors.NOT_FOUND')}
+      text={t('errors.notFoundText')}
+      action={
+        <Button variant="contained" onClick={goBack}>
+          {t('common.back')}
+        </Button>
+      }
+    />
+  );
+}
+
 export function ErrorState({ error, onRetry }) {
   const { t } = useTranslation();
   if (error?.code === 'NO_ACTIVE_YEAR') return <NoYear />;
+  if (error?.code === 'NOT_FOUND') return <NotFound />;
   return (
     <Alert
       severity="error"

@@ -109,7 +109,7 @@ export default function StudentListPage() {
   const notify = useNotify();
   const { role } = useAuth();
   const { readOnly, isPast } = useYear();
-  const { ids, loading: findingClass } = useMyClasses();
+  const { ids, none, loading: findingClass } = useMyClasses();
   const run = useAction();
   const [adding, setAdding] = useState(false);
   const [more, setMore] = useState(false);
@@ -156,7 +156,7 @@ export default function StudentListPage() {
   // The rows follow the tapped filter a moment later, so that the filter itself answers at once.
   const showToday = useDeferredValue(!allYears && !isPast);
   const studying = useDeferredValue(status === 'active');
-  const canAdd = can(role, 'students.write') && !readOnly;
+  const canAdd = can(role, 'students.write') && !readOnly && !none;
   // Sent again after a lost answer, the server returns the child it already added. What was corrected in the form
   // meanwhile is then saved as a change.
   const lost = useRef({});
@@ -181,7 +181,9 @@ export default function StudentListPage() {
       key: 'export',
       icon: 'download',
       label: t('common.downloadExcel'),
-      onClick: () => run(() => api.download('/students-export', { sectionId: sectionId || undefined }, 'students.xlsx')),
+      // The same children as on the screen.
+      onClick: () =>
+        run(() => api.download('/students-export', { sectionId: (!allYears && sectionId) || undefined, q: search || undefined, status }, 'students.xlsx')),
     },
   ].filter(Boolean);
 

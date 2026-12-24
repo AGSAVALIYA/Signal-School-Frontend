@@ -6,6 +6,7 @@ import { useGet } from '../../api/hooks';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import { Row, Rows } from '../../shared/components/pieces';
 import { fmtDateTime } from '../../shared/utils/format';
+import { auditDetail } from './detail';
 
 const PAGE = 50;
 // Kinds of change shown to the principal → action prefixes understood by GET /audit?areas=
@@ -69,7 +70,7 @@ export default function AuditPage() {
                   <Row
                     key={l.id}
                     title={t(`audit.actions.${l.action}`, { defaultValue: l.action })}
-                    detail={[l.summary, l.User?.name, fmtDateTime(l.createdAt)].filter(Boolean).join(', ')}
+                    detail={[auditDetail(t, l), l.User?.name, fmtDateTime(l.createdAt)].filter(Boolean).join(', ')}
                   />
                 ))}
               </Rows>

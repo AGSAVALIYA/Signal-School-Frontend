@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, DialogActions, DialogContent, DialogTitle } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import MonthCalendar, { CalendarLegend } from '../../shared/components/MonthCalendar';
 import { ErrorState } from '../../shared/components/ui';
 import { todayISO } from '../../shared/utils/format';
@@ -41,7 +41,7 @@ export default function ClassCalendar({ section, date, year, onPick, onClose }) 
   return (
     <AppDialog onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="class-calendar-title">
       <DialogTitle id="class-calendar-title">{t('attendance.whichDay', { name: section.name })}</DialogTitle>
-      <DialogContent sx={{ px: { xs: 2, sm: 3 }, pb: 1 }}>
+      <DialogContent sx={{ px: { xs: 0.5, sm: 3 }, pb: 1 }}>
         <MonthCalendar
           level="h3"
           month={month}
@@ -58,7 +58,7 @@ export default function ClassCalendar({ section, date, year, onPick, onClose }) 
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
         {date !== today && last === today && <Button onClick={() => onPick(today)}>{t('nav.today')}</Button>}
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
       </DialogActions>
     </AppDialog>
   );

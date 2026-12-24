@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Button, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { todayISO } from '../../shared/utils/format';
 
 const REASONS = ['migrated', 'dropped_out', 'transferred', 'tc_issued', 'other'];
 
-export default function LeaveDialog({ name, onSubmit, onClose }) {
+// `since`: the day the child came, before which nobody can leave.
+export default function LeaveDialog({ name, since, onSubmit, onClose }) {
   const { t } = useTranslation();
   // No reason is chosen in advance: the reports on why children leave are only useful when somebody chose it.
   const [form, setForm] = useState({ date: todayISO(), reason: '', note: '', toSchool: '' });
@@ -15,7 +16,7 @@ export default function LeaveDialog({ name, onSubmit, onClose }) {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const asksSchool = ['transferred', 'tc_issued'].includes(form.reason);
   const problem = {
-    date: !form.date ? 'REQUIRED' : form.date > todayISO() ? 'DATE_IN_FUTURE' : null,
+    date: !form.date ? 'REQUIRED' : form.date > todayISO() ? 'DATE_IN_FUTURE' : form.date < since ? 'BEFORE_ADMISSION' : null,
     reason: !form.reason,
   };
   const submit = async () => {
@@ -39,7 +40,7 @@ export default function LeaveDialog({ name, onSubmit, onClose }) {
             onChange={set('date')}
             error={Boolean(problem.date)}
             helperText={problem.date && t(`fieldErrors.${problem.date}`)}
-            slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: todayISO() } }}
+            slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: since, max: todayISO() } }}
           />
           <TextField
             select
@@ -68,7 +69,7 @@ export default function LeaveDialog({ name, onSubmit, onClose }) {
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 2, gap: 1, flexWrap: 'wrap' }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button variant="contained" color="warning" onClick={submit} disabled={busy}>
           {busy ? t('common.saving') : t('students.markLeft')}
         </Button>

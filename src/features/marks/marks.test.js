@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { lastTerm, markProblem, num, showResult } from './marks';
+import { changedRows, lastTerm, markProblem, showResult, withChanges } from './marks';
 
 describe('marks', () => {
-  it('reads empty boxes as "nothing entered", not as zero', () => {
-    expect([num(''), num(null), num(undefined), num('0'), num('42.5')]).toEqual([null, null, null, 0, 42.5]);
+  it('finds the rows that are not saved yet, and puts them back', () => {
+    const saved = [
+      { enrollmentId: 1, name: 'Asha', marks: 5, maxMarks: 50, grade: null, remarks: null },
+      { enrollmentId: 2, name: 'Bala', marks: null, maxMarks: 50, grade: null, remarks: null },
+    ];
+    expect(changedRows(saved, saved)).toBeNull();
+    expect(changedRows([{ ...saved[0], grade: '' }, saved[1]], saved)).toBeNull(); // typed and deleted again
+    const changes = changedRows([saved[0], { ...saved[1], marks: '45-' }], saved);
+    expect(changes).toEqual({ 2: { grade: null, marks: '45-', maxMarks: 50, remarks: null } });
+    expect(withChanges(saved, changes)[1]).toEqual({ ...saved[1], marks: '45-' });
   });
 
   it('opens the report card of the latest term with a result', () => {
@@ -20,6 +28,8 @@ describe('marks', () => {
   it('finds what the server would refuse, and in which box', () => {
     expect(markProblem({ marks: '60', maxMarks: 50 })).toEqual({ field: 'marks', code: 'MORE_THAN_MAX' });
     expect(markProblem({ marks: '-1', maxMarks: '' })).toEqual({ field: 'marks', code: 'INVALID' });
+    expect(markProblem({ marks: '45-', maxMarks: 50 })).toEqual({ field: 'marks', code: 'INVALID' });
+    expect(markProblem({ marks: '४५', maxMarks: '4e' })).toEqual({ field: 'maxMarks', code: 'INVALID' });
     expect(markProblem({ marks: '', maxMarks: '0' })).toEqual({ field: 'maxMarks', code: 'INVALID' });
     expect(markProblem({ marks: 0, maxMarks: 50 })).toBeNull();
     expect(markProblem({ marks: '', maxMarks: '' })).toBeNull();

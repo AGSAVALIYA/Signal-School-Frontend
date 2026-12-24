@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { Alert, Box, Button, IconButton, Stack, Typography } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api, inYear } from '../../api/client';
@@ -40,6 +41,9 @@ const Columns = ({ left = '1fr', children }) => (
   </Box>
 );
 
+// A number to call, big enough for a thumb.
+const TapLink = styled('a')({ display: 'inline-block', padding: '10px 0', margin: '-10px 0', minWidth: 44 });
+
 // How the child is doing: the month as a calendar, then the year's attendance, the results per subject and the report card.
 function Studies({ s, history, year }) {
   const { t } = useTranslation();
@@ -50,7 +54,7 @@ function Studies({ s, history, year }) {
         const term = lastTerm(now?.reports);
         return (
           <Columns left="380px">
-            <MonthAttendance key={data.map((h) => h.academicYearId).join()} student={s} enrollments={data} />
+            <MonthAttendance key={data.map((h) => [h.academicYearId, h.enrolledOn, h.exitedOn].join('.')).join()} student={s} enrollments={data} />
             {now && (
               <Section title={t('students.yearTitle', { name: now.yearName })}>
                 <YearResults year={now} />
@@ -74,7 +78,7 @@ function Details({ s, children }) {
   const f = (k) => t(`students.fields.${k}`);
   const age =
     s.age !== null && s.age !== undefined ? `${t('students.ageYears', { count: s.age })}${s.dobIsApproximate ? ` (${t('students.approx')})` : ''}` : null;
-  const phone = (n) => n && <a href={`tel:${n}`}>{n}</a>;
+  const phone = (n) => n && <TapLink href={`tel:${n}`}>{n}</TapLink>;
   const relation = s.guardianRelation && t(`students.relations.${s.guardianRelation}`);
   return (
     <Columns>
@@ -248,8 +252,17 @@ export default function StudentProfilePage() {
               )}
               {tab === 'health' && <HealthTab studentId={s.id} canWrite={can(role, 'health.write') && active && !readOnly && own} />}
 
-              {open === 'edit' && <StudentForm student={s} onClose={close} onSubmit={(body) => update.mutateAsync(body)} />}
-              {open === 'leave' && <LeaveDialog name={s.name} onClose={close} onSubmit={(body) => run(() => leave.mutateAsync(body), t('common.saved'))} />}
+              {open === 'edit' && (
+                <StudentForm student={s} onClose={close} onSubmit={(body) => update.mutateAsync(body).then(() => notify.success(t('common.saved')))} />
+              )}
+              {open === 'leave' && (
+                <LeaveDialog
+                  name={s.name}
+                  since={[s.admissionDate, s.dob].filter(Boolean).sort().at(-1)}
+                  onClose={close}
+                  onSubmit={(body) => run(() => leave.mutateAsync(body), t('common.saved'))}
+                />
+              )}
               {open === 'readmit' && (
                 <ReadmitDialog
                   name={s.name}

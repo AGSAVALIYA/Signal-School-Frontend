@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Box, Button, DialogActions, DialogContent, DialogTitle, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { useNotify } from '../../shared/hooks/useNotify';
 
 // Corrects one name (class level, subject, activity, trust). `onSave(name)` returns a promise.
@@ -44,7 +44,7 @@ export default function NameDialog({ title, name, onSave, onClose }) {
         </Box>
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button type="submit" form="name-dialog" variant="contained" disabled={!changed || saving}>
           {saving ? t('common.saving') : t('common.save')}
         </Button>

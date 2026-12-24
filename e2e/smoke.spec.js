@@ -180,7 +180,7 @@ test('teacher enters marks on a phone-friendly form and cannot exceed the maximu
   await page.goto('/marks');
   await page.getByLabel('Maximum marks for everyone').fill('50');
   await page.getByRole('button', { name: 'Fill in' }).click();
-  const firstMarks = page.getByRole('spinbutton', { name: /: Marks$/ }).first();
+  const firstMarks = page.getByRole('textbox', { name: /: Marks$/ }).first();
   await firstMarks.fill('60');
   await expect(page.getByText('More than maximum marks')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();

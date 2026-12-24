@@ -4,7 +4,7 @@ import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from
 import { alpha } from '@mui/material/styles';
 import { I } from '../../theme/icons';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
@@ -21,22 +21,26 @@ import { useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import useHint from '../../shared/hooks/useHint';
 import useJustNow from '../../shared/hooks/useJustNow';
-import { fmtTime, isDayOff, todayISO } from '../../shared/utils/format';
+import { dayIn, fmtDate, fmtTime, isDayOff, todayISO } from '../../shared/utils/format';
 import { NAV_SPACE } from '../../shared/utils/layout';
 import { STATUS_COLOR } from '../../shared/utils/statusColours';
 import { enqueue, findQueued, forget, useQueue } from './offlineQueue';
-import { sheetDraft } from './sheetDraft';
+import { kept } from '../../shared/utils/kept';
+import { lastSheet } from './schoolDay';
 import { can } from '../../shared/utils/permissions';
 import ClassNoteDialog from '../diary/ClassNoteDialog';
 import ClassCalendar from './ClassCalendar';
 import ForgottenRow from './ForgottenRow';
 
 const CHOICES = ['P', 'A', 'L'];
+// Not something that went wrong: this person only looks.
+const LOOKING = ['VIEW_ONLY', 'OTHER_CLASS'];
 
 // One row per child: every status is one tap away (no hidden "tap to cycle").
 // Memoised: a tap re-renders only that child's row, not the whole class (matters on cheap phones).
-const Row = memo(function Row({ row, status, onChange, disabled, t }) {
-  const choices = status === 'LATE' ? [...CHOICES, 'LATE'] : CHOICES;
+// `late`: the saved mark is LATE, so it can be put back after another one was tapped.
+const Row = memo(function Row({ row, status, late, onChange, disabled, t }) {
+  const choices = late ? [...CHOICES, 'LATE'] : CHOICES;
   const name = `name-${row.studentId}`;
   return (
     <div className="row" data-row={status}>
@@ -94,34 +98,41 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
   const queued = findQueued(items, { sectionId, date });
   // Only what the teacher tapped since the last save. It lies over the saved marks, so a refetch in the background
   // never undoes a tap, and it survives a phone that drops the page from memory.
-  const [edits, setEdits] = useState(() => (sheet.editable && sheetDraft.get({ sectionId, date })) || {});
+  const draft = `sheet.${sectionId}.${date}`;
+  const [edits, setEdits] = useState(() => (sheet.editable && kept.get(draft)) || {});
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
   const [noting, setNoting] = useState(false);
   const [just, sayJust] = useJustNow();
-  useEffect(() => sheetDraft.set({ sectionId, date }, Object.keys(edits).length ? edits : null), [edits, sectionId, date]);
+  useEffect(() => kept.set(draft, Object.keys(edits).length ? edits : null), [edits, draft]);
 
-  // Everyone starts Present; saved marks win.
+  // On a new sheet everyone starts Present; saved marks win. A child who came to the class after the attendance was taken
+  // has no mark, and neither has anybody on a sheet that nobody took: that is shown, not guessed.
+  const savedAt = sheet.session?.submittedAt || null;
+  const taken = Boolean(savedAt || queued);
+  const usual = sheet.editable && !taken ? 'P' : null;
   const saved = useMemo(() => {
     const waiting = Object.fromEntries((queued?.rows || []).map((r) => [r.studentId, r.status]));
-    return Object.fromEntries(sheet.rows.map((r) => [r.studentId, waiting[r.studentId] || r.status || 'P']));
-  }, [sheet, queued]);
+    return Object.fromEntries(sheet.rows.map((r) => [r.studentId, waiting[r.studentId] || r.status || usual]));
+  }, [sheet, queued, usual]);
   const marks = useMemo(() => Object.fromEntries(sheet.rows.map((r) => [r.studentId, edits[r.studentId] || saved[r.studentId]])), [sheet, saved, edits]);
+  const unmarked = taken && sheet.editable ? sheet.rows.filter((r) => !marks[r.studentId]).length : 0;
   const mark = useCallback((studentId, v) => setEdits((e) => ({ ...e, [studentId]: v })), []);
   const counts = useMemo(() => {
     const c = { P: 0, A: 0, L: 0, LATE: 0 };
-    Object.values(marks).forEach((s) => (c[s] += 1));
+    Object.values(marks).forEach((s) => s && (c[s] += 1));
     return c;
   }, [marks]);
   const came = counts.P + counts.LATE;
   const rows = sheet.rows.filter((r) => !search || r.name.toLowerCase().includes(search.trim().toLowerCase()));
-  const savedAt = sheet.session?.submittedAt || null;
-  const taken = Boolean(savedAt || queued);
   const unsaved = sheet.editable && Object.keys(edits).length > 0 && (!taken || sheet.rows.some((r) => marks[r.studentId] !== saved[r.studentId]));
-  useUnsaved(unsaved && !saving);
+  useUnsaved(
+    unsaved && !saving,
+    useCallback(() => kept.set(draft, null), [draft]),
+  );
 
   const save = async () => {
-    const payload = { rows: sheet.rows.map((r) => ({ studentId: r.studentId, status: marks[r.studentId] })) };
+    const payload = { rows: sheet.rows.filter((r) => marks[r.studentId]).map((r) => ({ studentId: r.studentId, status: marks[r.studentId] })) };
     // Marks tapped while the save was on its way stay unsaved.
     const done = () => setEdits((e) => Object.fromEntries(Object.entries(e).filter(([id, v]) => v !== marks[id])));
     setSaving(true);
@@ -134,6 +145,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
       // Also refreshes the copy of this sheet that is kept for offline use.
       invalidate(['/today', '/attendance', '/dashboard']);
       sayJust({ text: t('attendance.savedSummary', { present: came, absent: counts.A }) });
+      notify.clear();
       navigator.vibrate?.(80);
     } catch (err) {
       if (err.code !== 'NETWORK') return notify.error(err);
@@ -153,7 +165,10 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
   return (
     <Stack sx={{ gap: 1.5 }}>
       <DayNote holiday={sheet.holiday} />
-      {!sheet.editable && <Alert severity="warning">{t(`errors.${sheet.lockReason}`)}</Alert>}
+      {!sheet.editable && <Alert severity={LOOKING.includes(sheet.lockReason) ? 'info' : 'warning'}>{t(`errors.${sheet.lockReason}`)}</Alert>}
+      {!sheet.editable && !taken && sheet.rows.length > 0 && <Alert severity="warning">{t('today.attendanceNotTaken')}</Alert>}
+      {sheet.from && !taken && <Alert severity="info">{t('attendance.oldList', { date: fmtDate(sheet.from) })}</Alert>}
+      {unmarked > 0 && <Alert severity="warning">{t('attendance.unmarked', { count: unmarked })}</Alert>}
       {queued && !unsaved && <Alert severity="warning">{t('attendance.offlineQueued')}</Alert>}
       {savedAt && !unsaved && !queued && (
         <Alert
@@ -183,6 +198,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
       )}
       {/* How many, always in sight while the list scrolls. The traffic light moves with every tap. */}
       <Box
+        hidden={!sheet.editable && !taken}
         sx={{
           position: 'sticky',
           top: { xs: 60, sm: 68 },
@@ -233,13 +249,13 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
       {rows.length ? (
         <LongList sx={rowsSx}>
           {rows.map((r) => (
-            <Row key={r.studentId} row={r} status={marks[r.studentId]} disabled={!sheet.editable} onChange={mark} t={t} />
+            <Row key={r.studentId} row={r} status={marks[r.studentId]} late={saved[r.studentId] === 'LATE'} disabled={!sheet.editable} onChange={mark} t={t} />
           ))}
         </LongList>
       ) : (
         <Typography sx={{ color: 'text.secondary', py: 3 }}>{t(sheet.rows.length ? 'attendance.noMatch' : 'attendance.noStudents')}</Typography>
       )}
-      {sheet.editable && counts.P < sheet.rows.length && (
+      {sheet.editable && counts.P + unmarked < sheet.rows.length && (
         <Button onClick={() => setEdits(Object.fromEntries(sheet.rows.map((r) => [r.studentId, 'P'])))} sx={{ alignSelf: 'center' }}>
           {t('attendance.allPresent')}
         </Button>
@@ -260,25 +276,36 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
   );
 }
 
-// Today, or the last day of a year that is over.
-const usualDay = (year) => {
-  const today = todayISO();
-  if (!year) return today;
-  return today > year.endDate ? year.endDate : today < year.startDate ? year.startDate : today;
-};
-
 export default function TakeAttendancePage() {
   const { t } = useTranslation();
   const { sectionId } = useParams();
   const { role } = useAuth();
   const { selected } = useYear();
   const [params, setParams] = useSearchParams();
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date')) ? params.get('date') : usualDay(selected);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date')) ? params.get('date') : dayIn(selected);
+  const early = date > todayISO() && selected?.status === 'planned'; // a year that has not begun
   const [picking, setPicking] = useState(params.has('pick')); // opened to choose one of several forgotten days
-  const q = useGet(`/attendance/sections/${sectionId}/${date}`);
+  const loaded = useGet(early ? null : `/attendance/sections/${sectionId}/${date}`);
+  const noSheet = loaded.data === undefined && loaded.error?.code === 'NETWORK' && date === todayISO();
+  const old = useQuery({
+    queryKey: ['last-sheet', sectionId, date],
+    queryFn: () => lastSheet(sectionId, date),
+    enabled: noSheet,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+  const q = noSheet && old.data ? { ...loaded, data: old.data, isError: false } : loaded;
   const mine = useGet(can(role, 'attendance.write') ? '/today' : null);
   const hint = useHint('attendance');
   const section = q.data?.data.section;
+  if (early)
+    return (
+      <>
+        <PageHeader title={t('nav.attendance')} back />
+        <Alert severity="info">{t('year.before', { name: selected.name, date: fmtDate(selected.startDate) })}</Alert>
+      </>
+    );
   return (
     <Box sx={{ maxWidth: 720, mx: 'auto' }}>
       <PageHeader

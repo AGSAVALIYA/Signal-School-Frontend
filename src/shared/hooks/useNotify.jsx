@@ -8,19 +8,23 @@ const NotifyContext = createContext(null);
 // "2027-04-30" in an error's details is written like every other date.
 const readable = (params = {}) => Object.fromEntries(Object.entries(params).map(([k, v]) => [k, /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate(v) : v]));
 
-// One app-wide snackbar. Errors stay until dismissed; success hides after 6 s.
+// One app-wide snackbar. An error stays long enough to be read twice, and goes as soon as the next try works or another
+// page opens (clear): it must not stand above a result that is right.
 export function NotifyProvider({ children }) {
   const { t } = useTranslation();
   const [msg, setMsg] = useState(null);
   const close = () => setMsg(null);
   const api = useMemo(
     () => ({
+      // `age`: only one that is older (ms); a page may open because of the error that it shows.
+      clear: (age = 0) => setMsg((m) => (m?.severity === 'error' && Date.now() - m.at >= age ? null : m)),
       success: (text) => setMsg({ text, severity: 'success' }),
       info: (text) => setMsg({ text, severity: 'info' }),
       error: (err) =>
         setMsg({
           text: typeof err === 'string' ? err : t(`errors.${err?.code || 'INTERNAL'}`, { ...readable(err?.params), defaultValue: t('errors.INTERNAL') }),
           severity: 'error',
+          at: Date.now(),
         }),
     }),
     [t],
@@ -31,7 +35,7 @@ export function NotifyProvider({ children }) {
       <Snackbar
         open={Boolean(msg)}
         onClose={(_, reason) => reason !== 'clickaway' && close()}
-        autoHideDuration={msg?.severity === 'error' ? null : 6000}
+        autoHideDuration={msg?.severity === 'error' ? 20000 : 6000}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       >
         {msg ? (
@@ -56,6 +60,7 @@ export function useAction() {
       try {
         const r = await fn();
         if (successText) notify.success(successText);
+        else notify.clear();
         return r || true; // a delete answers with nothing
       } catch (err) {
         notify.error(err);

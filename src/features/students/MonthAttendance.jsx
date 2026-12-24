@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { Box, Button, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
@@ -17,9 +17,13 @@ import useMyClasses from './useMyClasses';
 // The tapped day in words, with the way to that day's sheet for whoever may correct it.
 function DayLine({ day, sheet }) {
   const { t } = useTranslation();
+  const box = useRef(null);
+  // Under a full month it would open below the edge of a phone.
+  const date = day?.date;
+  useEffect(() => void box.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), [date]);
   if (!day) return null;
   return (
-    <Box aria-live="polite" sx={{ mt: 1.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
+    <Box ref={box} aria-live="polite" sx={{ mt: 1.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
       <Typography>
         <b>{fmtDay(day.date)}</b>
         <br />
@@ -78,7 +82,7 @@ export default function MonthAttendance({ student: s, enrollments = [] }) {
   const day = days.find((d) => d.date === chosen);
   const sheet = day && can(role, 'attendance.write') && !readOnly && day.date <= today && placeOf(day);
   return (
-    <Block as="section" aria-label={t('students.monthOf', { month: dayjs(`${month}-01`).format('MMMM YYYY') })} sx={{ maxWidth: 440, px: { xs: 1.5, sm: 2 } }}>
+    <Block as="section" aria-label={t('students.monthOf', { month: dayjs(`${month}-01`).format('MMMM YYYY') })} sx={{ maxWidth: 440, px: { xs: 0.5, sm: 2 } }}>
       <MonthCalendar
         month={month}
         onMonth={(to) => (setMonth(to), setChosen(null))}

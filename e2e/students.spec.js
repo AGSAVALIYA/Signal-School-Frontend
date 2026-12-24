@@ -348,8 +348,8 @@ test('marks typed while saving are kept, and leaving unsaved marks asks first', 
   await choose(page, page, 'Class', 'Std 3 A');
   await expect(page).toHaveURL(/sectionId=\d+.*term=ANNUAL/);
   await expect(page.getByRole('combobox', { name: 'Class' })).toHaveText('Std 3 A');
-  const marks = page.getByRole('spinbutton', { name: /: Marks$/ });
-  const max = page.getByRole('spinbutton', { name: /: Out of$/ });
+  const marks = page.getByRole('textbox', { name: /: Marks$/ });
+  const max = page.getByRole('textbox', { name: /: Out of$/ });
   const save = page.getByRole('button', { name: 'Save', exact: true });
   const value = String(10 + Math.floor(Math.random() * 30));
   await expect(marks.first()).toBeVisible();

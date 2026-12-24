@@ -5,6 +5,26 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Found by using the app as owner, principal, clerk and teacher
+
+- **Nothing typed is lost by a slip.** "Cancel" asks like the back button does. A look at a child who may be the same keeps the
+  form for the next "Add student". Marks and attendance that were not saved come back after a reload.
+- **Attendance without internet also for a class that was not opened today**: with the children of its last sheet. Today and
+  Attendance count what still waits on the phone, and never show yesterday's numbers as today's.
+- **Says what is wrong where it is wrong**: a taken roll number with the name of the child, impossible dates, a year that overlaps
+  the next one, a month outside the school year, a page that no longer exists (with a way back instead of "Try again").
+- Numbers may be typed in Indian digits or with a comma. A letter in a marks box is refused instead of dropped.
+- **Setting up a school**: "Choose the class teachers" is a step of its own, each step leads to the right class, and Today says
+  later when a class has no class teacher or subjects. The box for the next class stays in sight.
+- The school's own logo stands at the top left. A person or school saved again after a lost answer is there once.
+- The activity log says dates, numbers and reasons in the reader's language.
+- "Is this child already here?" no longer lists everybody with the same surname.
+- A double tap on "Mark as taught" marks one topic. The colour slider follows quick arrow keys. After logging out, the next
+  person begins at the first screen. The long note about missing internet is for teachers only.
+- Bigger things to tap: calendar days, phone numbers, marks, the × of a subject; the camera no longer covers the child's face.
+- Prints: the register keeps its lines and grey holidays; report cards name a parent or the approximate birth year when that is all
+  the school knows.
+
 ### Material 3 Expressive, in everybody's own colours
 
 - **New design for every screen**: bigger and rounder letters, white rows joined into groups on a softly tinted page, one strong

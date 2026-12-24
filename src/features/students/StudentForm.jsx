@@ -19,8 +19,9 @@ import { useTheme } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router';
 import { api } from '../../api/client';
 import { newKey } from '../../api/once';
+import { session } from '../../api/session';
 import { useTranslation } from 'react-i18next';
-import AppDialog from '../../shared/components/AppDialog';
+import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { CheckField, Field, applyServerErrors } from '../../shared/components/fields';
 import { useSections } from '../../shared/components/SectionSelect';
 import { useNotify } from '../../shared/hooks/useNotify';
@@ -30,6 +31,10 @@ import { MORE_FIELDS, RELATIONS, formErrors, schemaFor, toBody, toForm } from '.
 import { AdmissionYear, useAdmissionYear } from '../years/AdmissionYear';
 import useMyClasses from './useMyClasses';
 
+// What was typed for a new child when somebody opened a child of the list "already here?" to look: it is there again at the
+// next "Add student". In memory only: names are not written to a shared phone.
+let aside = null;
+
 // One form for teachers, clerks and admins: essentials first, everything else under "More details".
 export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   const { t } = useTranslation();
@@ -37,11 +42,12 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const { year, choice } = useAdmissionYear();
-  const { sections } = useSections(student ? undefined : year);
+  const { sections, isSuccess } = useSections(student ? undefined : year);
   const { mine, ids } = useMyClasses();
+  const classes = sections.filter((s) => mine(s.id));
   const hasClass = !student || Boolean(student.enrollment);
   const [more, setMore] = useState(Boolean(student));
-  const { control, handleSubmit, setError, setValue, formState } = useForm({
+  const { control, getValues, handleSubmit, setError, setValue, formState } = useForm({
     resolver: zodResolver(schemaFor(hasClass)),
     // The class that is open in the list, or the teacher's only class.
     defaultValues: toForm(student, sectionId && mine(sectionId) ? sectionId : ids.length === 1 ? ids[0] : null),
@@ -53,6 +59,15 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   // again when the name or phone was changed after the warning.
   const [matches, setMatches] = useState([]);
   const checked = useRef(null);
+  const [owner] = useState(() => `${session.get().userId}.${session.get().schoolId}`);
+  const [back] = useState(() => (!student && aside?.owner === owner ? aside : null));
+  useEffect(() => {
+    if (student) return;
+    aside = null;
+    if (!back) return;
+    checked.current = back.checked;
+    Object.entries(back.values).forEach(([k, v]) => setValue(k, v, { shouldDirty: true }));
+  }, [back, student, setValue]);
   const warning = useRef(null);
   useEffect(() => {
     if (matches.length) warning.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -128,7 +143,13 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
             {t('students.duplicates.text')}
             <List component="div" dense disablePadding>
               {matches.map((d) => (
-                <ListItemButton key={d.id} component={RouterLink} to={`/students/${d.id}`} sx={{ borderRadius: '12px' }}>
+                <ListItemButton
+                  key={d.id}
+                  component={RouterLink}
+                  to={`/students/${d.id}`}
+                  onClick={() => (aside = { owner, values: getValues(), checked: checked.current })}
+                  sx={{ borderRadius: '12px' }}
+                >
                   <ListItemText
                     primary={`${d.name}, GR ${d.grNumber}`}
                     secondary={[d.lastClass, t(`students.statuses.${d.status}`), d.guardianName, d.samePhone && t('students.duplicates.samePhone')]
@@ -139,6 +160,11 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
                 </ListItemButton>
               ))}
             </List>
+          </Alert>
+        )}
+        {back && !matches.length && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            {t('students.typedBefore')}
           </Alert>
         )}
         <Grid container spacing={2} component="form" id="student-form" ref={form} onSubmit={submit} noValidate>
@@ -152,13 +178,12 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
             g('classSectionId', t('students.fields.class'), {
               required: true,
               select: true,
-              options: sections.filter((s) => mine(s.id)).map((s) => ({ value: s.id, label: s.name })),
+              options: classes.map((s) => ({ value: s.id, label: s.name })),
+              helperText: isSuccess && !classes.length ? t('classes.noSections') : undefined,
               type: 'number',
             })}
           {g('gender', t('students.fields.gender'), { select: true, options: ['F', 'M', 'O'].map((v) => ({ value: v, label: t(`students.gender.${v}`) })) })}
-          {dobUnknown
-            ? g('approxAge', t('students.fields.approxAge'), { type: 'number', slotProps: { htmlInput: { inputMode: 'numeric' } } })
-            : g('dob', t('students.fields.dob'), { type: 'date', ...max })}
+          {dobUnknown ? g('approxAge', t('students.fields.approxAge'), { type: 'number' }) : g('dob', t('students.fields.dob'), { type: 'date', ...max })}
           <Grid size={{ xs: 12 }} sx={{ mt: -1 }}>
             <CheckField control={control} name="dobUnknown" label={t('students.fields.dobUnknown')} />
           </Grid>
@@ -183,7 +208,7 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
                 {g('guardianPhone2', t('students.fields.guardianPhone2'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
                 {g('fatherName', t('students.fields.fatherName'))}
                 {g('motherName', t('students.fields.motherName'))}
-                {hasClass && g('rollNumber', t('students.fields.rollNumber'), { type: 'number', slotProps: { htmlInput: { inputMode: 'numeric' } } })}
+                {hasClass && g('rollNumber', t('students.fields.rollNumber'), { type: 'number' })}
                 {g('address', t('students.fields.address'), { half: false, multiline: true, minRows: 2 })}
                 {g('grNumber', t('students.fields.grNumber'), { helperText: student ? undefined : t('students.grAuto') })}
                 {g('admissionDate', t('students.fields.admissionDate'), { type: 'date' })}
@@ -198,7 +223,7 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
         </Grid>
       </DialogContent>
       <DialogActions sx={{ p: 2, gap: 1, flexWrap: 'wrap' }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <DialogCancel />
         <Button type="submit" form="student-form" variant="contained" size="large" disabled={formState.isSubmitting}>
           {formState.isSubmitting ? t('common.saving') : matches.length ? t('students.duplicates.addAnyway') : t('students.save')}
         </Button>

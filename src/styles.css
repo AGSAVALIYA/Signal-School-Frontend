@@ -3,8 +3,20 @@ body,
 #root {
   height: 100%;
 }
+/* Whatever gets the cursor is scrolled into the free middle, not under the bar above or the menu and Save below. */
+html {
+  scroll-padding-block: min(132px, 20vh) min(168px, 26vh);
+}
 body {
   overscroll-behavior-y: contain;
+}
+/* Everything that can be tapped answers with its own colour and shape; the grey flash of the browser is one too many. */
+a,
+button,
+label,
+summary,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
 }
 a {
   color: inherit;

@@ -104,7 +104,11 @@ function Copy({ plan, setPlan }) {
   const { t } = useTranslation();
   const set = (k, v) => setPlan({ ...plan, copy: { ...plan.copy, [k]: v, ...(k === 'subjects' && !v ? { syllabus: false } : {}) } });
   const item = (k, label, disabled) => (
-    <FormControlLabel control={<Switch checked={plan.copy[k]} disabled={disabled} onChange={(e) => set(k, e.target.checked)} />} label={label} />
+    <FormControlLabel
+      sx={{ ml: 0, gap: 1 }}
+      control={<Switch checked={plan.copy[k]} disabled={disabled} onChange={(e) => set(k, e.target.checked)} />}
+      label={label}
+    />
   );
   return (
     <Section title={t('rollover.takenOver')} note={t('rollover.copyNote')}>
@@ -183,12 +187,13 @@ function Wizard({ years, source, grades }) {
   const notify = useNotify();
   const { refetch } = useYear();
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState(() => ({ sourceYearId: source.id, ...suggestNext(source) }));
+  const [first] = useState(() => ({ sourceYearId: source.id, ...suggestNext(source) }));
+  const [form, setForm] = useState(first);
   const [plan, setPlan] = useState(null);
   const [busy, setBusy] = useState(false);
   const [summary, setSummary] = useState(null);
   const [key] = useState(uid);
-  useUnsaved(Boolean(plan) && !summary);
+  useUnsaved((Boolean(plan) || form !== first) && !summary);
   const create = useSend((body) => api.post('/academic-years/rollover', body), { invalidate: ['/'] });
 
   if (summary) return <Done summary={summary} plan={plan} source={source} />;

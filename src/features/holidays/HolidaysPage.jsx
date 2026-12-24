@@ -9,6 +9,7 @@ import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useNotify, useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
+import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDate, fmtDay, todayISO } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
 import { groupDays } from './groupDays';
@@ -24,6 +25,7 @@ function AddForm({ from, to, yearName }) {
   const notify = useNotify();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
+  useUnsaved(Boolean(form.date || form.endDate || form.name));
   const add = useSend((body) => api.post('/holidays', body), { invalidate: INV });
   const set = (patch) => {
     setForm((f) => ({ ...f, ...patch }));
@@ -49,7 +51,9 @@ function AddForm({ from, to, yearName }) {
     if (Object.keys(found).length) return;
     try {
       const { meta } = await add.mutateAsync({ date, endDate: endDate || null, name: name.trim(), type });
-      notify.success(t(meta.created < days ? 'holidays.addedSome' : 'holidays.added', { count: meta.created }));
+      const added = t(meta.created < days ? 'holidays.addedSome' : 'holidays.added', { count: meta.created });
+      if (meta.attendanceTaken) notify.info(`${added} ${t('holidays.hadAttendance')}`);
+      else notify.success(added);
       setForm({ ...EMPTY, type });
     } catch (err) {
       if (err.code === 'DUPLICATE') setErrors({ date: t('holidays.taken') });

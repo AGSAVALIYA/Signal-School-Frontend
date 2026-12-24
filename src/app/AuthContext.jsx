@@ -6,7 +6,7 @@ import { saveLanguage } from '../api/language';
 import { session } from '../api/session';
 import { useSession } from '../api/hooks';
 import { clearQueue } from '../features/attendance/offlineQueue';
-import { clearSheetDrafts } from '../features/attendance/sheetDraft';
+import { clearKept } from '../shared/utils/kept';
 import { useLook } from '../theme/LookContext';
 
 const AuthContext = createContext(null);
@@ -86,7 +86,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     const { refreshToken } = session.get();
     clearQueue();
-    clearSheetDrafts();
+    clearKept();
     session.clear();
     setMe(null);
     api.post('/auth/logout', { refreshToken }).catch(() => {});

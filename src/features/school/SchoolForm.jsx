@@ -9,9 +9,11 @@ import { LANGUAGES } from '../../i18n';
 import { useAction } from '../../shared/hooks/useNotify';
 import useDraft from '../../shared/hooks/useDraft';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
+import { typedNumber } from '../../shared/utils/number';
 import { I } from '../../theme/icons';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0]; // a school week starts on Monday
+const PHONE = /^(?!1\d{9}$)\+?[\d\s-]{8,16}$/; // as on the server
 const toForm = (s) => ({
   name: s.name,
   location: s.location ?? '',
@@ -41,10 +43,13 @@ export default function SchoolForm({ school }) {
     },
     { invalidate: ['/school'] },
   );
-  const days = Number(form.attendanceEditDays);
+  const days = typedNumber(form.attendanceEditDays);
   const errors = {
     name: form.name.trim() ? null : t('school.required'),
-    attendanceEditDays: form.attendanceEditDays.trim() && Number.isInteger(days) && days >= 0 && days <= 60 ? null : t('school.editDaysRange'),
+    contactNumber: !form.contactNumber.trim() || PHONE.test(form.contactNumber.trim()) ? null : t('fieldErrors.PHONE'),
+    udiseCode: !form.udiseCode.trim() || /^\d{11}$/.test(form.udiseCode.trim()) ? null : t('school.udiseDigits'),
+    weeklyOffs: form.weeklyOffs.length < 7 ? null : t('school.oneSchoolDay'),
+    attendanceEditDays: Number.isInteger(days) && days >= 0 && days <= 60 ? null : t('school.editDaysRange'),
   };
   const f = (k, label, { helperText, ...props } = {}) => (
     <TextField
@@ -74,7 +79,7 @@ export default function SchoolForm({ school }) {
         <Avatar src={school.logoUrl || undefined} alt="" variant="rounded" sx={{ width: 72, height: 72 }}>
           <I.classes fontSize="large" />
         </Avatar>
-        <PhotoInput onFile={(file) => run(() => logo.mutateAsync(file), t('common.saved'))}>
+        <PhotoInput onFile={async (file) => (await run(() => logo.mutateAsync(file), t('common.saved'))) && refreshMe()}>
           {(open) => (
             <Button onClick={open} disabled={logo.isPending} variant="tonal">
               {logo.isPending ? t('common.saving') : t('school.uploadLogo')}
@@ -87,7 +92,7 @@ export default function SchoolForm({ school }) {
         <Grid size={{ xs: 12, sm: 6 }}>{f('location', t('school.location'))}</Grid>
         <Grid size={{ xs: 12 }}>{f('address', t('school.address'))}</Grid>
         <Grid size={{ xs: 12, sm: 6 }}>{f('contactNumber', t('school.contactNumber'), { type: 'tel' })}</Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>{f('udiseCode', t('school.udiseCode'))}</Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>{f('udiseCode', t('school.udiseCode'), { slotProps: { htmlInput: { inputMode: 'numeric' } } })}</Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
           {f('defaultLanguage', t('school.defaultLanguage'), {
             select: true,
@@ -106,9 +111,8 @@ export default function SchoolForm({ school }) {
         </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
           {f('attendanceEditDays', t('school.editDays'), {
-            type: 'number',
             helperText: t('school.editDaysHelp'),
-            slotProps: { htmlInput: { min: 0, max: 60 } },
+            slotProps: { htmlInput: { inputMode: 'numeric' } },
           })}
         </Grid>
       </Grid>
@@ -119,6 +123,11 @@ export default function SchoolForm({ school }) {
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t('school.weeklyOffsHelp')}
         </Typography>
+        {errors.weeklyOffs && (
+          <Typography role="alert" sx={{ color: 'error.main', fontWeight: 600 }}>
+            {errors.weeklyOffs}
+          </Typography>
+        )}
         <FormGroup row>
           {DAYS.map((d) => (
             <FormControlLabel

@@ -1,4 +1,6 @@
+import dayjs from 'dayjs';
 import { z } from 'zod';
+import { typedNumber } from '../../shared/utils/number';
 
 // The student form's fields, their rules, and the translation between form and API.
 export const RELATIONS = ['father', 'mother', 'grandfather', 'grandmother', 'uncle', 'aunt', 'sibling', 'other']; // as in the API
@@ -6,16 +8,26 @@ const text = z.string().nullish();
 const phone = z
   .string()
   .trim()
-  .regex(/^\+?[\d\s-]{8,16}$/, 'PHONE')
+  .regex(/^(?!1\d{9}$)\+?[\d\s-]{8,16}$/, 'PHONE') // no Indian number begins with 1
   .or(z.literal(''))
   .nullish();
+const whole = (min, max) => z.preprocess(typedNumber, z.number('INVALID').int('INVALID').min(min, 'INVALID').max(max, 'INVALID').nullish());
+// The same limits as on the server, said while the form is still open.
+const shift = (days) => dayjs().add(days, 'day').format('YYYY-MM-DD');
+const dates = (v, ctx) => {
+  const wrong = (field, message) => ctx.addIssue({ code: 'custom', path: [field], message });
+  const dob = v.dobUnknown ? '' : v.dob;
+  if (dob > shift(0)) wrong('dob', 'DATE_IN_FUTURE');
+  else if (dob && dob < shift(-30 * 365.25)) wrong('dob', 'INVALID');
+  if (v.admissionDate && (v.admissionDate > shift(366) || (dob && v.admissionDate < dob))) wrong('admissionDate', 'INVALID');
+};
 const base = z.object({
   name: z.string().trim().min(1, 'REQUIRED').max(150, 'TOO_BIG'),
   classSectionId: z.number({ error: 'REQUIRED' }),
   gender: text,
   dob: text,
   dobUnknown: z.boolean(),
-  approxAge: z.number().int('INVALID').min(1, 'INVALID').max(30, 'INVALID').nullish(),
+  approxAge: whole(1, 30),
   guardianName: text,
   guardianRelation: text,
   guardianPhone: phone,
@@ -30,13 +42,13 @@ const base = z.object({
     .or(z.literal(''))
     .nullish(),
   grNumber: z.string().trim().max(30, 'TOO_BIG').nullish(),
-  rollNumber: z.number().int('INVALID').min(1, 'INVALID').max(999, 'INVALID').nullish(),
+  rollNumber: whole(1, 999),
   admissionDate: text,
   consentPhoto: z.boolean(),
 });
 
 // A child who left has no class this year: nothing to choose then (re-admission gives one).
-export const schemaFor = (hasClass) => (hasClass ? base : base.extend({ classSectionId: z.number().nullish() }));
+export const schemaFor = (hasClass) => (hasClass ? base : base.extend({ classSectionId: z.number().nullish() })).superRefine(dates);
 
 // Fields under "More details": the section opens by itself when one of them has a problem.
 export const MORE_FIELDS = [

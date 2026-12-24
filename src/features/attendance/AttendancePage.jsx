@@ -1,36 +1,40 @@
 import { Navigate } from 'react-router';
-import { Box, Stack, Typography } from '@mui/material';
+import { Alert, Box, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { isStaff } from '../../shared/utils/permissions';
 import { EmptyState, ListSkeleton, PageHeader, PersonRow, Query } from '../../shared/components/ui';
 import { Row, Rows, Section } from '../../shared/components/pieces';
 import ClassLines from '../../shared/components/ClassLines';
-import { fmtDay, isDayOff } from '../../shared/utils/format';
+import { fmtDate, fmtDay, isDayOff } from '../../shared/utils/format';
 import { HolidayNote } from '../today/TodayPage';
 import { YearPhase } from '../years/YearPhase';
 import ForgottenRow from './ForgottenRow';
+import { isTaken, isWaiting, useSchoolDay } from './schoolDay';
 
 // Whose attendance is missing today, how every class did, and who is absent. The office sees the whole school, teachers
 // their own classes; a teacher with one class is taken straight to its sheet.
 export default function AttendancePage() {
   const { t } = useTranslation();
   const { role } = useAuth();
-  const { phase } = useYear();
-  const noSchool = phase === 'over' || phase === 'before';
+  const { phase, isPast, selected } = useYear();
+  // Between two years, and in every year but the current one, there is no "today".
+  const noSchool = isPast || phase === 'over' || phase === 'before';
   const office = isStaff(role) || role === 'clerk';
-  const q = useGet(office ? '/attendance/today' : '/today');
-  if (!office && q.data?.data.sections.length === 1) return <Navigate to={`/attendance/${q.data.data.sections[0].id}`} replace />;
+  const q = useSchoolDay(office ? '/attendance/today' : '/today');
+  const planned = selected?.status === 'planned';
+  if (!office && !planned && q.data?.data.sections.length === 1) return <Navigate to={`/attendance/${q.data.data.sections[0].id}`} replace />;
   return (
     <>
-      <PageHeader title={t('nav.attendance')} subtitle={q.data?.data.date ? fmtDay(q.data.data.date) : undefined} />
+      <PageHeader title={t('nav.attendance')} subtitle={q.data?.data.date && !isPast ? fmtDay(q.data.data.date) : undefined} />
       <Query q={q} loading={<ListSkeleton />}>
         {({ data }) => {
           const absent = data.absentees;
-          const done = data.sections.filter((s) => s.submittedAt).length;
+          const done = data.sections.filter(isTaken).length;
+          const total = done + data.sections.filter(isWaiting).length;
           const forgotten = data.sections.filter((s) => s.missed?.length);
+          if (planned) return <Alert severity="info">{t('year.before', { name: selected.name, date: fmtDate(selected.startDate) })}</Alert>;
           if (!data.sections.length)
             return office ? (
               <EmptyState icon="classes" title={t('classes.noSections')} />
@@ -51,11 +55,7 @@ export default function AttendancePage() {
                 {noSchool ? <YearPhase /> : <HolidayNote holiday={data.holiday} />}
                 <Section
                   title={
-                    noSchool
-                      ? t('attendance.byClass')
-                      : done === data.sections.length
-                        ? t('attendance.allTaken')
-                        : t('attendance.classesTaken', { done, total: data.sections.length })
+                    noSchool ? t('attendance.byClass') : done === total && total > 0 ? t('attendance.allTaken') : t('attendance.classesTaken', { done, total })
                   }
                 >
                   <ClassLines sections={data.sections} dayOff={noSchool || isDayOff(data.holiday)} />
@@ -73,7 +73,7 @@ export default function AttendancePage() {
                   <Row to="/attendance/register" icon="register" title={t('attendance.registerTitle')} detail={t('attendance.registerText')} />
                 </Rows>
               </Stack>
-              {absent && done > 0 && (
+              {absent && done > 0 && !noSchool && (
                 <Section title={t('dashboard.absentees', { count: absent.length })}>
                   {absent.length ? (
                     <Rows>
