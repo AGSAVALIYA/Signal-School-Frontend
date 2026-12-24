@@ -4,7 +4,6 @@ export const todayISO = () => dayjs().format('YYYY-MM-DD');
 export const fmtDate = (d) => (d ? dayjs(d).format('D MMM YYYY') : '');
 // "Tuesday, 22 December": today, where the year is clear.
 export const fmtDay = (d) => (d ? dayjs(d).format('dddd, D MMMM') : '');
-export const fmtShort = (d) => (d ? dayjs(d).format('DD/MM/YYYY') : '');
 export const fmtDateTime = (d) => (d ? dayjs(d).format('D MMM YYYY, HH:mm') : '');
 export const fmtTime = (d) => (d ? dayjs(d).format('HH:mm') : '');
 export const monthISO = (d = undefined) => dayjs(d).format('YYYY-MM');

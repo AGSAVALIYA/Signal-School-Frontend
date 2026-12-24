@@ -270,7 +270,7 @@ export default function StaffDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
-  const tab = TABS[params.get('tab')] ? params.get('tab') : 'profile';
+  const tab = Object.hasOwn(TABS, params.get('tab')) ? params.get('tab') : 'profile';
   const Panel = TABS[tab];
   const q = useGet(`/users/${id}`);
   return (

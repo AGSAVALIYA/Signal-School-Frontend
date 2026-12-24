@@ -119,7 +119,7 @@ export default function StudentProfilePage() {
   const run = useAction();
   // The open tab is part of the address: back, reload and shared links come back to it.
   const [params, setParams] = useSearchParams();
-  const tab = TABS[params.get('tab')] ? params.get('tab') : FIRST;
+  const tab = Object.hasOwn(TABS, params.get('tab')) ? params.get('tab') : FIRST;
   const setTab = (v) => setParams(v === FIRST ? {} : { tab: v }, { replace: true, preventScrollReset: true });
   const [open, setOpen] = useState(null); // 'edit' | 'leave' | 'readmit'
   const close = () => setOpen(null);

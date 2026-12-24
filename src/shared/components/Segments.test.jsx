@@ -30,4 +30,7 @@ it('a choice without an answer yet can still be reached with the keyboard', () =
   render(<Page kind="choice" start={null} />);
   expect(screen.getAllByRole('radio').map((r) => r.tabIndex)).toEqual([0, -1, -1]);
   expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+  // To the left of nothing is the last one.
+  fireEvent.keyDown(screen.getByRole('radio', { name: 'A' }), { key: 'ArrowLeft' });
+  expect(screen.getByRole('radio', { name: 'C' })).toBeChecked();
 });

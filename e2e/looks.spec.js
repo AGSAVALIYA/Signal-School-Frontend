@@ -113,6 +113,28 @@ test('a teacher makes own colours: every tap counts at once, also after a reload
   expect(errors).toEqual([]);
 });
 
+test.describe('while the new colours spread', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  test('a quick tap is not lost', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/school?tab=look');
+    const at = async (name) => {
+      const { x, y, width, height } = await page.getByRole('button', { name, exact: true }).boundingBox();
+      return [x + width / 2, y + height / 2];
+    };
+    await page.waitForTimeout(600); // the page has arrived
+    await page.getByRole('slider').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const [green, pink] = [await at('Green'), await at('Pink')];
+    await page.mouse.click(...green);
+    await page.waitForFunction(() => 'spread' in document.documentElement.dataset);
+    await page.mouse.click(...pink);
+    await expect(page.getByRole('button', { name: 'Pink' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-spread');
+  });
+});
+
 test('the colour of a picture', async ({ page }) => {
   await login(page, 'principal@demo.test');
   await page.goto('/school?tab=look');

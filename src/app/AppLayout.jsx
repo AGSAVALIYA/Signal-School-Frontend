@@ -48,7 +48,7 @@ const MenuLink = styled(Link)(({ theme: th }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: 14,
-  minHeight: 48,
+  minHeight: 46,
   padding: '4px 18px',
   borderRadius: 24,
   color: th.md.onSurfaceVariant,
@@ -77,13 +77,13 @@ const MenuLink = styled(Link)(({ theme: th }) => ({
 function SideMenu({ items, pathname }) {
   const { t } = useTranslation();
   return (
-    <Box component="nav" aria-label={t('common.menu')} sx={{ px: 1.5, py: 1, display: 'grid', gap: 0.25 }}>
+    <Box component="nav" aria-label={t('common.menu')} sx={{ px: 1.5, pb: 1, display: 'grid' }}>
       {GROUPS.map((g) => {
         const list = items.filter((n) => n.group === g);
         if (!list.length) return null;
         return (
           <Fragment key={g}>
-            <Typography sx={{ px: 2.25, pt: 1.5, pb: 0.5, fontWeight: 600, fontSize: '0.92rem', color: 'text.secondary' }}>{t(`nav.groups.${g}`)}</Typography>
+            <Typography sx={{ px: 2.25, pt: 1.25, pb: 0.25, fontWeight: 600, fontSize: '0.92rem', color: 'text.secondary' }}>{t(`nav.groups.${g}`)}</Typography>
             {list.map((n) => {
               const Icon = I[n.icon];
               return (
@@ -124,7 +124,8 @@ const Bar = styled('nav')(({ theme: th }) => ({
     border: 0,
     background: 'none',
     font: 'inherit',
-    fontSize: '0.8rem',
+    fontSize: 'min(0.8rem, 3.6vw)', // five words beside each other, also with large letters
+    whiteSpace: 'nowrap',
     fontWeight: 600,
     lineHeight: 1.15,
     textAlign: 'center',
@@ -257,6 +258,7 @@ export default function AppLayout() {
           outline: 'none',
           flex: 1,
           minWidth: 0,
+          overflowX: 'clip', // a page that slides in
           // What sticks to an edge (BottomBar, the bar of the attendance sheet) covers this space at its sides too.
           '--page': { xs: '16px', md: '12px' },
           px: { xs: 2, md: 5 },

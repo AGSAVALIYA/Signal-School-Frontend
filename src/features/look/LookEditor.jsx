@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Button, FormControlLabel, Slider, Stack, Switch, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { API_BASE } from '../../api/client';
 import { PhotoInput } from '../../shared/components/PhotoPicker';
 import Segments from '../../shared/components/Segments';
 import { Block, Figure, Figures, Now, NowButton, Section } from '../../shared/components/pieces';
@@ -125,6 +126,12 @@ export function LookSample({ sx }) {
   );
 }
 
+// Pictures in a storage of another company may be shown but not read by the app.
+const readable = (url) => {
+  const here = globalThis.location.href;
+  return Boolean(url) && [new URL(API_BASE, here).origin, new URL(here).origin].includes(new URL(url, here).origin);
+};
+
 // The material of the app, made by oneself: one colour, how strong it shows, and "easier to read". There is no wrong choice:
 // all shades are worked out from it so that everything stays readable. `onChange(look, at)`: at is where the finger was.
 export default function LookEditor({ look, onChange, logoUrl }) {
@@ -132,16 +139,22 @@ export default function LookEditor({ look, onChange, logoUrl }) {
   const notify = useNotify();
   const [busy, setBusy] = useState(false);
   const set = (part, at) => onChange({ ...look, ...part }, at);
+  // Reading a picture takes a moment: what was tapped meanwhile stays, and nothing happens on a page that is closed.
+  const latest = useRef(null);
+  useEffect(() => {
+    latest.current = set;
+    return () => (latest.current = null);
+  });
 
   const fromPicture = async (get) => {
     setBusy(true);
     try {
       const { colourOfPicture } = await import('../../theme/fromPicture');
       const color = await colourOfPicture(await get());
-      if (color) set({ color });
-      else notify.info(t('look.noColour'));
+      if (color) latest.current?.({ color });
+      else if (latest.current) notify.info(t('look.noColour'));
     } catch {
-      notify.error(t('look.pictureFailed'));
+      if (latest.current) notify.error(t('look.pictureFailed'));
     } finally {
       setBusy(false);
     }
@@ -167,7 +180,7 @@ export default function LookEditor({ look, onChange, logoUrl }) {
             <Typography sx={{ mt: 2, fontWeight: 600 }}>{t('look.other')}</Typography>
             <AnyColour color={look.color} onPick={(color) => set({ color })} />
             <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 1 }}>
-              {logoUrl && (
+              {readable(logoUrl) && (
                 <Button variant="tonal" startIcon={<I.school />} disabled={busy} onClick={fromLogo}>
                   {t('look.fromLogo')}
                 </Button>

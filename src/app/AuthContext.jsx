@@ -43,24 +43,33 @@ export function AuthProvider({ children }) {
     [setLook],
   );
 
+  // An answer that arrives after somebody else has logged in on this phone is not for them.
+  const applyMine = useCallback(
+    (user) => {
+      const { accessToken, userId } = session.get();
+      if (accessToken && (!userId || userId === user.id)) applyMe(user);
+    },
+    [applyMe],
+  );
+
   const refreshMe = useCallback(async () => {
     setError(null);
     try {
       const { data } = await api.get('/me');
-      applyMe(data);
+      applyMine(data);
       return data;
     } catch (err) {
       setError(err);
       return null;
     }
-  }, [applyMe]);
+  }, [applyMine]);
 
   const missing = Boolean(s.accessToken) && !me;
   useEffect(() => {
     // Not logged in (any more), or a user whose profile is not loaded yet.
     if (!s.accessToken) forgetData();
-    else if (missing) api.get('/me').then(({ data }) => applyMe(data), setError);
-  }, [s.accessToken, missing, applyMe]);
+    else if (missing) api.get('/me').then(({ data }) => applyMine(data), setError);
+  }, [s.accessToken, missing, applyMine]);
 
   const login = useCallback(
     async (identifier, password) => {
@@ -95,8 +104,19 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => {
     const school = me?.schools.find((x) => x.id === s.schoolId) || null;
-    return { me, school, role: school?.role, loading: missing && !error, error: missing ? error : null, login, logout, refreshMe, applyMe, switchSchool };
-  }, [me, s.schoolId, missing, error, login, logout, refreshMe, applyMe, switchSchool]);
+    return {
+      me,
+      school,
+      role: school?.role,
+      loading: missing && !error,
+      error: missing ? error : null,
+      login,
+      logout,
+      refreshMe,
+      applyMe: applyMine,
+      switchSchool,
+    };
+  }, [me, s.schoolId, missing, error, login, logout, refreshMe, applyMine, switchSchool]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

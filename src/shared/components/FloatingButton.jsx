@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, Fab } from '@mui/material';
+import { Box, Fab, Portal } from '@mui/material';
 import { SPRING } from '../motion/springs';
 import { NAV_SPACE } from '../utils/layout';
 import { I } from '../../theme/icons';
@@ -29,19 +29,22 @@ export default function FloatingButton({ icon, label, ...props }) {
     <>
       {/* Room under the last row, so that the button never covers it. */}
       <Box sx={{ display: { sm: 'none' }, height: 76 }} />
-      <Fab
-        variant="extended"
-        color="primary"
-        sx={{ display: { sm: 'none' }, position: 'fixed', right: 16, bottom: `calc(14px + ${NAV_SPACE})`, zIndex: 9, minWidth: 60, px: 2.25 }}
-        {...props}
-      >
-        <Icon />
-        <Box component="span" sx={{ display: 'grid', gridTemplateColumns: small ? '0fr' : '1fr', transition: `grid-template-columns ${SPRING.normal}` }}>
-          <Box component="span" sx={{ overflow: 'hidden', whiteSpace: 'nowrap', '&::before': { content: '"\\00a0\\00a0"' } }}>
-            {label}
+      {/* Beside the page, not in it: it stands still while the page slides in. */}
+      <Portal>
+        <Fab
+          variant="extended"
+          color="primary"
+          sx={{ display: { sm: 'none' }, position: 'fixed', right: 16, bottom: `calc(14px + ${NAV_SPACE})`, zIndex: 9, minWidth: 60, px: 2.25 }}
+          {...props}
+        >
+          <Icon />
+          <Box component="span" sx={{ display: 'grid', gridTemplateColumns: small ? '0fr' : '1fr', transition: `grid-template-columns ${SPRING.normal}` }}>
+            <Box component="span" sx={{ overflow: 'hidden', whiteSpace: 'nowrap', '&::before': { content: '"\\00a0\\00a0"' } }}>
+              {label}
+            </Box>
           </Box>
-        </Box>
-      </Fab>
+        </Fab>
+      </Portal>
     </>
   );
 }

@@ -62,12 +62,13 @@ export default function Segments({ items, value, onChange, kind = 'tabs', again 
     last.current = { ...to, value };
     if (from && from.value !== value && !still()) mark.animate([{ transform: place(from, to) }, { transform: 'none' }], spring('fast'));
     // With large letters the pill can be wider than the screen.
-    if (pill.current.scrollWidth > pill.current.clientWidth) button.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (pill.current.scrollWidth > pill.current.clientWidth) pill.current.scrollLeft = to.left - (pill.current.clientWidth - to.width) / 2;
   }, [value]);
 
   const keys = (e) => {
     const at = items.findIndex((x) => x.value === value);
-    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key];
+    const before = at < 0 ? -1 : at - 1;
+    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: before, ArrowUp: before, Home: 0, End: items.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     const i = (to + items.length) % items.length;

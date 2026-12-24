@@ -25,17 +25,15 @@ export default function SchoolLook({ school }) {
   useEffect(() => {
     before.current = own ?? school.look;
   }, [own, school.look]);
-  useEffect(() => {
-    if (own) setLook(school.look, { persist: false });
-    return () => void setLook(before.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
-  }, [setLook]);
+  const { color, tone, strong } = school.look;
+  useEffect(() => void setLook({ color, tone, strong }, { persist: false }), [setLook, color, tone, strong]);
+  useEffect(() => () => void setLook(before.current), [setLook]);
 
   const use = async () => {
     if (await run(() => save.mutateAsync(look), t('look.saved'))) {
       before.current = own ?? look;
       await refreshMe();
-      if (own) setLook(look, { persist: false });
+      setLook(look, { persist: false }); // not the own one, which the profile brought back
     }
   };
 

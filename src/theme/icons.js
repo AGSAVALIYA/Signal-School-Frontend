@@ -12,7 +12,6 @@ import CelebrationRounded from '@mui/icons-material/CelebrationRounded';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
-import CloseRounded from '@mui/icons-material/CloseRounded';
 import CloudOffRounded from '@mui/icons-material/CloudOffRounded';
 import ContactPageRounded from '@mui/icons-material/ContactPageRounded';
 import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded';
@@ -35,7 +34,6 @@ import HowToRegRounded from '@mui/icons-material/HowToRegRounded';
 import ImageRounded from '@mui/icons-material/ImageRounded';
 import InstallMobileRounded from '@mui/icons-material/InstallMobileRounded';
 import IosShareRounded from '@mui/icons-material/IosShareRounded';
-import LibraryBooksRounded from '@mui/icons-material/LibraryBooksRounded';
 import LightbulbRounded from '@mui/icons-material/LightbulbRounded';
 import LockRounded from '@mui/icons-material/LockRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
@@ -50,7 +48,6 @@ import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUnchecke
 import ReportProblemRounded from '@mui/icons-material/ReportProblemRounded';
 import SaveRounded from '@mui/icons-material/SaveRounded';
 import SearchRounded from '@mui/icons-material/SearchRounded';
-import SportsSoccerRounded from '@mui/icons-material/SportsSoccerRounded';
 import TableViewRounded from '@mui/icons-material/TableViewRounded';
 import TodayRounded from '@mui/icons-material/TodayRounded';
 import TuneRounded from '@mui/icons-material/TuneRounded';
@@ -109,14 +106,10 @@ export const I = {
   install: InstallMobileRounded,
   share: IosShareRounded,
   date: TodayRounded,
-  close: CloseRounded,
   photo: ImageRounded,
   details: ContactPageRounded,
   history: HistoryRounded,
-  subjects: LibraryBooksRounded,
-  activities: SportsSoccerRounded,
   info: LightbulbRounded,
-  success: CheckCircleRounded,
   warning: NotificationImportantRounded,
   error: ReportProblemRounded,
 };

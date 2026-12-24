@@ -198,7 +198,13 @@ export function buildTheme(c, { strong = false } = {}) {
               },
             })),
           },
-          filled: { boxShadow: `0 6px 20px ${alpha(c.onSurface, 0.3)}`, '& .MuiAlert-icon': { backgroundColor: '#fff', color: 'inherit' } },
+          filled: {
+            boxShadow: `0 6px 20px ${alpha(c.onSurface, 0.3)}`,
+            variants: Object.entries(MEANING).map(([severity, [main]]) => ({
+              props: { severity },
+              style: { '& .MuiAlert-icon': { backgroundColor: '#fff', color: severity === 'info' ? c.primary : main } },
+            })),
+          },
           action: { alignItems: 'center', padding: '0 0 0 12px', marginRight: -4 },
         },
       },

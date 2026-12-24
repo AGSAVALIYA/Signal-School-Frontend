@@ -113,6 +113,22 @@ test('extra large text still fits a phone screen', async ({ page }) => {
     await expect(page.locator('main h1, main h2').first()).toBeVisible();
     await expectNoHorizontalScroll(page);
   }
+  // The five words of the bar below stand beside each other, not on top of each other.
+  if (test.info().project.name === 'phone') {
+    const words = await page
+      .getByRole('navigation', { name: 'Menu' })
+      .locator('a')
+      .evaluateAll((all) =>
+        all.map((a) => {
+          const r = document.createRange();
+          r.selectNode(a.lastChild);
+          const { left, right } = r.getBoundingClientRect();
+          return { left, right };
+        }),
+      );
+    expect(words).toHaveLength(5);
+    for (const [i, w] of words.slice(1).entries()) expect(w.left - words[i].right).toBeGreaterThan(2);
+  }
   await page.goto('/');
   await openAttendance(page);
   await expect(page.getByRole('button', { name: /: Absent$/ }).first()).toBeVisible();
