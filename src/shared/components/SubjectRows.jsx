@@ -9,8 +9,7 @@ const rowSx = {
   '& .main b': { display: 'inline' },
 };
 
-// How far each subject is, one line per subject: [{ id, name, className?, done, total, lastCompletedOn? }]. Every topic
-// is one piece of the line; the taught ones are filled.
+// How far each subject is, one line per subject: [{ id, name, className?, done, total, lastCompletedOn? }].
 export default function SubjectRows({ subjects }) {
   const { t } = useTranslation();
   return (

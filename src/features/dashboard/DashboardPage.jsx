@@ -274,7 +274,7 @@ export default function DashboardPage() {
                       {taught.map((s) => (
                         <Row key={s.sectionId} to={`/syllabus?sectionId=${s.sectionId}`} title={s.sectionName}>
                           <span className="light">
-                            <Topics aria-hidden plain done={s.done} total={s.total} />
+                            <Topics aria-hidden done={s.done} total={s.total} />
                           </span>
                           <span className="end">{`${s.percent}%`}</span>
                         </Row>

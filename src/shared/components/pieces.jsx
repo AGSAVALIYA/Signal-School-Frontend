@@ -168,29 +168,19 @@ export const SignalBar = ({ present, leave, absent }) => (
   </Bar>
 );
 
-// How far a subject is: one piece per topic, taught ones filled. One element, however many topics there are. When the
-// pieces would become too thin to count (or `plain`, for a whole class), a wave as long as what is done.
-const WAVE = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12"><path d="M-6 6Q0-.5 6 6T18 6T30 6" fill="none" stroke="#000" stroke-width="4"/></svg>')}")`;
-export const Topics = styled('span', { shouldForwardProp: (k) => !['done', 'total', 'plain'].includes(k) })(({ theme: th, done, total, plain }) => {
-  const at = total ? (100 * done) / total : 0;
-  const colour = th.palette[total > 0 && done >= total ? 'success' : 'primary'].main;
-  const rest = th.md.strong ? th.md.outlineVariant : th.md.surfaceHigh;
-  if (plain || total > 40)
-    return {
-      display: 'flex',
-      gap: 4,
-      height: 12,
-      alignItems: 'center',
-      '&::before': { content: '""', flex: `0 0 ${at}%`, alignSelf: 'stretch', background: colour, mask: `${WAVE} repeat-x 0 center` },
-      '&::after': { content: '""', flex: 1, height: at < 100 ? 4 : 0, borderRadius: 2, background: rest },
-    };
-  const piece = `(100% + 3px) / ${Math.max(total, 1)}`; // with the gap after it, and none after the last
+// How far a subject is: one smooth line, filled as far as the topics are taught; green when all are. "8 of 16" stands beside it,
+// always. The same shape as the line of a day's attendance.
+export const Topics = styled('span', { shouldForwardProp: (k) => !['done', 'total'].includes(k) })(({ theme: th, done, total }) => {
+  const all = total > 0 && done >= total;
+  const part = { content: '""', height: '100%', borderRadius: 5 };
   return {
-    display: 'block',
+    display: 'flex',
+    gap: 3,
     height: 10,
-    borderRadius: 5,
-    background: `linear-gradient(90deg, ${colour} calc(${done} * ${piece}), ${rest} 0)`,
-    ...(total > 1 && { mask: `repeating-linear-gradient(90deg, #000 0 calc(${piece} - 3px), transparent 0 calc(${piece}))` }),
+    ...(done > 0 && { '&::before': { ...part, flex: `${done} 0 10px`, backgroundColor: th.palette[all ? 'success' : 'primary'].main } }),
+    ...(!all && {
+      '&::after': { ...part, flex: `${total - done || 1} 0 10px`, backgroundColor: th.md.strong ? th.md.outlineVariant : th.md.primaryContainer },
+    }),
   };
 });
 

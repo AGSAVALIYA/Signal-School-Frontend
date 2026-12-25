@@ -36,6 +36,7 @@ versions: [Semantic Versioning](https://semver.org/).
   part of a tab slides to the next one, shapes turn while loading. Off with "remove animations".
 - **Tabs and small choices are one pill** with a 48 px high target for each part, usable with the arrow keys.
 - **Tables have lines between the columns** as well as between the rows, and the names stay in sight while scrolling sideways.
+- Topics taught are one smooth line per subject, in the same shape as the line of a day's attendance; green when all are taught.
 - "Add student" shrinks to its picture while the list is read.
 - The number of meals is gone; Today shows how many children came and how many are absent.
 - `npm run check` runs lint, tests, audit and build. The GitHub Actions workflow is removed.
