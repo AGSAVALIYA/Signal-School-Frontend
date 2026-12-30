@@ -1,17 +1,16 @@
 # Web app: built once with Vite, served by nginx as an unprivileged user on port 8080; nginx also forwards /api and
 # /files to the API container.
 #   docker build -t signal-school-web .   (API_UPSTREAM defaults to http://api:3000, the compose service name)
-# Fast rebuilds: dependencies are a cached layer that only changes with package-lock.json, and npm's download cache
-# survives between builds (BuildKit cache mount).
+# Quick also from nothing: only what the build needs is installed (`dependencies`; tests and linting are `devDependencies`),
+# and the npm cache is the web app's own, so that this build and the API's never wait for each other.
 
-ARG NODE_IMAGE=node:22-alpine
-ARG NGINX_IMAGE=nginx:1.28-alpine
+ARG NODE_IMAGE=node:26-alpine
+ARG NGINX_IMAGE=nginx:1.30-alpine-slim
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
-ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 CI=1
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm,sharing=locked npm ci --no-audit --no-fund --prefer-offline
+RUN --mount=type=cache,id=signal-web-npm,target=/root/.npm npm ci --omit=dev --no-audit --no-fund --prefer-offline
 COPY . .
 # Empty = the API is reached on the same origin under /api (through this nginx).
 ARG VITE_API_URL=

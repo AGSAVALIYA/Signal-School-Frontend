@@ -128,8 +128,9 @@ const LongList = styled('div')(({ theme: th }) => {
       '&:focus-visible': { outline: `3px solid ${p.primary.main}`, outlineOffset: -3 },
       '&:disabled': { cursor: 'default', opacity: 0.7 },
       ...Object.fromEntries(['P', 'A', 'L', 'LATE'].map((s) => [`&[aria-pressed=true][data-status=${s}]`, { ...status(s), opacity: 1 }])),
+      '& i': { fontStyle: 'normal' },
       '& span': { display: 'none', marginInlineStart: 4, fontWeight: 600 },
-      [th.breakpoints.up('md')]: { minWidth: 88, '& span': { display: 'inline' } },
+      [th.breakpoints.up('md')]: { minWidth: 88, '& i': { display: 'none' }, '& span': { display: 'inline', margin: 0 } },
     },
   };
 });

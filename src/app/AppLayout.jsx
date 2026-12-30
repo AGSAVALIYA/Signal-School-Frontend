@@ -242,8 +242,9 @@ export default function AppLayout() {
           {(!online || pending > 0) && (
             <I.offline sx={{ color: 'warning.main' }} titleAccess={pending ? t('attendance.pendingSync', { count: pending }) : t('common.offlineShort')} />
           )}
-          <IconButton component={Link} to="/me" aria-label={t('nav.me')} sx={{ p: 0.5 }}>
-            <Avatar src={me?.thumbUrl || undefined} alt="" sx={{ width: 38, height: 38, fontSize: '0.95rem' }}>
+          <IconButton component={Link} to="/me" sx={{ p: 0.5 }}>
+            <span className="spoken">{t('nav.me')}</span>
+            <Avatar aria-hidden src={me?.thumbUrl || undefined} alt="" sx={{ width: 38, height: 38, fontSize: '0.95rem' }}>
               {initials(me?.name || '')}
             </Avatar>
           </IconButton>

@@ -13,7 +13,7 @@ export default function DatePill({ value, onClick }) {
   return (
     <ButtonBase
       aria-haspopup="dialog"
-      aria-label={`${t('common.date')}: ${dayjs(value).format('D MMMM')}`}
+      aria-label={`${t('common.date')}: ${dayjs(value).format('D MMM')}`}
       onClick={onClick}
       sx={(th) => ({
         gap: 0.75,

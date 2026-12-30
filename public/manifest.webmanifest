@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Signal School",
+  "short_name": "Signal School",
+  "description": "Attendance, students and syllabus for Signal School teachers",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#eef0fc",
+  "background_color": "#eef0fc",
+  "icons": [
+    { "src": "/logo192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/logo-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

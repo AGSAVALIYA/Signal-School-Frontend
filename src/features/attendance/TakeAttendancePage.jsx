@@ -61,7 +61,7 @@ const Row = memo(function Row({ row, status, late, onChange, disabled, t }) {
             disabled={disabled}
             onClick={() => c !== status && onChange(row.studentId, c)}
           >
-            {t(`attendance.short.${c}`)}
+            <i aria-hidden>{t(`attendance.short.${c}`)}</i>
             <span>{t(`attendance.status.${c}`)}</span>
           </button>
         ))}

@@ -7,8 +7,8 @@ sibling repo **Signal-School-Backend** (`docs/`, `AGENTS.md`).
 
 The web app (installable PWA) for Signal School. Users are mostly **non-technical teachers on cheap Android phones with
 patchy internet**, reading Marathi, Hindi, Gujarati or English. Every decision favours: few taps, big targets, plain
-words, never losing data. Stack: React 19, MUI 9, React Router 7, TanStack Query 5, react-hook-form + zod, i18next,
-Vite 8 + vite-plugin-pwa, Vitest, Playwright.
+words, never losing data. Stack: React 19, MUI 9, React Router 8, TanStack Query 5, react-hook-form + zod, i18next,
+Vite 8, Vitest, Playwright. The offline worker is our own (`src/worker/`).
 
 ## Commands
 
@@ -16,9 +16,9 @@ Vite 8 + vite-plugin-pwa, Vitest, Playwright.
 npm ci
 npm run dev            # http://localhost:5173 — proxies /api and /files to the API on :3000 (start it first)
 npm run check          # lint, unit tests, audit and build: run it before pushing, there is no CI
-npm run lint           # ESLint 9 flat config, incl. i18next/no-literal-string
+npm run lint           # ESLint 10 flat config, incl. i18next/no-literal-string and a key for every list element
 npm test               # Vitest unit tests (locale parity, offline queue, components, utils)
-npm run build          # production build + service worker
+npm run build          # production build + offline worker (src/worker/)
 npx playwright test    # e2e at 360×740 and 1280×800; needs the API running with `npm run db:seed` data and LOGIN_RATE_LIMIT=1000
 PWA_URL=http://localhost:4173 npx playwright test e2e/offline.spec.js   # offline start; needs `npm run build && npm run preview`
 npm run screenshots    # refresh docs/screenshots (same requirement)
@@ -77,7 +77,7 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 11. **Material 3 Expressive, colours from one colour.** A look is `{ color, tone, strong }`, chosen for the school (School settings →
     Colours) or by a person (Me → My colours). Every shade is worked out from it, so screens never hold hex values: use the
     palette (`primary.main`, `success.main`…) or `theme.md.*` (`primaryContainer`, `surfaceHigh`…). `look.test.js` checks the
-    contrast of all colours, `e2e/looks.spec.js` the screens. Icons: `I.attendance` from `src/theme/icons.js`, by meaning. No dark look:
+    contrast of all colours, `e2e/looks.spec.js` the screens. Icons: `I.attendance` from `src/theme/icons.jsx`, by meaning. No dark look:
     phones are used outdoors.
 12. **Build screens from `shared/components/pieces.jsx`:** `Section` with joined `Rows` of `Row`, `Blocks` of `Block` for bigger things,
     `Facts` for label and value, `Figure` for a number that matters, `SignalBar` for a day's attendance, `BottomBar` for the buttons of

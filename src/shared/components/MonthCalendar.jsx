@@ -96,27 +96,22 @@ export default function MonthCalendar({ month, onMonth, first, last, note, days 
             'aria-current': date === today ? 'date' : undefined,
             style: i ? undefined : { gridColumnStart: dayjs(date).day() + 1 },
           };
+          const opens = onPick && !closed(date);
           const inside = (
             <>
               {i + 1}
-              {d.sign && <small>{d.sign}</small>}
+              {opens && <span className="spoken">{[dayjs(date).format(' MMMM'), d.word].filter(Boolean).join(': ')}</span>}
+              {d.sign && <small aria-hidden={opens || undefined}>{d.sign}</small>}
             </>
           );
-          if (!onPick || closed(date))
+          if (!opens)
             return (
               <span key={date} {...box} title={d.word}>
                 {inside}
               </span>
             );
           return (
-            <button
-              key={date}
-              type="button"
-              {...box}
-              aria-pressed={date === chosen}
-              aria-label={[dayjs(date).format('D MMMM'), d.word].filter(Boolean).join(': ')}
-              onClick={() => onPick(date)}
-            >
+            <button key={date} type="button" {...box} aria-pressed={date === chosen} onClick={() => onPick(date)}>
               {inside}
             </button>
           );

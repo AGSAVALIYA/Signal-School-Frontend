@@ -2,12 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const sw = vi.hoisted(() => ({ waiting: false, update: vi.fn(), check: vi.fn(() => Promise.resolve()), busy: false }));
-vi.mock('virtual:pwa-register/react', () => ({
-  useRegisterSW: ({ onRegisteredSW }) => {
-    onRegisteredSW('/sw.js', { update: sw.check });
-    return { needRefresh: [sw.waiting, vi.fn()], updateServiceWorker: sw.update };
-  },
-}));
+vi.mock('./useNewVersion', () => ({ default: () => ({ ready: sw.waiting, later: vi.fn(), look: sw.check, change: sw.update }) }));
 vi.mock('../shared/hooks/useUnsaved', () => ({ isBusy: () => sw.busy }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
 const { default: UpdatePrompt } = await import('./UpdatePrompt');
@@ -34,7 +29,7 @@ afterEach(() => vi.useRealTimers());
 test('a version that is waiting when the app opens is taken at once', () => {
   sw.waiting = true;
   render(<UpdatePrompt />);
-  expect(sw.update).toHaveBeenCalledWith(true);
+  expect(sw.update).toHaveBeenCalled();
 });
 
 test('a version that comes while someone works only asks; it is taken when they come back after a while', () => {
@@ -50,7 +45,7 @@ test('a version that comes while someone works only asks; it is taken when they 
   expect(sw.update).not.toHaveBeenCalled();
   sw.busy = false;
   awayFor(10 * MINUTE);
-  expect(sw.update).toHaveBeenCalledWith(true);
+  expect(sw.update).toHaveBeenCalled();
 });
 
 test('looks for a new version every hour and on coming back', () => {

@@ -24,6 +24,15 @@ a {
 .print-only {
   display: none;
 }
+/* Words for those who listen: what is seen is a picture, a letter or a number. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* Movement (src/shared/motion): a button that turns into a page or a dialog. */
 .grow,

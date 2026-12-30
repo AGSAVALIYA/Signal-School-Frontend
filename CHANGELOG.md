@@ -5,6 +5,13 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Lighter and newer
+
+- The newest version of every library (React Router 8, i18next 27, ESLint 10, …), Node 26 and nginx 1.30 for the image.
+- **The offline worker is our own** (`src/worker/`, 200 lines) instead of a generated one. Phones with the version before change over
+  by themselves. Icons are a small file of the app. A build takes 1 second instead of 4, and installs a quarter of the packages.
+- Buttons say the words that stand on them also to those who listen; on a computer the attendance buttons show only the word.
+
 ### Found by using the app as owner, principal, clerk and teacher
 
 - **Nothing typed is lost by a slip.** "Cancel" asks like the back button does. A look at a child who may be the same keeps the

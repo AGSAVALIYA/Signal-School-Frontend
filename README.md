@@ -63,7 +63,7 @@ and files to upload. Run the API on its QA data (`npm run db:seed:qa`) for it.
 `Dockerfile` builds the app and serves it with nginx (running as an unprivileged user on port 8080), which also
 forwards `/api` and `/files` to the API (`API_UPSTREAM`, default `http://api:3000`), gzips, sets security headers and
 caches hashed assets for a year. Rebuilds after a code change reuse the dependency layer and npm's download cache. The
-whole school (database, Redis, API, this app) starts with `npm run stack` in **Signal-School-Backend**, which clones
+whole school (database, API, this app) starts with `npm run stack` in **Signal-School-Backend**, which clones
 this repository; see its `docs/deployment.md`. Behind Cloudflare Tunnel (or another proxy) set `REAL_IP_HEADER` (e.g.
 `CF-Connecting-IP`) and `REAL_IP_FROM` so rate limits see each visitor's IP; see `docker/nginx.conf.template`.
 
@@ -84,7 +84,7 @@ origin to the API's `CORS_ORIGINS`. Any static host works the same way; see the 
 src/
   api/        client.js (axios, token refresh, error normalisation) · hooks.js (useGet / useSend) · session.js (shared across tabs)
   app/        AuthContext, YearContext, AppLayout (side menu, phone bottom tabs), routes.jsx (lazy, permission-filtered), ErrorBoundary
-  theme/      look.js (what a look is) · colours.js (all shades from one colour) · theme.jsx (MUI theme) · LookContext (useLook) · shapes.js · icons.js
+  theme/      look.js (what a look is) · colours.js (all shades from one colour) · theme.jsx (MUI theme) · LookContext (useLook) · shapes.js · icons.jsx
   i18n/       index.js + locales/{en,hi,mr,gu}.json   ← every visible string lives here
   shared/     components/ (pieces, Segments, ui, fields, PhotoPicker, SectionSelect…) · motion/ · hooks/ · utils/ (format, permissions)
   features/   one folder per area: today, attendance (+ calendar of a class, offline queue), students (+ leaving certificate), diary, syllabus,
@@ -105,7 +105,7 @@ e2e/          Playwright smoke tests and journeys
 - **Errors:** the API returns `{ error: { code, fields } }`; codes map to `errors.*` / `fieldErrors.*` translations. Screens are wrapped in an error boundary.
 - **Forms with server data:** `useDraft(source)` gives an editable copy that resets when the data refreshes.
 - **Offline:** attendance saves to IndexedDB when offline (`features/attendance/offlineQueue.js`) and syncs on reconnect; temporary errors keep the item, refusals are shown to the user; logout clears it.
-- **Design:** screens are built from `shared/components/pieces.jsx`, tabs and small choices from `Segments`; icons via `I` in `theme/icons.js`, colours via the palette; see AGENTS.md.
+- **Design:** screens are built from `shared/components/pieces.jsx`, tabs and small choices from `Segments`; icons via `I` in `theme/icons.jsx`, colours via the palette; see AGENTS.md.
 - **Printing:** register (landscape), report card and leaving certificate (`print-portrait`) use browser print, which renders Indic scripts correctly.
 
 ## Adding a feature

@@ -68,7 +68,7 @@ export function useSheetsAhead(data) {
 }
 
 // No internet and today's sheet was never opened on this phone: the children of the last sheet that was (the service worker
-// keeps them for a week, and nobody else's, see vite.config.js).
+// keeps them for a week, and nobody else's, see worker/sw.js).
 export async function lastSheet(sectionId, date) {
   if (typeof caches === 'undefined') return null;
   const { userId, schoolId, yearId } = session.get();

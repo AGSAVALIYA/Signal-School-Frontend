@@ -21,13 +21,7 @@ export default function ClassLines({ sections, dayOff }) {
         {done.map((s) => {
           const [present, absent, leave] = [s.present || 0, s.absent || 0, s.leave || 0];
           return (
-            <Row
-              key={s.id}
-              className="line"
-              to={`/attendance/${s.id}`}
-              title={s.name}
-              aria-label={`${s.name}: ${t('attendance.savedSummary', { present, absent })}`}
-            >
+            <Row key={s.id} className="line" to={`/attendance/${s.id}`} title={s.name}>
               <span className="light">
                 <SignalBar present={present} leave={leave} absent={absent} />
               </span>

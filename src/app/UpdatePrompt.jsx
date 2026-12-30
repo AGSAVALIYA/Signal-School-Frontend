@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Alert, Button, Snackbar } from '@mui/material';
-import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useTranslation } from 'react-i18next';
 import { isBusy } from '../shared/hooks/useUnsaved';
+import useNewVersion from './useNewVersion';
 
 const JUST_OPENED = 4000;
 const AWAY = 5 * 60 * 1000; // shorter absences may be the camera or a call, in the middle of something
@@ -13,26 +13,21 @@ const LOOK = 60 * 60 * 1000;
 // on coming back after a while. In between it asks, and it never reloads over unsaved work or an open dialog.
 export default function UpdatePrompt() {
   const { t } = useTranslation();
-  const worker = useRef(null);
   const opened = useRef(0);
-  const {
-    needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({ onRegisteredSW: (_, registration) => (worker.current = registration) });
+  const { ready, later, look, change } = useNewVersion();
 
   useEffect(() => {
     opened.current ||= Date.now();
-    if (needRefresh && Date.now() - opened.current < JUST_OPENED && !isBusy()) updateServiceWorker(true);
-  }, [needRefresh, updateServiceWorker]);
+    if (ready && Date.now() - opened.current < JUST_OPENED && !isBusy()) change();
+  }, [ready, change]);
 
   useEffect(() => {
     let left = Date.now();
-    const look = () => worker.current?.update().catch(() => {}); // no internet: next time
     const seen = () => {
       if (document.hidden) left = Date.now();
       else if (Date.now() - left < AWAY) return;
-      else if (!needRefresh) look();
-      else if (!isBusy()) updateServiceWorker(true);
+      else if (!ready) look();
+      else if (!isBusy()) change();
     };
     const timer = setInterval(look, LOOK);
     document.addEventListener('visibilitychange', seen);
@@ -40,11 +35,11 @@ export default function UpdatePrompt() {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', seen);
     };
-  }, [needRefresh, updateServiceWorker]);
+  }, [ready, look, change]);
 
   return (
     <Snackbar
-      open={needRefresh}
+      open={ready}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       sx={{ bottom: { xs: 'calc(84px + env(safe-area-inset-bottom, 0px))', md: 24 } }}
     >
@@ -52,10 +47,10 @@ export default function UpdatePrompt() {
         severity="info"
         action={
           <>
-            <Button color="inherit" onClick={() => setNeedRefresh(false)}>
+            <Button color="inherit" onClick={later}>
               {t('common.later')}
             </Button>
-            <Button color="inherit" onClick={() => updateServiceWorker(true)}>
+            <Button color="inherit" onClick={change}>
               {t('common.update')}
             </Button>
           </>
