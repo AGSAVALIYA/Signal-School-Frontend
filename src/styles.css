@@ -93,7 +93,7 @@ a {
     transform: translateY(28px);
   }
 }
-/* The shapes in the blue block turn into their place. */
+/* The shape behind a picture turns into its place. */
 .turn-in {
   animation: turn-in 1.1s cubic-bezier(0.38, 1.21, 0.22, 1) backwards;
 }

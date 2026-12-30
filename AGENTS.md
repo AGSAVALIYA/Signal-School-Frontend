@@ -84,8 +84,9 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
     a long form, `TableBox` around every table (it draws the row and column lines).
     - **Joined pieces are round on the outside only.** In a pill of tabs the first is round on its outer side, the last on its
       outer side, those between not at all; rows and blocks likewise. `Segments`, `Rows` and `Blocks` do this by themselves.
-    - **One strong thing per screen:** the `Now` block or one filled button for what to do now; other buttons are `tonal` or
-      `text`. What waits is amber and comes first; `error` red only for absent and mistakes.
+    - **One strong thing per screen:** one filled button for what to do now, in a `Now` block when it needs a title; other buttons are
+      `tonal` or `text`. The block itself is white like the others (`joined` to the rows about the same thing). Nothing only
+      decorates: no blobs, no coloured panels. What waits is amber and comes first; `error` red only for absent and mistakes.
     - **Whole words:** "16 of 17 came", not "16 · P". Facts are joined with a comma. No ALL CAPS. A repeated fact (the class in
       a list of one class) is left out. Colour always has a word or a number beside it.
     - A tap on a row opens it; pencil and bin stand at the end of a row. What deletes or ends something is at the bottom of its

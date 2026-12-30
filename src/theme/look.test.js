@@ -16,7 +16,6 @@ it('whatever is chosen, everything stays readable', () => {
         const need = (what, a, b, ratio) => getContrastRatio(a, b) < ratio && bad.push(`${color} ${tone} ${strong} ${what}: ${getContrastRatio(a, b)}`);
         for (const [text, on] of [
           ['onPrimary', 'primary'],
-          ['inversePrimary', 'primary'],
           ['onPrimaryContainer', 'primaryContainer'],
           ['onSecondaryContainer', 'secondaryContainer'],
           ['onTertiaryContainer', 'tertiaryContainer'],

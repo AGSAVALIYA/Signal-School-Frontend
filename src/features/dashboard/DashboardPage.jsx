@@ -113,14 +113,14 @@ function Setup({ setup, sections, role }) {
   const [next, to, perm] = SETUP.find(([k]) => !setup[k]);
   return (
     <Section title={t('dashboard.setupTitle')}>
-      <Now title={t(`dashboard.setup.${next}`)} level="h3" note={t('dashboard.setupNext')} sx={{ '& h3': { fontSize: '1.5rem' } }}>
-        {can(role, perm) && (
-          <NowButton component={RouterLink} to={linkOf(next, to, sections)}>
-            {t('dashboard.doThis')}
-          </NowButton>
-        )}
-      </Now>
-      <Rows sx={{ mt: 1 }}>
+      <Rows>
+        <Now joined title={t(`dashboard.setup.${next}`)} level="h3" note={t('dashboard.setupNext')} sx={{ '& h3': { fontSize: '1.5rem' } }}>
+          {can(role, perm) && (
+            <NowButton component={RouterLink} to={linkOf(next, to, sections)}>
+              {t('dashboard.doThis')}
+            </NowButton>
+          )}
+        </Now>
         {SETUP.filter(([k]) => k !== next).map(([k, link, need]) => (
           <Row
             key={k}

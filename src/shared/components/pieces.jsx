@@ -1,5 +1,5 @@
 // The pieces every screen is built from, in Material 3 Expressive: a pale page in the school's colour, white blocks joined to
-// one rounded shape, big headings, and one strong block (<Now>) for what has to be done now.
+// one rounded shape, big headings, and one big button (<Now>) for what has to be done now.
 import { useId } from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -9,7 +9,6 @@ import { SIGNAL } from '../utils/statusColours';
 import { press } from '../../theme/theme';
 import { NAV_SPACE } from '../utils/layout';
 import LongList, { INNER, ROUND, outlined } from './LongList';
-import { Shape } from './Shape';
 
 export const Rows = LongList;
 
@@ -64,52 +63,41 @@ export function Section({ title, note, action, form, children, level = 'h2', sx 
   );
 }
 
-// The one strong block of a screen: what to do now.
-//   <Now title="Std 1 A" side="17 children" note="Attendance not taken yet"><NowButton …>Take attendance</NowButton></Now>
-export function Now({ title, side, note, children, level = 'h2', sx }) {
+// What to do now, first on its screen: white like every block, so that the one big button in the school's colour is what the
+// eye finds. `wait`: it is late already, said in amber like every row that waits.
+//   <Now title="Std 1 A" note="Attendance not taken yet" wait><NowButton …>Take attendance</NowButton></Now>
+// `joined`: the first piece of a <Rows>, when the rows below belong to the same thing (a class, setting up a school).
+export function Now({ title, note, wait, joined, children, level = 'h2', sx }) {
   return (
     <Box
       className="rise"
-      sx={{
-        position: 'relative',
-        overflow: 'hidden',
-        bgcolor: 'primary.main',
-        color: 'primary.contrastText',
-        borderRadius: '28px',
-        p: { xs: 2.25, sm: 3 },
-        ...sx,
-      }}
+      sx={[
+        (th) => ({
+          bgcolor: 'background.paper',
+          borderRadius: joined ? `${th.md.strong ? 0 : INNER}px` : `${ROUND}px`,
+          p: { xs: 2, sm: 2.5 },
+          ...(th.md.strong && !joined && { border: `1px solid ${th.md.outline}` }),
+        }),
+        sx,
+      ]}
     >
-      <Shape name="sun" size={190} className="turn-in" sx={{ position: 'absolute', top: -58, right: -48, opacity: 0.1 }} />
-      <Shape name="clover" size={84} className="turn-in" sx={{ position: 'absolute', top: 58, right: 92, opacity: 0.08 }} />
-      <Box sx={{ position: 'relative' }}>
-        <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', columnGap: 2, flexWrap: 'wrap' }}>
-          <Typography variant="h2" component={level} sx={{ fontSize: '2.35rem', lineHeight: 1.12 }}>
-            {title}
-          </Typography>
-          {side && <span>{side}</span>}
-        </Stack>
-        {note && <Typography sx={(th) => ({ mt: 0.75, fontWeight: 600, color: th.md.inversePrimary })}>{note}</Typography>}
-        {children && <Box sx={{ mt: 2.25 }}>{children}</Box>}
-      </Box>
+      <Typography variant="h2" component={level} sx={{ fontSize: '1.9rem', lineHeight: 1.15 }}>
+        {title}
+      </Typography>
+      {note && <Typography sx={{ mt: 0.5, fontWeight: wait ? 600 : 400, color: wait ? 'warning.dark' : 'text.secondary' }}>{note}</Typography>}
+      {children && <Box sx={{ mt: 2 }}>{children}</Box>}
     </Box>
   );
 }
 
 export const NowButton = (props) => (
   <Button
+    variant="contained"
     fullWidth
     size="large"
     {...props}
-    sx={{
-      minHeight: 60,
-      borderRadius: '30px',
-      fontSize: '1.15rem',
-      fontWeight: 700,
-      bgcolor: '#fff',
-      color: 'primary.main',
-      '&:hover': { bgcolor: 'primary.light' },
-    }}
+    // Switched off for a moment while it saves: paler, not grey, so that it does not flicker.
+    sx={{ fontSize: '1.15rem', fontWeight: 700, '&.Mui-disabled': { bgcolor: 'primary.main', color: 'primary.contrastText', opacity: 0.7 } }}
   />
 );
 

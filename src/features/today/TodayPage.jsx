@@ -24,21 +24,21 @@ export function HolidayNote({ holiday }) {
 }
 
 // One class of the teacher: its attendance today, its children, its diary. `now`: the attendance is the thing to do, and
-// gets the strong block of the screen. `noSchool`: between two years there is no attendance to take at all.
+// gets the big button of the screen. `noSchool`: between two years there is no attendance to take at all.
 function MyClass({ s, now, dayOff, noSchool, onNote }) {
   const { t } = useTranslation();
   const to = `/attendance/${s.id}`;
   const [present, absent, leave] = [s.present || 0, s.absent || 0, s.leave || 0];
   return (
     <Section title={now ? null : s.name}>
-      {now && (
-        <Now title={s.name} side={t('students.count', { count: s.strength })} note={t('today.attendanceNotTaken')}>
-          <NowButton component={RouterLink} to={to} startIcon={<I.attendance />}>
-            {t('today.takeAttendance')}
-          </NowButton>
-        </Now>
-      )}
-      <Rows sx={now && { mt: 1 }}>
+      <Rows>
+        {now && (
+          <Now joined wait title={s.name} note={t('today.attendanceNotTaken')}>
+            <NowButton component={RouterLink} to={to} startIcon={<I.attendance />}>
+              {t('today.takeAttendance')}
+            </NowButton>
+          </Now>
+        )}
         {!now &&
           (s.submittedAt ? (
             <Row
@@ -58,7 +58,9 @@ function MyClass({ s, now, dayOff, noSchool, onNote }) {
             <Row to={to} icon="attendance" wait={!dayOff} title={t('today.takeAttendance')} detail={dayOff ? undefined : t('today.attendanceNotTaken')} />
           ))}
         <ForgottenRow section={s} />
-        <Row to={`/students?sectionId=${s.id}`} icon="students" title={t('today.childrenIn', { name: s.name })} />
+        <Row to={`/students?sectionId=${s.id}`} icon="students" title={t('today.childrenIn', { name: s.name })}>
+          <span className="end">{s.strength}</span>
+        </Row>
         {onNote && <Row onClick={() => onNote(s)} icon="note" title={t('today.classNote')} />}
       </Rows>
     </Section>
@@ -79,7 +81,7 @@ export default function TodayPage() {
         // Also in another year than the current one: its attendance is under Attendance, day by day.
         const noSchool = isPast || phase === 'over' || phase === 'before';
         const dayOff = noSchool || isDayOff(data.holiday);
-        // What waits comes first, and the first of it is the strong block (one at a time).
+        // What waits comes first, and the first of it gets the big button (one at a time).
         const sections = dayOff ? data.sections : [...data.sections].sort((a, b) => Number(isWaiting(b)) - Number(isWaiting(a)));
         const next = dayOff ? undefined : sections.find(isWaiting)?.id;
         const several = sections.length > 1;

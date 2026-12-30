@@ -30,7 +30,6 @@ export const DEFAULT_COLOURS = {
   onPrimary: '#FFFFFF',
   primaryContainer: '#D6E3FF',
   onPrimaryContainer: '#01468B',
-  inversePrimary: '#C0D5FF',
   secondary: '#525F77',
   secondaryContainer: '#D6E3FF',
   onSecondaryContainer: '#3A475E',

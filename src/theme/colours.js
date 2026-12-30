@@ -30,7 +30,6 @@ export function makeColours({ color, tone, strong }) {
     onPrimary: '#FFFFFF',
     primaryContainer: p(90),
     onPrimaryContainer: p(on),
-    inversePrimary: p(Math.max(85, deep + 50)), // on `primary` and on inverseSurface
     secondary: s(strong ? 25 : 40),
     secondaryContainer: s(90),
     onSecondaryContainer: s(on),

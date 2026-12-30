@@ -27,8 +27,8 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ### Material 3 Expressive, in everybody's own colours
 
-- **New design for every screen**: bigger and rounder letters, white rows joined into groups on a softly tinted page, one strong
-  block for what to do now. Lists, blocks and pills are round on their outside only; what touches a neighbour is straight.
+- **New design for every screen**: bigger and rounder letters, white rows joined into groups on a softly tinted page, one big
+  button for what to do now. Nothing is there only to decorate; the login looks the same on a phone and on a computer. Lists, blocks and pills are round on their outside only; what touches a neighbour is straight.
 - **Own colours instead of six fixed looks.** The school picks one colour (a tap, a slider, or taken from its logo or a photo)
   and how strong it shows; the app works out all other shades and keeps every text readable. Everybody can have their own under
   **Me → My colours**. "Easier to read" gives darker letters and thicker lines. A new colour spreads out from the finger.
