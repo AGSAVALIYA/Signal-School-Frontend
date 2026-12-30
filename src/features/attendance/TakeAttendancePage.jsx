@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography, useMediaQuery } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { I } from '../../theme/icons';
 import { useTranslation } from 'react-i18next';
@@ -70,6 +70,12 @@ const Row = memo(function Row({ row, status, late, onChange, disabled, t }) {
   );
 });
 
+// How it works, in the words that stand on the buttons: letters on a phone, whole words on a computer (LongList `.pick`).
+function useHelp() {
+  const { t } = useTranslation();
+  return t(useMediaQuery((th) => th.breakpoints.up('md')) ? 'help.attendanceWords' : 'help.attendance');
+}
+
 // Absent and leave rows stand out, so a teacher can check the list at a glance before saving.
 const rowsSx = (th) => ({
   '& .row': { py: 0.75, px: { xs: 1.25, sm: 2 }, gap: { xs: 1, sm: 1.5 } },
@@ -90,6 +96,7 @@ function DayNote({ holiday }) {
 
 function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
   const { t } = useTranslation();
+  const help = useHelp();
   const notify = useNotify();
   const qc = useQueryClient();
   const { role } = useAuth();
@@ -193,7 +200,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
       {/* After the save, "Saved at …" takes this place, so the list does not jump. */}
       {hint && !taken && sheet.editable && sheet.rows.length > 0 && (
         <Alert severity="info" icon={false} onClose={closeHint} sx={{ py: 0.25 }}>
-          {t('help.attendance')}
+          {help}
         </Alert>
       )}
       {/* How many, always in sight while the list scrolls. The traffic light moves with every tap. */}
@@ -298,6 +305,7 @@ export default function TakeAttendancePage() {
   const q = noSheet && old.data ? { ...loaded, data: old.data, isError: false } : loaded;
   const mine = useGet(can(role, 'attendance.write') ? '/today' : null);
   const hint = useHint('attendance');
+  const help = useHelp();
   const section = q.data?.data.section;
   if (early)
     return (
@@ -313,7 +321,7 @@ export default function TakeAttendancePage() {
         tabTitle={section && t('attendance.title', { name: section.name })}
         back
         aside={<DatePill value={date} onClick={() => setPicking(true)} />}
-        help={hint[0] ? undefined : t('help.attendance')}
+        help={hint[0] ? undefined : help}
       />
       <Query q={q}>
         {({ data }) => (

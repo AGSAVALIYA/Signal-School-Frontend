@@ -841,6 +841,7 @@
   "help": {
     "today": "The big button shows what to do now. Tap 'Take attendance' every morning. Below it you find your children, the class diary and the topics you have taught.",
     "attendance": "Everyone starts as Present. Tap A for absent, L for leave, then save.",
+    "attendanceWords": "Everyone starts as Present. Tap Absent or Leave for those who did not come, then save.",
     "students": "Tap a child to see the details, the diary, the marks and the health check-ups. A teacher first sees the own class; choose 'All classes' to see the whole school.",
     "syllabus": "Every piece of the line is one topic; the filled ones are taught. Open a subject and press 'Mark as taught' after teaching a topic.",
     "import": "Download the template, fill it in Excel, upload it, check the rows, then import.",
