@@ -34,7 +34,7 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 | Path                                  | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/api/`                            | `client.js` (axios, token refresh, errors → `{ code, fields }`), `hooks.js` (`useGet`, `useGetPages`, `useSend`), `queryClient.js` (network rules, `invalidate`), `session.js` (shared across tabs)                                                                                                                                                                                                                                                                                             |
-| `src/app/`                            | `App.jsx`, `routes.jsx` (lazy + `perm`), `AppLayout.jsx` (`NAV`, side menu, phone bottom tabs; "More" sheet for the office), `AuthContext`, `YearContext`, `YearBanner`, `ErrorBoundary`                                                                                                                                                                                                                                                                                                        |
+| `src/app/`                            | `App.jsx`, `routes.jsx` (lazy + `perm`), `nav.js` (the pages of the menu, what "New" offers), `places.js` (what the search finds), `AppLayout.jsx` (bar above, phone bottom tabs), `SideMenu`, `MoreSheet`, `SchoolName` (change of school), `AuthContext`, `YearContext`, `YearBanner`, `ErrorBoundary`                                                                                                                                                                                                                                                                                                        |
 | `src/theme/` | Material You: `look.js` (what a look is, the usual one with its shades), `colours.js` (all shades from one colour; loaded only when a look is not the usual one), `theme.jsx` (the MUI theme), `LookContext.jsx` (`useLook`), `shapes.js`, `icons.js` (`I`) |
 | `src/features/<area>/`                | One folder per screen area (today, attendance, students, diary, syllabus, marks, health, classes, staff, years, holidays, school, dashboard, audit, profile, auth)                                                                                                                                                                                                                                                                                                                              |
 | `src/shared/`                         | `components/` (cards = the coloured cards, tiles and shapes; pieces = the white rows, blocks and sections every screen is made of; Segments = tabs and small choices in one pill; FloatingButton, Shape; ui, fields, AppDialog, LongList, SaveButton, DatePill, MonthCalendar, InstallCard, PhotoPicker, SectionSelect), `hooks/` (useNotify/useAction, useConfirm, useDraft, useUnsaved, useToday, useHint, useInstall, useTextSize…), `motion/` (pages and dialogs that open out of the tapped button), `utils/` (format, permissions)                                                       |
@@ -79,27 +79,36 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
     palette (`primary.main`, `success.main`…) or `theme.md.*` (`primaryContainer`, `surfaceHigh`…). `look.test.js` checks the
     contrast of all colours, `e2e/looks.spec.js` the screens. Icons: `I.attendance` from `src/theme/icons.jsx`, by meaning. No dark look:
     phones are used outdoors.
-12. **Build screens from `shared/components/pieces.jsx`:** `Section` with joined `Rows` of `Row`, `Blocks` of `Block` for bigger things,
-    `Facts` for label and value, `Figure` for a number that matters, `SignalBar` for a day's attendance, `BottomBar` for the buttons of
-    a long form, `TableBox` around every table (it draws the row and column lines).
-    - **Joined pieces are round on the outside only.** In a pill of tabs the first is round on its outer side, the last on its
-      outer side, those between not at all; rows and blocks likewise. `Segments`, `Rows` and `Blocks` do this by themselves.
-    - **One strong thing per screen:** one `Hero` card (`cards.jsx`) for what to do now or how it went, with one `HeroButton`; other
-      buttons are `tonal` or `text`. Two or three places to go are `Tiles`; longer lists stay white rows.
-    - **Shapes and colours say something.** A `Badge` holds a number, a tick, a step or an icon; an empty shape is never put behind
-      something. Cards take the school's colour and its companion (`tertiary`). Green is done, amber waits (and comes first), red
-      only for absent and mistakes.
+12. **Build screens from `shared/components/`:** `Greeting` with its `Action` pills on top of a start page, `Figures` of `Figure` for
+    numbers that matter (each opens the screen behind it), `Section` with joined `Rows` of `Row`, `Blocks` of `Block` for bigger
+    things, `Facts` for label and value, `SignalBar` for a day's attendance, `BottomBar` for the buttons of a long form.
+    - **A list is a table on a computer** (`DataTable`; `useDesktop()` decides) and rows on a phone. Every table has a coloured header and
+      a line between all rows **and** all columns; `TableBox` is the frame of tables written with MUI (marks, register).
+    - **Joined pieces are round where the group ends and nearly square where two meet**, with 3 px between them: `Segments`, `Rows`,
+      `Blocks`, menus and dropdowns do this by themselves.
+    - **Fields:** the name above, bold, with a red star when needed; no line around the box. On white (dialogs, tables, blocks) the box is
+      a step darker through `--field`. A button beside a field gets `sx={BESIDE}`. A filter beside a search is a `className="pill"`.
+    - **One strong thing per screen:** the filled `Action` of the greeting or the `HeroButton` of a `Hero`; other buttons are `tonal` or `text`.
+    - **Shapes and colours say something.** A `Badge` holds a number, a tick, a step or an icon. The large shapes (`BigShapes`) belong to the
+      greeting and the login alone, behind their own letters. Cards take the school's colour and its companion (`tertiary`). Green
+      is done, amber waits (and comes first), red only for absent and mistakes.
     - **Whole words:** "16 of 17 came", not "16 · P". Facts are joined with a comma. No ALL CAPS. A repeated fact (the class in
       a list of one class) is left out. Colour always has a word or a number beside it.
     - A tap on a row opens it; pencil and bin stand at the end of a row. What deletes or ends something is at the bottom of its
       own page. A longer explanation goes behind the "?" (`help`), or shows the first few times only (`useHint`).
-13. **Movement** (`shared/motion/`) uses the springs in `springs.js`, animates only `transform` and `opacity`, never delays or
+    - **Pointing and pressing:** everything that can be tapped gets `layer` (theme.jsx; MUI's buttons have it): a thin veil of its own letters'
+      colour, so it shows on every background. Never set a hover colour by hand. A button keeps its shape when pressed (`press`): it
+      gives way a little and a circle spreads from the finger. Corners that change use `SPRING.corner`, which does not bounce.
+    - Headings and big numbers are in `ROUNDED` (`src/theme/rounded.woff2`, 11 KB, Latin letters only).
+13. **Movement** (`shared/motion/`) uses the springs in `springs.js`, animates only `transform` and `opacity` (and the corners of a
+    surface that grows out of a button, worked out so that they never look stretched), never delays or
     swallows a tap, never loops (loading excepted), and is off with "remove animations". Pages opened by a tap, `AppDialog`, menus and
     `Segments` move by themselves; a new screen needs no code for it. Measure on a slowed-down phone before adding more.
 
 ## Adding a screen (checklist)
 
-- [ ] `src/features/<area>/<Page>.jsx`, route in `app/routes.jsx` with `perm`, menu entry in `NAV` if needed.
+- [ ] `src/features/<area>/<Page>.jsx`, route in `app/routes.jsx` with `perm`, menu entry in `app/nav.js` if needed (with its
+      `nav.hints.<key>`), and its tabs, settings and actions in `app/places.js`, so that the search finds them.
 - [ ] `PageHeader`, then the pieces of `shared/components/pieces.jsx` (invariant 12) and `ui.jsx` (`PersonRow`, `EmptyState`, `Query`).
 - [ ] Strings in en/hi/mr/gu.
 - [ ] Add the path for the relevant roles to `PAGES` in `e2e/smoke.spec.js` and `e2e/a11y.spec.js`; add a journey test if it has a task flow.

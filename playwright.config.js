@@ -11,7 +11,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   outputDir: 'e2e-results',
-  use: { baseURL: process.env.E2E_BASE_URL || 'http://localhost:5173', trace: 'retain-on-failure', launchOptions },
+  // The phones are in India, where the school's day begins; a test at night must not think it is still yesterday.
+  use: { timezoneId: 'Asia/Kolkata', baseURL: process.env.E2E_BASE_URL || 'http://localhost:5173', trace: 'retain-on-failure', launchOptions },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 5'], viewport: { width: 360, height: 740 } } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },

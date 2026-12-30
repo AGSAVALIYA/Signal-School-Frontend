@@ -2,6 +2,19 @@ import { Controller } from 'react-hook-form';
 import { Checkbox, FormControlLabel, MenuItem, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
+// A button beside a field stands level with its box, not with the name above it: sx={BESIDE}.
+export const BESIDE = { mt: 'calc(1.3rem + 6px)' };
+
+// The name of a field that must be filled in, with its red star (which `aria-required` says to those who listen).
+const Needed = ({ children }) => (
+  <>
+    {children}{' '}
+    <span className="MuiFormLabel-asterisk" aria-hidden>
+      *
+    </span>
+  </>
+);
+
 // TextField bound to react-hook-form; error codes (client or server) are translated. `type="number"`: a text box for a number
 // (see typedNumber), whose schema turns the text into the number.
 export function Field({ control, name, label, select, options = [], type = 'text', required, helperText, slotProps, ...rest }) {
@@ -16,7 +29,7 @@ export function Field({ control, name, label, select, options = [], type = 'text
           inputRef={ref} // the box itself, so that a wrong field gets the cursor
           value={field.value ?? ''}
           onChange={(e) => field.onChange(select && type === 'number' ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value)}
-          label={required ? `${label} *` : label}
+          label={required ? <Needed>{label}</Needed> : label}
           type={type === 'number' ? 'text' : type}
           select={select}
           error={Boolean(fieldState.error)}

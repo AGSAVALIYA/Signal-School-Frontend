@@ -143,7 +143,7 @@ export default function ActivitiesTab() {
               {data.map((g) => {
                 const count = t('classes.memberCount', { count: g.memberCount });
                 return (
-                  <Block key={g.id} sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap', py: 1 }}>
+                  <Block key={g.id} data-find={`activity-${g.id}`} sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap', py: 1 }}>
                     <Typography sx={{ flex: '1 1 140px', fontWeight: 600, overflowWrap: 'anywhere' }}>{g.name}</Typography>
                     {readOnly ? (
                       <Typography sx={{ color: 'text.secondary' }}>{count}</Typography>
@@ -180,7 +180,11 @@ export default function ActivitiesTab() {
           )
         }
       </Query>
-      {!readOnly && <AddInline label={t('classes.activityName')} onAdd={add.mutateAsync} />}
+      {!readOnly && (
+        <div data-find="add-activity">
+          <AddInline label={t('classes.activityName')} onAdd={add.mutateAsync} />
+        </div>
+      )}
       {members && <MembersDialog group={members} onClose={() => setMembers(null)} />}
       {editing && (
         <NameDialog

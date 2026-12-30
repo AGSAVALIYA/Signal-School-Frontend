@@ -63,7 +63,7 @@ test('the office sees which classes forgot a day', async ({ page }) => {
 test('a child’s page opens with the studies: calendar, attendance and marks of the year; no family is written to', async ({ page }) => {
   await login(page, 'sunita@demo.test');
   await page.goto('/students');
-  await main(page).locator('a.row').nth(2).click();
+  await main(page).locator('a:is(.row, .open)').nth(2).click();
   const month = page.getByRole('region', { name: /^Attendance in / });
   await month.getByRole('button', { name: 'Previous month' }).click();
   await month

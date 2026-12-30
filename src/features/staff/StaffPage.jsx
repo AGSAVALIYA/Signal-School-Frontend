@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { Alert, Box, Button, DialogActions, DialogContent, DialogTitle, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -8,9 +9,13 @@ import { keyring, withKey } from '../../api/once';
 import Segments from '../../shared/components/Segments';
 import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
 import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore } from '../../shared/components/ui';
+import DataTable from '../../shared/components/DataTable';
 import { Face } from '../../shared/components/LongList';
 import { Row, Rows } from '../../shared/components/pieces';
+import useAdding from '../../shared/hooks/useAdding';
 import useDebounce from '../../shared/hooks/useDebounce';
+import useDesktop from '../../shared/hooks/useDesktop';
+import { fmtDateTime } from '../../shared/utils/format';
 import { useNotify } from '../../shared/hooks/useNotify';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { contactBody, showStaffErrors } from './StaffFields';
@@ -56,67 +61,108 @@ function AddDialog({ onClose, onCreated }) {
   );
 }
 
+function StaffTable({ rows }) {
+  const { t } = useTranslation();
+  return (
+    <DataTable
+      label={t('nav.staff')}
+      rows={rows}
+      to={(u) => `/staff/${u.id}`}
+      columns={[
+        {
+          key: 'name',
+          title: t('common.name'),
+          cell: (u) => (
+            <>
+              <Face name={u.name} src={u.thumbUrl} />
+              <b>{u.name}</b>
+            </>
+          ),
+        },
+        { key: 'role', title: t('staff.role'), cell: (u) => t(`staff.roles.${u.role}`) },
+        { key: 'phone', title: t('staff.phone'), short: true, cell: (u) => u.phone },
+        { key: 'email', title: t('staff.email'), cell: (u) => u.email },
+        {
+          key: 'login',
+          title: t('staff.lastLoginTitle'),
+          short: true,
+          quiet: true,
+          cell: (u) => (u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : t('staff.never')),
+        },
+      ]}
+    />
+  );
+}
+
 export default function StaffPage() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState('active');
+  // In the address, so that Back from a person and the search lead to the same list.
+  const [params, setParams] = useSearchParams();
+  const status = params.get('status') === 'inactive' ? 'inactive' : 'active';
+  const setStatus = (v) => setParams(v === 'active' ? {} : { status: v }, { replace: true, preventScrollReset: true });
   const [text, setText] = useState('');
   const search = useDebounce(text.trim());
-  const [adding, setAdding] = useState(false);
+  const desktop = useDesktop();
+  const [adding, setAdding] = useAdding();
   const [created, setCreated] = useState(null);
   const q = useGetPages('/users', { status, q: search || undefined });
   return (
     <>
       <PageHeader
         title={t('nav.staff')}
+        subtitle={q.data?.meta ? t('staff.count', { count: q.data.meta.total }) : undefined}
         actions={
           <Button variant="contained" startIcon={<I.addPerson />} onClick={() => setAdding(true)}>
             {t('staff.add')}
           </Button>
         }
       />
-      <Segments
-        aria-label={t('nav.staff')}
-        value={status}
-        onChange={setStatus}
-        items={['active', 'inactive'].map((k) => ({ value: k, label: t(`staff.${k}`) }))}
-        sx={{ mb: 2 }}
-      />
-      <TextField
-        placeholder={t('staff.searchPlaceholder')}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        sx={{ mb: 1.5, maxWidth: { sm: 420 } }}
-        slotProps={{
-          htmlInput: { 'aria-label': t('common.search'), type: 'search' },
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <I.search />
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row-reverse' }, justifyContent: 'flex-end', gap: 1.5, mb: 2 }}>
+        <Segments
+          aria-label={t('nav.staff')}
+          value={status}
+          onChange={setStatus}
+          items={['active', 'inactive'].map((k) => ({ value: k, label: t(`staff.${k}`) }))}
+          sx={{ '&&': { minWidth: 0 }, '& button': { minHeight: { md: 56 }, px: { md: 2.5 } } }}
+        />
+        <TextField
+          placeholder={t('staff.searchPlaceholder')}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          sx={{ flex: 1 }}
+          slotProps={{
+            htmlInput: { 'aria-label': t('common.search'), type: 'search' },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <I.search />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      </Box>
       <Query q={q} loading={<ListSkeleton />}>
-        {({ data, meta }) =>
+        {({ data }) =>
           data.length ? (
-            <Box sx={{ maxWidth: 820 }}>
-              <Typography sx={{ color: 'text.secondary', mb: 1 }} role="status">
-                {t('staff.count', { count: meta.total })}
-              </Typography>
-              <Rows>
-                {data.map((u) => (
-                  <Row
-                    key={u.id}
-                    to={`/staff/${u.id}`}
-                    face={<Face name={u.name} src={u.thumbUrl} />}
-                    title={u.name}
-                    detail={[t(`staff.roles.${u.role}`), u.phone || u.email].filter(Boolean).join(', ')}
-                  />
-                ))}
-              </Rows>
+            <>
+              {desktop ? (
+                <StaffTable rows={data} />
+              ) : (
+                <Rows>
+                  {data.map((u) => (
+                    <Row
+                      key={u.id}
+                      to={`/staff/${u.id}`}
+                      face={<Face name={u.name} src={u.thumbUrl} />}
+                      title={u.name}
+                      detail={[t(`staff.roles.${u.role}`), u.phone || u.email].filter(Boolean).join(', ')}
+                    />
+                  ))}
+                </Rows>
+              )}
               <ShowMore q={q} />
-            </Box>
+            </>
           ) : search ? (
             <EmptyState icon="search" title={t('staff.noMatch')} text={t('staff.noMatchText')} />
           ) : (
@@ -143,7 +189,7 @@ export default function StaffPage() {
             onClose={() => setCreated(null)}
           />
         ) : (
-          <AppDialog onClose={() => setCreated(null)} maxWidth="xs">
+          <AppDialog onClose={() => setCreated(null)} maxWidth="xs" aria-label={t('staff.add')}>
             <DialogContent>
               <Typography>{t('staff.linkedExisting', { name: created.user.name })}</Typography>
             </DialogContent>

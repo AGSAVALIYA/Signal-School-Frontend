@@ -53,6 +53,7 @@ export default function SchoolForm({ school }) {
   };
   const f = (k, label, { helperText, ...props } = {}) => (
     <TextField
+      data-find={k}
       label={label}
       value={form[k]}
       onChange={(e) => setForm({ ...form, [k]: e.target.value })}
@@ -75,7 +76,7 @@ export default function SchoolForm({ school }) {
   };
   return (
     <Box component="form" onSubmit={submit} noValidate sx={{ display: 'grid', gap: 2.5, maxWidth: 820 }}>
-      <Stack direction="row" sx={{ gap: 2, alignItems: 'center' }}>
+      <Stack data-find="logo" direction="row" sx={{ gap: 2, alignItems: 'center' }}>
         <Avatar src={school.logoUrl || undefined} alt="" variant="rounded" sx={{ width: 72, height: 72 }}>
           <I.classes fontSize="large" />
         </Avatar>
@@ -116,7 +117,7 @@ export default function SchoolForm({ school }) {
           })}
         </Grid>
       </Grid>
-      <Box role="group" aria-labelledby="weekly-offs">
+      <Box role="group" aria-labelledby="weekly-offs" data-find="weekly-offs">
         <Typography id="weekly-offs" sx={{ fontWeight: 600 }}>
           {t('school.weeklyOffs')}
         </Typography>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink, useParams } from 'react-router';
+import { Link as RouterLink, useLocation, useParams } from 'react-router';
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
@@ -19,7 +19,11 @@ function TopicRow({ topic, canTick, busy, onTick, onUntick, me, staff }) {
   const { t } = useTranslation();
   const done = topic.completion;
   return (
-    <Stack direction="row" sx={{ columnGap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: 0.75, minHeight: 52, borderTop: 1, borderColor: 'divider' }}>
+    <Stack
+      data-find={`topic-${topic.id}`}
+      direction="row"
+      sx={{ columnGap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: 0.75, minHeight: 52, borderTop: 1, borderColor: 'divider' }}
+    >
       {done ? <I.done color="success" /> : <I.todo color="disabled" />}
       <Box sx={{ flex: 1, minWidth: 160 }}>
         <Typography>{topic.content}</Typography>
@@ -50,6 +54,9 @@ const countDone = (chapter) => chapter.Topics.filter((x) => x.completion).length
 export default function SubjectSyllabusPage() {
   const { t } = useTranslation();
   const { id } = useParams();
+  // The chapter of what was found by the search is open too.
+  const find = useLocation().state?.find;
+  const isFound = (c) => find === `chapter-${c.id}` || c.Topics.some((x) => find === `topic-${x.id}`);
   const { me, role } = useAuth();
   const { readOnly } = useYear();
   const staff = isStaff(role);
@@ -177,7 +184,7 @@ export default function SubjectSyllabusPage() {
                 {data.chapters.map((c) => {
                   const done = countDone(c);
                   return (
-                    <Accordion key={c.id} defaultExpanded={c.id === nextChapter?.id}>
+                    <Accordion key={`${c.id}${isFound(c) ? find : ''}`} data-find={`chapter-${c.id}`} defaultExpanded={c.id === nextChapter?.id || isFound(c)}>
                       <AccordionSummary expandIcon={<I.expand />}>
                         <Typography sx={{ fontWeight: 700, flex: 1 }}>{c.name}</Typography>
                         {c.Topics.length > 0 && done === c.Topics.length && <I.done color="success" sx={{ mx: 0.5, flexShrink: 0 }} />}

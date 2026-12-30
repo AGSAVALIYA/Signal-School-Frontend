@@ -5,14 +5,15 @@ import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useGet } from '../../api/hooks';
 import { ListSkeleton, PageHeader, PersonRow, Query, percentTone } from '../../shared/components/ui';
-import { Badge, Hero, HeroButton, Tile, Tiles, counted } from '../../shared/components/cards';
-import { Row, Rows, Section, SignalBar, Topics } from '../../shared/components/pieces';
+import { Action, Badge, Figure, Figures, Greeting, Hero, HeroButton, Tile, Tiles, counted } from '../../shared/components/cards';
+import { Row, Rows, Section, Topics } from '../../shared/components/pieces';
 import ClassLines from '../../shared/components/ClassLines';
 import { I } from '../../theme/icons';
 import { fmtDate, fmtDay, isDayOff, todayISO } from '../../shared/utils/format';
 import { can } from '../../shared/utils/permissions';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
+import { newFor } from '../../app/nav';
 import InstallCard from '../../shared/components/InstallCard';
 import { YearPhase } from '../years/YearPhase';
 import { isTaken, isWaiting } from '../attendance/schoolDay';
@@ -28,6 +29,9 @@ const SETUP = [
   ['classTeacher', '/classes', 'users.manage'],
   ['students', '/students', 'students.import'],
 ];
+// Beside the attendance, what the office adds most (app/nav.js); the rest is under "New" and in the menu.
+const QUICK = ['/students?new=1', '/staff?new=1'];
+const NONE = '–'; // a number nobody knows yet
 const SHOWN = 5;
 const WARN_DAYS = 45;
 
@@ -79,35 +83,98 @@ function Children({ rows, render }) {
   );
 }
 
-// How many came and how many did not, then the attendance of every class.
-function Today({ today }) {
-  const { t } = useTranslation();
-  if (isDayOff(today.holiday))
-    return (
-      <Alert severity="info" icon={<I.holidays />}>
-        <b>{today.holiday.type === 'weekly_off' ? t('today.weeklyOff') : t('today.holiday', { name: today.holiday.name })}</b>. {t('dashboard.closedToday')}
-      </Alert>
-    );
+// Today in numbers. While classes are missing, that is said first; on a day off nobody came and nobody is missing.
+const dayOf = (today) => {
   const done = today.sections.filter(isTaken);
-  const total = done.length + today.sections.filter(isWaiting).length;
+  const waiting = today.sections.filter(isWaiting).length;
   const sum = (key) => done.reduce((n, s) => n + (s[key] || 0), 0);
   const [present, leave, absent] = [sum('present'), sum('leave'), today.absentees.length];
-  const soFar = done.length > 0 && done.length < total;
+  return {
+    closed: isDayOff(today.holiday),
+    taken: done.length,
+    waiting,
+    total: done.length + waiting,
+    present,
+    leave,
+    absent,
+    marked: present + leave + absent,
+  };
+};
+
+function Numbers({ day, data, link }) {
+  const { t } = useTranslation();
+  const { counts, syllabus } = data;
+  const [done, total] = ['done', 'total'].map((k) => syllabus.reduce((n, s) => n + s[k], 0));
   return (
-    <Stack sx={{ gap: 3 }}>
-      {today.holiday && <Alert severity="info">{t('today.eventDay', { name: today.holiday.name })}</Alert>}
-      {done.length > 0 && (
-        <Hero
-          level="p"
-          title={present}
-          titleSize="min(4.5rem, 21vw)"
-          note={t(soFar ? 'dashboard.presentSoFar' : 'dashboard.presentToday')}
-          badge={<Badge to="/attendance" value={absent} label={t('attendance.status.A')} shape="sun" tone={absent ? 'error' : 'success'} size="7.6rem" />}
-        >
-          <SignalBar present={present} leave={leave} absent={absent} />
-        </Hero>
+    <Figures>
+      {day && !day.closed && (
+        <>
+          <Figure
+            to="/attendance"
+            icon="attendance"
+            tone={day.taken ? 'success' : 'plain'}
+            label={t('dashboard.figures.came')}
+            value={day.taken ? day.present : NONE}
+            detail={day.taken ? t('dashboard.figures.cameOf', { total: day.marked }) : t('today.attendanceNotTaken')}
+          />
+          <Figure
+            to="/attendance"
+            icon="absent"
+            shape="flower"
+            tone={!day.taken ? 'plain' : day.absent ? 'error' : 'success'}
+            label={t('dashboard.figures.absent')}
+            value={day.taken ? day.absent : NONE}
+            detail={day.taken ? t('dashboard.figures.leave', { count: day.leave }) : t('today.attendanceNotTaken')}
+          />
+          <Figure
+            to="/attendance"
+            icon={day.waiting ? 'register' : 'tick'}
+            shape="sun"
+            tone={day.waiting ? 'warning' : 'success'}
+            label={t('dashboard.figures.missing')}
+            value={day.waiting}
+            detail={day.waiting ? t('dashboard.figures.missingOf', { total: day.total }) : t('dashboard.figures.missingNone')}
+          />
+        </>
       )}
-      <Section title={soFar || !done.length ? t('dashboard.attendanceOf', { done: done.length, total }) : t('dashboard.attendanceAll')}>
+      <Figure
+        to="/students"
+        icon="students"
+        shape="clover"
+        label={t('nav.students')}
+        value={counts.students}
+        detail={`${t('dashboard.classCount', { count: counts.sections })}, ${t('dashboard.teacherCount', { count: counts.teachers })}`}
+      />
+      <Figure
+        to={link('reports.view', '/follow-ups')}
+        icon="health"
+        shape="flower"
+        tone={counts.healthFollowUps ? 'warning' : 'plain'}
+        label={t('nav.followUps')}
+        value={counts.healthFollowUps}
+        detail={counts.healthFollowUps ? t('dashboard.figures.doctor') : t('dashboard.now.nothing')}
+      />
+      <Figure
+        to="/syllabus"
+        icon="syllabus"
+        tone="tertiary"
+        label={t('today.topicsTaught')}
+        value={`${total ? Math.round((100 * done) / total) : 0}%`}
+        detail={t('common.of', { done, total })}
+      />
+    </Figures>
+  );
+}
+
+// The attendance of every class.
+function Today({ today, day }) {
+  const { t } = useTranslation();
+  if (day.closed) return null;
+  const { taken, total } = day;
+  return (
+    <Stack sx={{ gap: 2 }}>
+      {today.holiday && <Alert severity="info">{t('today.eventDay', { name: today.holiday.name })}</Alert>}
+      <Section title={taken < total || !taken ? t('dashboard.attendanceOf', { done: taken, total }) : t('dashboard.attendanceAll')}>
         <ClassLines sections={today.sections} />
       </Section>
     </Stack>
@@ -188,7 +255,7 @@ function ToDo({ data, birthdays, settingUp }) {
     !settingUp && can(role, 'structure.manage') && data.counts.withoutSubjects > 0 && (
       <Row key="subjects" to="/classes" icon="classes" wait title={t('dashboard.withoutSubjects', { count: data.counts.withoutSubjects })} />
     ),
-    data.counts.healthFollowUps > 0 && (
+    settingUp && data.counts.healthFollowUps > 0 && (
       <Row key="health" to="/follow-ups" icon="health" title={t('health.followUpsAlert', { count: data.counts.healthFollowUps })} />
     ),
     manage &&
@@ -205,10 +272,53 @@ function ToDo({ data, birthdays, settingUp }) {
         <Row key="year" to="/years/new" icon="years" title={t('dashboard.yearEnds', { name: current.name, count: ends })} />
       )),
     birthdays.length > 0 && (
-      <Row key="birthday" icon="birthday" title={t('dashboard.birthdays')} detail={birthdays.map((b) => `${b.name} (${b.sectionName})`).join(', ')} />
+      <Row
+        key="birthday"
+        data-find="birthdays"
+        icon="birthday"
+        title={t('dashboard.birthdays')}
+        detail={birthdays.map((b) => `${b.name} (${b.sectionName})`).join(', ')}
+      />
     ),
   ].filter(Boolean);
   return lines.length > 0 && <Rows>{lines}</Rows>;
+}
+
+// Who is greeted, how the school stands in one sentence, and what the office does most.
+function Welcome({ day, today, running, settingUp }) {
+  const { t } = useTranslation();
+  const { me, role } = useAuth();
+  const { readOnly } = useYear();
+  const holiday = today?.holiday;
+  const note = settingUp
+    ? t('dashboard.setupTitle')
+    : !running
+      ? undefined
+      : day.closed
+        ? `${holiday.type === 'weekly_off' ? t('today.weeklyOff') : t('today.holiday', { name: holiday.name })}. ${t('dashboard.closedToday')}`
+        : day.waiting
+          ? t('dashboard.now.waiting', { count: day.waiting })
+          : day.taken
+            ? t('dashboard.now.done')
+            : undefined;
+  const attendance = !settingUp && running && !day.closed;
+  return (
+    <Greeting date={today?.date && fmtDay(today.date)} title={t('today.greeting', { name: me.name.split(' ')[0] })} tab={t('nav.today')} note={note}>
+      {attendance && (
+        <Action primary to="/attendance" icon="attendance">
+          {t('nav.attendance')}
+        </Action>
+      )}
+      {!settingUp &&
+        newFor(role, readOnly)
+          .filter((n) => QUICK.includes(n.to))
+          .map((n) => (
+            <Action key={n.to} to={n.to} icon={n.icon} small={n.to !== QUICK[0]}>
+              {t(n.key)}
+            </Action>
+          ))}
+    </Greeting>
+  );
 }
 
 export default function DashboardPage() {
@@ -216,94 +326,107 @@ export default function DashboardPage() {
   const q = useGet('/dashboard');
   const { role } = useAuth();
   const { isPast, selected, phase } = useYear();
-  const title = isPast ? selected.name : t('nav.today');
   const link = (perm, to) => (can(role, perm) ? to : undefined);
-  const date = q.data?.data.today?.date;
   return (
     <>
-      <PageHeader title={title} subtitle={date && !isPast ? fmtDay(date) : undefined} />
+      {isPast && <PageHeader title={selected.name} />}
       <Query q={q} loading={<ListSkeleton />}>
         {({ data }) => {
           const { today, counts } = data;
           const settingUp = !isPast && SETUP.some(([k]) => !data.setup[k]);
+          const running = !isPast && phase === 'running' && today?.sections.length > 0;
+          const day = running && dayOf(today);
           const taught = data.syllabus.filter((s) => s.total > 0);
           return (
-            // On a computer: today on the left, what to follow up on the right.
-            <Box
-              sx={{
-                display: 'grid',
-                columnGap: 3,
-                rowGap: 4,
-                alignItems: 'start',
-                gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-              }}
-            >
-              <Stack sx={{ gap: 4 }}>
-                {settingUp && <Setup setup={data.setup} sections={today?.sections} role={role} />}
-                {!settingUp && <YearPhase />}
-                {today?.sections.length > 0 && !isPast && phase === 'running' && <Today today={today} />}
-                {data.trend.length > 0 && (
-                  <Section title={t('dashboard.trend')}>
-                    <Trend rows={data.trend} />
-                  </Section>
-                )}
-                {isPast && <SchoolFigures counts={counts} link={link} />}
-              </Stack>
-              <Stack sx={{ gap: 4 }}>
-                {!isPast && <ToDo data={data} birthdays={data.birthdays} settingUp={settingUp} />}
-                {data.consecutiveAbsences?.length > 0 && !isPast && (
-                  <Section title={t('dashboard.streakTitle')} note={t('dashboard.streakHelp')}>
-                    <Children
-                      rows={data.consecutiveAbsences}
-                      render={(s) => (
-                        <PersonRow
-                          key={s.id}
-                          photo={s.thumbUrl}
-                          name={s.name}
-                          to={`/students/${s.id}`}
-                          tag={t('dashboard.daysChip', { count: s.days })}
-                          detail={s.sectionName}
+            <>
+              {!isPast && <Welcome day={day} today={today} running={running} settingUp={settingUp} />}
+              {!isPast && !settingUp && <Numbers day={day} data={data} link={link} />}
+              {/* On a computer: the classes on the left, what to follow up on the right. */}
+              <Box
+                sx={{
+                  display: 'grid',
+                  columnGap: 3,
+                  rowGap: 4,
+                  mt: isPast ? 0 : { xs: 3, md: 4 },
+                  alignItems: 'start',
+                  gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))' },
+                }}
+              >
+                <Stack sx={{ gap: 4 }}>
+                  {settingUp && <Setup setup={data.setup} sections={today?.sections} role={role} />}
+                  {!settingUp && <YearPhase />}
+                  {running && <Today today={today} day={day} />}
+                  {data.trend.length > 0 && (
+                    <Section title={t('dashboard.trend')}>
+                      <div data-find="trend">
+                        <Trend rows={data.trend} />
+                      </div>
+                    </Section>
+                  )}
+                  {taught.length > 0 && (
+                    <Section title={t('dashboard.syllabusProgress')}>
+                      <Rows
+                        data-find="taught"
+                        sx={{ '& .row': { minHeight: 48 }, '& .main': { flex: '0 0 28%' }, '& .light': { flex: 1 }, '& .end': { minWidth: 44 } }}
+                      >
+                        {taught.map((s) => (
+                          <Row key={s.sectionId} to={`/syllabus?sectionId=${s.sectionId}`} title={s.sectionName}>
+                            <span className="light">
+                              <Topics aria-hidden done={s.done} total={s.total} />
+                            </span>
+                            <span className="end">{`${s.percent}%`}</span>
+                          </Row>
+                        ))}
+                      </Rows>
+                    </Section>
+                  )}
+                  {isPast && <SchoolFigures counts={counts} link={link} />}
+                </Stack>
+                <Stack sx={{ gap: 4 }}>
+                  {!isPast && <ToDo data={data} birthdays={data.birthdays} settingUp={settingUp} />}
+                  {data.consecutiveAbsences?.length > 0 && !isPast && (
+                    <Section title={t('dashboard.streakTitle')} note={t('dashboard.streakHelp')}>
+                      <div data-find="streak">
+                        <Children
+                          rows={data.consecutiveAbsences}
+                          render={(s) => (
+                            <PersonRow
+                              key={s.id}
+                              photo={s.thumbUrl}
+                              name={s.name}
+                              to={`/students/${s.id}`}
+                              tag={t('dashboard.daysChip', { count: s.days })}
+                              detail={s.sectionName}
+                            />
+                          )}
                         />
-                      )}
-                    />
-                  </Section>
-                )}
-                {!isPast && data.trend.length > 0 && data.atRisk.length > 0 && (
-                  <Section title={t('dashboard.atRisk')} note={t('dashboard.atRiskHelp')}>
-                    <Children
-                      rows={data.atRisk}
-                      render={(s) => (
-                        <PersonRow
-                          key={s.id}
-                          photo={s.thumbUrl}
-                          name={s.name}
-                          to={`/students/${s.id}`}
-                          tag={t('dashboard.cameShare', { percent: s.percent })}
-                          tone={percentTone(s.percent)}
-                          detail={s.sectionName}
+                      </div>
+                    </Section>
+                  )}
+                  {!isPast && data.trend.length > 0 && data.atRisk.length > 0 && (
+                    <Section title={t('dashboard.atRisk')} note={t('dashboard.atRiskHelp')}>
+                      <div data-find="at-risk">
+                        <Children
+                          rows={data.atRisk}
+                          render={(s) => (
+                            <PersonRow
+                              key={s.id}
+                              photo={s.thumbUrl}
+                              name={s.name}
+                              to={`/students/${s.id}`}
+                              tag={t('dashboard.cameShare', { percent: s.percent })}
+                              tone={percentTone(s.percent)}
+                              detail={s.sectionName}
+                            />
+                          )}
                         />
-                      )}
-                    />
-                  </Section>
-                )}
-                {taught.length > 0 && (
-                  <Section title={t('dashboard.syllabusProgress')}>
-                    <Rows sx={{ '& .row': { minHeight: 48 }, '& .main': { flex: '0 0 28%' }, '& .light': { flex: 1 }, '& .end': { minWidth: 44 } }}>
-                      {taught.map((s) => (
-                        <Row key={s.sectionId} to={`/syllabus?sectionId=${s.sectionId}`} title={s.sectionName}>
-                          <span className="light">
-                            <Topics aria-hidden done={s.done} total={s.total} />
-                          </span>
-                          <span className="end">{`${s.percent}%`}</span>
-                        </Row>
-                      ))}
-                    </Rows>
-                  </Section>
-                )}
-                {!isPast && !settingUp && <SchoolFigures counts={counts} link={link} />}
-                <InstallCard dismissible />
-              </Stack>
-            </Box>
+                      </div>
+                    </Section>
+                  )}
+                  <InstallCard dismissible />
+                </Stack>
+              </Box>
+            </>
           );
         }}
       </Query>

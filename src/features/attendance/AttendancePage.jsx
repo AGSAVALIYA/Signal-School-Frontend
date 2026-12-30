@@ -48,7 +48,7 @@ export default function AttendancePage() {
                 columnGap: 6,
                 rowGap: 4,
                 alignItems: 'start',
-                gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: absent && 'repeat(2, minmax(0, 1fr))' },
+                gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: absent && 'repeat(2, minmax(0, 1fr))' },
               }}
             >
               <Stack sx={{ gap: 2.5 }}>
@@ -62,7 +62,7 @@ export default function AttendancePage() {
                 </Section>
                 {forgotten.length > 0 && (
                   <Section title={t('attendance.forgottenTitle')}>
-                    <Rows>
+                    <Rows data-find="forgotten">
                       {forgotten.map((s) => (
                         <ForgottenRow key={s.id} section={s} named />
                       ))}
@@ -76,13 +76,15 @@ export default function AttendancePage() {
               {absent && done > 0 && !noSchool && (
                 <Section title={t('dashboard.absentees', { count: absent.length })}>
                   {absent.length ? (
-                    <Rows>
+                    <Rows data-find="absent">
                       {absent.map((a) => (
                         <PersonRow key={a.id} photo={a.thumbUrl} name={a.name} to={`/students/${a.id}`} detail={a.sectionName} />
                       ))}
                     </Rows>
                   ) : (
-                    <Typography sx={{ color: 'success.main', fontWeight: 600 }}>{t('attendance.nobodyAbsent')}</Typography>
+                    <Typography data-find="absent" sx={{ color: 'success.main', fontWeight: 600 }}>
+                      {t('attendance.nobodyAbsent')}
+                    </Typography>
                   )}
                 </Section>
               )}

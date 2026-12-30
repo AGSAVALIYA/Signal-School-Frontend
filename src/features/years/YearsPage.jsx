@@ -135,7 +135,7 @@ function Year({ y, phase, current, opened, onOpen, lock, discard, onEdit, onUnlo
     if (ok) run(() => discard.mutateAsync(y.id), t('common.saved'));
   };
   return (
-    <Block>
+    <Block data-find={`year-${y.id}`}>
       <Section
         title={y.name}
         note={t(`year.status.${y.status}`)}
@@ -161,7 +161,12 @@ function Year({ y, phase, current, opened, onOpen, lock, discard, onEdit, onUnlo
               </Button>
             )}
             {y.status === 'closed' && (
-              <Button variant="tonal" disabled={busy} onClick={() => (unlocked ? run(() => lock.mutateAsync(y.id), t('common.saved')) : onUnlock())}>
+              <Button
+                data-find="unlock"
+                variant="tonal"
+                disabled={busy}
+                onClick={() => (unlocked ? run(() => lock.mutateAsync(y.id), t('common.saved')) : onUnlock())}
+              >
                 {t(unlocked ? 'years.lockAgain' : 'years.unlock')}
               </Button>
             )}

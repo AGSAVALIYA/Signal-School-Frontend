@@ -52,6 +52,7 @@ export default function MyLookPage() {
       <PageHeader back title={t('look.mine')} />
       <Stack sx={{ gap: 3 }}>
         <Segments
+          data-find="own-colours"
           kind="choice"
           aria-label={t('look.mine')}
           value={mine ? 'own' : 'school'}

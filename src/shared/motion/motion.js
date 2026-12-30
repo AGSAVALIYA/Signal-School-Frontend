@@ -23,6 +23,21 @@ const screenRect = () => ({ left: 0, top: 0, width: window.innerWidth, height: w
 export const place = (from, to) =>
   `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${Math.max(from.width / to.width, 0.01)}, ${Math.max(from.height / to.height, 0.01)})`;
 
+// Something stretched from its button would have stretched corners: square at first, then round. So the corners are worked out
+// for a few steps of the way, and look on the screen like those of the button, then more and more like those of the page or
+// dialog. Played with the same timing as the movement (`from` a rect with the corners `r0`, `to` one with the corners `r1`).
+const cornersOf = (el, rect) => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2);
+const STEPS = 8;
+const corners = (from, r0, to, r1) =>
+  Array.from({ length: STEPS + 1 }, (_, i) => {
+    const p = i / STEPS;
+    const [x, y] = ['width', 'height'].map((side) => {
+      const scale = Math.max(from[side] / to[side], 0.01);
+      return (r0 + (r1 - r0) * p) / (scale + (1 - scale) * p);
+    });
+    return { borderRadius: `${x.toFixed(1)}px / ${y.toFixed(1)}px` };
+  });
+
 // The colour someone sees behind an element: its own, or that of the block it lies on.
 function colourOf(el) {
   for (let e = el; e && e !== document.body; e = e.parentElement) {
@@ -53,9 +68,51 @@ export function watchTaps() {
     if (!el || still()) return;
     if (el.matches('.pick')) pop(el);
     const inBar = Boolean(el.closest('nav'));
-    tap = { el, at: performance.now(), rect: el.getBoundingClientRect(), colour: colourOf(el), inBar, way: inBar ? wayOf(el) : 0 };
+    // In a table the whole row is the button, not only the name in it.
+    const area = el.matches('td a, th a') ? el.closest('tr') : el;
+    const rect = area.getBoundingClientRect();
+    tap = { el, at: performance.now(), rect, radius: cornersOf(area, rect), colour: colourOf(area), inBar, way: inBar ? wayOf(el) : 0 };
   };
   document.addEventListener('click', seen, true);
+  document.addEventListener('pointerdown', ripple, { passive: true });
+}
+
+// A soft circle in the colour of the letters spreads from the finger and fades when it lifts: the tap was felt. A finger that
+// starts to scroll makes none.
+const RIPPLES =
+  '.MuiButton-root, .MuiIconButton-root, .MuiFab-root, .MuiMenuItem-root, a.row, button.row, nav a, nav button, [data-ripple], [role=tab], [role=radio]';
+const SLOW = 'cubic-bezier(0.2, 0, 0, 1)';
+function ripple(e) {
+  const host = e.button ? null : e.target.closest?.(RIPPLES);
+  if (!host || still() || host.disabled || host.matches('.Mui-disabled')) return;
+  const box = host.getBoundingClientRect();
+  const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+  const r = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
+  let clip = null;
+  let dot = null;
+  let began = 0;
+  const begin = () => {
+    if (clip) return;
+    clip = document.createElement('span');
+    clip.className = 'ripple';
+    clip.setAttribute('aria-hidden', 'true');
+    dot = document.createElement('span');
+    Object.assign(dot.style, { left: `${x - r}px`, top: `${y - r}px`, width: `${2 * r}px`, height: `${2 * r}px` });
+    clip.append(dot);
+    host.append(clip);
+    began = performance.now();
+    dot.animate([{ transform: 'scale(.15)' }, { transform: 'none' }], { duration: 420, easing: SLOW, fill: 'both' });
+  };
+  const wait = setTimeout(begin, e.pointerType === 'touch' ? 70 : 0);
+  const end = ({ type }) => {
+    clearTimeout(wait);
+    ['pointerup', 'pointercancel'].forEach((k) => window.removeEventListener(k, end));
+    if (type === 'pointercancel' && !clip) return;
+    begin();
+    const delay = Math.max(0, 160 - (performance.now() - began));
+    dot.animate([{ opacity: 0.14 }, { opacity: 0 }], { duration: 280, delay, fill: 'both' }).onfinish = () => clip.remove();
+  };
+  ['pointerup', 'pointercancel'].forEach((k) => window.addEventListener(k, end, { passive: true }));
 }
 
 // --- The surface that grows -----------------------------------------------------------------------------------------
@@ -131,11 +188,12 @@ function pageLeaves({ action, key, from, back }) {
     pale();
     return;
   }
-  openedFrom.set(key, { rect: source.rect });
+  openedFrom.set(key, { rect: source.rect, radius: source.radius });
   const box = screenRect();
   const el = surface({ box, colour: source.colour, into: pageColour(), zIndex: OVER_PAGE });
   el.classList.add('grow-page'); // shows a spinner when the page takes long
   el.animate([{ transform: place(source.rect, box) }, { transform: 'none' }], { duration: OPEN, easing: FAST_START, fill: 'both' });
+  el.animate(corners(source.rect, source.radius, box, 0), { duration: OPEN, easing: FAST_START, fill: 'both' });
   // A page that never comes (no internet) must not leave the screen empty.
   opening = { el, at: performance.now(), timer: setTimeout(endOpening, 10000) };
 }
@@ -165,10 +223,11 @@ export function pageArrived(content) {
     rowsRise(content);
   } else if (arriving?.back) {
     // Back: the page folds into the button it came from.
-    const { rect } = arriving.back;
+    const { rect, radius } = arriving.back;
     const box = screenRect();
     const el = surface({ box, colour: pageColour(), zIndex: OVER_PAGE });
     el.animate([{ transform: 'none' }, { transform: place(rect, box) }], { duration: CLOSE, easing: FAST_END, fill: 'both' });
+    el.animate(corners(rect, radius, box, 0).reverse(), { duration: CLOSE, easing: FAST_END, fill: 'both' });
     leave(el, CLOSE - FADE);
   } else if (arriving) {
     // Another page of the menu comes in from the side on which it stands there.
@@ -218,6 +277,7 @@ export function dialogOpens(paper) {
   cover(source.colour, 40, 180);
   paper.style.transformOrigin = '0 0';
   paper.animate([{ transform: place(source.rect, box) }, { transform: 'none' }], spring('normal')).onfinish = () => (paper.style.transformOrigin = '');
+  paper.animate(corners(source.rect, source.radius, box, parseFloat(getComputedStyle(paper).borderTopLeftRadius) || 0), spring('normal'));
 }
 
 // A dialog that fades out by itself (see GrowDialog) draws back a little meanwhile.
@@ -236,8 +296,10 @@ export function dialogCloses(paper) {
     leave(shade);
     const el = surface({ box, colour, zIndex: OVER_DIALOG, radius: parseFloat(borderRadius) || 0 });
     const to = source?.el.isConnected && source.el.getBoundingClientRect();
-    el.animate([{ transform: 'none' }, { transform: to && to.width ? place(to, box) : 'scale(.9)' }], { duration: CLOSE, easing: FAST_END, fill: 'both' });
+    const back = to && to.width;
+    el.animate([{ transform: 'none' }, { transform: back ? place(to, box) : 'scale(.9)' }], { duration: CLOSE, easing: FAST_END, fill: 'both' });
+    if (back) el.animate(corners(to, source.radius, box, parseFloat(borderRadius) || 0).reverse(), { duration: CLOSE, easing: FAST_END, fill: 'both' });
     leave(el, CLOSE - FADE);
-    if (to && to.width) setTimeout(() => pop(source.el, 0.94), CLOSE - 40);
+    if (back) setTimeout(() => pop(source.el, 0.94), CLOSE - 40);
   };
 }

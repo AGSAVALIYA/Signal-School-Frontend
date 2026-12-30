@@ -116,7 +116,7 @@ test('a screen opened without internet says so and recovers', async ({ page, con
 test('a school with more than 100 children can be scrolled to the last one', async ({ page }) => {
   await login(page, 'principal@demo.test');
   await page.getByRole('link', { name: 'Students' }).last().click();
-  const rows = page.locator('main a.row');
+  const rows = page.locator('main a:is(.row, .open)');
   await expect(rows).toHaveCount(50);
   await page.getByRole('button', { name: /Show more/ }).click();
   await expect(rows).toHaveCount(100);

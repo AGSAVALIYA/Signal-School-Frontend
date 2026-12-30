@@ -9,6 +9,7 @@ import Segments from '../../shared/components/Segments';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query, ShowMore } from '../../shared/components/ui';
+import { BESIDE } from '../../shared/components/fields';
 import { Row, Rows, Section } from '../../shared/components/pieces';
 import { useSections } from '../../shared/components/SectionSelect';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
@@ -79,6 +80,7 @@ function Profile({ u }) {
               <>
                 {active && (
                   <Button
+                    data-find="reset-password"
                     disabled={resetPassword.isPending}
                     onClick={async () => {
                       if (
@@ -177,7 +179,7 @@ function AssignForm({ u, given, onAdd, pending }) {
         <Button
           variant="contained"
           disabled={pending || !section || already || (isSubject && !form.subjectId)}
-          sx={{ minWidth: 110, minHeight: { sm: 56 } }}
+          sx={{ minWidth: 110, minHeight: 54, mt: { sm: BESIDE.mt } }}
           onClick={async () =>
             // The class stays chosen: a teacher often gets several subjects of the same class.
             (await onAdd({ userId: u.id, classSectionId: section.id, role: form.role, subjectId: isSubject ? form.subjectId : null })) &&

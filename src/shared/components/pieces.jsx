@@ -7,7 +7,7 @@ import { Link as RouterLink } from 'react-router';
 import { I } from '../../theme/icons';
 import { SIGNAL } from '../utils/statusColours';
 import { NAV_SPACE } from '../utils/layout';
-import LongList, { INNER, ROUND, outlined } from './LongList';
+import LongList, { GAP, INNER, ROUND, outlined } from './LongList';
 
 export const Rows = LongList;
 
@@ -108,7 +108,7 @@ export const Facts = ({ children }) => (
     sx={(th) => ({
       m: 0,
       display: 'grid',
-      gap: th.md.strong ? '1px' : '2px',
+      gap: th.md.strong ? '1px' : `${GAP}px`,
       ...(th.md.strong && { border: `1px solid ${th.md.outline}`, '&& > *': { borderRadius: 0, boxShadow: `0 0 0 1px ${th.md.outline}` } }),
       borderRadius: `${ROUND}px`,
       overflow: 'clip',
@@ -160,12 +160,13 @@ export const Block = styled('div')(({ theme: th }) => ({
   padding: '14px 16px',
   borderRadius: ROUND,
   backgroundColor: th.md.surface,
+  '--field': th.md.surfaceHigh,
   ...(th.md.strong && { border: `1px solid ${th.md.outline}` }),
 }));
 export const Blocks = styled('div')(({ theme: th }) => ({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
-  gap: 2,
+  gap: GAP,
   borderRadius: ROUND,
   overflow: 'clip',
   '&& > *': { borderRadius: INNER },
@@ -186,9 +187,10 @@ export const Sheet = styled('article')(({ theme: th }) => ({
 // The frame of a table: rounded, and a table wider than the screen is pushed sideways inside it.
 export const TableBox = styled('div')(({ theme: th }) => ({
   overflowX: 'auto',
-  borderRadius: 16,
+  borderRadius: 20,
   border: `1px solid ${th.md.outlineVariant}`,
   backgroundColor: th.md.surface,
+  '--field': th.md.surfaceHigh,
   '&:focus-visible': { outline: `3px solid ${th.md.primary}` },
   '@media print': { overflow: 'visible', borderRadius: 0 },
 }));

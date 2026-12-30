@@ -42,7 +42,7 @@ export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, he
       sx={{ columnGap: aside && !lead ? 1 : 1.5, rowGap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: { xs: aside ? 1.5 : 2, sm: 3 } }}
     >
       {back && (
-        <IconButton aria-label={t('common.back')} onClick={goBack} sx={{ bgcolor: 'background.paper', '&:hover': { bgcolor: 'action.selected' } }}>
+        <IconButton aria-label={t('common.back')} onClick={goBack} sx={{ '&, &:hover': { bgcolor: 'background.paper' } }}>
           <I.back />
         </IconButton>
       )}
@@ -59,7 +59,7 @@ export function PageHeader({ title, tabTitle, subtitle, back, actions, aside, he
           sx={{
             textWrap: 'balance',
             overflowWrap: 'break-word',
-            ...(back && { fontSize: { xs: '1.65rem', sm: '1.95rem' } }),
+            ...(back && { fontSize: { xs: '1.7rem', sm: '2.2rem' } }),
             ...(lead && { fontSize: { xs: 'min(1.35rem, 6.2vw)', sm: '1.7rem' } }),
           }}
         >

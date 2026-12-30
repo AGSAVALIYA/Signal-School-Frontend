@@ -53,8 +53,8 @@ test('a button opens into its page or dialog, and Back folds it up again', async
   await expect.poll(() => grown(page)).toBeGreaterThan(before);
   await gone(page);
 
-  // Only what the graphics chip moves by itself, and always see-through for taps.
-  expect((await page.evaluate(() => [...globalThis.moved])).sort()).toEqual(['opacity', 'transform']);
+  // What moves is moved by the graphics chip alone; besides it only the corners of what grows change. Always see-through for taps.
+  expect((await page.evaluate(() => [...globalThis.moved])).sort()).toEqual(['borderRadius', 'opacity', 'transform']);
   expect([...new Set(await page.evaluate(() => globalThis.grown))]).toEqual(['none']);
   expect(errors).toEqual([]);
 });
@@ -83,7 +83,7 @@ test.describe('a phone that does not have the page yet', () => {
       if (!answer) await new Promise((resolve) => (answer = resolve));
       return route.abort();
     });
-    await page.locator('main a.row').first().click();
+    await page.locator('main a:is(.row, .open)').first().click();
     await expect(page.locator('.grow-page')).toHaveCount(1); // the tap was heard, the page is on its way
     await expect.poll(() => typeof answer).toBe('function');
     answer();

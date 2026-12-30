@@ -35,16 +35,25 @@ export default function ProfilePage() {
         title={me.name}
         tabTitle={t('nav.me')}
         subtitle={[t(`staff.roles.${school?.role}`), school?.name].filter(Boolean).join(', ')}
-        lead={<PhotoPicker size={64} url={me.photoUrl} name={me.name} onUpload={upload} />}
+        lead={
+          <div data-find="my-photo">
+            <PhotoPicker size={64} url={me.photoUrl} name={me.name} onUpload={upload} />
+          </div>
+        }
       />
       <Typography sx={{ color: 'text.secondary', mb: 2 }}>{[me.phone, me.email].filter(Boolean).join(', ')}</Typography>
       <Stack sx={{ gap: 4 }}>
-        <InstallCard />
+        <Box data-find="install" sx={{ '&:empty': { display: 'none' } }}>
+          <InstallCard />
+        </Box>
         <Section title={t('profile.language')}>
-          <LanguagePicker />
+          <div data-find="language">
+            <LanguagePicker />
+          </div>
         </Section>
         <Section title={t('profile.textSize')}>
           <Segments
+            data-find="text-size"
             kind="choice"
             aria-label={t('profile.textSize')}
             value={textSize}
@@ -66,7 +75,13 @@ export default function ProfilePage() {
           <Row to="/me/look" icon="look" title={t('look.mine')} detail={t('look.mineHint')} />
         </Rows>
         {me.schools.length > 1 && (
-          <TextField select label={t('profile.school')} value={school?.id ?? ''} onChange={(e) => switchSchool(Number(e.target.value))}>
+          <TextField
+            data-find="switch-school"
+            select
+            label={t('profile.school')}
+            value={school?.id ?? ''}
+            onChange={(e) => switchSchool(Number(e.target.value))}
+          >
             {me.schools.map((s) => (
               <MenuItem key={s.id} value={s.id}>
                 {s.name}
@@ -75,12 +90,17 @@ export default function ProfilePage() {
           </TextField>
         )}
         <Section title={t('auth.changePassword')}>
-          <ChangePasswordForm />
+          <div data-find="password">
+            <ChangePasswordForm />
+          </div>
         </Section>
         <Section title={t('profile.help')}>
-          <Typography sx={{ color: 'text.secondary' }}>{t('profile.helpText')}</Typography>
+          <Typography data-find="help" sx={{ color: 'text.secondary' }}>
+            {t('profile.helpText')}
+          </Typography>
         </Section>
         <Button
+          data-find="logout"
           color="error"
           variant="tonal"
           size="large"

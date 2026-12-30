@@ -46,7 +46,7 @@ function SchoolLines({ s, here, onSwitch, onRestore, onArchive, busy }) {
         <Fact label={t('school.syllabusPercent')}>{percent(s.syllabus_percent)}</Fact>
       </Facts>
       {here && onArchive && (
-        <Button color="error" disabled={busy} onClick={() => onArchive(s)} sx={{ mt: 1, ml: -1 }}>
+        <Button data-find="close-school" color="error" disabled={busy} onClick={() => onArchive(s)} sx={{ mt: 1, ml: -1 }}>
           {t('school.archive')}
         </Button>
       )}
@@ -100,7 +100,7 @@ export default function TrustSchools() {
             <Section
               title={data.name}
               action={
-                <IconButton color="primary" aria-label={t('school.renameTrust')} onClick={() => setRenaming(true)}>
+                <IconButton data-find="trust-name" color="primary" aria-label={t('school.renameTrust')} onClick={() => setRenaming(true)}>
                   <I.edit />
                 </IconButton>
               }
@@ -132,16 +132,18 @@ export default function TrustSchools() {
         }}
       </Query>
       <Section form title={t('school.addSchool')} sx={{ maxWidth: 640 }}>
-        <AddInline
-          label={t('school.newSchoolName')}
-          helperText={t('school.addSchoolText')}
-          onAdd={async (name) => {
-            await add.mutateAsync(name);
-            once.done();
-            await refreshMe();
-            notify.success(t('school.added', { name }));
-          }}
-        />
+        <div data-find="add-school">
+          <AddInline
+            label={t('school.newSchoolName')}
+            helperText={t('school.addSchoolText')}
+            onAdd={async (name) => {
+              await add.mutateAsync(name);
+              once.done();
+              await refreshMe();
+              notify.success(t('school.added', { name }));
+            }}
+          />
+        </div>
       </Section>
     </Stack>
   );

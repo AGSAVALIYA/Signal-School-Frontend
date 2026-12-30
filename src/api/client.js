@@ -77,17 +77,30 @@ const forBody = (body, config) => (body instanceof FormData ? { timeout: 120000,
 // Extra settings for one request: the academic year it is about, when that is not the one on screen.
 export const inYear = (yearId) => (yearId ? { headers: { 'X-Academic-Year': yearId } } : undefined);
 
+// The name in a Content-Disposition header: attachment; filename="class-1.xlsx"; filename*=UTF-8''%E0%A4%95.xlsx (the second
+// one holds every script, so it comes first). Empty when there is none.
+export function fileName(header) {
+  const coded = /filename\*\s*=\s*UTF-8'[^']*'([^;\s]+)/i.exec(header ?? '');
+  try {
+    if (coded) return decodeURIComponent(coded[1]);
+  } catch {
+    // written wrongly: the plain name
+  }
+  const plain = /filename\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;\s]+))/i.exec(header ?? '');
+  return plain ? (plain[2] ?? plain[1].replace(/\\(.)/g, '$1')) : '';
+}
+
 export const api = {
   get: (url, params, config) => http.get(url, { ...config, params }).then((r) => r.data),
   post: (url, body, config) => http.post(url, body, forBody(body, config)).then((r) => r.data),
   put: (url, body, config) => http.put(url, body, forBody(body, config)).then((r) => r.data),
   patch: (url, body, config) => http.patch(url, body, config).then((r) => r.data),
   delete: (url) => http.delete(url).then((r) => r.data),
-  // Authenticated file download (Excel exports).
+  // Authenticated file download (Excel exports), under the name the server gives it.
   async download(url, params, filename, config) {
     const res = await http.get(url, { ...config, params, responseType: 'blob', timeout: 120000 });
     const href = URL.createObjectURL(res.data);
-    const a = Object.assign(document.createElement('a'), { href, download: filename });
+    const a = Object.assign(document.createElement('a'), { href, download: fileName(res.headers['content-disposition']) || filename });
     document.body.appendChild(a);
     a.click();
     a.remove();

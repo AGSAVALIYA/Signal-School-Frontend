@@ -81,7 +81,7 @@ test('office records a health check-up and prints a leaving certificate', async 
   const errors = watchErrors(page);
   await login(page, 'clerk@demo.test');
   await page.goto('/students');
-  await page.locator('main a.row').first().click();
+  await page.locator('main a:is(.row, .open)').first().click();
   await page.getByRole('tab', { name: 'Health' }).click();
   await page.getByRole('button', { name: 'Add health check-up' }).click();
   await page.getByLabel('Weight (kg)').fill('21.5');
@@ -154,7 +154,7 @@ test('office is warned before admitting a child twice, and sees one child’s mo
   const errors = watchErrors(page);
   await login(page, 'clerk@demo.test');
   await page.goto('/students');
-  const first = page.locator('main a.row').first();
+  const first = page.locator('main a:is(.row, .open)').first();
   const name = (await first.locator('b').textContent()).trim();
   await page.getByRole('button', { name: 'Add student' }).click();
   const dialog = page.getByRole('dialog');

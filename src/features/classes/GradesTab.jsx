@@ -106,7 +106,9 @@ export default function GradesTab() {
             ) : (
               <EmptyState icon="classes" title={t('classes.noGrades')} text={t('classes.noGradesText')} />
             )}
-            <AddInline label={t('classes.gradeName')} onAdd={add.mutateAsync} />
+            <div data-find="add-grade">
+              <AddInline label={t('classes.gradeName')} onAdd={add.mutateAsync} />
+            </div>
             {editing && (
               <NameDialog
                 title={t('classes.renameOf', { name: editing.name })}

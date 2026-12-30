@@ -6,6 +6,8 @@ import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, Query } from '../../shared/components/ui';
 import { Row, Rows, Section } from '../../shared/components/pieces';
+import DataTable from '../../shared/components/DataTable';
+import useDesktop from '../../shared/hooks/useDesktop';
 import { useNotify } from '../../shared/hooks/useNotify';
 import AddInline from './AddInline';
 import { INV } from './shared';
@@ -19,9 +21,10 @@ function AddSection({ grades }) {
   const grade = grades.find((g) => g.id === gradeId);
   return (
     <Section form title={t('classes.addSection')}>
-      <Stack>
+      <Stack data-find="add-class">
         <AddInline
           label={t('classes.sectionName')}
+          placeholder={t('classes.sectionExample')}
           suggestion={grade ? `${grade.name} ` : ''}
           check={() => {
             setMissing(!gradeId);
@@ -57,10 +60,11 @@ function AddSection({ grades }) {
   );
 }
 
-// The classes of the chosen year, one line each; a class opens with its teacher and subjects.
+// The classes of the chosen year, one line each (a table on a computer); a class opens with its teacher and subjects.
 export default function SectionsTab({ onOpenGrades }) {
   const { t } = useTranslation();
   const { readOnly } = useYear();
+  const desktop = useDesktop();
   const sections = useGet('/sections');
   const grades = useGet('/grades');
   const levels = grades.data?.data;
@@ -78,10 +82,23 @@ export default function SectionsTab({ onOpenGrades }) {
       />
     );
   return (
-    <Stack sx={{ gap: 3.5, maxWidth: 820 }}>
+    <Stack sx={{ gap: 3.5 }}>
       <Query q={sections}>
         {({ data }) =>
-          data.length ? (
+          data.length && desktop ? (
+            <DataTable
+              label={t('classes.tabs.sections')}
+              rows={data}
+              to={(s) => `/classes/${s.id}`}
+              wait={(s) => !s.classTeacher && !readOnly}
+              columns={[
+                { key: 'name', title: t('students.fields.class'), cell: (s) => s.name },
+                { key: 'teacher', title: t('staff.assignmentRoles.class_teacher'), cell: (s) => s.classTeacher?.name ?? t('classes.noClassTeacher') },
+                { key: 'subjects', title: t('classes.subjects'), num: true, short: true, cell: (s) => s.Subjects.length },
+                { key: 'children', title: t('nav.students'), num: true, short: true, cell: (s) => s.studentCount },
+              ]}
+            />
+          ) : data.length ? (
             <Rows>
               {data.map((s) => (
                 <Row

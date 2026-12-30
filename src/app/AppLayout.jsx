@@ -1,106 +1,35 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
-import { Alert, AppBar, Avatar, Box, Button, Drawer, IconButton, Toolbar, Typography, useMediaQuery } from '@mui/material';
-import { styled, useTheme } from '@mui/material/styles';
+import { Alert, AppBar, Avatar, Box, Button, Drawer, IconButton, Toolbar } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
-import { can, isStaff } from '../shared/utils/permissions';
 import YearBanner from './YearBanner';
 import { dismissFailures, useQueue } from '../features/attendance/offlineQueue';
 import { fmtDate, initials } from '../shared/utils/format';
 import useOnline from '../shared/hooks/useOnline';
-import { I } from '../theme/icons';
+import useDesktop from '../shared/hooks/useDesktop';
+import useFound from '../shared/hooks/useFound';
+import { I, Line } from '../theme/icons';
+import { layer } from '../theme/theme';
 import { pageArrived } from '../shared/motion/motion';
 import { SPRING } from '../shared/motion/springs';
 import { NAV_SPACE } from '../shared/utils/layout';
 import { useNotify } from '../shared/hooks/useNotify';
-import { Row, Rows } from '../shared/components/pieces';
+import { NAV, isActive } from './nav';
+import SideMenu, { RAIL, WIDE, useSmallMenu } from './SideMenu';
+import MoreSheet from './MoreSheet';
+import SchoolName from './SchoolName';
+import { session } from '../api/session';
+import { forgetRecent } from './search/recent';
 
-const DRAWER = 256;
+const loadSearch = () => import('./SearchDialog');
 const LOGO = '/sslogo.png';
+const KEYS = /Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
 const BAR = { xs: 60, sm: 68 };
-
-// Navigation is data, filtered by permission: add a page by adding one entry. `group` orders the side menu.
-const NAV = [
-  { to: '/', key: 'today', icon: 'today', group: 'daily', show: (r) => !isStaff(r) && r !== 'clerk' },
-  { to: '/dashboard', key: 'today', icon: 'today', group: 'daily', show: (r) => can(r, 'reports.view') && r !== 'teacher' },
-  { to: '/attendance', key: 'attendance', icon: 'attendance', group: 'daily', show: () => true },
-  { to: '/students', key: 'students', icon: 'students', group: 'daily', show: () => true },
-  { to: '/syllabus', key: 'syllabus', icon: 'syllabus', group: 'daily', show: () => true },
-  { to: '/marks', key: 'marks', icon: 'marks', group: 'daily', show: (r) => can(r, 'marks.write') },
-  { to: '/follow-ups', key: 'followUps', icon: 'health', group: 'daily', show: (r) => can(r, 'reports.view') },
-  { to: '/classes', key: 'classesSubjects', icon: 'classes', group: 'setup', show: (r) => can(r, 'structure.manage') },
-  { to: '/staff', key: 'staff', icon: 'staff', group: 'setup', show: (r) => can(r, 'users.manage') },
-  { to: '/years', key: 'years', icon: 'years', group: 'setup', show: (r) => can(r, 'years.manage') },
-  { to: '/holidays', key: 'holidays', icon: 'holidays', group: 'setup', show: (r) => can(r, 'structure.manage') },
-  { to: '/school', key: 'school', icon: 'school', group: 'setup', show: (r) => can(r, 'school.manage') },
-  { to: '/audit', key: 'audit', icon: 'audit', group: 'other', show: (r) => can(r, 'audit.view') },
-  { to: '/me', key: 'me', icon: 'me', group: 'other', show: () => true },
-];
-const GROUPS = ['daily', 'setup', 'other'];
 // Phones: what is done every day sits in the bottom bar. For a teacher that is everything (Today leads to the health
 // follow-ups, the picture above to "Me"); the office has the rest under "More".
 const TABS = 4;
-
-const isActive = (pathname, to) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
-
-// One page of the menu. The coloured pill behind the open one grows from its middle.
-const MenuLink = styled(Link)(({ theme: th }) => ({
-  position: 'relative',
-  display: 'flex',
-  alignItems: 'center',
-  gap: 14,
-  minHeight: 46,
-  padding: '4px 18px',
-  borderRadius: 24,
-  color: th.md.onSurfaceVariant,
-  fontWeight: 600,
-  lineHeight: 1.25,
-  textDecoration: 'none',
-  isolation: 'isolate',
-  WebkitTapHighlightColor: 'transparent',
-  '&:hover': { backgroundColor: th.palette.action.hover },
-  '&:focus-visible': { outline: `3px solid ${th.md.primary}`, outlineOffset: -3 },
-  '&[aria-current]': { color: th.md.onPrimary },
-  '&::before': {
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    zIndex: -1,
-    borderRadius: 24,
-    backgroundColor: th.md.primary,
-    transform: 'scaleX(.4)',
-    opacity: 0,
-    transition: `transform ${SPRING.fast}, opacity ${SPRING.fade}`,
-  },
-  '&[aria-current]::before': { transform: 'none', opacity: 1 },
-}));
-
-function SideMenu({ items, pathname }) {
-  const { t } = useTranslation();
-  return (
-    <Box component="nav" aria-label={t('common.menu')} sx={{ px: 1.5, pb: 1, display: 'grid' }}>
-      {GROUPS.map((g) => {
-        const list = items.filter((n) => n.group === g);
-        if (!list.length) return null;
-        return (
-          <Fragment key={g}>
-            <Typography sx={{ px: 2.25, pt: 1.25, pb: 0.25, fontWeight: 600, fontSize: '0.92rem', color: 'text.secondary' }}>{t(`nav.groups.${g}`)}</Typography>
-            {list.map((n) => {
-              const Icon = I[n.icon];
-              return (
-                <MenuLink key={n.to} to={n.to} aria-current={isActive(pathname, n.to) ? 'page' : undefined}>
-                  <Icon />
-                  {t(`nav.${n.key}`)}
-                </MenuLink>
-              );
-            })}
-          </Fragment>
-        );
-      })}
-    </Box>
-  );
-}
 
 // The menu at the lower edge of a phone: the picture of the open page stands on a pill that grows from its middle.
 const Bar = styled('nav')(({ theme: th }) => ({
@@ -137,60 +66,86 @@ const Bar = styled('nav')(({ theme: th }) => ({
     WebkitTapHighlightColor: 'transparent',
     '&:focus-visible': { outline: `3px solid ${th.md.primary}`, outlineOffset: -4, borderRadius: 16 },
   },
-  '& i': { position: 'relative', display: 'grid', placeItems: 'center', width: 60, height: 34, isolation: 'isolate' },
+  '& i': { position: 'relative', display: 'grid', placeItems: 'center', width: 64, height: 34, isolation: 'isolate' },
   '& i::before': {
     content: '""',
     position: 'absolute',
     inset: 0,
     zIndex: -1,
     borderRadius: 17,
-    backgroundColor: th.md.primary,
+    backgroundColor: th.md.strong ? th.md.primary : th.md.primaryContainer,
     transform: 'scaleX(.3)',
     opacity: 0,
     transition: `transform ${SPRING.fast}, opacity ${SPRING.fade}`,
   },
-  '& [data-on]': { color: th.md.primary },
-  '& [data-on] i': { color: th.md.onPrimary },
+  '& [data-on]': { color: th.md.onPrimaryContainer, fontWeight: 700 },
+  '& [data-on] i': { color: th.md.strong ? th.md.onPrimary : th.md.onPrimaryContainer },
   '& [data-on] i::before': { transform: 'none', opacity: 1 },
 }));
 
-// "More" on phones: every other screen on one list, two taps at most.
-function MoreSheet({ open, onClose, items, pathname }) {
-  const { t } = useTranslation();
-  return (
-    <Drawer
-      anchor="bottom"
-      open={open}
-      onClose={onClose}
-      slotProps={{
-        paper: { sx: { bgcolor: 'background.default', borderRadius: '28px 28px 0 0', maxHeight: '88vh', pb: 'calc(16px + env(safe-area-inset-bottom, 0px))' } },
-      }}
-    >
-      <Typography variant="h2" sx={{ px: 2.5, pt: 2.5, pb: 1.25 }}>
-        {t('nav.more')}
-      </Typography>
-      <Box component="nav" aria-label={t('nav.more')} sx={{ px: 2 }}>
-        <Rows sx={{ '& .row': { minHeight: 56 }, '& [aria-current]': { bgcolor: 'primary.light' } }}>
-          {items.map((n) => (
-            <Row key={n.to} to={n.to} icon={n.icon} title={t(`nav.${n.key}`)} onClick={onClose} aria-current={isActive(pathname, n.to) ? 'page' : undefined} />
-          ))}
-        </Rows>
-      </Box>
-    </Drawer>
-  );
-}
+// The way to any child, teacher or page from everywhere, on a computer (also Ctrl and K). It looks like the field it opens.
+const SearchPill = styled('button')(({ theme: th }) => ({
+  ...layer,
+  '--layer': th.md.primary,
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 12,
+  flex: '0 1 460px',
+  minWidth: 0,
+  height: 48,
+  padding: '0 10px 0 18px',
+  border: th.md.strong ? `2px solid ${th.md.outline}` : 0,
+  borderRadius: 24,
+  font: 'inherit',
+  textAlign: 'start',
+  color: th.md.onSurfaceVariant,
+  backgroundColor: th.md.surface,
+  cursor: 'pointer',
+  '&:focus-visible': { outline: `3px solid ${th.md.primary}`, outlineOffset: 2 },
+  '& span': { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  '& kbd': { font: 'inherit', fontSize: '0.88rem', padding: '3px 10px', borderRadius: 14, backgroundColor: th.md.surfaceHigh },
+}));
 
 export default function AppLayout() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const desktop = useMediaQuery(theme.breakpoints.up('md'));
+  const desktop = useDesktop();
   const { role, school, me } = useAuth();
   const [more, setMore] = useState(false);
+  const [small, setSmall] = useSmallMenu();
   const { pathname } = useLocation();
   const page = useRef(null);
   useLayoutEffect(() => pageArrived(page.current), [pathname]);
   const notify = useNotify();
   useEffect(() => notify.clear(1000), [pathname, notify]);
+  useFound();
+  // Not with React.lazy, which would keep the first tap waiting for a third of a second.
+  const [SearchDialog, setSearch] = useState(null);
+  const search = useCallback(
+    () =>
+      loadSearch().then(
+        (m) => setSearch(() => m.default),
+        () => notify.error({ code: 'NETWORK' }),
+      ),
+    [notify],
+  );
+  useLayoutEffect(() => {
+    // Ctrl and K, or "/" where nobody is writing. Not over an open dialog, whose form would be left by it.
+    const keys = (e) => {
+      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, textarea, select, [contenteditable]');
+      if (!slash && !((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) return;
+      e.preventDefault(); // some browsers search the web with it
+      if (!document.querySelector('.MuiModal-root:not([aria-hidden=true])')) search();
+    };
+    window.addEventListener('keydown', keys);
+    // There when it is asked for: the first letters are typed at once.
+    const soon = setTimeout(() => loadSearch().catch(() => {}), 2500);
+    return () => {
+      window.removeEventListener('keydown', keys);
+      clearTimeout(soon);
+    };
+  }, [search]);
+  useEffect(() => () => void (session.get().accessToken || forgetRecent()), []); // logged out
   const { count: pending, failed } = useQueue();
   const online = useOnline();
   const items = NAV.filter((n) => n.show(role));
@@ -223,6 +178,11 @@ export default function AppLayout() {
         sx={{ bgcolor: 'background.default', color: 'text.primary', borderRadius: 0, zIndex: (th) => th.zIndex.drawer + 1 }}
       >
         <Toolbar sx={{ gap: 1.25, minHeight: BAR, px: { xs: 1.5, sm: 2 } }}>
+          {desktop && (
+            <IconButton aria-label={t('common.menu')} aria-expanded={!small} onClick={() => setSmall(!small)}>
+              {small ? <I.menu /> : <I.menuOpen />}
+            </IconButton>
+          )}
           <Box
             component="img"
             // The school's own logo, once it has one (its address is valid for some hours, a copy without internet longer).
@@ -234,13 +194,24 @@ export default function AppLayout() {
             alt=""
             sx={{ height: { xs: 36, sm: 44 }, width: { xs: 36, sm: 44 }, borderRadius: '50%', bgcolor: '#fff', p: '2px', flexShrink: 0, objectFit: 'contain' }}
           />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography component="div" noWrap sx={{ fontWeight: 700, fontSize: { xs: '1.05rem', sm: '1.2rem' }, lineHeight: 1.25 }}>
-              {school?.name}
-            </Typography>
-          </Box>
+          <SchoolName />
+          {desktop && (
+            <>
+              <SearchPill type="button" aria-haspopup="dialog" onClick={search}>
+                <I.search />
+                <span>{t('search.open')}</span>
+                <kbd aria-hidden>{KEYS}</kbd>
+              </SearchPill>
+              <Box sx={{ flex: '1 1 0' }} />
+            </>
+          )}
           {(!online || pending > 0) && (
             <I.offline sx={{ color: 'warning.main' }} titleAccess={pending ? t('attendance.pendingSync', { count: pending }) : t('common.offlineShort')} />
+          )}
+          {!desktop && (
+            <IconButton aria-label={t('search.open')} aria-haspopup="dialog" onClick={search}>
+              <I.search />
+            </IconButton>
           )}
           <IconButton component={Link} to="/me" sx={{ p: 0.5 }}>
             <span className="spoken">{t('nav.me')}</span>
@@ -254,10 +225,20 @@ export default function AppLayout() {
       {desktop && (
         <Drawer
           variant="permanent"
-          sx={{ width: DRAWER, flexShrink: 0, '& .MuiDrawer-paper': { width: DRAWER, boxSizing: 'border-box', borderRight: 0, bgcolor: 'background.default' } }}
+          sx={{
+            width: small ? RAIL : WIDE,
+            flexShrink: 0,
+            '& .MuiDrawer-paper': {
+              width: small ? RAIL : WIDE,
+              boxSizing: 'border-box',
+              borderRight: 0,
+              bgcolor: 'background.default',
+              scrollbarWidth: 'thin',
+            },
+          }}
         >
           <Toolbar sx={{ minHeight: BAR }} />
-          <SideMenu items={items} pathname={pathname} />
+          <SideMenu items={items} pathname={pathname} small={small} />
         </Drawer>
       )}
 
@@ -272,10 +253,10 @@ export default function AppLayout() {
           overflowX: 'clip', // a page that slides in
           // What sticks to an edge (BottomBar, the bar of the attendance sheet) covers this space at its sides too.
           '--page': { xs: '16px', md: '12px' },
-          px: { xs: 2, md: 5 },
+          px: { xs: 2, md: 4 },
           pt: { xs: `${BAR.xs + 8}px`, sm: `${BAR.sm + 16}px` },
           pb: desktop ? 5 : `calc(28px + ${NAV_SPACE})`,
-          maxWidth: 1120,
+          maxWidth: 1240,
           mx: 'auto',
           width: '100%',
         }}
@@ -313,8 +294,8 @@ export default function AppLayout() {
         <>
           <Bar aria-label={t('common.menu')}>
             {tabs.map((n) => {
-              const Icon = I[n.icon];
               const on = isActive(pathname, n.to);
+              const Icon = (on ? I : Line)[n.icon];
               return (
                 <Link key={n.key} to={n.to} data-on={on || undefined} aria-current={on ? 'page' : undefined}>
                   <i>
@@ -326,9 +307,7 @@ export default function AppLayout() {
             })}
             {rest.length > 0 && (
               <button type="button" aria-haspopup="dialog" data-on={moreOpen || undefined} onClick={() => setMore(true)}>
-                <i>
-                  <I.more />
-                </i>
+                <i>{moreOpen ? <I.more /> : <Line.more />}</i>
                 {t('nav.more')}
               </button>
             )}
@@ -336,6 +315,7 @@ export default function AppLayout() {
           <MoreSheet open={more} onClose={() => setMore(false)} items={rest} pathname={pathname} />
         </>
       )}
+      {SearchDialog && <SearchDialog onClose={() => setSearch(null)} />}
     </Box>
   );
 }

@@ -3,20 +3,22 @@ import { styled } from '@mui/material/styles';
 import { place, still } from '../motion/motion';
 import { spring } from '../motion/springs';
 import { I } from '../../theme/icons';
+import { blend, layer } from '../../theme/theme';
 
-// One of a few, side by side in one pill: the tabs of a page, or a small choice in a form. The pill clips its parts, so
-// that the first is round on the outside only, the last likewise, and those between them not at all.
+// One of a few, side by side: the tabs of a page, or a small choice in a form. Separate pieces of one group: round where the
+// group ends, nearly square where two of them meet. The chosen piece is filled and keeps the shape of its place.
 const Pill = styled('div')(({ theme: th }) => ({
   display: 'flex',
-  gap: 2,
-  borderRadius: 26,
+  gap: 3,
+  borderRadius: 25,
   overflowX: 'auto',
   scrollbarWidth: 'none',
   isolation: 'isolate',
   ...(th.md.strong && { boxShadow: `0 0 0 2px ${th.md.outline}` }),
   '&::-webkit-scrollbar': { display: 'none' },
-  [th.breakpoints.up('md')]: { width: 'fit-content', minWidth: 'min(100%, 560px)' },
+  [th.breakpoints.up('md')]: { width: 'fit-content', minWidth: 'min(100%, 460px)' },
   '& button': {
+    ...layer,
     position: 'relative',
     flex: '1 1 auto',
     minWidth: 'min-content',
@@ -24,24 +26,26 @@ const Pill = styled('div')(({ theme: th }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    minHeight: 48,
-    padding: '6px 12px',
+    minHeight: 50,
+    padding: '6px 14px',
     border: 0,
+    borderRadius: 10,
     font: 'inherit',
     fontWeight: 600,
     lineHeight: 1.2,
-    color: th.md.onSecondaryContainer,
-    backgroundColor: th.md.secondaryContainer,
+    color: th.md.onSurface,
+    backgroundColor: th.md.strong ? th.md.surface : blend(th.md.surfaceHigh, th.md.primary, 0.05),
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent',
-    transition: 'color .15s',
     '& svg': { fontSize: 21 },
+    '&:first-of-type': { borderTopLeftRadius: 25, borderBottomLeftRadius: 25 },
+    '&:last-of-type': { borderTopRightRadius: 25, borderBottomRightRadius: 25 },
     '&:focus-visible': { outline: `3px solid ${th.md.primary}`, outlineOffset: -5 },
   },
   '& button[data-on]': { color: th.md.onPrimary, '&:focus-visible': { outlineColor: '#fff' } },
   '& button > :not(.mark)': { zIndex: 1 },
   // The coloured part belongs to the chosen one and slides there from the one before.
-  '& .mark': { position: 'absolute', inset: 0, backgroundColor: th.md.primary, transformOrigin: '0 0' },
+  '& .mark': { position: 'absolute', inset: 0, borderRadius: 'inherit', backgroundColor: th.md.primary, transformOrigin: '0 0' },
   // Four or more with pictures on a phone: the picture above a smaller word, so that all of them are in sight.
   '&[data-many]': {
     [th.breakpoints.down('sm')]: { '& button': { flexDirection: 'column', gap: 2, minHeight: 60, padding: '6px 5px', fontSize: '0.84rem' } },

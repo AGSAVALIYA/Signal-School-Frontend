@@ -6,7 +6,10 @@ import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
+import DataTable from '../../shared/components/DataTable';
+import { BESIDE } from '../../shared/components/fields';
 import { Row, Rows, Section } from '../../shared/components/pieces';
+import useDesktop from '../../shared/hooks/useDesktop';
 import { useNotify, useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
@@ -67,6 +70,7 @@ function AddForm({ from, to, yearName }) {
     <Section form title={t('holidays.addTitle')} sx={{ mb: 3 }}>
       <Box
         component="form"
+        data-find="add-holiday"
         onSubmit={submit}
         noValidate
         sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: '1fr 1fr 1.4fr 1.2fr auto' }, alignItems: 'start' }}
@@ -81,7 +85,7 @@ function AddForm({ from, to, yearName }) {
             </MenuItem>
           ))}
         </TextField>
-        <Button type="submit" variant="contained" disabled={add.isPending} sx={{ minWidth: 120, minHeight: { lg: 56 } }}>
+        <Button type="submit" variant="contained" disabled={add.isPending} sx={{ minWidth: 120, minHeight: 54, mt: { lg: BESIDE.mt } }}>
           {add.isPending ? t('common.saving') : t('common.add')}
         </Button>
       </Box>
@@ -89,13 +93,42 @@ function AddForm({ from, to, yearName }) {
   );
 }
 
-function Days({ groups, onDelete, deleting }) {
+function Days({ groups, onDelete, deleting, title }) {
   const { t } = useTranslation();
+  const desktop = useDesktop();
+  if (desktop)
+    return (
+      <DataTable
+        label={title}
+        rows={groups.map((g) => ({ ...g, id: g.ids[0] }))}
+        columns={[
+          { key: 'name', title: t('holidays.name'), cell: (g) => <b data-find={`holiday-${g.from}`}>{g.name}</b> },
+          { key: 'from', title: t('holidays.firstDay'), cell: (g) => fmtDay(g.from) },
+          {
+            key: 'to',
+            title: t('holidays.lastDay'),
+            cell: (g) => g.ids.length > 1 && `${fmtDay(g.to)} (${t('holidays.days', { count: g.ids.length })})`,
+          },
+          { key: 'type', title: t('holidays.type'), short: true, cell: (g) => t(`holidays.types.${g.type}`) },
+          onDelete && {
+            key: 'delete',
+            title: <span className="spoken">{t('common.delete')}</span>,
+            short: true,
+            cell: (g) => (
+              <IconButton aria-label={`${t('common.delete')}: ${g.name}`} disabled={deleting} onClick={() => onDelete(g)}>
+                <I.delete />
+              </IconButton>
+            ),
+          },
+        ]}
+      />
+    );
   return (
     <Rows>
       {groups.map((g) => (
         <Row
           key={g.ids[0]}
+          data-find={`holiday-${g.from}`}
           title={g.name}
           detail={g.ids.length > 1 ? `${fmtDate(g.from)} – ${fmtDate(g.to)} (${t('holidays.days', { count: g.ids.length })})` : fmtDay(g.from)}
           end={g.type !== 'holiday' && t(`holidays.types.${g.type}`)}
@@ -143,12 +176,12 @@ export default function HolidaysPage() {
             <Stack sx={{ gap: 3 }}>
               {upcoming.length > 0 && (
                 <Section title={t('holidays.upcoming')}>
-                  <Days groups={upcoming} {...list} />
+                  <Days groups={upcoming} title={t('holidays.upcoming')} {...list} />
                 </Section>
               )}
               {past.length > 0 && (
                 <Section title={t('holidays.past')}>
-                  <Days groups={past} {...list} />
+                  <Days groups={past} title={t('holidays.past')} {...list} />
                 </Section>
               )}
             </Stack>

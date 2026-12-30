@@ -83,7 +83,7 @@ test('a forgotten day and its calendar have no accessibility violations', async 
 test('the pages of a child, a class and a person have no accessibility violations', async ({ page }) => {
   await login(page, 'owner@demo.test');
   await page.goto('/students');
-  await page.locator('main a.row').first().click();
+  await page.locator('main a:is(.row, .open)').first().click();
   const found = [];
   for (const tab of ['Studies', 'Diary', 'Health', 'Details', 'Past years']) {
     await page.getByRole('tab', { name: tab }).click();

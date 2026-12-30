@@ -74,7 +74,23 @@
       "setup": "School setup",
       "other": "Other"
     },
-    "followUps": "Health follow-ups"
+    "followUps": "Health follow-ups",
+    "new": "New",
+    "hints": {
+      "marks": "Tests, exams and report cards",
+      "today": "How the school stands today",
+      "attendance": "Who came, class by class",
+      "students": "Every child and their records",
+      "syllabus": "Which topics are taught",
+      "followUps": "Children who need a doctor again",
+      "classesSubjects": "Classes, subjects, class teachers",
+      "staff": "Add people, give a new password",
+      "years": "Start the new year, move children up",
+      "holidays": "Days off, exams and events",
+      "school": "Name, logo, colours, weekly holidays",
+      "audit": "Who changed what, and when",
+      "me": "Language, letter size, password"
+    }
   },
   "auth": {
     "title": "Log in",
@@ -99,10 +115,11 @@
     "firstLoginText": "Choose your own password. You will use it from now on, instead of the one from the office.",
     "logoutPending_one": "{{count}} attendance is not uploaded yet and will be lost. Connect to the internet first if you can.",
     "logoutPending_other": "{{count}} attendances are not uploaded yet and will be lost. Connect to the internet first if you can.",
-    "tagline": "Attendance, children's records and lessons for our school, in your language.",
     "setPassword": "Save and start",
     "inviteText": "Your number and password are filled in. Choose your language and press \"Log in\".",
-    "inviteUsed": "This link was used before. Type the password you chose yourself, or ask the office for a new one."
+    "inviteUsed": "This link was used before. Type the password you chose yourself, or ask the office for a new one.",
+    "welcome": "Welcome",
+    "promise": "Attendance, children and lessons in one place."
   },
   "year": {
     "status": {
@@ -133,7 +150,13 @@
     "eventDay": "Today: {{name}}",
     "came": "{{present}} of {{total}} came",
     "childrenIn": "Children in {{name}}",
-    "topicsTaught": "Topics taught"
+    "topicsTaught": "Topics taught",
+    "now": {
+      "one": "{{name}}: attendance is not taken yet.",
+      "done": "Attendance is done. Thank you!"
+    },
+    "takeFor": "Take attendance: {{name}}",
+    "notYet": "Not taken yet"
   },
   "attendance": {
     "title": "Attendance, {{name}}",
@@ -158,8 +181,7 @@
       "L": "L",
       "LATE": "LT"
     },
-    "registerTitle": "Monthly register",
-    "month": "Month",
+    "registerTitle": "Attendance register",
     "presentPerDay": "Present each day",
     "registerLegend": "P = Present, A = Absent, L = Leave, LT = Late. Grey days are holidays. % counts only days that were marked.",
     "syncFailed_one": "{{count}} attendance could not be saved. Please take it again:",
@@ -174,7 +196,7 @@
     "savedAtLocked": "Saved at {{time}}.",
     "savedOffline": "Saved on this phone",
     "notTakenBy": "Not taken yet, {{name}}",
-    "registerText": "All days of a month, to print or download",
+    "registerText": "Day, week, month or any dates: see, print, Excel",
     "nobodyAbsent": "Everybody came.",
     "classesTaken": "{{done}} of {{total}} classes taken",
     "allTaken": "All classes taken",
@@ -191,7 +213,38 @@
     "oldList": "No internet. This is the list of children of {{date}}. You can take attendance: it is kept on this phone and sent later.",
     "unmarked_one": "{{count}} child has no mark on this day yet. Tap P, A or L and save.",
     "unmarked_other": "{{count}} children have no mark on this day yet. Tap P, A or L and save.",
-    "monthOutside": "This month is not in the school year {{name}} ({{from}} to {{to}})."
+    "register": {
+      "time": "Time",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "dates": "Other dates",
+      "from": "From",
+      "to": "To",
+      "toBeforeFrom": "This date is before the first one",
+      "previous": {
+        "day": "Previous day",
+        "week": "Previous week",
+        "month": "Previous month"
+      },
+      "next": {
+        "day": "Next day",
+        "week": "Next week",
+        "month": "Next month"
+      },
+      "whichDay": "Which day?",
+      "outside": "This is not in the school year {{name}} ({{from}} to {{to}}).",
+      "notTaken": "Attendance was not taken on this day",
+      "missing": "{{absent}} absent, {{leave}} on leave",
+      "wholeClass": "Whole class",
+      "wholeSchool": "Whole school",
+      "daysTaken": "Days taken",
+      "takenOn_one": "taken on {{count}} day",
+      "takenOn_other": "taken on {{count}} days",
+      "monthsLegend": "% = how often the child came. Small: days the child came / days marked. P = days present, A = days absent.",
+      "classesLegend": "Present, Leave and Absent: all children and all days together. Late counts as present.",
+      "children": "Children"
+    }
   },
   "students": {
     "add": "Add student",
@@ -317,7 +370,9 @@
     "yearTitle": "School year {{name}}",
     "noMarks": "No marks yet",
     "noOtherYears": "No other year at this school",
-    "typedBefore": "What you typed before is still here."
+    "typedBefore": "What you typed before is still here.",
+    "parent": "Parent",
+    "gr": "GR no."
   },
   "import": {
     "title": "Import from Excel",
@@ -437,7 +492,8 @@
     "gradesHelp": "Class levels stay the same every year. Set which level comes next, so students can be moved up automatically at the start of a new year.",
     "nextGrade": "After this comes",
     "finalGrade": "Nothing, it is the last class",
-    "sectionName": "Class name (e.g. Std 1 A)",
+    "sectionName": "Class name",
+    "sectionExample": "e.g. Std 1 A",
     "noSections": "No classes in this academic year",
     "noSectionsText": "Choose a class level and add the first class.",
     "classTeacher": "Class teacher",
@@ -545,7 +601,8 @@
     "removeAssignment": "Take {{class}} away from {{name}}?",
     "removeAssignmentText": "They can no longer enter anything for it. What they saved before stays.",
     "remove": "Take away",
-    "noSubjects": "This class has no more subjects to give"
+    "noSubjects": "This class has no more subjects to give",
+    "lastLoginTitle": "Last login"
   },
   "years": {
     "add": "Add academic year",
@@ -755,7 +812,24 @@
     "withoutTeacher_one": "{{count}} class has no class teacher",
     "withoutTeacher_other": "{{count}} classes have no class teacher",
     "withoutSubjects_one": "{{count}} class has no subjects",
-    "withoutSubjects_other": "{{count}} classes have no subjects"
+    "withoutSubjects_other": "{{count}} classes have no subjects",
+    "figures": {
+      "came": "Came today",
+      "cameOf": "of {{total}} children",
+      "absent": "Absent today",
+      "leave_one": "{{count}} on leave",
+      "leave_other": "{{count}} on leave",
+      "missing": "Attendance missing",
+      "missingOf": "of {{total}} classes",
+      "missingNone": "All classes are done",
+      "doctor": "should see the doctor again"
+    },
+    "now": {
+      "waiting_one": "{{count}} class has not taken attendance yet.",
+      "waiting_other": "{{count}} classes have not taken attendance yet.",
+      "done": "All classes have taken attendance.",
+      "nothing": "Nothing is waiting for you."
+    }
   },
   "audit": {
     "subtitle": "Who changed what, and when",
@@ -823,7 +897,10 @@
       "setup": "School setup"
     },
     "noneText": "Nothing was changed for this choice.",
-    "logo": "School logo"
+    "logo": "School logo",
+    "when": "When",
+    "what": "What was done",
+    "details": "Details"
   },
   "profile": {
     "language": "Language",
@@ -1003,7 +1080,8 @@
     "help": "After the child has seen the doctor, open the child, add a new health check-up and leave “Needs a doctor again” empty. The child then disappears from this list.",
     "none": "No child needs to see a doctor again",
     "noneText": "Children appear here when “Needs a doctor again” is ticked in a health check-up.",
-    "checked": "Checked on {{date}}"
+    "checked": "Checked on {{date}}",
+    "lastCheck": "Last check-up"
   },
   "install": {
     "title": "Put Signal School on your phone",
@@ -1012,5 +1090,178 @@
     "menu": "Open the menu of the browser (⋮) and tap “Add to Home screen”.",
     "button": "Install",
     "later": "Not now"
+  },
+  "search": {
+    "nothing": "Nothing found for “{{text}}”",
+    "hint": "Name, class or setting",
+    "open": "Search children, classes, settings",
+    "pages": "Pages and settings",
+    "nothingText": "Check the spelling, or type only a part of the name. A child is also found by the parents’ mobile number or the register number (GR).",
+    "recent": "Opened last",
+    "often": "Often needed",
+    "clear": "Clear the text",
+    "classes": "Classes",
+    "lessons": "Subjects and topics",
+    "tabIn": "Tab in {{place}}",
+    "in": "In {{place}}",
+    "chapter": "Chapter",
+    "inChapter": "chapter {{name}}",
+    "found_one": "{{count}} result",
+    "found_other": "{{count}} results",
+    "guessed": "Nothing is called “{{text}}”. Perhaps you mean:",
+    "offline": "No internet. Only pages and settings are found now, no children or classes.",
+    "placesOf": "Go to: {{name}}",
+    "first": {
+      "child": "Open the child first",
+      "childTab": "Open the child first, then “{{tab}}”",
+      "class": "Open the class first",
+      "person": "Open the person first",
+      "personTab": "Open the person first, then “{{tab}}”",
+      "subject": "Open the subject first"
+    },
+    "names": {
+      "registerMonth": "Attendance of a month",
+      "registerWeek": "Attendance of a week",
+      "registerDay": "Attendance of a day",
+      "registerDates": "Attendance between two dates",
+      "downloadAttendance": "Download attendance (Excel)",
+      "printRegister": "Print the attendance register",
+      "downloadStudents": "Download the list of children (Excel)",
+      "leftStudents": "Children who left the school",
+      "graduated": "Children who completed school",
+      "studentPhoto": "Photo of a child",
+      "studentNote": "Diary note about a child",
+      "pastYears": "Past years of a child",
+      "addActivity": "Add an activity",
+      "myPhoto": "My photo",
+      "switchSchool": "Work in another school",
+      "register": "Register",
+      "classPage": "Class page"
+    },
+    "fillers": "how, to, do, does, can, i, the, of, for, my, is, are, was, where, what, which, want, need, please, show, find, open, see, go, and, with, in, on, from, get, ka, ki, ke, kaise",
+    "kinds": "class, std, standard, grade, section, division, div, student, students, child, children, boy, girl, teacher, sir, madam, mam, miss, subject, topic, chapter, lesson, name, kaksha, iyatta, dhoran",
+    "same": "mathematics=math, maths=math, arithmetic=math, ganit=math, sst=social, vigyan=science, computers=computer",
+    "words": {
+      "today": "home, start, main page, first page, dashboard",
+      "attendance": "present, absent, roll call, came, hajri, hajeri, haziri, muster",
+      "students": "children, child, kids, pupils, boys, girls, list of names, roll number",
+      "syllabus": "lessons, topics, chapters, portion, course, what to teach, subjects",
+      "marks": "results, exam, test, grades, score, percentage",
+      "followUps": "doctor, sick, ill, medical, hospital, check-up again",
+      "classesSubjects": "sections, divisions, standards",
+      "staff": "people, users, clerk, principal, headmaster, sir, madam",
+      "years": "school year, old year, last year, next year, session",
+      "holidays": "vacation, festival, days off, leave, calendar, exam dates, chutti, sutti",
+      "school": "setup, options, edit school, preferences",
+      "audit": "history, who changed, who did, changes, record, deleted",
+      "me": "profile, my account, my settings, my name",
+      "takeAttendance": "mark present, mark absent, roll call, fill attendance, today",
+      "absentToday": "who is absent, not come, missing children, bunk",
+      "forgottenDays": "forgotten attendance, pending, not taken, old attendance",
+      "registerMonth": "monthly register, muster, catalogue, whole month",
+      "registerWeek": "weekly register, this week, last week",
+      "registerDay": "daily register, yesterday, one date",
+      "registerDates": "from date to date, period, custom dates, timeframe, date range, whole year",
+      "downloadAttendance": "export attendance, attendance report, attendance sheet, xlsx, save attendance",
+      "printRegister": "printer, pdf, paper, muster",
+      "streak": "long absent, missing for days, not coming, dropout",
+      "atRisk": "irregular, low attendance, below 75, dropout",
+      "trend": "chart, graph, attendance percentage, statistics",
+      "birthdays": "happy birthday, date of birth",
+      "taught": "syllabus progress, portion completed, how far",
+      "classDiary": "class note, homework, what we did today",
+      "addStudent": "new admission, new student, new child, enrol, register a child, join",
+      "importStudents": "upload excel, csv, many children at once, bulk, list from excel",
+      "template": "sample file, blank excel, format",
+      "downloadStudents": "export students, student list, xlsx, phone numbers of parents",
+      "leftStudents": "old students, left school, dropout, gone, transferred, migrated",
+      "graduated": "passed out, alumni, former students, finished",
+      "allYears": "every year, all children, old records",
+      "editStudent": "change name of child, correct, parent phone, address, birth date, roll number, change class",
+      "studentPhoto": "picture, student photo, camera, image",
+      "studentNote": "write about a child, remark, behaviour, observation",
+      "healthCheck": "height, weight, doctor, medical, health camp, bmi",
+      "pastYears": "old marks, last year result, previous class, history",
+      "markLeft": "remove student, delete student, child gone, transfer, migrated",
+      "readmit": "child came back, join again, return, readmission",
+      "certificate": "tc, lc, transfer certificate, school leaving, print certificate, dakhla",
+      "reportCards": "result sheet, progress card, print result, marksheet",
+      "reportCardOf": "marks, result, progress card, print result, marksheet",
+      "marksFirst": "first term, half yearly, first semester, s1, sem 1",
+      "marksSecond": "second term, second semester, s2, sem 2",
+      "marksAnnual": "final exam, final result, yearly, year end",
+      "markTaught": "topic done, complete a topic, tick, finished lesson",
+      "editChapters": "add topic, add chapter, new lesson, change syllabus",
+      "classList": "sections, divisions, all classes, list of classes",
+      "classLevels": "grades, standards, next class, order of classes, balwadi",
+      "activities": "groups, dance, sports, computer, clubs, hobby",
+      "addClass": "add class, new class, new section, new division",
+      "subjects": "add subject, new subject, delete subject",
+      "classTeacher": "change class teacher, class incharge",
+      "addGrade": "new standard, new grade",
+      "addActivity": "new activity, new group",
+      "addStaff": "new teacher, new clerk, new user, new login, give login, invite, create account",
+      "inactiveStaff": "old teachers, teacher left, former staff, blocked",
+      "resetPassword": "forgot password, teacher cannot log in, new password for a teacher, pin, login problem",
+      "giveClass": "assign class, assign subject, which teacher teaches, teacher classes",
+      "newYear": "promote, promotion, move children up, next class, new session",
+      "unplaced": "no class, not in any class, give class to child",
+      "unlockYear": "old year change, open closed year, correct old marks",
+      "addHoliday": "new holiday, exam dates, vacation, festival, annual day, sports day, picnic",
+      "colours": "color, theme, design, look, material you",
+      "schools": "organization, trust, other schools, branches",
+      "weeklyOffs": "sunday, saturday, week off, off day, closed days",
+      "logo": "school picture, emblem, badge, school photo",
+      "editDays": "change old attendance, attendance lock, correct attendance, back date, late entry",
+      "schoolName": "rename school",
+      "schoolAddress": "school address, street, pin code, location",
+      "schoolCity": "village, town, place",
+      "schoolPhone": "school phone number, contact, mobile",
+      "udise": "dise, government number, school code",
+      "schoolLanguage": "language of the school, language for everyone",
+      "grPrefix": "gr number, general register, admission number",
+      "colourStrength": "soft, bright, light, dark",
+      "addSchool": "new school, second school, branch",
+      "trustName": "organization name, rename trust",
+      "closeSchool": "archive school, delete school, remove school",
+      "changePassword": "pin, new password, my password, passcode, security",
+      "language": "hindi, marathi, gujarati, english, bhasha, change language",
+      "textSize": "big letters, font size, larger, small letters, zoom, cannot read",
+      "myColours": "color, theme, my theme, background",
+      "easyToRead": "weak eyes, contrast, dark letters, bold, sunlight, glasses",
+      "myPhoto": "profile photo, my picture, camera",
+      "switchSchool": "change school, other school, switch",
+      "install": "install app, home screen, download app, mobile app, offline app, shortcut",
+      "help": "problem, support, how to use, guide, question",
+      "logout": "sign out, exit, log off, leave app, another user"
+    },
+    "tabs": {
+      "students": {
+        "studies": "marks, results, attendance, calendar, percentage",
+        "diary": "notes, homework",
+        "health": "doctor, height, weight, medical",
+        "details": "phone, mobile, contact, address, parents, father, mother, guardian, birthday, aadhaar, blood group",
+        "history": "old, previous, history, last year",
+        "reportCard": "result card, progress card, marksheet, print"
+      },
+      "sections": {
+        "attendance": "present, absent, today",
+        "children": "children, list, names",
+        "register": "monthly, muster, excel, print, download, export",
+        "syllabus": "topics, chapters, lessons, portion",
+        "marks": "results, exam, test, report cards",
+        "page": "class teacher, subjects, rename, settings"
+      },
+      "staff": {
+        "profile": "phone, mobile, email, role, details",
+        "assignments": "subjects, teaches, assign",
+        "activity": "log, changes, history",
+        "password": "login, pin, forgot"
+      },
+      "subjects": {
+        "topics": "topics, chapters, lessons, portion",
+        "marks": "results, exam, test"
+      }
+    }
   }
 }

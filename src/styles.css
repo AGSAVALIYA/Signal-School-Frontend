@@ -51,6 +51,20 @@ a {
   z-index: 2;
   pointer-events: none;
 }
+/* The circle that spreads from the finger. */
+.ripple {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ripple > span {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.14;
+}
 /* The page takes longer: a cookie turns. */
 .grow-page::after {
   content: '';
@@ -170,6 +184,44 @@ a {
   animation: none;
   mix-blend-mode: normal;
 }
+/* What the search leads to lights up for a moment (src/shared/hooks/useFound.js). */
+[data-found] {
+  position: relative;
+}
+/* Written twice to win against the lines that some pieces draw there. */
+[data-found][data-found]::before {
+  content: '';
+  display: block;
+  height: auto;
+  position: absolute;
+  inset: var(--ring-out, 0) var(--ring-end, var(--ring-out, 0)) var(--ring-out, 0) var(--ring-out, 0);
+  z-index: 2;
+  box-sizing: border-box;
+  border: 3px solid var(--wait);
+  border-radius: var(--ring-round, 14px);
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  animation: found 2.5s cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+[data-find][tabindex='-1']:focus {
+  outline: none;
+}
+@keyframes found {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  14%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -179,6 +231,9 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  [data-found][data-found]::before {
+    opacity: 1;
   }
 }
 @media print {
@@ -196,6 +251,7 @@ a {
   main {
     padding: 0 !important;
     max-width: none !important;
+    overflow: visible !important;
   }
   @page {
     size: A4 landscape;
@@ -208,5 +264,98 @@ a {
   .print-portrait {
     page: portrait;
     max-width: none !important;
+  }
+  /* The attendance register (RegisterSheet.jsx): never wider than the page, and rows as high as the number of children allows
+     (--row, --font). Lines and the grey of the days off are printed also when the browser leaves backgrounds out. */
+  div:has(> .paper) {
+    border: 0;
+  }
+  .paper {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--font);
+    line-height: 1.2;
+    color: #000;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .paper col {
+    width: var(--wide, auto);
+  }
+  .paper tr {
+    break-inside: avoid;
+  }
+  .paper th,
+  .paper td {
+    box-sizing: border-box;
+    height: var(--row);
+    padding: 0 0.6mm;
+    border: solid #777;
+    border-width: 0 0.2mm 0.2mm 0;
+    text-align: center;
+    font-weight: 400;
+    overflow: hidden;
+  }
+  .paper tr > :first-child {
+    border-left-width: 0.2mm;
+  }
+  .paper .paper-head + tr > * {
+    border-top-width: 0.2mm;
+  }
+  .paper thead th,
+  .paper .foot > *,
+  .paper .total,
+  .paper [data-status='A'],
+  .paper [data-low] {
+    font-weight: 700;
+  }
+  .paper thead small {
+    display: block;
+    font-size: 0.8em;
+    font-weight: 400;
+  }
+  .paper tbody > tr > * {
+    white-space: nowrap;
+  }
+  .paper .name {
+    padding: 0 1.2mm;
+    text-align: start;
+    text-overflow: ellipsis;
+  }
+  .paper .name span {
+    font-size: calc(1em * var(--squeeze, 1));
+  }
+  .paper .month {
+    padding: 0;
+  }
+  .paper .month small {
+    font-size: 0.78em;
+  }
+  .paper [data-off] {
+    background: #ddd;
+  }
+  .paper .paper-head th {
+    height: auto;
+    padding: 0 0 2mm;
+    border: 0;
+  }
+  .paper-head div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6mm;
+    font-size: 11pt;
+    text-align: start;
+  }
+  .paper-head b {
+    font-size: 13pt;
+  }
+  p.paper-legend {
+    margin: 2mm 0 0;
+    font-size: 7.5pt;
+    line-height: 1.3;
+    color: #000;
   }
 }

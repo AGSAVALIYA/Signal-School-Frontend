@@ -3,7 +3,7 @@ import { expectNoHorizontalScroll, login, watchErrors } from './helpers.js';
 
 // Children these tests add. The number keeps two runs on the same database apart.
 const newName = (what) => `Fork A ${what} ${Date.now().toString(36)}`;
-const rows = (page) => page.locator('main a.row');
+const rows = (page) => page.locator('main a:is(.row, .open)');
 
 async function choose(page, scope, label, option) {
   await scope.getByRole('combobox', { name: label }).click();
@@ -44,11 +44,13 @@ test('the list keeps its filters, and says what to do when nothing matches', asy
   const errors = watchErrors(page);
   await login(page, 'clerk@demo.test');
   await page.goto('/students');
+  const answer = page.waitForResponse((r) => /\/students\?.*sectionId=\d/.test(r.url()));
   await choose(page, page, 'Class', 'Std 2 A');
   await expect(page).toHaveURL(/sectionId=\d+/);
+  const { name } = (await (await answer).json()).data[0];
+  await expect(rows(page).first().locator('b')).toHaveText(name);
   // One class is chosen: its name is not repeated on every line.
   await expect(rows(page).first()).not.toContainText('Std 2 A');
-  const name = (await rows(page).first().locator('b').textContent()).trim();
   await page.getByLabel('Search', { exact: true }).fill(name);
   await expect(page).toHaveURL(/q=/);
   await expect(rows(page).first()).toHaveAttribute('href', /^\/students\/\d+$/);

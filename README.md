@@ -11,16 +11,20 @@ API, security, testing strategy, deployment).
 
 | Principal's day                                                                                                                    | Child's profile                                                                                                                         | Today's attendance (phone)                                                                                                    |
 | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: how many children came, how many are absent, and one line per class"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page: this month's calendar beside the year's attendance and marks"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
+| <img src="docs/screenshots/desktop-dashboard.png" width="360" alt="Today: a greeting that says what is missing, the school in six numbers, and a table of the classes"> | <img src="docs/screenshots/desktop-student-profile.png" width="360" alt="A child's page: this month's calendar beside the year's attendance and marks"> | <img src="docs/screenshots/phone-attendance-today.png" width="200" alt="Attendance of every class on a phone, one line each"> |
 
 | The month of a class: how many came, holidays, forgotten days                                                                                | Prepare the new school year                                                                                |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/phone-class-calendar.png" width="240" alt="Calendar of a class with the number of children who came on each day"> | <img src="docs/screenshots/desktop-new-year-wizard.png" width="360" alt="New academic year in four steps"> |
 
+| Children as a table | Attendance register of a month | Search finds everything |
+| --- | --- | --- |
+| <img src="docs/screenshots/desktop-students.png" width="300" alt="Table of the children with photo, GR number, class, roll number and parent"> | <img src="docs/screenshots/desktop-register.png" width="300" alt="Attendance register: children by days with totals"> | <img src="docs/screenshots/desktop-search.png" width="300" alt="Search with a child, its health tab and pages"> |
+
 ### One design, everybody's colours
 
-The app follows **Material 3 Expressive**: big friendly words, joined rounded rows, springy movement, and dialogs and pages that
-grow out of the button that was tapped. The school chooses **one colour** under School settings → Colours, with a tap, a
+The app follows **Material 3 Expressive**: a greeting with the one thing to do now, big friendly words, joined rounded pieces, lists
+that are real tables on a computer, and dialogs and pages that grow out of the button that was tapped. The school chooses **one colour** under School settings → Colours, with a tap, a
 slider, or taken from its logo; the app works out every other shade so that all texts stay readable. Each person can have
 their own under **Me → My colours**, and switch on **Easier to read** for darker letters and thicker lines. There is no dark
 look (phones are used outdoors, and printouts must match the screen).
@@ -83,10 +87,11 @@ origin to the API's `CORS_ORIGINS`. Any static host works the same way; see the 
 ```
 src/
   api/        client.js (axios, token refresh, error normalisation) · hooks.js (useGet / useSend) · session.js (shared across tabs)
-  app/        AuthContext, YearContext, AppLayout (side menu, phone bottom tabs), routes.jsx (lazy, permission-filtered), ErrorBoundary
+  app/        AuthContext, YearContext, AppLayout (bar above, phone bottom tabs), SideMenu, MoreSheet, SchoolName, nav.js (the menu),
+              places.js + search/ (what the search finds and how), routes.jsx (lazy, permission-filtered), ErrorBoundary
   theme/      look.js (what a look is) · colours.js (all shades from one colour) · theme.jsx (MUI theme) · LookContext (useLook) · shapes.js · icons.jsx
   i18n/       index.js + locales/{en,hi,mr,gu}.json   ← every visible string lives here
-  shared/     components/ (pieces, Segments, ui, fields, PhotoPicker, SectionSelect…) · motion/ · hooks/ · utils/ (format, permissions)
+  shared/     components/ (cards, pieces, DataTable, Segments, ui, fields, PhotoPicker, SectionSelect…) · motion/ · hooks/ · utils/ (format, permissions)
   features/   one folder per area: today, attendance (+ calendar of a class, offline queue), students (+ leaving certificate), diary, syllabus,
               marks, health, classes, staff, years (new-year wizard, children without a class), holidays, school, dashboard, audit, profile, auth
 e2e/          Playwright smoke tests and journeys
@@ -105,12 +110,12 @@ e2e/          Playwright smoke tests and journeys
 - **Errors:** the API returns `{ error: { code, fields } }`; codes map to `errors.*` / `fieldErrors.*` translations. Screens are wrapped in an error boundary.
 - **Forms with server data:** `useDraft(source)` gives an editable copy that resets when the data refreshes.
 - **Offline:** attendance saves to IndexedDB when offline (`features/attendance/offlineQueue.js`) and syncs on reconnect; temporary errors keep the item, refusals are shown to the user; logout clears it.
-- **Design:** screens are built from `shared/components/pieces.jsx`, tabs and small choices from `Segments`; icons via `I` in `theme/icons.jsx`, colours via the palette; see AGENTS.md.
+- **Design:** screens are built from `shared/components/` (`cards.jsx`, `pieces.jsx`, `DataTable` for lists on a computer), tabs and small choices from `Segments`; icons via `I` in `theme/icons.jsx`, colours via the palette; see AGENTS.md.
 - **Printing:** register (landscape), report card and leaving certificate (`print-portrait`) use browser print, which renders Indic scripts correctly.
 
 ## Adding a feature
 
 1. Create `src/features/<area>/<Page>.jsx`.
-2. Register it in `app/routes.jsx` (with `perm`) and, if it needs a menu entry, in `NAV` in `app/AppLayout.jsx`.
+2. Register it in `app/routes.jsx` (with `perm`) and, if it needs a menu entry, in `NAV` in `app/nav.js`; list its tabs and settings in `app/places.js`, so that the search finds them.
 3. Add strings to all four locale files.
 4. Add the route for the relevant roles to `e2e/smoke.spec.js`.

@@ -2,11 +2,12 @@ import { useRef, useState } from 'react';
 import { Button, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNotify } from '../../shared/hooks/useNotify';
+import { BESIDE } from '../../shared/components/fields';
 import { I } from '../../theme/icons';
 
 // One box and an Add button. `onAdd(name)` returns a promise; what was typed stays until it is saved, and a problem is
 // explained under the box. `check()` may return a message about something else that is missing (e.g. no class level).
-export default function AddInline({ label, helperText, onAdd, check, suggestion = '', children }) {
+export default function AddInline({ label, placeholder, helperText, onAdd, check, suggestion = '', children }) {
   const { t } = useTranslation();
   const notify = useNotify();
   const [typed, setTyped] = useState(null);
@@ -39,6 +40,7 @@ export default function AddInline({ label, helperText, onAdd, check, suggestion 
       <TextField
         size="small"
         label={label}
+        placeholder={placeholder}
         value={value}
         onChange={(e) => {
           setTyped(e.target.value);
@@ -48,7 +50,7 @@ export default function AddInline({ label, helperText, onAdd, check, suggestion 
         helperText={error || helperText}
         sx={{ flex: '1 1 160px' }}
       />
-      <Button type="submit" startIcon={<I.add />} disabled={saving}>
+      <Button type="submit" variant="tonal" startIcon={<I.add />} disabled={saving} sx={BESIDE}>
         {saving ? t('common.saving') : t('common.add')}
       </Button>
     </Stack>

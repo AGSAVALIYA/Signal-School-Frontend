@@ -23,6 +23,7 @@ import { useYear } from '../../app/YearContext';
 import { useAuth } from '../../app/AuthContext';
 import { can } from '../../shared/utils/permissions';
 import { EmptyState, ErrorState, Loading, PageHeader, Query } from '../../shared/components/ui';
+import { BESIDE } from '../../shared/components/fields';
 import { Block, Blocks, BottomBar, TableBox } from '../../shared/components/pieces';
 import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 import { useAction } from '../../shared/hooks/useNotify';
@@ -182,7 +183,12 @@ function MarksSheet({ data, term, name, onSave, readOnly }) {
             sx={{ flex: '1 1 200px', maxWidth: 320 }}
             slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }}
           />
-          <Button variant="tonal" disabled={!allMax || Boolean(badMax)} onClick={() => setRows((rs) => rs.map((r) => ({ ...r, maxMarks: allMax })))}>
+          <Button
+            variant="tonal"
+            disabled={!allMax || Boolean(badMax)}
+            onClick={() => setRows((rs) => rs.map((r) => ({ ...r, maxMarks: allMax })))}
+            sx={BESIDE}
+          >
             {t('marks.applyToAll')}
           </Button>
         </Stack>

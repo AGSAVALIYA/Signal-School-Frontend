@@ -5,6 +5,27 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Greeting, tables, search
+
+- **Today greets**: a large card says who, the date and how things stand, and has the one thing to do now as a button. The principal
+  sees the school in six coloured numbers below it; each opens the page behind it.
+- **Lists are real tables on a computer** (children, staff, classes, attendance, activity log, follow-ups, holidays): a header that
+  stays in sight, lines between all rows and all columns, a click anywhere on a row opens it. Children can be ordered by name, register number
+  or class. Phones keep their rows.
+- **"New"** at the top of the menu adds a child, a teacher, a holiday, a class … from every page. The menu can be made small. Somebody
+  with several schools changes between them in the bar above. "More" on a phone says what is inside each page.
+- **Search finds everything, from everywhere** (Ctrl K, or the magnifying glass on a phone): children, also those who left, teachers,
+  classes, subjects, topics, holidays, pages, tabs inside pages and single settings, and goes to the very place. "asha health"
+  opens Asha's health tab.
+- **Attendance register for a day, a week, a month or any dates**, of one class or all, to see, print or download as Excel. The print
+  of a month fits on one page: the last column was cut off and the last child stood on a second page.
+- **Fields have their name above them** and no line around them; dropdowns are joined pieces with a tick at the chosen one. On a phone a dialog rests
+  at the lower edge, under the thumb.
+- **Pointing and pressing**: what can be tapped is tinted under the mouse on every background. A button keeps its shape when pressed (it
+  used to turn square for a moment) and a circle spreads from the finger. What grows out of a button keeps its round corners.
+- The login has a picture of what the app is for beside the form on a computer.
+- An update of the app loads 340 KB on a phone instead of 500: the libraries are a file of their own, which stays the same.
+
 ### Lighter and newer
 
 - The newest version of every library (React Router 8, i18next 27, ESLint 10, …), Node 26 and nginx 1.30 for the image.

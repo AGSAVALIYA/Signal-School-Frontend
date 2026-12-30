@@ -161,6 +161,7 @@ export default function ImportStudentsPage() {
         <Section title={t('import.step1')}>
           <Typography sx={{ color: 'text.secondary', mb: 2 }}>{t('import.step1Text')}</Typography>
           <Button
+            data-find="template"
             startIcon={<I.download />}
             variant="tonal"
             onClick={() => run(() => api.download('/students-import/template', undefined, 'students-template.xlsx', inYear(year)))}

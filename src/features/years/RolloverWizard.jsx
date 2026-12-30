@@ -89,7 +89,14 @@ function Classes({ plan, setPlan, grades }) {
               </MenuItem>
             ))}
           </TextField>
-          <TextField size="small" label={t('classes.sectionName')} value={name} onChange={(e) => setName(e.target.value)} sx={{ flex: '1 1 150px' }} />
+          <TextField
+            size="small"
+            label={t('classes.sectionName')}
+            placeholder={t('classes.sectionExample')}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            sx={{ flex: '1 1 150px' }}
+          />
           <Button type="submit" startIcon={<I.add />} disabled={!gradeId || !name.trim()}>
             {t('common.add')}
           </Button>

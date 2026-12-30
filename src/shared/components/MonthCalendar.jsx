@@ -3,6 +3,7 @@ import { Box, IconButton, Stack, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { I } from '../../theme/icons';
+import { layer } from '../../theme/theme';
 import { SPRING } from '../motion/springs';
 import { todayISO } from '../utils/format';
 
@@ -53,8 +54,11 @@ const Days = styled('div')(({ theme: th }) => ({
   '& button.day': {
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent',
-    transition: `border-radius ${SPRING.fast}`,
-    '&:active': { borderRadius: 23, transitionDuration: '80ms' },
+    ...layer,
+    position: 'relative',
+    transition: `border-radius ${SPRING.corner}`,
+    '@media (hover: hover)': { ...layer['@media (hover: hover)'], '&:hover': { borderRadius: 23 } },
+    '&:active': { borderRadius: 23 },
     '&:focus-visible': { outline: `3px solid ${th.palette.primary.main}`, outlineOffset: 1 },
   },
   '& [aria-pressed=true]': { outline: `3px solid ${th.palette.text.primary}`, outlineOffset: -1 },

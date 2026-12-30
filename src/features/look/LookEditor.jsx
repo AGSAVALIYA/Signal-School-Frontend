@@ -203,6 +203,7 @@ export default function LookEditor({ look, onChange, logoUrl }) {
         </Section>
         <Section title={t('look.strength')}>
           <Segments
+            data-find="colour-strength"
             kind="choice"
             aria-label={t('look.strength')}
             value={look.tone}
@@ -210,7 +211,7 @@ export default function LookEditor({ look, onChange, logoUrl }) {
             items={TONES.map((k) => ({ value: k, label: t(`look.tones.${k}`) }))}
           />
         </Section>
-        <Block>
+        <Block data-find="strong">
           <FormControlLabel
             labelPlacement="start"
             sx={{ m: 0, width: '100%', gap: 2, justifyContent: 'space-between' }}

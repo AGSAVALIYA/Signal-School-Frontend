@@ -86,12 +86,31 @@ test('screens for the docs', async ({ page, request }) => {
   await page.goto('/students');
   await settle(page);
   await shot(page, 'students');
-  await page.locator('main a.row').nth(1).click();
+  await page.locator('main a:is(.row, .open)').nth(1).click();
   await settle(page);
   await shot(page, 'student-profile');
   await page.goto('/attendance/register');
   await settle(page);
   await shot(page, 'register');
+  await page
+    .getByRole('button', { name: /^Search/ })
+    .first()
+    .click();
+  await page
+    .getByRole('dialog')
+    .getByRole('textbox')
+    .or(page.getByRole('dialog').getByRole('combobox'))
+    .or(page.getByRole('dialog').getByRole('searchbox'))
+    .first()
+    .fill('aarav');
+  await expect(
+    page
+      .getByRole('dialog')
+      .getByText(/^Aarav/)
+      .first(),
+  ).toBeVisible();
+  await settle(page);
+  await shot(page, 'search');
   await page.goto('/years/new');
   await settle(page);
   await shot(page, 'new-year-wizard');

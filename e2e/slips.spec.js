@@ -14,7 +14,7 @@ test.afterEach(() => expect(errors).toEqual([]));
 test('what was typed for a new child is still there after a look at a child who may be the same', async ({ page }) => {
   await login(page, 'clerk@demo.test');
   await page.goto('/students');
-  const known = (await main(page).locator('a.row b').first().textContent()).trim();
+  const known = (await main(page).locator('a:is(.row, .open) b').first().textContent()).trim();
   await page.getByRole('button', { name: 'Add student' }).click();
   await dialog(page)
     .getByLabel(/^Full name/)

@@ -9,11 +9,14 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
 import { EmptyState, ListSkeleton, PageHeader, Query, ShowMore } from '../../shared/components/ui';
+import DataTable from '../../shared/components/DataTable';
 import FloatingButton from '../../shared/components/FloatingButton';
 import LongList, { Face } from '../../shared/components/LongList';
 import { I } from '../../theme/icons';
 import SectionSelect from '../../shared/components/SectionSelect';
 import useDebounce from '../../shared/hooks/useDebounce';
+import useDesktop from '../../shared/hooks/useDesktop';
+import useAdding from '../../shared/hooks/useAdding';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import StudentForm from './StudentForm';
 import useMyClasses from './useMyClasses';
@@ -43,7 +46,13 @@ function ExcelMenu({ items }) {
   if (!items.length) return null;
   return (
     <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
-      <Button aria-label={t('students.excelMenu')} aria-haspopup="menu" onClick={(e) => setAnchor(e.currentTarget)} startIcon={<I.register />}>
+      <Button
+        data-find="excel"
+        aria-label={t('students.excelMenu')}
+        aria-haspopup="menu"
+        onClick={(e) => setAnchor(e.currentTarget)}
+        startIcon={<I.register />}
+      >
         {t('students.excel')}
       </Button>
       <Menu open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)}>
@@ -104,6 +113,52 @@ const StudentRow = memo(function StudentRow({ s, showToday, studying, inClass, t
   );
 });
 
+// The same children as a table, on a computer. In a list over all years there is no "today".
+function StudentTable({ rows, showToday, inClass, sort, onSort }) {
+  const { t } = useTranslation();
+  const others = rows.some((s) => s.status !== 'active');
+  return (
+    <DataTable
+      label={t('nav.students')}
+      rows={rows}
+      to={(s) => `/students/${s.id}`}
+      sort={sort}
+      onSort={onSort}
+      columns={[
+        {
+          key: 'name',
+          title: t('common.name'),
+          sort: 'name',
+          cell: (s) => (
+            <>
+              <Face name={s.name} src={s.thumbUrl} />
+              <b>{s.name}</b>
+            </>
+          ),
+        },
+        { key: 'gr', title: t('students.gr'), sort: 'gr', short: true, cell: (s) => s.grNumber },
+        !inClass && { key: 'class', title: t('students.fields.class'), sort: 'class', short: true, cell: (s) => s.enrollment?.sectionName },
+        { key: 'roll', title: t('students.fields.rollNumber'), short: true, num: true, cell: (s) => s.enrollment?.rollNumber },
+        { key: 'parent', title: t('students.parent'), cell: (s) => s.guardianName },
+        showToday && {
+          key: 'today',
+          title: t('nav.today'),
+          short: true,
+          cell: (s) =>
+            s.todayStatus && (
+              <span className="day" data-status={s.todayStatus}>
+                {t(`attendance.status.${s.todayStatus}`)}
+              </span>
+            ),
+        },
+        others && { key: 'status', title: t('common.status'), short: true, cell: (s) => t(`students.statuses.${s.status}`) },
+      ]}
+    />
+  );
+}
+
+const SORTS = ['name', 'gr', 'class'];
+
 export default function StudentListPage() {
   const { t } = useTranslation();
   const notify = useNotify();
@@ -111,7 +166,8 @@ export default function StudentListPage() {
   const { readOnly, isPast } = useYear();
   const { ids, none, loading: findingClass } = useMyClasses();
   const run = useAction();
-  const [adding, setAdding] = useState(false);
+  const desktop = useDesktop();
+  const [adding, setAdding] = useAdding();
   const [more, setMore] = useState(false);
 
   // The filters live in the address: going back from a child, reloading or sharing the link shows the same list.
@@ -126,6 +182,10 @@ export default function StudentListPage() {
   const status = STATUSES.includes(params.get('status')) ? params.get('status') : 'active';
   const allYears = params.get('allYears') === 'true';
   const search = params.get('q') || '';
+  // As the server orders them on its own: like the register, or by name when the list goes over all years.
+  const sort = SORTS.includes(params.get('sort'))
+    ? { by: params.get('sort'), dir: params.get('dir') === 'desc' ? 'desc' : 'asc' }
+    : { by: allYears ? 'name' : 'class', dir: 'asc' };
   const show = (to) => setAddress(to, { replace: true, preventScrollReset: true });
   const change = (patch) => {
     const to = withFilters(params, patch);
@@ -150,7 +210,13 @@ export default function StudentListPage() {
 
   const query = useGetPages(
     '/students',
-    { sectionId: (!allYears && sectionId) || undefined, q: search || undefined, status, allYears: String(allYears) },
+    {
+      sectionId: (!allYears && sectionId) || undefined,
+      q: search || undefined,
+      status,
+      allYears: String(allYears),
+      ...(desktop && params.has('sort') && { sort: sort.by, dir: sort.dir }),
+    },
     { enabled: !findingClass || params.has('sectionId') }, // the teacher's own class first, not the whole school and then the class
   );
   // The rows follow the tapped filter a moment later, so that the filter itself answers at once.
@@ -179,6 +245,7 @@ export default function StudentListPage() {
     can(role, 'students.import') && !readOnly && { key: 'import', icon: 'upload', label: t('import.title'), component: RouterLink, to: '/students/import' },
     role !== 'teacher' && {
       key: 'export',
+      'data-find': 'excel',
       icon: 'download',
       label: t('common.downloadExcel'),
       // The same children as on the screen.
@@ -203,8 +270,8 @@ export default function StudentListPage() {
           )
         }
       />
-      <Grid container spacing={1.5} sx={{ mb: 2, alignItems: 'center' }}>
-        <Grid size={{ xs: 12, md: 5 }}>
+      <Grid container spacing={1.25} sx={{ mb: 2, alignItems: 'center' }}>
+        <Grid size={{ xs: 12, md: 'grow' }}>
           <TextField
             type="search"
             placeholder={t('students.searchPlaceholder')}
@@ -222,8 +289,14 @@ export default function StudentListPage() {
             }}
           />
         </Grid>
-        <Grid size={{ xs: 12, md: 3 }} sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-          <SectionSelect allowAll value={sectionId} onChange={(v) => change({ sectionId: v ? String(v) : own ? 'all' : '' })} disabled={allYears} />
+        <Grid size={{ xs: 12, md: 2.5 }} sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+          <SectionSelect
+            allowAll
+            className={sectionId ? 'pill used' : 'pill'}
+            value={sectionId}
+            onChange={(v) => change({ sectionId: v ? String(v) : own ? 'all' : '' })}
+            disabled={allYears}
+          />
           {/* Phones: name and class are enough for most days, the other filters open on demand. */}
           <Button
             aria-expanded={open}
@@ -235,7 +308,13 @@ export default function StudentListPage() {
           </Button>
         </Grid>
         <Grid size={{ xs: 6, md: 2 }} sx={extra}>
-          <TextField select label={t('common.status')} value={status} onChange={(e) => change({ status: e.target.value })}>
+          <TextField
+            select
+            className={status === 'active' ? 'pill' : 'pill used'}
+            label={t('common.status')}
+            value={status}
+            onChange={(e) => change({ status: e.target.value })}
+          >
             {STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
                 {s === 'all' ? t('common.all') : t(`students.statuses.${s}`)}
@@ -243,7 +322,7 @@ export default function StudentListPage() {
             ))}
           </TextField>
         </Grid>
-        <Grid size={{ xs: 6, md: 2 }} sx={extra}>
+        <Grid size={{ xs: 6, md: 'auto' }} sx={extra}>
           <FormControlLabel control={<Checkbox checked={allYears} onChange={(e) => toggleAllYears(e.target.checked)} />} label={t('students.allYears')} />
         </Grid>
       </Grid>
@@ -252,11 +331,21 @@ export default function StudentListPage() {
           data.length ? (
             // Another filter is loading: the old rows stay, but look (and are) out of reach.
             <Box sx={query.isPlaceholderData ? { opacity: 0.5, pointerEvents: 'none' } : undefined} aria-busy={query.isPlaceholderData}>
-              <LongList>
-                {data.map((s) => (
-                  <StudentRow key={s.id} s={s} showToday={showToday} studying={studying} inClass={Boolean(sectionId) && !allYears} t={t} />
-                ))}
-              </LongList>
+              {desktop ? (
+                <StudentTable
+                  rows={data}
+                  inClass={Boolean(sectionId) && !allYears}
+                  sort={sort}
+                  onSort={(by, dir) => change({ sort: by, dir: dir === 'desc' ? dir : '' })}
+                  showToday={showToday && data.some((s) => s.todayStatus)}
+                />
+              ) : (
+                <LongList>
+                  {data.map((s) => (
+                    <StudentRow key={s.id} s={s} showToday={showToday} studying={studying} inClass={Boolean(sectionId) && !allYears} t={t} />
+                  ))}
+                </LongList>
+              )}
               <ShowMore q={query} />
             </Box>
           ) : filtered ? (

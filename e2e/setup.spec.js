@@ -37,7 +37,9 @@ test.afterEach(() => expect(errors).toEqual([]));
 test.describe('dashboard', () => {
   test('the health alert opens the list of children, and a child opens at its health tab', async ({ page }) => {
     await login(page, 'principal@demo.test');
-    await page.getByRole('link', { name: /need to see a doctor again/ }).click();
+    await main(page)
+      .getByRole('link', { name: /^Health follow-ups \d+ should see the doctor again$/ })
+      .click();
     await expect(page).toHaveURL(/\/follow-ups$/);
     const rows = main(page).locator('a[href*="tab=health"]');
     await expect(rows.first()).toBeVisible();
@@ -50,11 +52,10 @@ test.describe('dashboard', () => {
 
   test('the office clerk only gets links that open', async ({ page }) => {
     await login(page, 'clerk@demo.test');
-    await expect(main(page).getByRole('heading', { name: 'Your school' })).toBeVisible();
-    for (const to of ['/staff', '/classes', '/years']) await expect(main(page).locator(`a[href^="${to}"]`)).toHaveCount(0);
-    await main(page)
-      .getByRole('link', { name: /^\d+ children$/ })
-      .click();
+    const children = main(page).getByRole('link', { name: /^Students \d+ \d+ classes, \d+ teachers$/ });
+    await expect(children).toBeVisible();
+    for (const to of ['/staff', '/classes', '/years', '/holidays']) await expect(main(page).locator(`a[href^="${to}"]`)).toHaveCount(0);
+    await children.click();
     await expect(page).toHaveURL(/\/students$/);
   });
 
@@ -343,7 +344,7 @@ test.describe('holidays', () => {
     await login(page, 'principal@demo.test');
     await openYear(page, '2025-26');
     if (phone()) await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('link', { name: 'Holidays' }).click();
+    await page.getByRole('link', { name: /^Holidays/ }).click();
     await expect(page.getByRole('heading', { name: 'Holidays', level: 1 })).toBeVisible();
     await expect(main(page).getByRole('button', { name: /^Delete/ })).toHaveCount(0);
     await expect(page.getByLabel('Holiday name')).toHaveCount(0);
@@ -374,7 +375,7 @@ test.describe('another academic year', () => {
     // Whoever starts the app anew is in the current year.
     const anew = await context.newPage();
     await anew.goto('/dashboard');
-    await expect(anew.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+    await expect(anew.getByRole('heading', { level: 1, name: /^Namaste/ })).toBeVisible();
     await expect(anew.getByText(/You are looking at/)).toHaveCount(0);
     await anew.close();
 
