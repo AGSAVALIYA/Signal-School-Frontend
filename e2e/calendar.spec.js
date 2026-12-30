@@ -74,7 +74,7 @@ test('a child’s page opens with the studies: calendar, attendance and marks of
     month.getByRole('link', { name: 'Open this day’s attendance' }).or(month.getByRole('link', { name: "Open this day's attendance" })),
   ).toHaveAttribute('href', /^\/attendance\/\d+\?date=\d{4}-\d{2}-\d{2}$/);
   const year = main(page).locator('section', { has: page.getByRole('heading', { name: /^School year \d{4}-\d{2}$/ }) });
-  await expect(year.getByText(/^Attendance: \d+ of \d+ days \(\d+%\)$/)).toBeVisible();
+  await expect(year.getByText(/^Came \d+ of \d+ days$/)).toBeVisible();
   await expect(year.getByRole('columnheader', { name: 'Semester 1' })).toBeVisible();
   await expect(year.getByRole('row', { name: /^Marathi/ })).toHaveText(/\d+ \/ \d+/);
   await expectNoHorizontalScroll(page);

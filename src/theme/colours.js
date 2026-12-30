@@ -5,8 +5,8 @@ import { Hct, TonalPalette, argbFromHex, hexFromArgb } from '@material/material-
 
 // How much colour each palette gets: main, second, third, surfaces, quiet texts and lines.
 const CHROMA = {
-  soft: [24, 12, 16, 4, 5],
-  clear: [40, 20, 28, 9, 9],
+  soft: [24, 12, 24, 4, 5],
+  clear: [40, 20, 44, 9, 9],
   bright: [90, 34, 44, 14, 13],
 };
 

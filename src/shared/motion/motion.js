@@ -81,7 +81,8 @@ function surface({ box, colour, into, zIndex, radius = 0 }) {
   };
   // The first moment is see-through, which hides that a stretched surface has other corners than the button.
   layer(colour, into && { duration: 50 });
-  if (into) layer(into, { duration: OPEN * 0.35, delay: OPEN * 0.1 });
+  // A strong button must not light up the whole screen: its colour is gone before the surface is large.
+  if (into) layer(into, { duration: OPEN * 0.3 });
   document.body.append(el);
   return el;
 }
@@ -130,7 +131,7 @@ function pageLeaves({ action, key, from, back }) {
     pale();
     return;
   }
-  openedFrom.set(key, { rect: source.rect, colour: source.colour });
+  openedFrom.set(key, { rect: source.rect });
   const box = screenRect();
   const el = surface({ box, colour: source.colour, into: pageColour(), zIndex: OVER_PAGE });
   el.classList.add('grow-page'); // shows a spinner when the page takes long
@@ -164,9 +165,9 @@ export function pageArrived(content) {
     rowsRise(content);
   } else if (arriving?.back) {
     // Back: the page folds into the button it came from.
-    const { rect, colour } = arriving.back;
+    const { rect } = arriving.back;
     const box = screenRect();
-    const el = surface({ box, colour: pageColour(), into: colour, zIndex: OVER_PAGE });
+    const el = surface({ box, colour: pageColour(), zIndex: OVER_PAGE });
     el.animate([{ transform: 'none' }, { transform: place(rect, box) }], { duration: CLOSE, easing: FAST_END, fill: 'both' });
     leave(el, CLOSE - FADE);
   } else if (arriving) {

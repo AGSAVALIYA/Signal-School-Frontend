@@ -5,7 +5,8 @@ import { Link as RouterLink } from 'react-router';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Now, NowButton, Row, Rows, Section, SignalBar } from '../../shared/components/pieces';
+import { Badge, Hero, HeroButton, Tile, Tiles, counted } from '../../shared/components/cards';
+import { Row, Rows, Section, SignalBar } from '../../shared/components/pieces';
 import InstallCard from '../../shared/components/InstallCard';
 import SubjectRows from '../../shared/components/SubjectRows';
 import { fmtDay, fmtTime, isDayOff } from '../../shared/utils/format';
@@ -23,47 +24,58 @@ export function HolidayNote({ holiday }) {
   return <Alert severity="info">{text}</Alert>;
 }
 
-// One class of the teacher: its attendance today, its children, its diary. `now`: the attendance is the thing to do, and
-// gets the big button of the screen. `noSchool`: between two years there is no attendance to take at all.
-function MyClass({ s, now, dayOff, noSchool, onNote }) {
+// How the attendance of a class stands: still to take (with the big button when it is `now` the thing to do), taken (green,
+// with how many came), or not asked for on a day off.
+function ClassCard({ s, now, dayOff, noSchool }) {
   const { t } = useTranslation();
   const to = `/attendance/${s.id}`;
-  const [present, absent, leave] = [s.present || 0, s.absent || 0, s.leave || 0];
+  const children = <Badge {...counted(t('students.count', { count: s.strength }), s.strength)} tone={dayOff || now ? 'primary' : 'warning'} />;
+  if (s.submittedAt) {
+    const [present, absent, leave] = [s.present || 0, s.absent || 0, s.leave || 0];
+    return (
+      <Hero
+        to={to}
+        tone={s.onPhone ? 'warning' : 'success'}
+        title={s.name}
+        note={t('today.came', { present, total: present + absent + leave })}
+        badge={<Badge icon={s.onPhone ? 'offline' : 'tick'} shape="sun" tone={s.onPhone ? 'warning' : 'success'} />}
+      >
+        <SignalBar present={present} leave={leave} absent={absent} />
+        <span style={{ display: 'block', marginTop: 8 }}>
+          {s.onPhone ? t('attendance.offlineQueued') : t('attendance.savedAtLocked', { time: fmtTime(s.submittedAt) })}
+        </span>
+      </Hero>
+    );
+  }
+  if (noSchool || !isWaiting(s)) return <Hero tone="plain" title={s.name} badge={children} />;
+  if (dayOff) return <Hero to={to} tone="plain" title={s.name} note={t('today.takeAttendance')} badge={children} />;
+  if (!now) return <Hero to={to} tone="warning" title={s.name} note={t('today.attendanceNotTaken')} badge={children} />;
   return (
-    <Section title={now ? null : s.name}>
-      <Rows>
-        {now && (
-          <Now joined wait title={s.name} note={t('today.attendanceNotTaken')}>
-            <NowButton component={RouterLink} to={to} startIcon={<I.attendance />}>
-              {t('today.takeAttendance')}
-            </NowButton>
-          </Now>
-        )}
-        {!now &&
-          (s.submittedAt ? (
-            <Row
-              to={to}
-              icon="attendance"
-              title={t('today.came', { present, total: present + absent + leave })}
-              detail={
-                <>
-                  <SignalBar present={present} leave={leave} absent={absent} />
-                  <span style={{ display: 'block', marginTop: 4 }}>
-                    {s.onPhone ? t('attendance.offlineQueued') : t('attendance.savedAtLocked', { time: fmtTime(s.submittedAt) })}
-                  </span>
-                </>
-              }
-            />
-          ) : noSchool || !isWaiting(s) ? null : (
-            <Row to={to} icon="attendance" wait={!dayOff} title={t('today.takeAttendance')} detail={dayOff ? undefined : t('today.attendanceNotTaken')} />
-          ))}
-        <ForgottenRow section={s} />
-        <Row to={`/students?sectionId=${s.id}`} icon="students" title={t('today.childrenIn', { name: s.name })}>
-          <span className="end">{s.strength}</span>
-        </Row>
-        {onNote && <Row onClick={() => onNote(s)} icon="note" title={t('today.classNote')} />}
-      </Rows>
-    </Section>
+    <Hero title={s.name} note={t('today.attendanceNotTaken')} badge={children}>
+      <HeroButton component={RouterLink} to={to} startIcon={<I.attendance />}>
+        {t('today.takeAttendance')}
+      </HeroButton>
+    </Hero>
+  );
+}
+
+// One class of the teacher: its attendance today, the days that were forgotten, its children, its diary. `now`: its
+// attendance is the thing to do. `noSchool`: between two years there is no attendance to take at all.
+function MyClass({ s, onNote, ...day }) {
+  const { t } = useTranslation();
+  return (
+    <Box component="section" aria-label={s.name} sx={{ display: 'grid', gap: 1 }}>
+      <ClassCard s={s} {...day} />
+      {s.missed?.length > 0 && (
+        <Rows>
+          <ForgottenRow section={s} />
+        </Rows>
+      )}
+      <Tiles>
+        <Tile to={`/students?sectionId=${s.id}`} icon="students" tone="tertiary" shape="clover" label={t('today.childrenIn', { name: s.name })} />
+        {onNote && <Tile onClick={() => onNote(s)} icon="note" shape="flower" label={t('today.classNote')} />}
+      </Tiles>
+    </Box>
   );
 }
 

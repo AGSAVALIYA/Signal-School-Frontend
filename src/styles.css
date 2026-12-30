@@ -102,6 +102,42 @@ a {
     transform: scale(0.4) rotate(-120deg);
   }
 }
+/* Cards (cards.jsx) spring up to their size, one after the other; what stands in a shape comes when the shape is there. */
+.card-in {
+  animation: card-in 0.5s cubic-bezier(0.38, 1.21, 0.22, 1) backwards;
+}
+.card-in + .card-in {
+  animation-delay: 70ms;
+}
+.card-in + .card-in + .card-in {
+  animation-delay: 140ms;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+.pop-in {
+  animation: pop-in 0.45s 0.15s cubic-bezier(0.42, 1.67, 0.21, 0.9) backwards;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+/* Lines and bars fill up to where they belong. */
+@keyframes fill-x {
+  from {
+    transform: scaleX(0.02);
+  }
+}
+@keyframes fill-y {
+  from {
+    transform: scaleY(0.02);
+  }
+}
 /* A finished save (SaveButton): the button bounces, the tick turns in. */
 .saved {
   animation: saved 0.4s cubic-bezier(0.42, 1.67, 0.21, 0.9);

@@ -8,7 +8,8 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can, isStaff } from '../../shared/utils/permissions';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { Blocks, Now, NowButton, Topics } from '../../shared/components/pieces';
+import { Badge, Hero, HeroButton } from '../../shared/components/cards';
+import { Blocks, Topics } from '../../shared/components/pieces';
 import { useAction } from '../../shared/hooks/useNotify';
 import { fmtDate, todayISO } from '../../shared/utils/format';
 import SyllabusEditor from './SyllabusEditor';
@@ -129,11 +130,18 @@ export default function SubjectSyllabusPage() {
               )}
               {/* The topic that is next, with one big button; the whole list is below. */}
               {canTick && next && (
-                <Now title={next.content} note={t('syllabus.nextTopic', { chapter: nextChapter.name })} sx={{ mb: 2, '& h2': { fontSize: '1.4rem' } }}>
-                  <NowButton onClick={() => tickNext(next.id)} disabled={tick.isPending || resting} startIcon={<I.tick />}>
+                <Hero
+                  key={next.id} // the next one springs up in its place
+                  title={next.content}
+                  titleSize="1.7rem"
+                  note={t('syllabus.nextTopic', { chapter: nextChapter.name })}
+                  badge={<Badge icon="syllabus" size="5rem" />}
+                  sx={{ mb: 2 }}
+                >
+                  <HeroButton onClick={() => tickNext(next.id)} disabled={tick.isPending || resting} startIcon={<I.tick />}>
                     {busyWith(tick, next.id) ? t('common.saving') : t('syllabus.markTaught')}
-                  </NowButton>
-                </Now>
+                  </HeroButton>
+                </Hero>
               )}
               {canTick && next && (
                 <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap', mb: 2 }}>

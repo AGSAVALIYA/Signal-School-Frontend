@@ -1,12 +1,11 @@
 // The pieces every screen is built from, in Material 3 Expressive: a pale page in the school's colour, white blocks joined to
-// one rounded shape, big headings, and one big button (<Now>) for what has to be done now.
+// one rounded shape, and big headings. The coloured cards that stand first on a screen are in cards.jsx.
 import { useId } from 'react';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router';
 import { I } from '../../theme/icons';
 import { SIGNAL } from '../utils/statusColours';
-import { press } from '../../theme/theme';
 import { NAV_SPACE } from '../utils/layout';
 import LongList, { INNER, ROUND, outlined } from './LongList';
 
@@ -63,82 +62,12 @@ export function Section({ title, note, action, form, children, level = 'h2', sx 
   );
 }
 
-// What to do now, first on its screen: white like every block, so that the one big button in the school's colour is what the
-// eye finds. `wait`: it is late already, said in amber like every row that waits.
-//   <Now title="Std 1 A" note="Attendance not taken yet" wait><NowButton …>Take attendance</NowButton></Now>
-// `joined`: the first piece of a <Rows>, when the rows below belong to the same thing (a class, setting up a school).
-export function Now({ title, note, wait, joined, children, level = 'h2', sx }) {
-  return (
-    <Box
-      className="rise"
-      sx={[
-        (th) => ({
-          bgcolor: 'background.paper',
-          borderRadius: joined ? `${th.md.strong ? 0 : INNER}px` : `${ROUND}px`,
-          p: { xs: 2, sm: 2.5 },
-          ...(th.md.strong && !joined && { border: `1px solid ${th.md.outline}` }),
-        }),
-        sx,
-      ]}
-    >
-      <Typography variant="h2" component={level} sx={{ fontSize: '1.9rem', lineHeight: 1.15 }}>
-        {title}
-      </Typography>
-      {note && <Typography sx={{ mt: 0.5, fontWeight: wait ? 600 : 400, color: wait ? 'warning.dark' : 'text.secondary' }}>{note}</Typography>}
-      {children && <Box sx={{ mt: 2 }}>{children}</Box>}
-    </Box>
-  );
-}
-
-export const NowButton = (props) => (
-  <Button
-    variant="contained"
-    fullWidth
-    size="large"
-    {...props}
-    // Switched off for a moment while it saves: paler, not grey, so that it does not flicker.
-    sx={{ fontSize: '1.15rem', fontWeight: 700, '&.Mui-disabled': { bgcolor: 'primary.main', color: 'primary.contrastText', opacity: 0.7 } }}
-  />
-);
-
-// A big number with its meaning, read as one: "103 children came". `tone` 'error' when the number is bad news.
-export function Figure({ value, label, tone, to }) {
-  return (
-    <Box
-      className="rise"
-      component={to ? RouterLink : 'div'}
-      to={to}
-      sx={(th) => ({
-        display: 'block',
-        minWidth: 0,
-        p: 2,
-        textDecoration: 'none',
-        bgcolor: tone ? `${tone}.light` : 'primary.light',
-        color: tone ? `${tone}.dark` : 'primary.dark',
-        ...(to ? press(24, 40) : { borderRadius: '24px' }),
-        ...(th.md.strong && { boxShadow: 'inset 0 0 0 2px currentColor' }),
-      })}
-    >
-      <Box
-        component="span"
-        sx={{ display: 'block', fontWeight: 700, fontSize: '3rem', lineHeight: 1.05, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}
-      >
-        {value ?? '–'}
-      </Box>{' '}
-      <Box component="span" sx={{ fontWeight: 600 }}>
-        {label}
-      </Box>
-    </Box>
-  );
-}
-export const Figures = ({ children }) => (
-  <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))' }}>{children}</Box>
-);
-
+const FILL = { transformOrigin: '0 50%', animation: 'fill-x .7s .1s cubic-bezier(0.38, 1.21, 0.22, 1) backwards' };
 const Bar = styled('span')(({ theme: th }) => ({
   display: 'flex',
   gap: 3,
   height: 14,
+  ...FILL,
   '& i': { borderRadius: 7, minWidth: 8 },
   '& .P': { backgroundColor: th.palette.success.main },
   '& .L': { backgroundColor: SIGNAL.L },
@@ -165,7 +94,7 @@ export const Topics = styled('span', { shouldForwardProp: (k) => !['done', 'tota
     display: 'flex',
     gap: 3,
     height: 10,
-    ...(done > 0 && { '&::before': { ...part, flex: `${done} 0 10px`, backgroundColor: th.palette[all ? 'success' : 'primary'].main } }),
+    ...(done > 0 && { '&::before': { ...part, ...FILL, flex: `${done} 0 10px`, backgroundColor: th.palette[all ? 'success' : 'primary'].main } }),
     ...(!all && {
       '&::after': { ...part, flex: `${total - done || 1} 0 10px`, backgroundColor: th.md.strong ? th.md.outlineVariant : th.md.primaryContainer },
     }),

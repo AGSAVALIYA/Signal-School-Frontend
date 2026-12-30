@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useGet } from '../../api/hooks';
 import { ListSkeleton, PageHeader, PersonRow, Query, percentTone } from '../../shared/components/ui';
-import { Figure, Figures, Now, NowButton, Row, Rows, Section, Topics } from '../../shared/components/pieces';
+import { Badge, Hero, HeroButton, Tile, Tiles, counted } from '../../shared/components/cards';
+import { Row, Rows, Section, SignalBar, Topics } from '../../shared/components/pieces';
 import ClassLines from '../../shared/components/ClassLines';
 import { I } from '../../theme/icons';
 import { fmtDate, fmtDay, isDayOff, todayISO } from '../../shared/utils/format';
@@ -44,7 +45,17 @@ function Trend({ rows }) {
       {days.map((r) => (
         <Stack key={r.date} sx={{ alignItems: 'center', minWidth: 0, flex: 1 }} title={`${fmtDate(r.date)}: ${r.pct}%`}>
           <Typography sx={{ fontWeight: 600 }}>{r.pct}</Typography>
-          <Box sx={{ width: '70%', maxWidth: 36, height: `${r.pct}px`, bgcolor: `${percentTone(r.pct)}.main`, borderRadius: '2px 2px 0 0' }} />
+          <Box
+            sx={{
+              width: '78%',
+              maxWidth: 36,
+              height: `${r.pct}px`,
+              bgcolor: `${percentTone(r.pct)}.main`,
+              borderRadius: '8px 8px 0 0',
+              transformOrigin: '50% 100%',
+              animation: 'fill-y .7s cubic-bezier(0.38, 1.21, 0.22, 1) backwards',
+            }}
+          />
           <Typography sx={{ color: 'text.secondary', fontWeight: r.date === todayISO() ? 700 : 400 }}>{dayjs(r.date).format('D')}</Typography>
         </Stack>
       ))}
@@ -79,22 +90,23 @@ function Today({ today }) {
     );
   const done = today.sections.filter(isTaken);
   const total = done.length + today.sections.filter(isWaiting).length;
-  const present = done.reduce((n, s) => n + (s.present || 0), 0);
-  const absent = today.absentees.length;
+  const sum = (key) => done.reduce((n, s) => n + (s[key] || 0), 0);
+  const [present, leave, absent] = [sum('present'), sum('leave'), today.absentees.length];
   const soFar = done.length > 0 && done.length < total;
-  const known = (n) => (done.length ? n : null);
   return (
     <Stack sx={{ gap: 3 }}>
       {today.holiday && <Alert severity="info">{t('today.eventDay', { name: today.holiday.name })}</Alert>}
-      <Figures>
-        <Figure value={known(present)} label={t(soFar ? 'dashboard.presentSoFar' : 'dashboard.presentToday')} />
-        <Figure
-          to="/attendance"
-          value={known(absent)}
-          tone={done.length && absent ? 'error' : undefined}
-          label={t(soFar ? 'dashboard.absentSoFar' : 'dashboard.absentToday')}
-        />
-      </Figures>
+      {done.length > 0 && (
+        <Hero
+          level="p"
+          title={present}
+          titleSize="min(4.5rem, 21vw)"
+          note={t(soFar ? 'dashboard.presentSoFar' : 'dashboard.presentToday')}
+          badge={<Badge to="/attendance" value={absent} label={t('attendance.status.A')} shape="sun" tone={absent ? 'error' : 'success'} size="7.6rem" />}
+        >
+          <SignalBar present={present} leave={leave} absent={absent} />
+        </Hero>
+      )}
       <Section title={soFar || !done.length ? t('dashboard.attendanceOf', { done: done.length, total }) : t('dashboard.attendanceAll')}>
         <ClassLines sections={today.sections} />
       </Section>
@@ -113,14 +125,20 @@ function Setup({ setup, sections, role }) {
   const [next, to, perm] = SETUP.find(([k]) => !setup[k]);
   return (
     <Section title={t('dashboard.setupTitle')}>
-      <Rows>
-        <Now joined title={t(`dashboard.setup.${next}`)} level="h3" note={t('dashboard.setupNext')} sx={{ '& h3': { fontSize: '1.5rem' } }}>
-          {can(role, perm) && (
-            <NowButton component={RouterLink} to={linkOf(next, to, sections)}>
-              {t('dashboard.doThis')}
-            </NowButton>
-          )}
-        </Now>
+      <Hero
+        level="h3"
+        title={t(`dashboard.setup.${next}`)}
+        titleSize="1.8rem"
+        note={t('dashboard.setupNext')}
+        badge={<Badge value={`${SETUP.findIndex(([k]) => k === next) + 1}/${SETUP.length}`} size="5.6rem" />}
+      >
+        {can(role, perm) && (
+          <HeroButton component={RouterLink} to={linkOf(next, to, sections)}>
+            {t('dashboard.doThis')}
+          </HeroButton>
+        )}
+      </Hero>
+      <Rows sx={{ mt: 1 }}>
         {SETUP.filter(([k]) => k !== next).map(([k, link, need]) => (
           <Row
             key={k}
@@ -297,11 +315,22 @@ function SchoolFigures({ counts, link }) {
   const { t } = useTranslation();
   return (
     <Section title={t('dashboard.school')}>
-      <Rows>
-        <Row to="/students" icon="students" title={t('students.count', { count: counts.students })} />
-        <Row to={link('users.manage', '/staff')} icon="staff" title={t('dashboard.teacherCount', { count: counts.teachers })} />
-        <Row to={link('structure.manage', '/classes')} icon="classes" title={t('dashboard.classCount', { count: counts.sections })} />
-      </Rows>
+      <Tiles>
+        <Tile to="/students" icon="students" tone="tertiary" {...counted(t('students.count', { count: counts.students }), counts.students)} />
+        <Tile
+          to={link('users.manage', '/staff')}
+          icon="staff"
+          shape="flower"
+          {...counted(t('dashboard.teacherCount', { count: counts.teachers }), counts.teachers)}
+        />
+        <Tile
+          to={link('structure.manage', '/classes')}
+          icon="classes"
+          shape="sun"
+          tone="tertiary"
+          {...counted(t('dashboard.classCount', { count: counts.sections }), counts.sections)}
+        />
+      </Tiles>
     </Section>
   );
 }

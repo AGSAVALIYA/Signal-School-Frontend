@@ -57,7 +57,7 @@ function Studies({ s, history, year }) {
             <MonthAttendance key={data.map((h) => [h.academicYearId, h.enrolledOn, h.exitedOn].join('.')).join()} student={s} enrollments={data} />
             {now && (
               <Section title={t('students.yearTitle', { name: now.yearName })}>
-                <YearResults year={now} />
+                <YearResults card year={now} />
                 {term && (
                   <Rows sx={{ mt: 2 }}>
                     <Row to={`/report-card/${s.id}?term=${term}`} icon="print" title={t('marks.openReportCard')} />

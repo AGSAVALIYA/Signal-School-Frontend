@@ -3,7 +3,8 @@ import { Alert } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
-import { Now, NowButton, Row, Rows } from '../../shared/components/pieces';
+import { Badge, Hero, HeroButton } from '../../shared/components/cards';
+import { Row, Rows } from '../../shared/components/pieces';
 import { can } from '../../shared/utils/permissions';
 import { fmtDate } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
@@ -30,11 +31,11 @@ export function YearPhase() {
       </Alert>
     );
   return (
-    <Now title={t('year.prepareTitle')} note={ended} sx={{ '& h2': { fontSize: '1.5rem' } }}>
-      <NowButton component={RouterLink} to="/years/new" startIcon={<I.rollover />}>
+    <Hero title={t('year.prepareTitle')} titleSize="1.7rem" note={ended} badge={<Badge icon="years" size="5rem" />}>
+      <HeroButton component={RouterLink} to="/years/new" startIcon={<I.rollover />}>
         {t('years.startNew')}
-      </NowButton>
-    </Now>
+      </HeroButton>
+    </Hero>
   );
 }
 

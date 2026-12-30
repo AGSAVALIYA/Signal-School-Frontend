@@ -15,7 +15,7 @@ it('whatever is chosen, everything stays readable', () => {
         const { palette: p } = buildTheme(c, { strong });
         const need = (what, a, b, ratio) => getContrastRatio(a, b) < ratio && bad.push(`${color} ${tone} ${strong} ${what}: ${getContrastRatio(a, b)}`);
         for (const [text, on] of [
-          ['onPrimary', 'primary'],
+          ...['primary', 'secondary', 'tertiary'].map((on) => ['onPrimary', on]),
           ['onPrimaryContainer', 'primaryContainer'],
           ['onSecondaryContainer', 'secondaryContainer'],
           ['onTertiaryContainer', 'tertiaryContainer'],

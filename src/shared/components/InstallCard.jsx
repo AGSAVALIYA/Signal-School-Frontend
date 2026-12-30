@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { I } from '../../theme/icons';
-import { Block } from './pieces';
+import { Badge, Hero } from './cards';
 import useInstall, { install } from '../hooks/useInstall';
 
 const KEY = 'ss.installLater';
@@ -29,20 +29,17 @@ export default function InstallCard({ dismissible = false }) {
     }
     setLater(true);
   };
-  const Icon = way === 'share' ? I.share : I.install;
   return (
-    <Block as="aside">
-      <Stack direction="row" sx={{ gap: 1.5, alignItems: 'flex-start' }}>
-        <Icon color="primary" />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h3" component="h2">
-            {t('install.title')}
-          </Typography>
-          <Typography sx={{ color: 'text.secondary', mt: 0.25 }}>{t(way === 'button' ? 'install.text' : `install.${way}`)}</Typography>
-        </Box>
-      </Stack>
+    <Hero
+      component="aside"
+      tone="tertiary"
+      title={t('install.title')}
+      titleSize="1.35rem"
+      note={t(way === 'button' ? 'install.text' : `install.${way}`)}
+      badge={<Badge icon={way === 'share' ? 'share' : 'install'} tone="tertiary" shape="clover" size="4.6rem" />}
+    >
       {(way === 'button' || dismissible) && (
-        <Stack direction="row" sx={{ gap: 1, mt: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+        <Stack direction="row" sx={{ gap: 1, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           {dismissible && <Button onClick={notNow}>{t('install.later')}</Button>}
           {way === 'button' && (
             <Button variant="tonal" startIcon={<I.install />} onClick={install}>
@@ -51,6 +48,6 @@ export default function InstallCard({ dismissible = false }) {
           )}
         </Stack>
       )}
-    </Block>
+    </Hero>
   );
 }

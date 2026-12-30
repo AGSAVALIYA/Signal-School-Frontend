@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { API_BASE } from '../../api/client';
 import { PhotoInput } from '../../shared/components/PhotoPicker';
 import Segments from '../../shared/components/Segments';
-import { Block, Figure, Figures, Now, NowButton, Section } from '../../shared/components/pieces';
+import { Badge, Hero, HeroButton, Tile, Tiles, counted } from '../../shared/components/cards';
+import { Block, Section } from '../../shared/components/pieces';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { SWATCHES, TONES } from '../../theme/look';
 import { I } from '../../theme/icons';
@@ -119,13 +120,13 @@ export function LookSample({ sx }) {
   const { t } = useTranslation();
   return (
     <Stack aria-hidden inert sx={{ gap: 1, ...sx }}>
-      <Now title={t('look.sample')} note={t('today.attendanceNotTaken')} level="p">
-        <NowButton>{t('today.takeAttendance')}</NowButton>
-      </Now>
-      <Figures>
-        <Figure value="28" label={t('attendance.status.P')} />
-        <Figure value="3" label={t('attendance.status.A')} tone="error" />
-      </Figures>
+      <Hero title={t('look.sample')} note={t('today.attendanceNotTaken')} level="p" badge={<Badge {...counted(t('students.count', { count: 28 }), 28)} />}>
+        <HeroButton>{t('today.takeAttendance')}</HeroButton>
+      </Hero>
+      <Tiles>
+        <Tile icon="students" tone="tertiary" shape="clover" label={t('nav.students')} />
+        <Tile icon="note" shape="flower" label={t('today.classNote')} />
+      </Tiles>
     </Stack>
   );
 }
