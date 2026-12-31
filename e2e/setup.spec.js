@@ -247,7 +247,10 @@ const addClass = async (page, name, subjects) => {
   await choose(page, main(page), 'Class level', 'Std 7');
   await choose(page, main(page), 'Subjects and plan like', 'Start empty');
   await page.getByLabel(/^Class name/).fill(name);
+  // Going on before the answer would take the class back on a slow machine: the page is left while it is being sent.
+  const added = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/v1/sections'));
   await main(page).getByRole('button', { name: 'Add' }).click();
+  await added;
   await openClass(page, name);
   await page.getByLabel('New subjects').fill(subjects);
   await main(page).getByRole('button', { name: 'Add' }).click();
