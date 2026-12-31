@@ -9,6 +9,7 @@ export const NAV = [
   { to: '/students', key: 'students', icon: 'students', group: 'daily', show: () => true },
   { to: '/syllabus', key: 'syllabus', icon: 'syllabus', group: 'daily', show: () => true },
   { to: '/marks', key: 'marks', icon: 'marks', group: 'daily', show: (r) => can(r, 'marks.write') },
+  { to: '/marks/results', key: 'results', icon: 'marks', group: 'daily', show: (r) => can(r, 'reports.view') && !can(r, 'marks.write') },
   { to: '/follow-ups', key: 'followUps', icon: 'health', group: 'daily', show: (r) => can(r, 'reports.view') },
   { to: '/classes', key: 'classesSubjects', icon: 'classes', group: 'setup', show: (r) => can(r, 'structure.manage') },
   { to: '/staff', key: 'staff', icon: 'staff', group: 'setup', show: (r) => can(r, 'users.manage') },

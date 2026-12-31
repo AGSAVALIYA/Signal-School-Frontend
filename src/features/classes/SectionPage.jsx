@@ -12,6 +12,7 @@ import { useConfirm } from '../../shared/hooks/useConfirm';
 import { I } from '../../theme/icons';
 import AddInline from './AddInline';
 import NameDialog from './NameDialog';
+import RollNumbersDialog from '../students/RollNumbersDialog';
 import { INV } from './shared';
 
 function ClassTeacher({ s, readOnly }) {
@@ -119,6 +120,7 @@ function ClassDetails({ s, readOnly }) {
   const run = useAction();
   const confirm = useConfirm();
   const [renaming, setRenaming] = useState(false);
+  const [numbering, setNumbering] = useState(false);
   const rename = useSend((name) => api.patch(`/sections/${s.id}`, { name }), { invalidate: INV });
   const remove = useSend(
     async () => {
@@ -166,6 +168,8 @@ function ClassDetails({ s, readOnly }) {
         <ClassTeacher s={s} readOnly={readOnly} />
         <Rows>
           <Row to={children} icon="students" title={t('today.childrenIn', { name: s.name })} detail={t('classes.studentCount', { count: s.studentCount })} />
+          <Row to={`/marks/results?sectionId=${s.id}`} icon="marks" title={t('nav.results')} detail={t('nav.hints.results')} />
+          {!readOnly && s.studentCount > 0 && <Row onClick={() => setNumbering(true)} icon="numbers" title={t('rolls.button')} detail={t('rolls.hint')} />}
         </Rows>
         <Subjects s={s} readOnly={readOnly} />
         {!readOnly && (
@@ -174,6 +178,7 @@ function ClassDetails({ s, readOnly }) {
           </Button>
         )}
       </Stack>
+      {numbering && <RollNumbersDialog section={s} onClose={() => setNumbering(false)} />}
       {renaming && (
         <NameDialog title={t('classes.renameOf', { name: s.name })} name={s.name} onClose={() => setRenaming(false)} onSave={(n) => rename.mutateAsync(n)} />
       )}

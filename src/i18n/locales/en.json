@@ -89,8 +89,10 @@
       "holidays": "Days off, exams and events",
       "school": "Name, logo, colours, weekly holidays",
       "audit": "Who changed what, and when",
-      "me": "Language, letter size, password"
-    }
+      "me": "Language, letter size, password",
+      "results": "Totals of a class, all report cards"
+    },
+    "results": "Results"
   },
   "auth": {
     "title": "Log in",
@@ -372,7 +374,8 @@
     "noOtherYears": "No other year at this school",
     "typedBefore": "What you typed before is still here.",
     "parent": "Parent",
-    "gr": "GR no."
+    "gr": "GR no.",
+    "rollAuto": "Leave empty for the next number"
   },
   "import": {
     "title": "Import from Excel",
@@ -458,7 +461,8 @@
     "terms": {
       "S1": "Semester 1",
       "S2": "Semester 2",
-      "ANNUAL": "Annual"
+      "ANNUAL": "Annual",
+      "YEAR": "Whole year"
     },
     "grade": "Grade",
     "marks": "Marks",
@@ -654,7 +658,7 @@
     "copySyllabus": "Copy chapters and topics (teaching ticks start empty)",
     "copyAssignments": "Keep the same teachers for each class",
     "copyNote": "You can change anything later in Classes & subjects.",
-    "promotionHelp": "Every child moves to the next class by default. Open a class to change single children, for example those who stay in the same class or left.",
+    "promotionHelp": "Every child moves to the next class by default. Open a class to see the attendance and the result of each child, and to change single children, for example those who stay in the same class or left.",
     "action": "What happens",
     "target": "New class",
     "actions": {
@@ -687,7 +691,12 @@
     "startsNow": "{{name}} starts at once: everyone sees the new classes, and {{old}} is closed. Its marks can still be entered for a month.",
     "startsLater": "{{name}} starts by itself on {{date}}. Until then everyone works in {{old}} as before.",
     "plannedExistsText": "It starts by itself on {{date}}. To do it all over again, discard it first under Academic years.",
-    "startedTitle": "{{name}} has begun"
+    "startedTitle": "{{name}} has begun",
+    "attendance": "Attendance {{percent}}%",
+    "result": "Result {{percent}}%",
+    "marksMissing_one": "Marks are still missing in {{count}} class",
+    "marksMissing_other": "Marks are still missing in {{count}} classes",
+    "marksMissingText": "The results help you decide who moves up. Tap to see what is missing."
   },
   "holidays": {
     "subtitle": "No attendance is needed on holidays",
@@ -883,7 +892,8 @@
       "holiday.delete": "Deleted a holiday",
       "school.restore": "Opened a closed school again",
       "year.start": "The new year began by itself",
-      "year.lock": "Closed a year for changes"
+      "year.lock": "Closed a year for changes",
+      "section.numbers": "Gave roll numbers to a class"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -924,7 +934,9 @@
     "import": "Download the template, fill it in Excel, upload it, check the rows, then import.",
     "years": "The dates decide which year is the current one. Prepare the next year with 'Start new academic year' before the old one ends: it then starts by itself on its first day.",
     "yearsHistory": "To look at an old year, tap 'Open this year'. Old years can be seen but not changed.",
-    "rollover": "This copies classes, subjects, syllabus and teachers into the new year and moves students up. Nothing is deleted from the old year."
+    "rollover": "This copies classes, subjects, syllabus and teachers into the new year and moves students up. Nothing is deleted from the old year.",
+    "results": "Choose a class and a term, or the whole year. Orange means that marks are still missing. Tap a child for the report card, or print all report cards of the class at once.",
+    "marks": "Type the grade or the marks of each child, then press Save. 'Results' adds them up and prints the report cards."
   },
   "days": {
     "0": "Sunday",
@@ -1136,7 +1148,9 @@
       "myPhoto": "My photo",
       "switchSchool": "Work in another school",
       "register": "Register",
-      "classPage": "Class page"
+      "classPage": "Class page",
+      "results": "Results of a class",
+      "reportCards": "Report cards of a class"
     },
     "fillers": "how, to, do, does, can, i, the, of, for, my, is, are, was, where, what, which, want, need, please, show, find, open, see, go, and, with, in, on, from, get, ka, ki, ke, kaise",
     "kinds": "class, std, standard, grade, section, division, div, student, students, child, children, boy, girl, teacher, sir, madam, mam, miss, subject, topic, chapter, lesson, name, kaksha, iyatta, dhoran",
@@ -1233,7 +1247,9 @@
       "switchSchool": "change school, other school, switch",
       "install": "install app, home screen, download app, mobile app, offline app, shortcut",
       "help": "problem, support, how to use, guide, question",
-      "logout": "sign out, exit, log off, leave app, another user"
+      "logout": "sign out, exit, log off, leave app, another user",
+      "results": "result sheet, total, percentage, class result, rank, average, missing marks, broadsheet",
+      "rollNumbers": "roll no, numbering, renumber, serial number, arrange"
     },
     "tabs": {
       "students": {
@@ -1250,7 +1266,8 @@
         "register": "monthly, muster, excel, print, download, export",
         "syllabus": "topics, chapters, lessons, portion",
         "marks": "results, exam, test, report cards",
-        "page": "class teacher, subjects, rename, settings"
+        "page": "class teacher, subjects, rename, settings",
+        "results": "result, total, percentage, report cards"
       },
       "staff": {
         "profile": "phone, mobile, email, role, details",
@@ -1263,5 +1280,42 @@
         "marks": "results, exam, test"
       }
     }
+  },
+  "results": {
+    "tabs": {
+      "enter": "Enter marks",
+      "results": "Results"
+    },
+    "total": "Total",
+    "average": "Average",
+    "outOf": "of {{max}}",
+    "complete": "All marks are entered",
+    "missingIn": "Marks missing in {{subjects}}",
+    "missing": "Marks are still missing:",
+    "nothing": "No marks entered yet",
+    "cards": "All report cards",
+    "cardsOf": "Report cards of {{name}}",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages, one for each child",
+    "printList": "Print the list",
+    "legend": "– = no marks yet. The total adds up the subjects that have marks; a grade alone does not count."
+  },
+  "rolls": {
+    "button": "Give roll numbers",
+    "hint": "For new children, or everybody anew",
+    "title": "Roll numbers of {{name}}",
+    "who": "Who gets a number?",
+    "ways": {
+      "rest": "Only children without a number",
+      "name": "Everybody anew, A to Z",
+      "girls": "Everybody anew, girls first",
+      "boys": "Everybody anew, boys first"
+    },
+    "restText": "They get the numbers after the last one, by name. The others keep theirs.",
+    "anewText": "The old numbers of this class are replaced. Children are numbered from 1, by name.",
+    "give": "Give numbers",
+    "done_one": "{{count}} child got a roll number",
+    "done_other": "{{count}} children got a roll number",
+    "nobody": "Every child has a roll number already"
   }
 }

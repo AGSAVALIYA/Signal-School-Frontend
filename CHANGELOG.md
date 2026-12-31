@@ -5,6 +5,17 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Results of a class, and a year change without loose ends
+
+- **Marks → Results**: every child with every subject, total, percent and attendance. Orange shows which marks are missing and leads to them. The principal
+  sees all classes in one table, with the teacher to ask. To print on one page, or as Excel.
+- **All report cards of a class in one go**, a page for each child, for a term or the **whole year** with both semesters side by side. Cards have a total.
+- **Roll numbers for a whole class** with one button: for new children only, or everybody anew by name, girls first or boys first. A new year numbers its
+  classes by itself.
+- **The new-year wizard shows attendance and result** under every name, and says first when marks are still missing.
+- **A guide to explain the whole system**: `docs/Signal-School-Guide.pdf`, 32 pages with an index, flows and pictures, from the school day of a child to the
+  change of the academic year.
+
 ### Greeting, tables, search
 
 - **Today greets**: a large card says who, the date and how things stand, and has the one thing to do now as a button. The principal

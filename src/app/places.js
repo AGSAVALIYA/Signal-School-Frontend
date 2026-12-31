@@ -108,7 +108,9 @@ const PARTS = [
   { id: 'readmit', name: 'students.readmit', icon: 'addPerson', to: LEFT, perm: 'students.leave', writes: true, first: 'child' },
   { id: 'certificate', name: 'certificate.open', icon: 'certificate', to: LEFT, perm: 'students.leave', first: 'child' },
   // Lessons and marks
-  { id: 'reportCards', name: 'marks.reportCard', icon: 'print', at: ['nav.marks'], to: '/marks', perm: 'marks.write' },
+  { id: 'results', name: 'search.names.results', icon: 'marks', at: ['nav.marks'], to: '/marks/results', perm: 'marks.write' },
+  { id: 'reportCards', name: 'search.names.reportCards', icon: 'print', at: ['nav.marks'], to: '/marks/results', find: 'report-cards', perm: 'reports.view' },
+  { id: 'rollNumbers', name: 'rolls.button', icon: 'numbers', at: ['nav.students'], to: '/students', perm: 'students.write', writes: true, first: 'class' },
   {
     id: 'reportCardOf',
     name: 'marks.reportCard',
@@ -297,6 +299,7 @@ export const TABS_OF = {
       perm: 'marks.write',
       may: ({ role, teaches }) => role !== 'teacher' || teaches,
     },
+    { id: 'results', name: 'nav.results', icon: 'marks', to: ({ id }) => `/marks/results?sectionId=${id}`, perm: 'reports.view' },
     { id: 'page', name: 'search.names.classPage', icon: 'classes', to: ({ id }) => `/classes/${id}`, perm: 'structure.manage' },
   ],
   staff: [

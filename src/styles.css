@@ -265,6 +265,17 @@ a {
     page: portrait;
     max-width: none !important;
   }
+  /* Several report cards: a page for each. */
+  .print-page + .print-page {
+    break-before: page;
+  }
+  .paper [data-missing] {
+    background: none;
+  }
+  .paper a {
+    color: inherit;
+    text-decoration: none;
+  }
   /* The attendance register (RegisterSheet.jsx): never wider than the page, and rows as high as the number of children allows
      (--row, --font). Lines and the grey of the days off are printed also when the browser leaves backgrounds out. */
   div:has(> .paper) {

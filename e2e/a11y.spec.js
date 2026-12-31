@@ -17,6 +17,9 @@ const PAGES = {
     '/students/import',
     '/syllabus',
     '/marks',
+    '/marks/results',
+    '/marks/results?sectionId=18&term=S1',
+    '/marks/results/cards?sectionId=18&term=S1',
     '/classes',
     '/classes?tab=grades',
     '/classes?tab=activities',
@@ -35,6 +38,8 @@ const PAGES = {
 };
 
 const scan = async (page) => {
+  // A colour that is still changing (the tab just left) is not what people read.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}× e.g. ${v.nodes[0].target.join(' ')} — ${v.help}`);
 };

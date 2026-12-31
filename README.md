@@ -17,9 +17,9 @@ API, security, testing strategy, deployment).
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/phone-class-calendar.png" width="240" alt="Calendar of a class with the number of children who came on each day"> | <img src="docs/screenshots/desktop-new-year-wizard.png" width="360" alt="New academic year in four steps"> |
 
-| Children as a table | Attendance register of a month | Search finds everything |
-| --- | --- | --- |
-| <img src="docs/screenshots/desktop-students.png" width="300" alt="Table of the children with photo, GR number, class, roll number and parent"> | <img src="docs/screenshots/desktop-register.png" width="300" alt="Attendance register: children by days with totals"> | <img src="docs/screenshots/desktop-search.png" width="300" alt="Search with a child, its health tab and pages"> |
+| Children as a table | Attendance register of a month | Results of a class | Search finds everything |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/desktop-students.png" width="230" alt="Table of the children with photo, GR number, class, roll number and parent"> | <img src="docs/screenshots/desktop-register.png" width="230" alt="Attendance register: children by days with totals"> | <img src="docs/screenshots/desktop-results.png" width="230" alt="Results of a class: every child with every subject, total, percent and attendance"> | <img src="docs/screenshots/desktop-search.png" width="230" alt="Search with a child, its health tab and pages"> |
 
 ### One design, everybody's colours
 
@@ -30,6 +30,8 @@ their own under **Me → My colours**, and switch on **Easier to read** for dark
 look (phones are used outdoors, and printouts must match the screen).
 
 <img src="docs/screenshots/looks.png" alt="The teacher home screen in six colours: deep blue, teal, green, orange, purple, and easier to read">
+
+**The whole system explained**, for teachers, office and principals, with flows and an index: [`docs/Signal-School-Guide.pdf`](docs/Signal-School-Guide.pdf).
 
 More in [`docs/screenshots/`](docs/screenshots) (refresh with `npm run screenshots` against `npm run db:seed -- --school-day`). New here, human or AI agent?
 Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -57,6 +59,7 @@ npm test                  # Vitest: locale parity, look contrast, offline queue,
 npm run build
 npx playwright test       # end-to-end at phone (360 px) and desktop width; needs the API running with seed data
 npm run screenshots       # refresh docs/screenshots
+node scripts/guide/build.mjs   # print docs/Signal-School-Guide.pdf again (pictures: scripts/guide/screenshots.mjs)
 ```
 
 Manual testing by non-technical testers: [`manual-qa/`](manual-qa/README.md) has a PDF guide, the test cases in Excel

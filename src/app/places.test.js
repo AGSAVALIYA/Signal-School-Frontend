@@ -66,8 +66,8 @@ describe('places', () => {
   });
   it('know the tabs of a class for its teacher and for others', () => {
     const own = tabsOf('sections', now('teacher', { mine: true, teaches: true })).map((x) => x.id);
-    expect(own).toEqual(['attendance', 'children', 'register', 'syllabus', 'marks']);
-    expect(tabsOf('sections', now('teacher', { mine: false, teaches: false })).map((x) => x.id)).toEqual(['children', 'register', 'syllabus']);
+    expect(own).toEqual(['attendance', 'children', 'register', 'syllabus', 'marks', 'results']);
+    expect(tabsOf('sections', now('teacher', { mine: false, teaches: false })).map((x) => x.id)).toEqual(['children', 'register', 'syllabus', 'results']);
     expect(homeOf('sections', tabsOf('sections', now('admin'))).id).toBe('page');
     expect(homeOf('sections', tabsOf('sections', now('clerk'))).id).toBe('children');
   });

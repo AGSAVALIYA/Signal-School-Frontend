@@ -111,6 +111,9 @@ test('screens for the docs', async ({ page, request }) => {
   ).toBeVisible();
   await settle(page);
   await shot(page, 'search');
+  await page.goto('/marks/results?sectionId=22&term=S1');
+  await settle(page);
+  await shot(page, 'results');
   await page.goto('/years/new');
   await settle(page);
   await shot(page, 'new-year-wizard');

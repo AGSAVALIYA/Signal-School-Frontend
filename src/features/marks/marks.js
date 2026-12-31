@@ -2,6 +2,7 @@ import { typedNumber } from '../../shared/utils/number';
 
 // What the marks screens share.
 export const TERMS = ['S1', 'S2', 'ANNUAL'];
+export const RESULT_TERMS = [...TERMS, 'YEAR']; // to look at: all terms together as well
 
 // The latest term with a result, whose report card opens first.
 export const lastTerm = (reports) => [...TERMS].reverse().find((term) => reports?.some((r) => r.term === term && showResult(r)));

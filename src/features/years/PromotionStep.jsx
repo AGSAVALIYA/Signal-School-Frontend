@@ -71,10 +71,23 @@ function Decision({ value, targets, onChange, who, mixedLabel }) {
 const COLUMNS = { display: 'grid', gap: 1, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr', md: '1.2fr 1fr 1fr' }, alignItems: 'center' };
 
 // Memoised: a school can have 1,000+ children, and one change must not draw every box again.
+// What helps to decide: how often the child came in the year that ends, and what its marks come to.
 const ChildRow = memo(function ChildRow({ p, i, targets, onSet }) {
+  const { t } = useTranslation();
+  const work = ['attendance', 'result']
+    .filter((k) => typeof p[k] === 'number')
+    .map((k) => t(`rollover.${k}`, { percent: p[k] }))
+    .join(', ');
   return (
     <Box role="group" aria-label={p.studentName} sx={{ ...COLUMNS, py: 1, borderTop: 1, borderColor: 'divider' }}>
-      <Typography sx={{ gridColumn: { sm: '1 / -1', md: 'auto' }, overflowWrap: 'anywhere' }}>{p.studentName}</Typography>
+      <Box sx={{ gridColumn: { sm: '1 / -1', md: 'auto' }, overflowWrap: 'anywhere' }}>
+        <Typography>{p.studentName}</Typography>
+        {work && (
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            {work}
+          </Typography>
+        )}
+      </Box>
       <Decision value={p} targets={targets} who={p.studentName} onChange={(patch) => onSet([i], patch)} />
     </Box>
   );

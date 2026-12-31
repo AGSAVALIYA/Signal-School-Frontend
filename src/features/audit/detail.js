@@ -13,6 +13,7 @@ const MORE = {
   ],
   'student.leave': (t, a) => [a.reason && t(`students.reasons.${a.reason}`)],
   'student.import': (t, a) => [a.count !== undefined && t('students.count', { count: a.count })],
+  'section.numbers': (t, a) => [a.count !== undefined && t('students.count', { count: a.count })],
   'year.promotions': (t, a) => [a.count !== undefined && t('students.count', { count: a.count })],
   'year.start': (t, a) => [a.count > 0 && t('students.count', { count: a.count })],
   'marks.save': (t, a) => [a.term && t(`marks.terms.${a.term}`)],

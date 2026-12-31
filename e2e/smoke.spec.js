@@ -12,6 +12,7 @@ const PAGES = {
     '/students/import',
     '/syllabus',
     '/marks',
+    '/marks/results',
     '/classes',
     '/classes?tab=grades',
     '/classes?tab=activities',
@@ -27,7 +28,7 @@ const PAGES = {
   ],
   'principal@demo.test': ['/dashboard', '/school?tab=look', '/me'],
   'clerk@demo.test': ['/dashboard', '/follow-ups', '/attendance', '/students', '/students/import', '/syllabus', '/me'],
-  'sunita@demo.test': ['/', '/attendance', '/students', '/syllabus', '/marks', '/me'],
+  'sunita@demo.test': ['/', '/attendance', '/students', '/syllabus', '/marks', '/marks/results', '/me'],
 };
 
 for (const [user, paths] of Object.entries(PAGES)) {

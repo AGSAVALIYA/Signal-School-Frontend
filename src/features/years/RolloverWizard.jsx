@@ -6,7 +6,7 @@ import { api } from '../../api/client';
 import { useGet, useSend } from '../../api/hooks';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
-import { BottomBar, Fact, Facts, Section } from '../../shared/components/pieces';
+import { BottomBar, Fact, Facts, Row, Rows, Section } from '../../shared/components/pieces';
 import { useNotify } from '../../shared/hooks/useNotify';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDate, todayISO } from '../../shared/utils/format';
@@ -18,12 +18,32 @@ import { addClass, fromPreview, sameNames, uid, withFreshChildren, withoutClass 
 
 const STEPS = ['details', 'classes', 'promotion', 'review'];
 
+// Results help to decide who moves up: says so while marks are still missing. Nothing is typed yet, so nothing is lost by going there.
+function MissingResults({ source }) {
+  const { t } = useTranslation();
+  const q = useGet('/results', { term: 'YEAR' }, { year: source.id });
+  const count = q.data?.data.sections.filter((s) => s.missing.length).length;
+  if (!count) return null;
+  return (
+    <Rows>
+      <Row
+        wait
+        icon="marks"
+        to="/marks/results?sectionId=all&term=YEAR"
+        title={t('rollover.marksMissing', { count })}
+        detail={t('rollover.marksMissingText')}
+      />
+    </Rows>
+  );
+}
+
 function Details({ form, setForm, source, problems }) {
   const { t } = useTranslation();
   return (
     <Stack sx={{ gap: 2, maxWidth: 480 }}>
       <Typography sx={{ color: 'text.secondary' }}>{t('rollover.detailsHelp', { name: source.name })}</Typography>
       <YearFields form={form} setForm={setForm} problems={problems} />
+      <MissingResults source={source} />
     </Stack>
   );
 }

@@ -33,6 +33,8 @@ import { I } from '../../theme/icons';
 import SaveButton from '../../shared/components/SaveButton';
 import useJustNow from '../../shared/hooks/useJustNow';
 import { LastYearMarks } from '../years/YearPhase';
+import MarksTabs from './MarksTabs';
+import TermSelect from './TermSelect';
 import { kept } from '../../shared/utils/kept';
 import { typedNumber } from '../../shared/utils/number';
 import { TERMS, changedRows, markProblem, withChanges } from './marks';
@@ -265,11 +267,14 @@ export default function MarksPage() {
   const term = TERMS.includes(params.get('term')) ? params.get('term') : 'S1';
   const show = (patch) => setParams({ sectionId: section?.id, subjectId: subject, term, ...patch }, { replace: true, preventScrollReset: true });
   const q = useGet(subject ? '/marks' : null, { subjectId: subject, term });
-  const save = useSend((entries) => api.put('/marks', { subjectId: subject, term, entries }), { invalidate: ['/marks', '/report-cards', '/students'] });
+  const save = useSend((entries) => api.put('/marks', { subjectId: subject, term, entries }), {
+    invalidate: ['/marks', '/results', '/report-cards', '/students'],
+  });
   const error = (!all.length && sectionsError) || (!mine.data && mine.error);
   return (
     <>
-      <PageHeader title={t('nav.marks')} />
+      <PageHeader title={t('nav.marks')} help={t('help.marks')} />
+      <MarksTabs value="enter" query={{ sectionId: params.get('sectionId') && section?.id, term: params.get('term') && term }} />
       <LastYearMarks onOpen={() => setParams({ term: 'ANNUAL' }, { replace: true })} />
       <Box
         sx={{
@@ -297,13 +302,7 @@ export default function MarksPage() {
             </MenuItem>
           ))}
         </TextField>
-        <TextField select label={t('marks.term')} value={term} onChange={(e) => show({ term: e.target.value })}>
-          {TERMS.map((x) => (
-            <MenuItem key={x} value={x}>
-              {t(`marks.terms.${x}`)}
-            </MenuItem>
-          ))}
-        </TextField>
+        <TermSelect terms={TERMS} value={term} onChange={(x) => show({ term: x })} />
       </Box>
       {error ? (
         <ErrorState error={error} onRetry={() => (refetch(), mine.isError && mine.refetch())} />

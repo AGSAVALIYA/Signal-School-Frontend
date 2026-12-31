@@ -208,7 +208,7 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
                 {g('guardianPhone2', t('students.fields.guardianPhone2'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
                 {g('fatherName', t('students.fields.fatherName'))}
                 {g('motherName', t('students.fields.motherName'))}
-                {hasClass && g('rollNumber', t('students.fields.rollNumber'), { type: 'number' })}
+                {hasClass && g('rollNumber', t('students.fields.rollNumber'), { type: 'number', helperText: student ? undefined : t('students.rollAuto') })}
                 {g('address', t('students.fields.address'), { half: false, multiline: true, minRows: 2 })}
                 {g('grNumber', t('students.fields.grNumber'), { helperText: student ? undefined : t('students.grAuto') })}
                 {g('admissionDate', t('students.fields.admissionDate'), { type: 'date' })}

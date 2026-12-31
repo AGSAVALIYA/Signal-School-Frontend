@@ -392,7 +392,7 @@ test('marks typed while saving are kept, and leaving unsaved marks asks first', 
     .nth(1)
     .click();
   await expect(page.getByRole('combobox', { name: 'Term' })).toHaveText('Annual');
-  await expect(page.getByRole('cell', { name: '7 / 50' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '7 / 50', exact: true })).toBeVisible();
   await expect(page).toHaveTitle(/^Report card, /);
   await expectNoHorizontalScroll(page);
   await page.getByRole('button', { name: 'Back' }).click();

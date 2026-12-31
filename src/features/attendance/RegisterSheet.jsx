@@ -1,10 +1,11 @@
 import { memo, useMemo } from 'react';
 import { styled, useTheme } from '@mui/material/styles';
+import { Link } from 'react-router';
 import { TableBox } from '../../shared/components/pieces';
 import { useAuth } from '../../app/AuthContext';
 import { paperRows } from './registerCounts';
 
-// The table of a register, on the screen and on paper. The colours are the same on both; how large everything is on paper
+// The table of a register or of results, on the screen and on paper. The colours are the same on both; how large everything is on paper
 // stands in styles.css (`.paper`), with the numbers worked out here, so that a class of 40 fits on one page.
 const Table = styled('table')(({ theme: th }) => {
   const { palette: p, table } = th;
@@ -28,6 +29,10 @@ const Table = styled('table')(({ theme: th }) => {
       '& .month': { minWidth: 62 },
       '& .month small': { display: 'block', color: p.text.secondary, fontWeight: 400 },
       '& .total': { minWidth: 30, fontWeight: 600 },
+      '& .subject': { minWidth: 76, padding: '5px 6px', overflowWrap: 'break-word' },
+      '& [data-missing]': { backgroundColor: p.warning.light, color: p.warning.dark },
+      '& .name a': { display: 'block', padding: '9px 0', color: 'inherit', fontWeight: 600, textDecoration: 'none' },
+      '& .name a:focus-visible': { outline: `3px solid ${th.md.primary}`, outlineOffset: 2, borderRadius: 6 },
       // The name stays in sight while the days scroll under it. A long one goes on in a second line.
       '& .name': { textAlign: 'start', position: 'sticky', insetInlineStart: 0, zIndex: 1, minWidth: 'min(33vw, 150px)', padding: '5px 10px' },
       '& tbody .name': { backgroundColor: p.background.paper },
@@ -42,7 +47,10 @@ const Table = styled('table')(({ theme: th }) => {
       '& thead [data-off]': { opacity: 1, fontWeight: 400 },
       '& tbody [data-off]': { backgroundColor: th.md.surfaceHigh },
       '& .foot > *': { fontWeight: 700 },
-      '@media (hover: hover)': { '& tbody tr:hover > :not([data-status=A], [data-status=L], [data-status=LATE])': { backgroundColor: table.hover } },
+      '@media (hover: hover)': {
+        '& .name a:hover': { textDecoration: 'underline' },
+        '& tbody tr:hover > :not([data-status=A], [data-status=L], [data-status=LATE])': { backgroundColor: table.hover },
+      },
     },
   };
 });
@@ -58,7 +66,7 @@ const lettersWide = (text, family) => {
 
 // columns: [{ key, title, small, className, width, least, cell(row), mark(row) → attributes of the cell, off }]
 //   width: mm on paper; without it the column shares what is left, `least` mm at least. The one with the class "name" is as wide
-//   as the longest name needs; a name that is longer than the page allows gets smaller letters.
+//   as the longest name needs; a name that is longer than the page allows gets smaller letters. `to(row)`: the name leads there.
 // groups: [{ title, span }] a line above the header (the months of a week between two of them). foot: { key: node }.
 // `paperOnly`: the screen shows the same as a list. `portrait`: which way the paper lies.
 function RegisterSheet({ title, label = title, columns, rows, foot, groups, portrait = false, paperOnly = false, largest, legend }) {
@@ -119,7 +127,7 @@ function RegisterSheet({ title, label = title, columns, rows, foot, groups, port
               {columns.map((c) =>
                 c.className === 'name' ? (
                   <th key={c.key} scope="row" className="name">
-                    <span style={squeeze[i] ? { '--squeeze': squeeze[i] } : undefined}>{r.name}</span>
+                    <span style={squeeze[i] ? { '--squeeze': squeeze[i] } : undefined}>{c.to && !paperOnly ? <Link to={c.to(r)}>{r.name}</Link> : r.name}</span>
                   </th>
                 ) : (
                   <td key={c.key} className={c.className} data-off={c.off || undefined} {...c.mark?.(r)}>

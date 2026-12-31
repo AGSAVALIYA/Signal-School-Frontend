@@ -13,11 +13,12 @@ import DataTable from '../../shared/components/DataTable';
 import FloatingButton from '../../shared/components/FloatingButton';
 import LongList, { Face } from '../../shared/components/LongList';
 import { I } from '../../theme/icons';
-import SectionSelect from '../../shared/components/SectionSelect';
+import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 import useDebounce from '../../shared/hooks/useDebounce';
 import useDesktop from '../../shared/hooks/useDesktop';
 import useAdding from '../../shared/hooks/useAdding';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
+import RollNumbersDialog from './RollNumbersDialog';
 import StudentForm from './StudentForm';
 import useMyClasses from './useMyClasses';
 
@@ -164,11 +165,12 @@ export default function StudentListPage() {
   const notify = useNotify();
   const { role } = useAuth();
   const { readOnly, isPast } = useYear();
-  const { ids, none, loading: findingClass } = useMyClasses();
+  const { ids, none, mine, loading: findingClass } = useMyClasses();
   const run = useAction();
   const desktop = useDesktop();
   const [adding, setAdding] = useAdding();
   const [more, setMore] = useState(false);
+  const [numbering, setNumbering] = useState(false);
 
   // The filters live in the address: going back from a child, reloading or sharing the link shows the same list.
   // A tapped filter answers at once from `tapped`; the router applies the address only after drawing the whole page again.
@@ -238,6 +240,9 @@ export default function StudentListPage() {
     }
   };
   const create = useSend(addChild, { invalidate: ['/students', '/sections', '/today', '/attendance', '/dashboard', '/marks'] });
+  // One class on the screen that this person looks after: its roll numbers can be given here.
+  const { sections } = useSections();
+  const oneClass = canAdd && !allYears && sectionId && mine(sectionId) ? sections.find((s) => s.id === sectionId) : null;
   const add = { variant: 'contained', startIcon: <I.addPerson />, onClick: () => setAdding(true), children: t('students.add') };
   // An empty list has its buttons in the middle of the screen; the floating one would cover them.
   const floating = canAdd && !(query.data && !query.data.data.length);
@@ -347,6 +352,11 @@ export default function StudentListPage() {
                 </LongList>
               )}
               <ShowMore q={query} />
+              {oneClass && (
+                <Button data-find="rolls" startIcon={<I.numbers />} onClick={() => setNumbering(true)} sx={{ mt: 1.5, ml: -0.5 }}>
+                  {t('rolls.button')}
+                </Button>
+              )}
             </Box>
           ) : filtered ? (
             <EmptyState
@@ -373,6 +383,7 @@ export default function StudentListPage() {
         }
       </Query>
       {floating && <FloatingButton icon="addPerson" label={t('students.add')} onClick={() => setAdding(true)} />}
+      {numbering && oneClass && <RollNumbersDialog section={oneClass} onClose={() => setNumbering(false)} />}
       {adding && (
         <StudentForm
           sectionId={sectionId}
