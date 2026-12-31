@@ -6,7 +6,7 @@ const LIBRARIES = /node_modules\/(react|react-dom|scheduler|react-router|axios|i
 
 export default defineConfig({
   plugins: [react(), offline()],
-  server: { port: 5173, proxy: { '/api': 'http://localhost:3000', '/files': 'http://localhost:3000' } },
+  server: { port: 5173, proxy: { '/api': 'http://localhost:3000', '/files': 'http://localhost:3000', '/iclock': 'http://localhost:3000' } },
   build: {
     chunkSizeWarningLimit: 600,
     rolldownOptions: {

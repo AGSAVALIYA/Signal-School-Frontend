@@ -15,6 +15,7 @@ export const NAV = [
   { to: '/follow-ups', key: 'followUps', icon: 'health', group: 'daily', show: (r) => can(r, 'reports.view') },
   { to: '/classes', key: 'classesSubjects', icon: 'classes', group: 'setup', show: (r) => can(r, 'structure.manage') },
   { to: '/staff', key: 'staff', icon: 'staff', group: 'setup', show: (r) => can(r, 'users.manage') },
+  { to: '/staff-attendance', key: 'staffAttendance', icon: 'history', group: 'setup', show: (r) => can(r, 'staff.attendance') },
   { to: '/years', key: 'years', icon: 'years', group: 'setup', show: (r) => can(r, 'years.manage') },
   { to: '/holidays', key: 'holidays', icon: 'holidays', group: 'setup', show: (r) => can(r, 'structure.manage') },
   { to: '/school', key: 'school', icon: 'school', group: 'setup', show: (r) => can(r, 'school.manage') },

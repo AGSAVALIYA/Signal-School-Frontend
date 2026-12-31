@@ -94,9 +94,11 @@
       "school": "Name, logo, colours, weekly holidays",
       "audit": "Who changed what, and when",
       "me": "Language, letter size, password",
-      "results": "Totals of a class, all report cards"
+      "results": "Totals of a class, all report cards",
+      "staffAttendance": "In and out times from the machine"
     },
-    "results": "Results"
+    "results": "Results",
+    "staffAttendance": "Staff attendance"
   },
   "auth": {
     "title": "Log in",
@@ -697,7 +699,8 @@
       "users_manage": "Teachers and staff, their classes and passwords",
       "school_manage": "School settings, logo and colours",
       "students_aadhaar": "See whole Aadhaar numbers and Aadhaar cards",
-      "students_gr": "Change register (GR) numbers"
+      "students_gr": "Change register (GR) numbers",
+      "staff_attendance": "See when the staff came, and connect the attendance machine"
     },
     "otherLanguages": "Name in other languages",
     "fillNames": "Fill in",
@@ -1002,7 +1005,11 @@
       "student.add_document": "Added a document of a child",
       "student.open_document": "Opened a document of a child",
       "student.delete_document": "Deleted a document of a child",
-      "student.names": "Added names in other languages"
+      "student.names": "Added names in other languages",
+      "machine.create": "Added an attendance machine",
+      "machine.update": "Changed an attendance machine",
+      "machine.delete": "Removed an attendance machine",
+      "machine.link": "Linked people of the machine with the staff"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -1049,7 +1056,8 @@
     "results": "Choose a class and a term, or the whole year. Orange means that marks are still missing. Tap a child for the report card, or print all report cards of the class at once.",
     "marks": "Type the grade or the marks of each child, then press Save. 'Results' adds them up and prints the report cards.",
     "cards": "Choose a term and tap a child. Tap अ, ब or क for every line. Name, photo, attendance, weight and height come onto the card by themselves.",
-    "roles": "A role says what somebody may do. Change the usual roles, or add your own: give it a name, choose own classes or whole school, and tick what is allowed. Then give it to people under Teachers & staff."
+    "roles": "A role says what somebody may do. Change the usual roles, or add your own: give it a name, choose own classes or whole school, and tick what is allowed. Then give it to people under Teachers & staff.",
+    "staffAttendance": "The attendance machine sends every punch by itself. Under “Who is who” you say once which teacher each name on the machine is. The first punch of a day is the time in, the last one the time out."
   },
   "days": {
     "0": "Sunday",
@@ -1106,7 +1114,8 @@
     "BOOK_INCOMPLETE": "Some pages of this book are missing. Choose the same PDF again to finish it.",
     "TOO_MANY_FILES": "This has as many files as it can hold. Delete one first",
     "AADHAAR_TAKEN": "This Aadhaar number already belongs to {{name}} (GR {{gr}})",
-    "AADHAAR_UNREADABLE": "This Aadhaar number cannot be read any more. Please enter it again"
+    "AADHAAR_UNREADABLE": "This Aadhaar number cannot be read any more. Please enter it again",
+    "MACHINE_TAKEN": "This machine is already connected to a school"
   },
   "fieldErrors": {
     "REQUIRED": "Required",
@@ -1133,7 +1142,8 @@
     "BEFORE_ADMISSION": "Before the child was admitted",
     "KNOWN_CHILD": "This child is already in the school records",
     "TWICE_IN_FILE": "Twice in this file",
-    "USERNAME": "3 to 40 small English letters, numbers, dots or dashes, with at least one letter"
+    "USERNAME": "3 to 40 small English letters, numbers, dots or dashes, with at least one letter",
+    "MACHINE_TAKEN": "This machine is already connected to a school"
   },
   "health": {
     "add": "Add health check-up",
@@ -1376,7 +1386,11 @@
       "results": "result sheet, total, percentage, class result, rank, average, missing marks, broadsheet",
       "rollNumbers": "roll no, numbering, renumber, serial number, arrange",
       "roles": "rights, access, who may do what, allow, permission, custom role, coordinator",
-      "schoolCard": "printed card, card of skills, gunpatrika, grades of skills"
+      "schoolCard": "printed card, card of skills, gunpatrika, grades of skills",
+      "staffAttendance": "teacher attendance, teachers present, in time, out time, punch, biometric, thumb, finger, face machine, late teachers",
+      "staffMachine": "biometric machine, connect machine, eSSL, serial number, device, ADMS, cloud server, push",
+      "staffLink": "link teacher, machine users, machine names, who is who",
+      "staffMonth": "teachers muster, monthly teachers attendance, salary days, working hours, working days"
     },
     "tabs": {
       "students": {
@@ -1564,5 +1578,95 @@
       "parent_id": "Parent's ID",
       "other": "Other document"
     }
+  },
+  "staffAttendance": {
+    "monthPlace": "Staff attendance of a month",
+    "start": "Connect the attendance machine",
+    "startText": "Then you see here every day when each teacher came and went.",
+    "addMachine": "Add machine",
+    "changeMachine": "Change machine",
+    "mainDoor": "Main door",
+    "serial": "Serial number",
+    "serialHelp": "On the machine: Menu, System info, Device info. It is called “Serial No.”",
+    "machineName": "Name",
+    "machineNameHelp": "Where it hangs, for example “Main door”",
+    "tabs": {
+      "times": "Times",
+      "people": "Who is who",
+      "peopleOpen": "Who is who ({{count}})",
+      "machines": "Machine"
+    },
+    "state": {
+      "connected": "Connected",
+      "waiting": "Not connected yet",
+      "offline": "No contact since {{time}}"
+    },
+    "punches": "Punches",
+    "lastPunch": "Last punch",
+    "lastPunchAt": "last punch {{time}}",
+    "noPunch": "no punch yet",
+    "clockAhead": "The clock of the machine is ahead. Set the date and time on the machine.",
+    "fetching": "The machine is sending its names and old punches. This takes some minutes.",
+    "fetchAll": "Get everything again",
+    "problem": "The machine is connected but sent something the app does not know yet: {{what}}. Send a photo of this page to whoever helps you with the app.",
+    "remove": "Remove machine",
+    "removeConfirm": "Remove “{{name}}”?",
+    "removeText": "The app takes nothing from it any more. The attendance until today stays.",
+    "removed": "Machine removed",
+    "how": {
+      "title": "Settings on the machine",
+      "internet": "Connect the machine to the internet: Menu, Comm. or Network, Wi-Fi or cable.",
+      "open": "Open the push setting. It is also called Cloud Server, ADMS or Server. Fill in:",
+      "address": "IP address or server address",
+      "port": "Port",
+      "domain": "Domain name (if asked)",
+      "https": "HTTPS and proxy (if asked)",
+      "on": "On",
+      "off": "Off",
+      "restart": "Save, then switch the machine off and on.",
+      "wait": "Within a few minutes this page says “Connected”."
+    },
+    "in": "In",
+    "out": "Out",
+    "between": "In between",
+    "hours": "Hours",
+    "days": "Days",
+    "notYet": "Not yet",
+    "notCome": "Did not come",
+    "dayOff": "Day off",
+    "nobodyYet": "Nobody has used the machine today yet",
+    "noData": "The machine has nothing for this time",
+    "nothingYet": "The machine has not sent a punch yet",
+    "nothingYetText": "Under “Machine” you see whether it is connected and what to set on it.",
+    "everybody": "Everybody",
+    "legend": "Above the time in, below the time out. A = did not come. Grey days are holidays.",
+    "monthsLegend": "How many days each person came in each month.",
+    "nobodyLinked": "Say who is who on the machine",
+    "linkText": "Choose the teacher for each name on the machine. You do this once; all old punches count too. Is somebody missing in the list?",
+    "linkNow": "Choose now",
+    "number": "Number {{number}}",
+    "show": {
+      "open": "To choose",
+      "linked": "Chosen",
+      "ignored": "Not staff"
+    },
+    "none": {
+      "open": "Everybody on the machine is known",
+      "openText": "New people on the machine appear here by themselves.",
+      "linked": "Nobody chosen yet",
+      "ignored": "Nobody here"
+    },
+    "choose": "Choose the teacher",
+    "notStaff": "Not one of the staff",
+    "whoIs": "Who is {{name}}?",
+    "isThis": "This is {{name}}",
+    "linkAs": "{{name}} on the machine is {{teacher}}",
+    "linkedWith": "{{name}} on the machine is {{teacher}}",
+    "linkSaved": "Saved",
+    "open_one": "{{count}} person on the machine is not chosen yet",
+    "open_other": "{{count}} people on the machine are not chosen yet",
+    "linkAll_one": "Take the {{count}} matching name",
+    "linkAll_other": "Take the {{count}} matching names",
+    "peopleOnIt": "People"
   }
 }

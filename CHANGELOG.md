@@ -5,6 +5,9 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- **Staff attendance**: when teachers and staff came and went, from the attendance machine. By day, week, month or person, with all punches in between, to print and as
+  Excel; adding the machine with the settings to type on it, and choosing once who is who. For owner and principal; a tick in **Roles**.
+
 - Marks → Report card lists every class. One without the school's own card says so and leads to its card with marks, instead of missing in the list.
 
 ### Names, papers and comments

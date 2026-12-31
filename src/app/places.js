@@ -176,6 +176,31 @@ const PARTS = [
   // Teachers and staff
   { id: 'addStaff', name: 'staff.add', icon: 'addPerson', at: ['nav.staff'], to: '/staff?new=1', perm: 'users.manage' },
   { id: 'roles', name: 'roles.title', icon: 'lock', at: ['nav.staff'], to: '/staff/roles', perm: 'org.manage' },
+  {
+    id: 'staffMachine',
+    name: 'staffAttendance.addMachine',
+    icon: 'history',
+    at: ['nav.staffAttendance'],
+    to: '/staff-attendance?new=1',
+    perm: 'staff.attendance',
+  },
+  {
+    id: 'staffLink',
+    name: 'staffAttendance.tabs.people',
+    icon: 'staff',
+    at: ['nav.staffAttendance'],
+    tab: true,
+    to: '/staff-attendance?tab=people',
+    perm: 'staff.attendance',
+  },
+  {
+    id: 'staffMonth',
+    name: 'staffAttendance.monthPlace',
+    icon: 'register',
+    at: ['nav.staffAttendance'],
+    to: '/staff-attendance?period=month',
+    perm: 'staff.attendance',
+  },
   { id: 'inactiveStaff', name: 'staff.inactive', icon: 'staff', at: ['nav.staff'], tab: true, to: '/staff?status=inactive', perm: 'users.manage' },
   { id: 'resetPassword', name: 'staff.resetPassword', icon: 'lock', to: '/staff', perm: 'users.manage', first: 'person', then: 'staff.tabs.profile' },
   {

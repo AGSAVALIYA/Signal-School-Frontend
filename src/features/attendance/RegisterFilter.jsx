@@ -78,8 +78,8 @@ function Arrow({ name, back, to, onStep }) {
   );
 }
 
-// Which class, and of what time. `set(changes)` writes them into the address.
-export default function RegisterFilter({ time, year, section, all, loading, set }) {
+// Which class, and of what time. `set(changes)` writes them into the address. `classes={false}`: only the time.
+export default function RegisterFilter({ time, year, section, all = false, loading, classes = true, set }) {
   const { t } = useTranslation();
   const [picking, setPicking] = useState(false);
   const { period } = time;
@@ -97,13 +97,15 @@ export default function RegisterFilter({ time, year, section, all, loading, set 
         '& .time': { flex: { xs: '1 1 100%', md: '1 1 18rem' }, maxWidth: { md: '25rem' } },
       }}
     >
-      <SectionSelect
-        className="pill"
-        allowAll={!loading}
-        value={all ? null : section?.id}
-        onChange={(id) => set({ section: id ?? 'all' })}
-        sx={{ flex: { xs: '1 1 100%', md: '0 1 200px' } }}
-      />
+      {classes && (
+        <SectionSelect
+          className="pill"
+          allowAll={!loading}
+          value={all ? null : section?.id}
+          onChange={(id) => set({ section: id ?? 'all' })}
+          sx={{ flex: { xs: '1 1 100%', md: '0 1 200px' } }}
+        />
+      )}
       <Segments
         kind="choice"
         aria-label={words('time')}

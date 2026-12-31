@@ -27,6 +27,8 @@ const Table = styled('table')(({ theme: th }) => {
       // All days of a month and the totals beside the menu of a small computer.
       '& .day': { minWidth: 25, [th.breakpoints.up('md')]: { minWidth: '1.32rem', padding: '5px 0', fontSize: '0.93rem' } },
       '& .month': { minWidth: 62 },
+      // The way in above the way out.
+      '& .time': { minWidth: 52, padding: '4px 2px', fontSize: '0.88rem' },
       '& .month small': { display: 'block', color: p.text.secondary, fontWeight: 400 },
       '& .total': { minWidth: 30, fontWeight: 600 },
       '& .subject': { minWidth: 76, padding: '5px 6px', overflowWrap: 'break-word' },
