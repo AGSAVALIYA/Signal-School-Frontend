@@ -20,6 +20,7 @@ const PAGES = {
     '/marks/results',
     '/marks/results?sectionId=18&term=S1',
     '/marks/results/cards?sectionId=18&term=S1',
+    '/marks/cards',
     '/classes',
     '/classes?tab=grades',
     '/classes?tab=activities',

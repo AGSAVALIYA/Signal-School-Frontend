@@ -413,6 +413,23 @@ const owner = async ({ page, shot, go, part }) => {
   });
 };
 
+await as('principal', PHONE, async ({ go, tap, shot, print, part, page, rest }) => {
+  await part('card-form', async () => {
+    await go('/marks/cards');
+    await tap('tab', 'सहामाही');
+    await page.locator('main a.row').first().click();
+    await shot('card-form');
+    await tap('link', 'Open report card');
+    await rest(900);
+    const paper = (n) =>
+      page.addStyleTag({ content: `@media print { body { padding: 0 !important } .card-paper > div:not(:nth-child(${n})) { display: none } }` });
+    const first = await paper(1);
+    await print('card-cover');
+    await first.evaluate((el) => el.remove());
+    await paper(2);
+    await print('card-lines');
+  });
+});
 await as(null, PHONE, ({ shot, part }) => part('login', () => shot('login')));
 await Promise.all([as('sunita', PHONE, teacher), as('kavita', PHONE, forgetful), as('clerk', DESK, office), as('owner', DESK, owner)]);
 await as('principal', DESK, principal);

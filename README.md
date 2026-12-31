@@ -114,7 +114,7 @@ e2e/          Playwright smoke tests and journeys
 - **Forms with server data:** `useDraft(source)` gives an editable copy that resets when the data refreshes.
 - **Offline:** attendance saves to IndexedDB when offline (`features/attendance/offlineQueue.js`) and syncs on reconnect; temporary errors keep the item, refusals are shown to the user; logout clears it.
 - **Design:** screens are built from `shared/components/` (`cards.jsx`, `pieces.jsx`, `DataTable` for lists on a computer), tabs and small choices from `Segments`; icons via `I` in `theme/icons.jsx`, colours via the palette; see AGENTS.md.
-- **Printing:** register (landscape), report card and leaving certificate (`print-portrait`) use browser print, which renders Indic scripts correctly.
+- **Printing:** register (landscape), report card and leaving certificate (`print-portrait`) use browser print, which renders Indic scripts correctly. The school's own card (`features/cards`) is printed to the edge of the page (`@page card`).
 
 ## Adding a feature
 

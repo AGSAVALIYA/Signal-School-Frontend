@@ -12,6 +12,7 @@ const PAGES = {
     '/students/import',
     '/syllabus',
     '/marks',
+    '/marks/cards',
     '/marks/results',
     '/classes',
     '/classes?tab=grades',

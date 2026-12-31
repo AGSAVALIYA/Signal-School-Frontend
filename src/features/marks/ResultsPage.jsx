@@ -205,21 +205,21 @@ export default function ResultsPage() {
             direction="row"
             sx={{ gridColumn: { xs: '1 / -1', md: 'auto' }, gap: 1, flexWrap: 'wrap', justifyContent: { md: 'flex-end' }, pb: { md: 0.75 } }}
           >
+            {(some || (section?.reportForm && section.studentCount > 0)) && (
+              <Button
+                data-find="report-cards"
+                variant="contained"
+                startIcon={<I.print />}
+                component={RouterLink}
+                to={`/marks/results/cards?sectionId=${section.id}&term=${term}`}
+              >
+                {t('results.cards')}
+              </Button>
+            )}
             {some && (
-              <>
-                <Button
-                  data-find="report-cards"
-                  variant="contained"
-                  startIcon={<I.print />}
-                  component={RouterLink}
-                  to={`/marks/results/cards?sectionId=${section.id}&term=${term}`}
-                >
-                  {t('results.cards')}
-                </Button>
-                <Button variant="tonal" onClick={() => window.print()}>
-                  {t('results.printList')}
-                </Button>
-              </>
+              <Button variant="tonal" onClick={() => window.print()}>
+                {t('results.printList')}
+              </Button>
             )}
             <Button
               variant="tonal"

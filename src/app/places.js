@@ -109,6 +109,7 @@ const PARTS = [
   { id: 'certificate', name: 'certificate.open', icon: 'certificate', to: LEFT, perm: 'students.leave', first: 'child' },
   // Lessons and marks
   { id: 'results', name: 'search.names.results', icon: 'marks', at: ['nav.marks'], to: '/marks/results', perm: 'marks.write' },
+  { id: 'schoolCard', name: 'cards.tab', icon: 'marks', at: ['nav.marks'], to: '/marks/cards', perm: 'marks.write' },
   { id: 'reportCards', name: 'search.names.reportCards', icon: 'print', at: ['nav.marks'], to: '/marks/results', find: 'report-cards', perm: 'reports.view' },
   { id: 'rollNumbers', name: 'rolls.button', icon: 'numbers', at: ['nav.students'], to: '/students', perm: 'students.write', writes: true, first: 'class' },
   {

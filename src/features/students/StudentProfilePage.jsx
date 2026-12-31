@@ -22,6 +22,7 @@ import HistoryTab from './HistoryTab';
 import MonthAttendance from './MonthAttendance';
 import ReadmitDialog from './ReadmitDialog';
 import useMyClasses from './useMyClasses';
+import { useSections } from '../../shared/components/SectionSelect';
 import YearResults from './YearResults';
 import { lastTerm } from '../marks/marks';
 import { I } from '../../theme/icons';
@@ -47,11 +48,13 @@ const TapLink = styled('a')({ display: 'inline-block', padding: '10px 0', margin
 // How the child is doing: the month as a calendar, then the year's attendance, the results per subject and the report card.
 function Studies({ s, history, year }) {
   const { t } = useTranslation();
+  const { sections } = useSections();
   return (
     <Query q={history}>
       {({ data }) => {
         const now = data.find((h) => h.academicYearId === year?.id);
-        const term = lastTerm(now?.reports);
+        // A class with the school's own card has something to print also before the first marks.
+        const term = lastTerm(now?.reports) ?? (sections.find((x) => x.id === now?.sectionId)?.reportForm && 'YEAR');
         return (
           <Columns left="380px">
             <MonthAttendance key={data.map((h) => [h.academicYearId, h.enrolledOn, h.exitedOn].join('.')).join()} student={s} enrollments={data} />

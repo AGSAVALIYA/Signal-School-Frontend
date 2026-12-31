@@ -5,6 +5,12 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### The school's own report card (गुणपत्रिका)
+
+- **Marks → Report card** for Senior KG and Std 8–10: अ, ब, क for every line and term, with one tap for all empty lines or the same as last term, and on to the next child.
+- **Printed exactly as the school designed it**: its six pages are pictures, and name, photo, attendance, weight, height and grades are written over them, for one child or the
+  whole class. The card with the marks stays beside it.
+
 ### Books
 
 - **Every topic of the syllabus opens the textbook at its page.** A small book beside the topic; Back leads to the topic again.

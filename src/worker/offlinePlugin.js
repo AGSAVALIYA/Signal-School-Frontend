@@ -8,6 +8,8 @@ const WANTED = /\.(js|css|html|png|svg|webp|ico|webmanifest)$/;
 const NOT = ['/sw.js', '/icon-512.png', '/icon-maskable.png'];
 // Needed only to add a book from a PDF, with internet, by few people: 2 MB that no phone has to load.
 const PDF = /^\/assets\/pdf(Engine|Worker)/;
+// The pages of the printed report cards, 1.6 MB: only for those who look at a card.
+const CARDS = /^\/assets\/card-(kg|high)-/;
 
 // Vite plugin: after a build it writes dist/sw.js, the worker with the list of this build's files.
 export default function offline() {
@@ -21,7 +23,7 @@ export default function offline() {
       const paths = all.filter((f) => f.isFile()).map((f) => `/${relative(out, join(f.parentPath, f.name)).split(sep).join('/')}`);
       const files = {};
       for (const path of paths.sort())
-        if (WANTED.test(path) && !NOT.includes(path) && !PDF.test(path))
+        if (WANTED.test(path) && !NOT.includes(path) && !PDF.test(path) && !CARDS.test(path))
           files[path] = createHash('sha256')
             .update(await readFile(join(out, path)))
             .digest('hex')

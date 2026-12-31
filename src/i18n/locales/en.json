@@ -918,7 +918,8 @@
       "school.restore": "Opened a closed school again",
       "year.start": "The new year began by itself",
       "year.lock": "Closed a year for changes",
-      "section.numbers": "Gave roll numbers to a class"
+      "section.numbers": "Gave roll numbers to a class",
+      "report_form.save": "Filled in a report card"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -963,7 +964,8 @@
     "yearsHistory": "To look at an old year, tap 'Open this year'. Old years can be seen but not changed.",
     "rollover": "This copies classes, subjects, syllabus and teachers into the new year and moves students up. Nothing is deleted from the old year.",
     "results": "Choose a class and a term, or the whole year. Orange means that marks are still missing. Tap a child for the report card, or print all report cards of the class at once.",
-    "marks": "Type the grade or the marks of each child, then press Save. 'Results' adds them up and prints the report cards."
+    "marks": "Type the grade or the marks of each child, then press Save. 'Results' adds them up and prints the report cards.",
+    "cards": "Choose a term and tap a child. Tap अ, ब or क for every line. Name, photo, attendance, weight and height come onto the card by themselves."
   },
   "days": {
     "0": "Sunday",
@@ -1328,6 +1330,23 @@
     "pages_other": "{{count}} pages, one for each child",
     "printList": "Print the list",
     "legend": "– = no marks yet. The total adds up the subjects that have marks; a grade alone does not count."
+  },
+  "cards": {
+    "tab": "Report card",
+    "ofSchool": "School card",
+    "ofMarks": "Marks only",
+    "fillEmpty_one": "Fill the {{count}} empty line with one tap",
+    "fillEmpty_other": "Fill the {{count}} empty lines with one tap",
+    "likeBefore": "Same as last term",
+    "natureHint": "Tap what fits this child",
+    "wholeYear": "For the whole year, not only this term",
+    "saveNext": "Save and next child",
+    "full": "All lines are filled",
+    "empty": "Not started yet",
+    "none": "No class with this card",
+    "noneText": "The school's printed card is for Senior KG and Std 8 to 10.",
+    "pages_one": "{{count}} child, 6 pages",
+    "pages_other": "{{count}} children, 6 pages each"
   },
   "rolls": {
     "button": "Give roll numbers",

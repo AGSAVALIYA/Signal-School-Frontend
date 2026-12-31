@@ -383,6 +383,33 @@ export const PARTS = [
           ]),
         ],
       },
+      {
+        id: 'school-card',
+        title: 'The school’s own card, गुणपत्रिका',
+        lead: 'For Senior KG and Std 8 to 10: filled in on the phone, printed exactly as the school designed it.',
+        who: [T, P],
+        body: [
+          flow([
+            ['Marks, Report card', 'Choose the term and tap a child'],
+            ['अ, ब or क for every line', 'One tap fills all empty lines'],
+            ['Save and next child', 'The list shows who is ready'],
+            ['All report cards', 'Six pages for each child, A4'],
+          ]),
+          row([
+            phones(['card-form', 'Three big buttons for every line']),
+            html(
+              '<figure class="paper"><img style="height:94mm" src="img/card-cover.jpg" alt=""><figcaption>The first page comes by itself</figcaption></figure>',
+            ),
+            html('<figure class="paper"><img style="height:94mm" src="img/card-lines.jpg" alt=""><figcaption>The grades of every term</figcaption></figure>'),
+            notes('Good to know', [
+              'Name, photo, age, attendance, weight and height are written on it by the system.',
+              '“Same as last term” copies the grades; change the few that differ.',
+              'Behaviour and overall remark: twice a year. Parents’ meetings: at any time.',
+              'Print with A4, 100 % and no margins.',
+            ]),
+          ]),
+        ],
+      },
     ],
   },
   {

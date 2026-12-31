@@ -261,6 +261,20 @@ a {
     size: A4 portrait;
     margin: 12mm;
   }
+  /* The school's own card (features/cards): its pages are printed to the very edge, six for each child. */
+  @page card {
+    size: A4 portrait;
+    margin: 0;
+  }
+  .card-paper {
+    display: block !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .card-paper > div + div,
+  .card-paper + .card-paper > div {
+    break-before: page;
+  }
   .print-portrait {
     page: portrait;
     max-width: none !important;
