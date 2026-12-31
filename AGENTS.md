@@ -46,6 +46,8 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
 
 ## Invariants — do not break
 
+0. **Schools use this with real data, and every push to `main` reaches them as an update.** Phones may still hold attendance taken offline, drafts
+   and settings saved by the version before: read the old form too, or move it, and never clear it.
 1. **No literal UI text.** Use `t('area.key')`; add the key to **all four** locale files with the same `{{placeholders}}`
    (plurals: `_one`/`_other`). `npm test` fails otherwise. Use the words teachers use; keep the same word for the same
    thing across a language (e.g. Hindi "उपस्थिति", "सहेजें"; Marathi "हजेरी", "जतन करा"; Gujarati "હાજરી", "સાચવો").
