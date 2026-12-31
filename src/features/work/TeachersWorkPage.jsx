@@ -68,6 +68,7 @@ export default function TeachersWorkPage() {
                 { key: 'bare', title: t('work.withoutPhoto'), num: true, cell: (r) => r.withoutPhotos || '–' },
                 { key: 'open', title: t('work.toReview'), num: true, cell: (r) => (r.toReview ? <b>{r.toReview}</b> : '–') },
                 { key: 'rating', title: t('work.rating'), cell: (r) => (r.rating ? <Stars value={r.rating} /> : '–') },
+                { key: 'month', title: t('work.review'), cell: (r) => (r.monthRating ? <Stars value={r.monthRating} /> : '–') },
               ]}
             />
           ) : (
@@ -82,6 +83,7 @@ export default function TeachersWorkPage() {
                     r.planned > 0 && `${t('work.topicsDone')}: ${planned(r)}`,
                     t('work.photos', { count: r.photos }),
                     r.toReview > 0 && t('work.waiting', { count: r.toReview }),
+                    r.monthRating && `${t('work.review')}: ${r.monthRating}`,
                   ]
                     .filter(Boolean)
                     .join(', ')}

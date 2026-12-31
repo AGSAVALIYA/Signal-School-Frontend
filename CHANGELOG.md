@@ -8,6 +8,7 @@ versions: [Semantic Versioning](https://semver.org/).
 - **Marking a topic as done asks for photos**: one to three, from the camera or the phone, for one or all classes at once. They are sent while the rest is filled in. A tap on a
   topic that is done shows them. "Mark all as taught" is gone, as every activity has photos of its own.
 - **My work** (Me): everything a teacher did, with photos.
+- **Monthly review** in the report of a teacher: seven points with stars and a remark each, on screen, in the PDF and in Excel.
 - **Teachers' work** (owner, principal): a report for each teacher with numbers, photos, stars and remarks that teachers never see; as PDF with all photos, and Excel.
 
 - **Staff attendance**: when teachers and staff came and went, from the attendance machine. By day, week, month or person, with all punches in between, to print and as

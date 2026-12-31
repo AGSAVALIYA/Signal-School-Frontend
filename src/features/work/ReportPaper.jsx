@@ -7,6 +7,7 @@ import { fmtDate, todayISO } from '../../shared/utils/format';
 import { roleName } from '../../shared/utils/permissions';
 import { timeText } from '../attendance/registerTime';
 import { figuresOf } from './figures';
+import { POINTS } from './points';
 import { Stars } from './Stars';
 
 const INK = '#1b1f27';
@@ -16,6 +17,7 @@ const Paper = styled('article')(({ theme: th }) => ({
   color: INK,
   fontSize: '9.5pt',
   lineHeight: 1.4,
+  paddingRight: '0.5mm', // the line on the right is on the page
   printColorAdjust: 'exact',
   WebkitPrintColorAdjust: 'exact',
   '& p, & h1, & h2, & h3, & dl, & dd, & dt': { margin: 0 },
@@ -42,7 +44,12 @@ const Paper = styled('article')(({ theme: th }) => ({
     breakInside: 'avoid',
   },
   '& .judged p': { whiteSpace: 'pre-line', flex: 1 },
-  '& .judged b': { whiteSpace: 'nowrap' },
+  '& table': { width: '100%', borderCollapse: 'collapse', breakInside: 'avoid' },
+  '& th, & td': { border: `0.25mm solid ${LINE}`, padding: '1.4mm 2.5mm', textAlign: 'left', verticalAlign: 'top', whiteSpace: 'pre-line' },
+  '& th': { fontWeight: 600, width: '62mm' },
+  '& td:nth-of-type(1)': { width: '31mm', whiteSpace: 'nowrap' },
+  '& td:nth-of-type(2)': { overflowWrap: 'anywhere' },
+  '& tfoot th, & tfoot td': { fontWeight: 700, backgroundColor: '#fdf3e1' },
   '& .work': { display: 'flex', gap: '4mm', padding: '3.5mm 0', borderTop: `0.25mm solid ${LINE}`, breakInside: 'avoid' },
   '& .date': { width: '17mm', flexShrink: 0, textAlign: 'center', color: '#4a5263', fontSize: '8.5pt', lineHeight: 1.25 },
   '& .date b': { display: 'block', fontSize: '17pt', lineHeight: 1.1, color: th.md.primary },
@@ -64,11 +71,10 @@ const Paper = styled('article')(({ theme: th }) => ({
   '& .sign span': { flex: 1, borderTop: `0.25mm solid ${INK}`, paddingTop: '1.5mm', textAlign: 'center' },
   '& .made': { marginTop: '6mm', fontSize: '7.5pt', color: '#4a5263' },
 }));
-const HIGH = { 1: '52mm', 2: '48mm', 3: '39mm' };
+const HIGH = { 1: '52mm', 2: '42mm', 3: '39mm' };
 
-const Judged = ({ title, rating, remark }) => (
+const Judged = ({ rating, remark }) => (
   <div className="judged">
-    {title && <b>{title}</b>}
     {rating && <Stars value={rating} size={14} />}
     <p>{remark}</p>
   </div>
@@ -80,6 +86,8 @@ export default function ReportPaper({ data, judged, large }) {
   const { t } = useTranslation();
   const { school } = useAuth();
   const { teacher, totals, reviews } = data;
+  // For a month always, also to fill in by hand.
+  const months = !judged ? [] : data.month && !reviews.length ? [{ month: data.month, rating: null, remark: null, points: {} }] : reviews;
   const classes = teacher.assignments.map((a) => (a.role === 'class_teacher' ? `${a.class} (${t('classes.classTeacher')})` : `${a.subject}, ${a.class}`));
   const works = data.works.filter((w) => !w.withdrawn);
   return (
@@ -113,7 +121,33 @@ export default function ReportPaper({ data, judged, large }) {
           </div>
         )}
       </dl>
-      {judged && reviews.map((r) => <Judged key={r.month} title={dayjs(`${r.month}-01`).format('MMMM YYYY')} {...r} />)}
+      {months.map((r) => (
+        <section key={r.month}>
+          <h2>{t('work.monthReview', { month: dayjs(`${r.month}-01`).format('MMMM YYYY') })}</h2>
+          <table>
+            <tbody>
+              {POINTS.map((key) => (
+                <tr key={key}>
+                  <th scope="row">{t(`work.points.${key}`)}</th>
+                  <td>
+                    <Stars value={r.points[key]?.rating} size={16} blank />
+                  </td>
+                  <td>{r.points[key]?.remark}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{t('work.wholeMonth')}</th>
+                <td>
+                  <Stars value={r.rating} size={16} blank /> {r.rating}
+                </td>
+                <td>{r.remark}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      ))}
       <h2>{t('work.activitiesTitle')}</h2>
       {!works.length && <p>{t('work.none')}</p>}
       {works.map((w) => (

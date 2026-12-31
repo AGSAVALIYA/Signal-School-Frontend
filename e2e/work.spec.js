@@ -61,6 +61,25 @@ test('a teacher marks a topic as done with photos, the principal rates it, and t
   await expect(card.getByRole('textbox')).toHaveValue('SECRET only cards are seen');
   await expect(card.getByText('Needs improvement', { exact: true })).toBeVisible();
 
+  // The month as a whole: seven points, each with stars and a remark; their average is worked out.
+  const month = main(boss)
+    .locator('section')
+    .filter({ has: boss.getByRole('heading', { name: /^Monthly review/ }) });
+  await expect(month.getByRole('heading', { level: 3 })).toHaveCount(8);
+  const parents = month.locator('label').filter({ hasText: 'Contact with parents: 1, Not good' });
+  await parents.click();
+  await expect(month.getByRole('radio', { name: 'Contact with parents: 1, Not good' })).toBeChecked();
+  await expect(month.getByText('Saved')).toBeVisible();
+  const words = month.getByRole('textbox', { name: 'Remark: Contact with parents' });
+  if (!(await words.isVisible())) await month.getByRole('button', { name: 'Remark: Contact with parents' }).click();
+  await words.fill('SECRET calls nobody');
+  await words.blur();
+  await expect(month.getByText('Saved')).toBeVisible();
+  await expectNoHorizontalScroll(boss);
+  await boss.reload();
+  await expect(words).toHaveValue('SECRET calls nobody');
+  await expect(month.getByRole('radio', { name: 'Contact with parents: 1, Not good' })).toBeChecked();
+
   // Printed: every photo is there in full before the window opens.
   await boss.evaluate(() => {
     window.print = () => {
@@ -77,6 +96,8 @@ test('a teacher marks a topic as done with photos, the principal rates it, and t
   expect(printed.photos).toBeGreaterThan(2);
   const paper = boss.locator('.print-only').filter({ hasText: 'Work report' });
   await expect(paper).toContainText('SECRET only cards are seen');
+  await expect(paper.getByRole('row', { includeHidden: true })).toHaveCount(8);
+  await expect(paper).toContainText('SECRET calls nobody');
   await main(boss).getByRole('switch', { name: 'Print ratings and remarks' }).click();
   await expect(paper).not.toContainText('SECRET');
   const [file] = await Promise.all([boss.waitForEvent('download'), main(boss).getByRole('button', { name: /Excel/ }).click()]);

@@ -6,15 +6,16 @@ const PATH = 'M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3 1.8 9.3l
 export const GOLD = '#B45309';
 
 // How good something was, one to five, to look at: also on paper, where it needs no font. A part of a star counts for averages.
-export function Stars({ value, size = 18 }) {
+// `blank`: also when there is no answer yet, to fill in by hand.
+export function Stars({ value, size = 18, blank }) {
   const { t } = useTranslation();
   const id = useId();
-  if (!value) return null;
+  if (!value && !blank) return null;
   return (
     <Box
       component="span"
       role="img"
-      aria-label={t('work.starsOf', { value })}
+      aria-label={value ? t('work.starsOf', { value }) : t('work.notRated')}
       sx={{ display: 'inline-flex', verticalAlign: 'middle', gap: '1px', flexShrink: 0 }}
     >
       {[1, 2, 3, 4, 5].map((n) => {

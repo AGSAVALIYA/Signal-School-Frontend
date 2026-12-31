@@ -1722,7 +1722,7 @@
     "remark": "Remark",
     "remarkPlaceholder": "Remark, only for the principal and the trust",
     "hidden": "Teachers never see ratings and remarks.",
-    "monthRemark": "{{month}} as a whole",
+    "monthRemark": "Remark for the whole month",
     "show": {
       "all": "All",
       "open": "To rate",
@@ -1741,6 +1741,19 @@
     "activities_one": "{{count}} activity",
     "activities_other": "{{count}} activities",
     "waiting_one": "{{count}} activity to rate",
-    "waiting_other": "{{count}} activities to rate"
+    "waiting_other": "{{count}} activities to rate",
+    "monthReview": "Monthly review: {{month}}",
+    "review": "Monthly review",
+    "wholeMonth": "The whole month",
+    "pointsRated": "{{done}} of {{total}} points rated",
+    "points": {
+      "syllabus": "Syllabus completed",
+      "innovation": "Innovation",
+      "teaching": "Quality of teaching",
+      "children": "Bond with the children",
+      "parents": "Contact with parents",
+      "programmes": "Part in the programmes of the organisation",
+      "goals": "Commitment to the goals of Signal Shala"
+    }
   }
 }

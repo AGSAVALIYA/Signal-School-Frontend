@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import dayjs from 'dayjs';
 import { flushSync } from 'react-dom';
 import { Box, Button, FormControlLabel, Stack, Switch } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +13,7 @@ import RegisterFilter from '../attendance/RegisterFilter';
 import { timeText } from '../attendance/registerTime';
 import { figuresOf } from './figures';
 import Judge from './Judge';
+import MonthReview from './MonthReview';
 import ReportPaper from './ReportPaper';
 import { Stars } from './Stars';
 import useTime from './useTime';
@@ -105,18 +105,7 @@ export default function TeacherReport({ userId }) {
                     ))}
                     <Fact label={t('work.rating')}>{x.totals.rating ? <Stars value={x.totals.rating} size={20} /> : t('work.notRated')}</Fact>
                   </Facts>
-                  {x.month && (
-                    <Section title={t('work.monthRemark', { month: dayjs(`${x.month}-01`).format('MMMM') })} note={t('work.hidden')}>
-                      <Box sx={{ maxWidth: 820 }}>
-                        <Judge
-                          key={x.month}
-                          path={`/teacher-work/${userId}/months/${x.month}`}
-                          value={x.reviews[0] ?? { rating: null, remark: null }}
-                          label={dayjs(`${x.month}-01`).format('MMMM YYYY')}
-                        />
-                      </Box>
-                    </Section>
-                  )}
+                  {x.month && <MonthReview key={x.month} userId={userId} data={x} />}
                   <Section title={t('work.activitiesTitle')} note={x.month ? undefined : t('work.hidden')}>
                     {x.works.length > 0 && (
                       <Segments
