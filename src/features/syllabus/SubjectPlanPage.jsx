@@ -14,7 +14,7 @@ import { can } from '../../shared/utils/permissions';
 import { I } from '../../theme/icons';
 import { useBookLinks } from '../books/links';
 import PlanEditor from './PlanEditor';
-import TopicLines, { TaughtFields, useTicks } from './TopicLines';
+import TopicLines, { useTicks } from './TopicLines';
 
 // One subject of one class for the whole year, month by month. The principal changes the plan here.
 export default function SubjectPlanPage() {
@@ -27,8 +27,6 @@ export default function SubjectPlanPage() {
   const run = useAction();
   const q = useGet(`/syllabus/subjects/${id}`);
   const save = useSend((body) => api.put(`/syllabus/subjects/${id}`, body), { invalidate: ['/syllabus', '/today', '/dashboard'] });
-  const [taught, setTaught] = useState({ date: todayISO(), teacherId: '' });
-  const ticks = useTicks(taught);
   const link = useBookLinks();
   // A teacher ticks topics of their own subjects, or of every subject of the class whose class teacher they are.
   const subject = q.data?.data.subject;
@@ -36,6 +34,7 @@ export default function SubjectPlanPage() {
   const teachesIt = role !== 'teacher' || (own.data?.data ?? []).some((a) => a.role === 'class_teacher' || a.subjectId === subject?.id);
   const mayTick = can(access, 'syllabus.complete') && !readOnly;
   const mine = mayTick && teachesIt;
+  const ticks = useTicks(mine);
   const thisMonth = Number(todayISO().slice(5, 7));
   return (
     <Query q={q}>
@@ -70,6 +69,7 @@ export default function SubjectPlanPage() {
                 )
               }
             />
+            {ticks.dialog}
             {!editing && data.progress.total > 0 && <Topics aria-hidden done={data.progress.done} total={data.progress.total} style={{ marginBottom: 20 }} />}
             {editing ? (
               <PlanEditor
@@ -82,7 +82,6 @@ export default function SubjectPlanPage() {
             ) : planned.length ? (
               <Stack sx={{ gap: 2 }}>
                 {mayTick && !teachesIt && own.data && <Alert severity="info">{t('syllabus.notMine')}</Alert>}
-                {mine && <TaughtFields value={taught} onChange={setTaught} />}
                 <Blocks>
                   {planned.map((m) => {
                     const items = data.topics.filter((x) => x.month === m).map((x) => ({ ...x, mine }));

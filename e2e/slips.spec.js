@@ -38,31 +38,6 @@ test('what was typed for a new child is still there after a look at a child who 
   await expect(dialog(page).getByLabel(/^Full name/)).toHaveValue('');
 });
 
-test('a tick on a topic shows at once, is sent once, and can be taken back', async ({ page }) => {
-  await login(page, 'sunita@demo.test');
-  await page.goto('/syllabus');
-  const topic = main(page).locator('button.topic[aria-checked=false]').first();
-  const name = await topic.textContent();
-  const same = main(page).locator('button.topic').filter({ hasText: name }).first();
-  let sent = 0;
-  await page.route('**/api/v1/syllabus/taught', async (route) => {
-    sent += 1;
-    await new Promise((resolve) => setTimeout(resolve, 400)); // slow internet
-    await route.continue();
-  });
-  const saved = page.waitForResponse('**/api/v1/syllabus/taught');
-  await topic.click();
-  await expect(same).toHaveAttribute('aria-checked', 'true', { timeout: 300 });
-  await saved;
-  await expect(same).toContainText(/Taught on .+ by Sunita/);
-  expect(sent).toBe(1);
-  const undone = page.waitForResponse('**/api/v1/syllabus/not-taught');
-  await same.click();
-  await undone;
-  await expect(same).toHaveAttribute('aria-checked', 'false');
-  await expect(same).not.toContainText('Taught on');
-});
-
 test('a child, a class or a year that does not exist says so and leads back', async ({ page }) => {
   await login(page, 'principal@demo.test');
   for (const path of ['/students/999999', '/classes/999999', '/years/999999/children', '/staff/999999']) {

@@ -201,6 +201,7 @@ const PARTS = [
     to: '/staff-attendance?period=month',
     perm: 'staff.attendance',
   },
+  { id: 'myWork', name: 'work.mine', icon: 'photo', at: ['nav.me'], to: '/my-work', perm: 'syllabus.complete' },
   { id: 'inactiveStaff', name: 'staff.inactive', icon: 'staff', at: ['nav.staff'], tab: true, to: '/staff?status=inactive', perm: 'users.manage' },
   { id: 'resetPassword', name: 'staff.resetPassword', icon: 'lock', to: '/staff', perm: 'users.manage', first: 'person', then: 'staff.tabs.profile' },
   {
@@ -332,6 +333,7 @@ export const TABS_OF = {
   staff: [
     { id: 'profile', name: 'staff.tabs.profile', icon: 'details', perm: 'users.manage', to: ({ id }) => `/staff/${id}` },
     { id: 'assignments', name: 'staff.tabs.assignments', icon: 'classes', perm: 'users.manage', to: ({ id }) => `/staff/${id}?tab=assignments` },
+    { id: 'work', name: 'staff.tabs.work', icon: 'photo', perm: 'work.review', to: ({ id }) => `/staff/${id}?tab=work` },
     { id: 'activity', name: 'staff.tabs.activity', icon: 'audit', perm: 'users.manage', to: ({ id }) => `/staff/${id}?tab=activity` },
     { id: 'password', name: 'staff.resetPassword', icon: 'lock', perm: 'users.manage', to: ({ id }) => `/staff/${id}`, find: 'reset-password', quiet: true },
   ],

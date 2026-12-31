@@ -7,7 +7,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 // Automated accessibility scan (WCAG 2.1 A/AA rules) of the screens each role uses most.
 const PAGES = {
-  'sunita@demo.test': ['/', '/attendance', '/students', '/syllabus', '/books', '/books/2?page=3', '/me'],
+  'sunita@demo.test': ['/', '/attendance', '/students', '/syllabus', '/my-work', '/books', '/books/2?page=3', '/me'],
   'owner@demo.test': [
     '/dashboard',
     '/follow-ups',
@@ -29,6 +29,8 @@ const PAGES = {
     '/classes?tab=activities',
     '/staff',
     '/staff-attendance',
+    '/teacher-work',
+    '/teacher-work/4',
     '/staff-attendance?tab=people',
     '/staff-attendance?tab=machines',
     '/years',

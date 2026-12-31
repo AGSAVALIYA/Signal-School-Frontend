@@ -28,6 +28,13 @@ export async function expectNoHorizontalScroll(page) {
   expect(overflow, 'page scrolls sideways').toBeLessThanOrEqual(1);
 }
 
+// A small picture, as from the gallery of a phone.
+export const picture = (name = 'class.png') => ({
+  name,
+  mimeType: 'image/png',
+  buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGNYMn8DSYhhVMOohmGrAQDqHYIPzJwMqQAAAABJRU5ErkJggg==', 'base64'),
+});
+
 // A real answer of the API, changed on its way to the page.
 export const change = (page, url, edit) =>
   page.route(url, async (route) => {

@@ -10,6 +10,7 @@ const P = {
   'structure.manage': ['owner', 'admin'],
   'users.manage': ['owner', 'admin'],
   'staff.attendance': ['owner', 'admin'],
+  'work.review': ['owner', 'admin'],
   'students.write': ['owner', 'admin', 'clerk', 'teacher'],
   'students.leave': ['owner', 'admin', 'clerk'],
   'students.import': ['owner', 'admin', 'clerk'],

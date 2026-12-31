@@ -95,10 +95,12 @@
       "audit": "Who changed what, and when",
       "me": "Language, letter size, password",
       "results": "Totals of a class, all report cards",
-      "staffAttendance": "In and out times from the machine"
+      "staffAttendance": "In and out times from the machine",
+      "teacherWork": "What each teacher did, with photos"
     },
     "results": "Results",
-    "staffAttendance": "Staff attendance"
+    "staffAttendance": "Staff attendance",
+    "teacherWork": "Teachers' work"
   },
   "auth": {
     "title": "Log in",
@@ -469,9 +471,6 @@
     "lateText_one": "{{count}} topic open from earlier months",
     "lateText_other": "{{count}} topics open from earlier months",
     "wholeYear": "Whole year",
-    "markAll": "Mark all as taught",
-    "markAllConfirm_one": "Mark {{count}} topic of {{name}} as taught?",
-    "markAllConfirm_other": "Mark {{count}} topics of {{name}} as taught?",
     "topicCount_one": "{{count}} topic",
     "topicCount_other": "{{count}} topics",
     "alsoFor": "The same plan also for",
@@ -609,7 +608,8 @@
     "tabs": {
       "profile": "Profile",
       "assignments": "Classes",
-      "activity": "Activity"
+      "activity": "Activity",
+      "work": "Work"
     },
     "searchPlaceholder": "Name, mobile number or email",
     "noMatch": "No one found",
@@ -688,7 +688,7 @@
       "attendance_write": "Take attendance",
       "attendance_override": "Change attendance of old, locked days",
       "diary_write": "Write the diary",
-      "syllabus_complete": "Tick taught topics",
+      "syllabus_complete": "Mark topics as done, with photos",
       "syllabus_edit": "Change the plan of the syllabus",
       "marks_write": "Enter marks and report cards",
       "books_manage": "Add, change and delete books",
@@ -700,7 +700,8 @@
       "school_manage": "School settings, logo and colours",
       "students_aadhaar": "See whole Aadhaar numbers and Aadhaar cards",
       "students_gr": "Change register (GR) numbers",
-      "staff_attendance": "See when the staff came, and connect the attendance machine"
+      "staff_attendance": "See when the staff came, and connect the attendance machine",
+      "work_review": "See and rate the work of teachers"
     },
     "otherLanguages": "Name in other languages",
     "fillNames": "Fill in",
@@ -1009,7 +1010,10 @@
       "machine.create": "Added an attendance machine",
       "machine.update": "Changed an attendance machine",
       "machine.delete": "Removed an attendance machine",
-      "machine.link": "Linked people of the machine with the staff"
+      "machine.link": "Linked people of the machine with the staff",
+      "work.update": "Changed photos or the note of an activity",
+      "work.review": "Rated an activity of a teacher",
+      "work.review_month": "Rated the month of a teacher"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -1047,7 +1051,7 @@
     "attendance": "Everyone starts as Present. Tap A for absent, L for leave, then save.",
     "attendanceWords": "Everyone starts as Present. Tap Absent or Leave for those who did not come, then save.",
     "students": "Tap a child to see the details, the diary, the marks and the health check-ups. A teacher first sees the own class; choose 'All classes' to see the whole school.",
-    "syllabus": "Each box is a month of the school year. Below are the topics of the month: tap a topic when it is taught. With several classes, the line counts for all of them, and the small buttons for one class.",
+    "syllabus": "Each box is a month of the school year. Below are the topics of the month. When you have taught one, tap it, add 1 to 3 photos and press 'Mark as done'. With several classes you choose for which ones. A tap on a topic that is done shows its photos.",
     "syllabusOffice": "How far every class is in the chosen month. Orange: topics from earlier months are still open. Tap a class to see its topics.",
     "import": "Download the template, fill it in Excel, upload it, check the rows, then import.",
     "years": "The dates decide which year is the current one. Prepare the next year with 'Start new academic year' before the old one ends: it then starts by itself on its first day.",
@@ -1057,7 +1061,9 @@
     "marks": "Type the grade or the marks of each child, then press Save. 'Results' adds them up and prints the report cards.",
     "cards": "Choose a term and tap a child. Tap अ, ब or क for every line. Name, photo, attendance, weight and height come onto the card by themselves.",
     "roles": "A role says what somebody may do. Change the usual roles, or add your own: give it a name, choose own classes or whole school, and tick what is allowed. Then give it to people under Teachers & staff.",
-    "staffAttendance": "The attendance machine sends every punch by itself. Under “Who is who” you say once which teacher each name on the machine is. The first punch of a day is the time in, the last one the time out."
+    "staffAttendance": "The attendance machine sends every punch by itself. Under “Who is who” you say once which teacher each name on the machine is. The first punch of a day is the time in, the last one the time out.",
+    "myWork": "Everything you marked as done in the syllabus. Tap 'Edit' to add photos or change your note.",
+    "teacherWork": "What each teacher marked as done, with photos. Tap a teacher to see the report, give stars and write a remark. Teachers never see the stars and remarks. 'Print' makes a PDF with all photos."
   },
   "days": {
     "0": "Sunday",
@@ -1115,7 +1121,8 @@
     "TOO_MANY_FILES": "This has as many files as it can hold. Delete one first",
     "AADHAAR_TAKEN": "This Aadhaar number already belongs to {{name}} (GR {{gr}})",
     "AADHAAR_UNREADABLE": "This Aadhaar number cannot be read any more. Please enter it again",
-    "MACHINE_TAKEN": "This machine is already connected to a school"
+    "MACHINE_TAKEN": "This machine is already connected to a school",
+    "PHOTOS_NEEDED": "Add at least one photo of this activity"
   },
   "fieldErrors": {
     "REQUIRED": "Required",
@@ -1390,7 +1397,9 @@
       "staffAttendance": "teacher attendance, teachers present, in time, out time, punch, biometric, thumb, finger, face machine, late teachers",
       "staffMachine": "biometric machine, connect machine, eSSL, serial number, device, ADMS, cloud server, push",
       "staffLink": "link teacher, machine users, machine names, who is who",
-      "staffMonth": "teachers muster, monthly teachers attendance, salary days, working hours, working days"
+      "staffMonth": "teachers muster, monthly teachers attendance, salary days, working hours, working days",
+      "teacherWork": "teacher report, activity photos, rating, stars, remarks, performance, what teachers did, proof",
+      "myWork": "my photos, my activities, what I taught, my report"
     },
     "tabs": {
       "students": {
@@ -1414,7 +1423,8 @@
         "profile": "phone, mobile, email, role, details",
         "assignments": "subjects, teaches, assign",
         "activity": "log, changes, history",
-        "password": "login, pin, forgot"
+        "password": "login, pin, forgot",
+        "work": "report, photos, activities, rating, stars, remarks"
       },
       "subjects": {
         "topics": "topics, lessons, portion",
@@ -1668,5 +1678,69 @@
     "linkAll_one": "Take the {{count}} matching name",
     "linkAll_other": "Take the {{count}} matching names",
     "peopleOnIt": "People"
+  },
+  "work": {
+    "doneTitle": "Is this done?",
+    "markDone": "Mark as done",
+    "saved": "Marked as done",
+    "tapHint": "Tap a topic when it is done and add 1 to 3 photos.",
+    "forClasses": "For which classes",
+    "howMany": "At least 1 photo of the activity, {{max}} at most.",
+    "sending": "Sending the photo…",
+    "removePhoto": "Remove photo {{n}}",
+    "openPhoto": "Open photo {{n}}: {{name}}",
+    "photoOf": "Photo {{n}}: {{name}}",
+    "nextPhoto": "Next photo ({{n}} of {{total}})",
+    "note": "What did the children do? (optional)",
+    "notePlaceholder": "For example: counted beads in groups of ten",
+    "noPhoto": "No photo",
+    "takeBack": "Not done after all",
+    "takeBackConfirm": "Mark this as not done?",
+    "takeBackText": "Its photos and your note are deleted.",
+    "mine": "My work",
+    "mineHint": "What you taught, with your photos",
+    "none": "Nothing marked as done in this time",
+    "noneText": "What you mark as done in the syllabus appears here.",
+    "nothingHere": "Nothing left here",
+    "withdrawn": "The teacher took this back later. Your remark is kept.",
+    "noTeachers": "No teachers yet",
+    "topicsDone": "Planned topics done",
+    "activitiesTitle": "Activities",
+    "photosTitle": "Photos",
+    "withoutPhoto": "Without photo",
+    "toReview": "To rate",
+    "rating": "Rating",
+    "notRated": "Not rated yet",
+    "words": {
+      "1": "Not good",
+      "2": "Needs improvement",
+      "3": "Fine",
+      "4": "Good",
+      "5": "Very good"
+    },
+    "starsOf": "{{value}} of 5 stars",
+    "remark": "Remark",
+    "remarkPlaceholder": "Remark, only for the principal and the trust",
+    "hidden": "Teachers never see ratings and remarks.",
+    "monthRemark": "{{month}} as a whole",
+    "show": {
+      "all": "All",
+      "open": "To rate",
+      "bare": "Without photo"
+    },
+    "printRatings": "Print ratings and remarks",
+    "loadingPhotos": "Photos: {{done}} of {{total}}",
+    "reportTitle": "Work report",
+    "registers": "Attendance taken (classes)",
+    "diaryNotes": "Diary notes",
+    "daysPresent": "Came to school",
+    "presentAbsent": "{{came}} days, {{absent}} absent",
+    "printedOn": "Printed on {{date}}",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "activities_one": "{{count}} activity",
+    "activities_other": "{{count}} activities",
+    "waiting_one": "{{count}} activity to rate",
+    "waiting_other": "{{count}} activities to rate"
   }
 }

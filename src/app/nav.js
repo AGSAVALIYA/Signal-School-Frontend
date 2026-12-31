@@ -13,6 +13,7 @@ export const NAV = [
   // For teachers on a phone the bar ends before this one: their books stand on Today and in the syllabus.
   { to: '/books', key: 'books', icon: 'books', group: 'daily', show: () => true },
   { to: '/follow-ups', key: 'followUps', icon: 'health', group: 'daily', show: (r) => can(r, 'reports.view') },
+  { to: '/teacher-work', key: 'teacherWork', icon: 'photo', group: 'daily', show: (r) => can(r, 'work.review') },
   { to: '/classes', key: 'classesSubjects', icon: 'classes', group: 'setup', show: (r) => can(r, 'structure.manage') },
   { to: '/staff', key: 'staff', icon: 'staff', group: 'setup', show: (r) => can(r, 'users.manage') },
   { to: '/staff-attendance', key: 'staffAttendance', icon: 'history', group: 'setup', show: (r) => can(r, 'staff.attendance') },

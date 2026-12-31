@@ -3,7 +3,7 @@
 export const GROUPS = {
   children: ['students.write', 'students.aadhaar', 'students.gr', 'health.write', 'students.leave', 'students.import'],
   lessons: ['attendance.write', 'attendance.override', 'diary.write', 'syllabus.complete', 'syllabus.edit', 'marks.write', 'books.manage'],
-  look: ['reports.view', 'staff.attendance', 'audit.view'],
+  look: ['reports.view', 'staff.attendance', 'work.review', 'audit.view'],
   run: ['structure.manage', 'years.manage', 'users.manage', 'school.manage'],
 };
 export const wordOf = (perm) => `roles.can.${perm.replace('.', '_')}`;

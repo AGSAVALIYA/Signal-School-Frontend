@@ -1,85 +1,37 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { IconButton, MenuItem, Stack, TextField } from '@mui/material';
+import { IconButton } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
-import { api } from '../../api/client';
-import { useGet, useSend } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
 import { Blocks } from '../../shared/components/pieces';
-import { useAction } from '../../shared/hooks/useNotify';
-import { fmtDate, todayISO } from '../../shared/utils/format';
+import { fmtDate } from '../../shared/utils/format';
 import { isStaff } from '../../shared/utils/permissions';
 import { I } from '../../theme/icons';
 import { layer } from '../../theme/theme';
+import TaughtDialog from '../work/TaughtDialog';
+import WorkDialog from '../work/WorkDialog';
 
-// Ticks show at once and are sent one after the other, so that a teacher can tap down the list also on slow internet. When
-// one cannot be saved it goes back, with the reason.
-export function useTicks({ date, teacherId }) {
+// What a tap on a topic does. Open: the window in which it is marked as done, with its photos (features/work). Done: what shows it. `mayTick`:
+// this person teaches here, in a year that can be changed; the others only look.
+export function useTicks(mayTick) {
   const { me, role } = useAuth();
-  const run = useAction();
-  const [want, setWant] = useState({}); // topic id → what the last tap said, until the server's answer is on screen
-  const before = useRef(Promise.resolve());
-  const send = useSend(
-    ({ taught, topicIds }) =>
-      // An emptied date box means today, as on the server.
-      api.post(taught ? '/syllabus/taught' : '/syllabus/not-taught', {
-        topicIds,
-        ...(taught && { date: date || undefined, teacherId: teacherId || undefined }),
-      }),
-    { invalidate: ['/syllabus', '/today', '/dashboard'] },
-  );
-  const isDone = (x) => want[x.id] ?? Boolean(x.completedOn);
+  const [asked, setAsked] = useState(null); // { content, items, chosen }
+  const isDone = (x) => Boolean(x.completedOn);
+  const mine = (x) => mayTick && x.mine;
   // Teachers take back their own ticks only.
-  const mayChange = (x) => x.mine && (!isDone(x) || isStaff(role) || x.id in want || x.completedBy === me.id);
-  const set = (items, taught) => {
-    const topicIds = items.filter((x) => mayChange(x) && isDone(x) !== taught).map((x) => x.id);
-    if (!topicIds.length) return;
-    setWant((w) => ({ ...w, ...Object.fromEntries(topicIds.map((id) => [id, taught])) }));
-    before.current = before.current.then(async () => {
-      await run(() => send.mutateAsync({ taught, topicIds }));
-      setWant((w) => Object.fromEntries(Object.entries(w).filter(([id, v]) => !topicIds.includes(Number(id)) || v !== taught)));
-    });
+  const mayChange = (x) => mine(x) && (isStaff(role) || x.completedBy === me.id);
+  const opens = (items) => items.some((x) => (isDone(x) ? x.workId || mayChange(x) : mine(x)));
+  // `one`: the small button of one class; the others can still be added in the window.
+  const open = (line, one) => {
+    const items = one ? [one] : line.items;
+    const left = line.items.filter((x) => mine(x) && !isDone(x));
+    const chosen = items.filter((x) => left.includes(x));
+    setAsked({ content: line.content, ...(chosen.length ? { items: left, chosen } : { items: items.filter(isDone) }) });
   };
-  return { isDone, mayChange, set };
-}
-
-// When it was taught, and by whom: today and oneself unless somebody says otherwise.
-export function TaughtFields({ value, onChange }) {
-  const { t } = useTranslation();
-  const { role } = useAuth();
-  const staff = isStaff(role);
-  const teachers = useGet(staff ? '/users' : null, { role: 'teacher', status: 'active' });
-  return (
-    <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap' }}>
-      <TextField
-        type="date"
-        label={t('syllabus.taughtOn')}
-        value={value.date}
-        onChange={(e) => onChange({ ...value, date: e.target.value })}
-        onBlur={() => !value.date && onChange({ ...value, date: todayISO() })}
-        sx={{ flex: '1 1 150px', maxWidth: 200 }}
-        slotProps={{ htmlInput: { max: todayISO() }, inputLabel: { shrink: true } }}
-      />
-      {staff && (
-        <TextField
-          select
-          label={t('syllabus.teacher')}
-          value={value.teacherId}
-          onChange={(e) => onChange({ ...value, teacherId: e.target.value })}
-          sx={{ flex: '1 1 150px', maxWidth: 240 }}
-          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
-        >
-          <MenuItem value="">{t('syllabus.me')}</MenuItem>
-          {(teachers.data?.data || []).map((u) => (
-            <MenuItem key={u.id} value={u.id}>
-              {u.name}
-            </MenuItem>
-          ))}
-        </TextField>
-      )}
-    </Stack>
-  );
+  const close = () => setAsked(null);
+  const dialog = !asked ? null : asked.chosen ? <TaughtDialog {...asked} onClose={close} /> : <WorkDialog {...asked} mayChange={mayChange} onClose={close} />;
+  return { isDone, opens, open, dialog };
 }
 
 const Line = styled('div')(({ theme: th }) => ({
@@ -144,7 +96,7 @@ const Line = styled('div')(({ theme: th }) => ({
 }));
 
 // One topic. The whole line is the tick; with several classes it is for all of them, and every class has a small one below.
-//   line: { key, content, items: [{ id, sectionName, mine, completedOn, completedBy, teacherName }] }
+//   line: { key, content, items: [{ id, sectionName, mine, completedOn, completedBy, teacherName, workId, photos }] }
 function TopicLine({ line, ticks, find, page }) {
   const { t } = useTranslation();
   const { items } = line;
@@ -152,14 +104,20 @@ function TopicLine({ line, ticks, find, page }) {
   const all = done.length === items.length;
   const state = all ? 'all' : done.length ? 'some' : undefined;
   const Icon = all ? I.done : I.todo;
-  const last = done.filter((x) => x.completedOn).sort((a, b) => (a.completedOn < b.completedOn ? 1 : -1))[0];
-  const can = all ? items.some(ticks.mayChange) : items.some((x) => x.mine);
+  const last = [...done].sort((a, b) => (a.completedOn < b.completedOn ? 1 : -1))[0];
+  const can = ticks.opens(items);
   const text = (
     <>
       <Icon />
       <span>
         {line.content}
-        {last && <small>{t('syllabus.taughtOnBy', { date: fmtDate(last.completedOn), name: last.teacherName || '–' })}</small>}
+        {last && (
+          <small>
+            {t('syllabus.taughtOnBy', { date: fmtDate(last.completedOn), name: last.teacherName || '–' })}
+            {', '}
+            {last.photos ? t('work.photos', { count: last.photos }) : t('work.noPhoto')}
+          </small>
+        )}
       </span>
     </>
   );
@@ -173,7 +131,7 @@ function TopicLine({ line, ticks, find, page }) {
             role="checkbox"
             aria-checked={all || (done.length ? 'mixed' : false)}
             data-done={state}
-            onClick={() => ticks.set(items, !all)}
+            onClick={() => ticks.open(line)}
           >
             {text}
           </button>
@@ -192,7 +150,7 @@ function TopicLine({ line, ticks, find, page }) {
         <div className="classes">
           {items.map((x) => {
             const on = ticks.isDone(x);
-            const Tag = ticks.mayChange(x) ? 'button' : 'span';
+            const Tag = ticks.opens([x]) ? 'button' : 'span';
             return (
               <Tag
                 key={x.id}
@@ -202,7 +160,7 @@ function TopicLine({ line, ticks, find, page }) {
                   role: 'checkbox',
                   'aria-checked': on,
                   'aria-label': `${line.content}, ${x.sectionName}`,
-                  onClick: () => ticks.set([x], !on),
+                  onClick: () => ticks.open(line, x),
                 })}
               >
                 {on && <I.tick />}
@@ -216,6 +174,7 @@ function TopicLine({ line, ticks, find, page }) {
   );
 }
 
+// `ticks`: those of useTicks(), whose `dialog` the page shows once.
 export default function TopicLines({ lines, ticks, pageOf }) {
   return (
     <Blocks>

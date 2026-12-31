@@ -15,7 +15,7 @@ const PAGE = 50;
 const AREAS = {
   attendance: ['attendance'],
   students: ['student'],
-  teaching: ['syllabus', 'marks', 'diary'],
+  teaching: ['syllabus', 'marks', 'diary', 'work'],
   health: ['health'],
   staff: ['user', 'assignment', 'role', 'machine'],
   years: ['year'],

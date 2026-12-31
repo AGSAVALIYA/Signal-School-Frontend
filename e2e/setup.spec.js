@@ -340,13 +340,16 @@ test.describe('classes and activities', () => {
     await page.getByLabel('Add topics').fill('Counting\nAdding');
     await main(page).getByRole('button', { name: 'Save' }).click();
     await expect(main(page).getByText('0 of 2 topics taught (0%)')).toBeVisible();
+    // A principal who fills in for somebody may do it without a photo.
     await main(page).getByRole('checkbox', { name: 'Counting' }).click();
+    await dialog(page).getByRole('button', { name: 'Mark as done' }).click();
     await expect(main(page).getByText('1 of 2 topics taught (50%)')).toBeVisible();
-    // The class's own month shows the same, and one tap marks the rest.
+    // The class's own month shows the same, and the rest is marked there.
     await page.goto('/syllabus');
     await choose(page, main(page), 'Class', name);
     await expect(main(page).getByText('1 of 2 topics taught', { exact: true })).toBeVisible();
     await main(page).getByRole('checkbox', { name: 'Adding' }).click();
+    await dialog(page).getByRole('button', { name: 'Mark as done' }).click();
     await expect(main(page).getByText('2 of 2 topics taught', { exact: true })).toBeVisible();
     await removeClass(page, name);
   });

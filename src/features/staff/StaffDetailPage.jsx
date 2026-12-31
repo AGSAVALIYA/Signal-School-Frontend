@@ -19,8 +19,9 @@ import { fmtDateTime } from '../../shared/utils/format';
 import { auditDetail } from '../audit/detail';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { contactBody, logsIn, showStaffErrors, staffProblem } from './StaffFields';
-import { roleName } from '../../shared/utils/permissions';
+import { can, roleName } from '../../shared/utils/permissions';
 import { keyOf, roleBody } from './roles';
+import TeacherReport from '../work/TeacherReport';
 import { I } from '../../theme/icons';
 
 const toForm = (u) => ({ name: u.name, phone: u.phone || '', email: u.email || '', username: u.username || '', role: keyOf(u) });
@@ -275,29 +276,37 @@ function Activity({ u }) {
   );
 }
 
-const TABS = { profile: Profile, assignments: Assignments, activity: Activity };
+const Work = ({ u }) => <TeacherReport userId={u.id} />;
+const TABS = { profile: Profile, assignments: Assignments, work: Work, activity: Activity };
 
 export default function StaffDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
+  const { access } = useAuth();
   const q = useGet(`/users/${id}`);
   return (
     <Query q={q}>
       {({ data: u }) => {
-        const tabs = Object.keys(TABS).filter((k) => k !== 'assignments' || logsIn(u));
+        const tabs = Object.keys(TABS).filter((k) => (k === 'assignments' ? logsIn(u) : k !== 'work' || (logsIn(u) && can(access, 'work.review'))));
         const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'profile';
         const Panel = TABS[tab];
         return (
           <>
-            <PageHeader back="/staff" title={u.name} subtitle={[roleName(t, u), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')} />
-            <Segments
-              aria-label={u.name}
-              value={tab}
-              onChange={(v) => setParams({ tab: v }, { replace: true })}
-              items={tabs.map((k) => ({ value: k, label: t(`staff.tabs.${k}`) }))}
-              sx={{ mb: 2.5 }}
-            />
+            <div className="no-print">
+              <PageHeader
+                back="/staff"
+                title={u.name}
+                subtitle={[roleName(t, u), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')}
+              />
+              <Segments
+                aria-label={u.name}
+                value={tab}
+                onChange={(v) => setParams({ tab: v }, { replace: true })}
+                items={tabs.map((k) => ({ value: k, label: t(`staff.tabs.${k}`) }))}
+                sx={{ mb: 2.5 }}
+              />
+            </div>
             <Panel key={u.id} u={u} />
           </>
         );

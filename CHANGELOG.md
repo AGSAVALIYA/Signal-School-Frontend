@@ -5,6 +5,11 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- **Marking a topic as done asks for photos**: one to three, from the camera or the phone, for one or all classes at once. They are sent while the rest is filled in. A tap on a
+  topic that is done shows them. "Mark all as taught" is gone, as every activity has photos of its own.
+- **My work** (Me): everything a teacher did, with photos.
+- **Teachers' work** (owner, principal): a report for each teacher with numbers, photos, stars and remarks that teachers never see; as PDF with all photos, and Excel.
+
 - **Staff attendance**: when teachers and staff came and went, from the attendance machine. By day, week, month or person, with all punches in between, to print and as
   Excel (nginx also lets in machines that have no path in their address); adding the machine with the settings to type on it, and choosing once who is who. For owner and principal; a tick in **Roles**.
 

@@ -13,14 +13,14 @@ import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { PageHeader } from '../../shared/components/ui';
 import { Row, Rows, Section } from '../../shared/components/pieces';
-import { roleName } from '../../shared/utils/permissions';
+import { can, roleName, roleOf } from '../../shared/utils/permissions';
 import { useQueueCount } from '../attendance/offlineQueue';
 import useTextSize, { setTextSize, TEXT_SIZES } from '../../shared/hooks/useTextSize';
 import { I } from '../../theme/icons';
 
 export default function ProfilePage() {
   const { t } = useTranslation();
-  const { me, school, logout, switchSchool, applyMe } = useAuth();
+  const { me, school, access, logout, switchSchool, applyMe } = useAuth();
   const navigate = useNavigate();
   const pending = useQueueCount();
   const textSize = useTextSize();
@@ -48,6 +48,11 @@ export default function ProfilePage() {
         <Box data-find="install" sx={{ '&:empty': { display: 'none' } }}>
           <InstallCard />
         </Box>
+        {can(access, 'syllabus.complete') && roleOf(access) === 'teacher' && (
+          <Rows>
+            <Row to="/my-work" icon="photo" title={t('work.mine')} detail={t('work.mineHint')} />
+          </Rows>
+        )}
         <Section title={t('profile.language')}>
           <div data-find="language">
             <LanguagePicker />
