@@ -1587,7 +1587,7 @@
     "changeMachine": "Change machine",
     "mainDoor": "Main door",
     "serial": "Serial number",
-    "serialHelp": "On the machine: Menu, System info, Device info. It is called “Serial No.”",
+    "serialHelp": "On the machine: Menu, System info, Device info, “Serial No.”. Or Menu, Network, “Cloud ID”.",
     "machineName": "Name",
     "machineNameHelp": "Where it hangs, for example “Main door”",
     "tabs": {
@@ -1620,11 +1620,12 @@
       "address": "IP address or server address",
       "port": "Port",
       "domain": "Domain name (if asked)",
-      "https": "HTTPS and proxy (if asked)",
+      "https": "HTTPS (often on the page Network) and proxy",
       "on": "On",
       "off": "Off",
       "restart": "Save, then switch the machine off and on.",
-      "wait": "Within a few minutes this page says “Connected”."
+      "wait": "Within a few minutes this page says “Connected”.",
+      "realtime": "Real time (if asked)"
     },
     "in": "In",
     "out": "Out",

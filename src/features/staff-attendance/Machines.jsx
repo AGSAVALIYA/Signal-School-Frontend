@@ -88,6 +88,7 @@ function HowTo() {
               [w('port'), port || '80'],
               [w('domain'), w('on')],
               [w('https'), w('off')],
+              [w('realtime'), w('on')],
             ].map(([name, value]) => (
               <Fragment key={name}>
                 <dt>{name}</dt>

@@ -1587,7 +1587,7 @@
     "changeMachine": "મશીન બદલો",
     "mainDoor": "મુખ્ય દરવાજો",
     "serial": "સીરીયલ નંબર",
-    "serialHelp": "મશીન પર: Menu, System info, Device info. ત્યાં “Serial No.” લખેલું છે.",
+    "serialHelp": "મશીન પર: Menu, System info, Device info, “Serial No.”. અથવા Menu, Network, “Cloud ID”.",
     "machineName": "નામ",
     "machineNameHelp": "તે ક્યાં લગાવેલું છે, જેમ કે “મુખ્ય દરવાજો”",
     "tabs": {
@@ -1620,11 +1620,12 @@
       "address": "IP address અથવા server address",
       "port": "Port",
       "domain": "Domain name (પૂછે તો)",
-      "https": "HTTPS અને proxy (પૂછે તો)",
+      "https": "HTTPS (મોટે ભાગે Network પેજ પર) અને proxy",
       "on": "ચાલુ (On)",
       "off": "બંધ (Off)",
       "restart": "સેવ કરો, પછી મશીન બંધ કરીને ચાલુ કરો.",
-      "wait": "થોડી મિનિટમાં આ પેજ પર “જોડાયેલું છે” દેખાશે."
+      "wait": "થોડી મિનિટમાં આ પેજ પર “જોડાયેલું છે” દેખાશે.",
+      "realtime": "Real time (પૂછે તો)"
     },
     "in": "આવ્યા",
     "out": "ગયા",
