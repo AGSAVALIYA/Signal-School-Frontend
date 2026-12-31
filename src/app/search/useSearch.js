@@ -30,13 +30,13 @@ const phrases = (text) =>
 
 // Who is searching: what this person may open, here and now.
 export function useWho() {
-  const { role, me } = useAuth();
+  const { role, access, me } = useAuth();
   const { readOnly, selected } = useYear();
   const canInstall = Boolean(useInstall());
   // Teachers take the attendance of their own classes and enter the marks of their own subjects.
   const mine = useGet(role === 'teacher' ? '/today' : null).data?.data;
   return useMemo(() => {
-    const now = { role, readOnly, yearId: selected?.id, schools: me.schools.length, canInstall };
+    const now = { role, access, readOnly, yearId: selected?.id, schools: me.schools.length, canInstall };
     const classes = new Set(mine?.sections.map((s) => s.id));
     const taught = new Set(mine?.subjects.map((s) => s.sectionId));
     const subjects = new Set(mine?.subjects.map((s) => s.subjectId));
@@ -44,7 +44,7 @@ export function useWho() {
       ...now,
       tabs: (kind, x) => tabsOf(kind, { ...now, mine: classes.has(x.id), teaches: kind === 'subjects' ? subjects.has(x.id) : taught.has(x.id) }),
     };
-  }, [role, readOnly, selected?.id, me, canInstall, mine]);
+  }, [role, access, readOnly, selected?.id, me, canInstall, mine]);
 }
 
 export function usePlaces(who) {

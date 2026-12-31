@@ -65,7 +65,7 @@ function SubjectBlock({ group, ticks, mayTick, month, link }) {
 // every class is, and a tap on a class opens its month.
 export default function SyllabusPage() {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { role, access } = useAuth();
   const { readOnly } = useYear();
   const office = isStaff(role) || role === 'clerk';
   const [params, setParams] = useSearchParams();
@@ -133,7 +133,7 @@ export default function SyllabusPage() {
             const idle = groups.filter((g) => !g.lines.length);
             const items = groups.flatMap((g) => g.lines.flatMap((l) => l.items));
             const mine = data.subjects.some((s) => s.mine);
-            const mayTick = can(role, 'syllabus.complete') && !readOnly && mine;
+            const mayTick = can(access, 'syllabus.complete') && !readOnly && mine;
             const shown = mayTick ? ticks : { ...ticks, mayChange: () => false };
             const visible = mayTick
               ? groups
@@ -144,7 +144,7 @@ export default function SyllabusPage() {
               >
                 <Stack sx={{ gap: 2.5, ...inOneRow }}>
                   {head(data.month, data.months, { total: items.length, done: items.filter(ticks.isDone).length })}
-                  {can(role, 'syllabus.complete') && !readOnly && !mine && <Alert severity="info">{t('syllabus.notMine')}</Alert>}
+                  {can(access, 'syllabus.complete') && !readOnly && !mine && <Alert severity="info">{t('syllabus.notMine')}</Alert>}
                   {mayTick && items.length > 0 && <TaughtFields value={taught} onChange={setTaught} />}
                 </Stack>
                 {visible

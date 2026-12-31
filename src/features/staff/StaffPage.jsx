@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link as RouterLink, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { Alert, Box, Button, DialogActions, DialogContent, DialogTitle, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,9 @@ import { fmtDateTime } from '../../shared/utils/format';
 import { useNotify } from '../../shared/hooks/useNotify';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { NO_PERSON, contactBody, logsIn, showStaffErrors, staffProblem } from './StaffFields';
+import { can, roleName } from '../../shared/utils/permissions';
+import { useAuth } from '../../app/AuthContext';
+import { roleBody } from './roles';
 import { I } from '../../theme/icons';
 
 function AddDialog({ onClose, onCreated }) {
@@ -34,7 +37,7 @@ function AddDialog({ onClose, onCreated }) {
     const wrong = staffProblem(values);
     if (wrong) return setError(wrong[0], { message: wrong[1] }, { shouldFocus: true });
     try {
-      const { data } = await create.mutateAsync({ ...contactBody(values), role: values.role });
+      const { data } = await create.mutateAsync({ ...contactBody(values), ...roleBody(values.role) });
       if (!logsIn(values)) {
         notify.success(t('staff.supportAdded', { name: data.user.name }));
         return onClose();
@@ -83,7 +86,7 @@ function StaffTable({ rows }) {
             </>
           ),
         },
-        { key: 'role', title: t('staff.role'), cell: (u) => t(`staff.roles.${u.role}`) },
+        { key: 'role', title: t('staff.role'), cell: (u) => roleName(t, u) },
         { key: 'phone', title: t('staff.phone'), short: true, cell: (u) => u.phone },
         { key: 'email', title: t('staff.email'), cell: (u) => u.email },
         ...(rows.some((u) => u.username) ? [{ key: 'username', title: t('staff.username'), cell: (u) => u.username }] : []),
@@ -110,6 +113,7 @@ export default function StaffPage() {
   const desktop = useDesktop();
   const [adding, setAdding] = useAdding();
   const [created, setCreated] = useState(null);
+  const { access } = useAuth();
   const q = useGetPages('/users', { status, q: search || undefined });
   return (
     <>
@@ -117,9 +121,16 @@ export default function StaffPage() {
         title={t('nav.staff')}
         subtitle={q.data?.meta ? t('staff.count', { count: q.data.meta.total }) : undefined}
         actions={
-          <Button variant="contained" startIcon={<I.addPerson />} onClick={() => setAdding(true)}>
-            {t('staff.add')}
-          </Button>
+          <>
+            {can(access, 'org.manage') && (
+              <Button variant="tonal" component={RouterLink} to="/staff/roles">
+                {t('roles.title')}
+              </Button>
+            )}
+            <Button variant="contained" startIcon={<I.addPerson />} onClick={() => setAdding(true)}>
+              {t('staff.add')}
+            </Button>
+          </>
         }
       />
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row-reverse' }, justifyContent: 'flex-end', gap: 1.5, mb: 2 }}>
@@ -161,7 +172,7 @@ export default function StaffPage() {
                       to={`/staff/${u.id}`}
                       face={<Face name={u.name} src={u.thumbUrl} />}
                       title={u.name}
-                      detail={[t(`staff.roles.${u.role}`), u.phone || u.email || u.username].filter(Boolean).join(', ')}
+                      detail={[roleName(t, u), u.phone || u.email || u.username].filter(Boolean).join(', ')}
                     />
                   ))}
                 </Rows>

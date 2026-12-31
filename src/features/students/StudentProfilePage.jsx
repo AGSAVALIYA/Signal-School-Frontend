@@ -119,7 +119,7 @@ const FIRST = 'studies';
 export default function StudentProfilePage() {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { role } = useAuth();
+  const { role, access } = useAuth();
   const { readOnly, selected, setYear } = useYear();
   const { mine } = useMyClasses();
   const notify = useNotify();
@@ -154,8 +154,8 @@ export default function StudentProfilePage() {
           const inClass = Boolean(s.enrollment);
           // A child without a class this year is the office's to change.
           const own = inClass ? mine(s.enrollment.classSectionId) : role !== 'teacher';
-          const canWrite = can(role, 'students.write') && !readOnly && own;
-          const canLeave = can(role, 'students.leave');
+          const canWrite = can(access, 'students.write') && !readOnly && own;
+          const canLeave = can(access, 'students.leave');
           // Admitted for the year that is being prepared.
           const later = !inClass && history.data?.data.find((h) => h.yearStatus === 'planned');
           return (
@@ -242,7 +242,7 @@ export default function StudentProfilePage() {
                   )}
                 </Details>
               )}
-              {tab === 'diary' && <DiaryList studentId={s.id} canWrite={can(role, 'diary.write') && !readOnly && active && inClass && own} />}
+              {tab === 'diary' && <DiaryList studentId={s.id} canWrite={can(access, 'diary.write') && !readOnly && active && inClass && own} />}
               {tab === 'history' && (
                 <HistoryTab
                   id={s.id}
@@ -253,7 +253,7 @@ export default function StudentProfilePage() {
                   }}
                 />
               )}
-              {tab === 'health' && <HealthTab studentId={s.id} canWrite={can(role, 'health.write') && active && !readOnly && own} />}
+              {tab === 'health' && <HealthTab studentId={s.id} canWrite={can(access, 'health.write') && active && !readOnly && own} />}
 
               {open === 'edit' && (
                 <StudentForm student={s} onClose={close} onSubmit={(body) => update.mutateAsync(body).then(() => notify.success(t('common.saved')))} />

@@ -58,7 +58,7 @@ Demo logins (password `password123`): `owner@demo.test`, `principal@demo.test`, 
    Wide tables either get a stacked phone layout (see Marks) or scroll inside a `role="region"` with `tabIndex={0}`.
    **Accessible:** `a11y.spec.js` must stay at zero violations — label progress bars and icon buttons, keep contrast ≥ 4.5:1,
    never put non-`li` children in a `<List>` (use `component="div"`/`"nav"` for lists of buttons).
-4. **Server is the authority.** `can(role, perm)` only hides UI; keep `shared/utils/permissions.js` in sync with the API's matrix.
+4. **Server is the authority.** `can(access, perm)` with `access` from `useAuth()` only hides UI; never ask for the role's name, as a trust changes roles and adds its own; keep `shared/utils/permissions.js` in sync with the API's matrix.
 5. **Errors:** show `t('errors.' + err.code)` (via `useAction`/`useNotify`/`ErrorState`), keep the user's input, map field errors with `applyServerErrors`.
 6. **Data:** fetch with `useGet(url, params)`; mutate with `useSend(fn, { invalidate: ['/prefix'] })`. Query keys include school and year.
    Lists that can grow use `useGetPages` with `<ShowMore>` and show how many there are (`meta.total`): the API returns at

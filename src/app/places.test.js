@@ -11,7 +11,7 @@ const read = (texts) => (key, values) => {
   return text?.replace(/{{(\w+)}}/g, (_, k) => values[k]);
 };
 const LANGUAGES = { en, hi, mr, gu };
-const now = (role, more) => ({ role, readOnly: false, yearId: 3, schools: 2, canInstall: true, ...more });
+const now = (role, more) => ({ role, access: { role }, readOnly: false, yearId: 3, schools: 2, canInstall: true, ...more });
 const ids = (role, more) => placesFor(now(role, more)).map((p) => p.id);
 const ROLES = ['owner', 'admin', 'clerk', 'teacher'];
 

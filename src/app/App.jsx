@@ -16,7 +16,7 @@ import ErrorBoundary from './ErrorBoundary';
 
 export default function App() {
   const { t } = useTranslation();
-  const { me, role, loading, error, logout, refreshMe } = useAuth();
+  const { me, access, loading, error, logout, refreshMe } = useAuth();
   const { pathname } = useLocation();
   if (loading) return <Loading />;
   // Still logged in, but the profile could not be loaded (no internet, server restarting): never show the login form.
@@ -57,7 +57,7 @@ export default function App() {
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route element={<AppLayout />}>
-            {routes(role).map((r) => (
+            {routes(access).map((r) => (
               <Route
                 key={r.path}
                 path={r.path}

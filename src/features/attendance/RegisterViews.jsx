@@ -126,7 +126,7 @@ const Word = ({ status }) => {
 function DayList({ data }) {
   const { t } = useTranslation();
   const desktop = useDesktop();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { readOnly } = useYear();
   const { mine } = useMyClasses();
   const { section, students, days } = data;
@@ -148,7 +148,7 @@ function DayList({ data }) {
     [date, t],
   );
   if (off) return <EmptyState icon="holidays" title={holiday ? t('attendance.dayOff', { name: holiday }) : t('attendance.weeklyOff')} />;
-  const sheet = can(role, 'attendance.write') && !readOnly && date <= todayISO() && mine(section.id) ? `/attendance/${section.id}?date=${date}` : null;
+  const sheet = can(access, 'attendance.write') && !readOnly && date <= todayISO() && mine(section.id) ? `/attendance/${section.id}?date=${date}` : null;
   if (!marked)
     return (
       <EmptyState

@@ -21,6 +21,9 @@ const PAGES = {
     '/marks/results?sectionId=18&term=S1',
     '/marks/results/cards?sectionId=18&term=S1',
     '/marks/cards',
+    '/staff/roles',
+    '/staff/roles/new',
+    '/staff/roles/teacher',
     '/classes',
     '/classes?tab=grades',
     '/classes?tab=activities',
@@ -101,7 +104,7 @@ test('the pages of a child, a class and a person have no accessibility violation
   await expect(page.getByRole('heading', { name: 'Subjects' })).toBeVisible();
   for (const v of await scan(page)) found.push(`class: ${v}`);
   await page.goto('/staff');
-  await page.locator('main a[href^="/staff/"]').first().click();
+  await page.locator('main a:is(.row, .open)[href^="/staff/"]').first().click();
   for (const tab of ['Profile', 'Classes', 'Activity']) {
     await page.getByRole('tab', { name: tab }).click();
     await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });

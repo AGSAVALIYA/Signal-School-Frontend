@@ -51,11 +51,11 @@ function Book({ book, onEdit }) {
 // All books of the school, or those of a class.
 export default function BooksPage() {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const [sectionId, setSectionId] = useState(null);
   const [form, setForm] = useState(null); // { book? }
   const q = useBooks(sectionId);
-  const add = can(role, 'books.manage') && (
+  const add = can(access, 'books.manage') && (
     <Button variant="contained" startIcon={<I.add />} onClick={() => setForm({})}>
       {t('books.add')}
     </Button>

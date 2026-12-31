@@ -17,7 +17,7 @@ const AREAS = {
   students: ['student'],
   teaching: ['syllabus', 'marks', 'diary'],
   health: ['health'],
-  staff: ['user', 'assignment'],
+  staff: ['user', 'assignment', 'role'],
   years: ['year'],
   setup: ['school', 'organization', 'section', 'subject', 'grade', 'activity', 'holiday'],
 };

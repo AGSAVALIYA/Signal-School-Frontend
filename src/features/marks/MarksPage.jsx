@@ -251,7 +251,7 @@ export default function MarksPage() {
   const { t } = useTranslation();
   const { sections: all, isPending: sectionsLoading, error: sectionsError, refetch } = useSections();
   const { readOnly } = useYear();
-  const { role } = useAuth();
+  const { role, access } = useAuth();
   const run = useAction();
   // Teachers only see the subjects they teach (the server refuses the rest anyway).
   const mine = useGet(role === 'teacher' ? '/today' : null);
@@ -323,7 +323,7 @@ export default function MarksPage() {
               data={data}
               term={term}
               name={`marks.${subject}.${term}`}
-              readOnly={readOnly || !can(role, 'marks.write')}
+              readOnly={readOnly || !can(access, 'marks.write')}
               onSave={(entries) => run(() => save.mutateAsync(entries))}
             />
           )}

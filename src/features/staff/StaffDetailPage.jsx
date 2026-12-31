@@ -19,9 +19,11 @@ import { fmtDateTime } from '../../shared/utils/format';
 import { auditDetail } from '../audit/detail';
 import TempPasswordDialog from './TempPasswordDialog';
 import StaffFields, { contactBody, logsIn, showStaffErrors, staffProblem } from './StaffFields';
+import { roleName } from '../../shared/utils/permissions';
+import { keyOf, roleBody } from './roles';
 import { I } from '../../theme/icons';
 
-const toForm = (u) => ({ name: u.name, phone: u.phone || '', email: u.email || '', username: u.username || '', role: u.role });
+const toForm = (u) => ({ name: u.name, phone: u.phone || '', email: u.email || '', username: u.username || '', role: keyOf(u) });
 
 function Profile({ u }) {
   const { t } = useTranslation();
@@ -41,14 +43,16 @@ function Profile({ u }) {
   const toggle = useSend(() => api.post(`/users/${u.id}/${u.status === 'active' ? 'deactivate' : 'activate'}`), { invalidate: inv });
   const self = u.id === me.id;
   const active = u.status === 'active';
-  // The API lets only an owner touch another owner's account.
-  const locked = u.role === 'owner' && myRole !== 'owner';
+  // The API lets nobody touch the account of somebody who runs more of the school: an owner's only another owner.
+  const roles = useGet(self ? null : '/roles').data?.data.roles;
+  const theirs = roles?.find((r) => (u.staffRoleId ? r.id === u.staffRoleId : !r.id && r.role === u.role));
+  const locked = !self && (theirs ? !theirs.mayGive : u.role === 'owner' && myRole !== 'owner');
   const submit = handleSubmit(async (values) => {
     setDuplicate(false);
     const wrong = staffProblem(values);
     if (wrong) return setError(wrong[0], { message: wrong[1] }, { shouldFocus: true });
     try {
-      const { data } = await save.mutateAsync({ ...contactBody(values), ...(values.role !== u.role && { role: values.role }) });
+      const { data } = await save.mutateAsync({ ...contactBody(values), ...(values.role !== keyOf(u) && roleBody(values.role)) });
       reset(toForm(data));
       if (self) refreshMe();
       // Who did not log in until now has no password yet.
@@ -64,7 +68,7 @@ function Profile({ u }) {
       <Box component="form" onSubmit={submit} noValidate sx={{ display: 'grid', gap: 2, maxWidth: 680 }}>
         {locked && <Alert severity="info">{t('staff.ownerOnly')}</Alert>}
         {duplicate && <Alert severity="error">{t('staff.alreadyRegistered')}</Alert>}
-        <StaffFields control={control} disabled={locked} self={self} />
+        <StaffFields control={control} person={u} disabled={locked} self={self} />
         {logsIn(u) && (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {!locked && !u.phone && !u.email && `${t('staff.addPhone')} `}
@@ -286,11 +290,7 @@ export default function StaffDetailPage() {
         const Panel = TABS[tab];
         return (
           <>
-            <PageHeader
-              back="/staff"
-              title={u.name}
-              subtitle={[t(`staff.roles.${u.role}`), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')}
-            />
+            <PageHeader back="/staff" title={u.name} subtitle={[roleName(t, u), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')} />
             <Segments
               aria-label={u.name}
               value={tab}

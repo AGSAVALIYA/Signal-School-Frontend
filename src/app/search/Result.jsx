@@ -5,6 +5,7 @@ import { Face, GAP } from '../../shared/components/LongList';
 import { Row } from '../../shared/components/pieces';
 import { fmtDate, monthName } from '../../shared/utils/format';
 import { layer, press } from '../../theme/theme';
+import { roleName } from '../../shared/utils/permissions';
 import { I } from '../../theme/icons';
 import { homeOf, whereIs } from '../places';
 import { marked } from './words';
@@ -20,7 +21,7 @@ const VIEWS = {
   staff: (x, { t }) => ({
     to: `/staff/${x.id}`,
     face: <Face name={x.name} src={x.thumbUrl} />,
-    detail: [t(`staff.roles.${x.role}`), x.status === 'inactive' && t('staff.inactive')],
+    detail: [roleName(t, x), x.status === 'inactive' && t('staff.inactive')],
   }),
   sections: (x, { t, tabs }) => ({ to: homeOf('sections', tabs)?.to(x), icon: 'classes', detail: [x.teacherName ?? t('classes.noClassTeacher')] }),
   subjects: (x) => ({ to: `/syllabus/subjects/${x.id}`, icon: 'syllabus', detail: [x.sectionName] }),

@@ -820,7 +820,7 @@ export const PARTS = [
       {
         id: 'rights',
         title: 'Who may do what',
-        lead: 'The server checks this for every step, not only the screens.',
+        lead: 'The usual rights. The trust owner changes them, or adds roles, under Teachers & staff, Roles and permissions.',
         body: [
           table(
             ['', 'Teacher', 'Office', 'Principal', 'Trust owner'],

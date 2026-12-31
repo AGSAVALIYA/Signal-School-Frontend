@@ -119,7 +119,7 @@ const PARTS = [
     to: '/students',
     first: 'child',
     then: 'students.tabs.studies',
-    when: ({ role }) => !can(role, 'marks.write'),
+    when: ({ access }) => !can(access, 'marks.write'),
   },
   ...[
     ['marksFirst', 'S1'],
@@ -175,6 +175,7 @@ const PARTS = [
   },
   // Teachers and staff
   { id: 'addStaff', name: 'staff.add', icon: 'addPerson', at: ['nav.staff'], to: '/staff?new=1', perm: 'users.manage' },
+  { id: 'roles', name: 'roles.title', icon: 'lock', at: ['nav.staff'], to: '/staff/roles', perm: 'org.manage' },
   { id: 'inactiveStaff', name: 'staff.inactive', icon: 'staff', at: ['nav.staff'], tab: true, to: '/staff?status=inactive', perm: 'users.manage' },
   { id: 'resetPassword', name: 'staff.resetPassword', icon: 'lock', to: '/staff', perm: 'users.manage', first: 'person', then: 'staff.tabs.profile' },
   {
@@ -251,12 +252,12 @@ const PARTS = [
 ];
 
 // The pages of the menu are found by themselves: also a new one, by its name.
-const PAGES = NAV.map(({ to, key, icon, show }) => ({ id: key, name: `nav.${key}`, hint: `nav.hints.${key}`, icon, to, when: ({ role }) => show(role) }));
+const PAGES = NAV.map(({ to, key, icon, show }) => ({ id: key, name: `nav.${key}`, hint: `nav.hints.${key}`, icon, to, when: ({ access }) => show(access) }));
 export const PLACES = [...PAGES, ...PARTS];
 
-// What this person can use here and now. `now`: { role, readOnly, yearId, schools, canInstall }.
+// What this person can use here and now. `now`: { role, access, readOnly, yearId, schools, canInstall }.
 export const placesFor = (now) =>
-  PLACES.filter((p) => (!p.perm || can(now.role, p.perm)) && !(p.writes && now.readOnly) && (!p.when || p.when(now))).map((p) =>
+  PLACES.filter((p) => (!p.perm || can(now.access, p.perm)) && !(p.writes && now.readOnly) && (!p.when || p.when(now))).map((p) =>
     typeof p.to === 'function' ? { ...p, to: p.to(now) } : p,
   );
 
@@ -322,5 +323,5 @@ export const TABS_OF = {
   ],
 };
 // The tabs of one thing that this person may open. A class opens at its page, or at its children for those who have no such page.
-export const tabsOf = (kind, now) => (TABS_OF[kind] ?? []).filter((x) => (!x.perm || can(now.role, x.perm)) && (!x.may || x.may(now)));
+export const tabsOf = (kind, now) => (TABS_OF[kind] ?? []).filter((x) => (!x.perm || can(now.access, x.perm)) && (!x.may || x.may(now)));
 export const homeOf = (kind, tabs) => (kind === 'sections' ? (tabs.find((x) => x.id === 'page') ?? tabs.find((x) => x.id === 'children')) : tabs[0]);

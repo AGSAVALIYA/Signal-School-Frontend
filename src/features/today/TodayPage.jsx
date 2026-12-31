@@ -7,6 +7,7 @@ import { EmptyState, Query } from '../../shared/components/ui';
 import { Action, Badge, Greeting, Hero, Tile, Tiles, counted } from '../../shared/components/cards';
 import { Row, Rows, SignalBar } from '../../shared/components/pieces';
 import InstallCard from '../../shared/components/InstallCard';
+import { can } from '../../shared/utils/permissions';
 import { fmtDay, fmtTime, isDayOff } from '../../shared/utils/format';
 import ForgottenRow from '../attendance/ForgottenRow';
 import { isWaiting, useSchoolDay, useSheetsAhead } from '../attendance/schoolDay';
@@ -83,7 +84,8 @@ function MyClass({ s, onNote, asked, ...day }) {
 // The teacher's home: the greeting says what to do now and has the button for it, then the classes and the topics of this month.
 export default function TodayPage() {
   const { t } = useTranslation();
-  const { me } = useAuth();
+  const { me, access } = useAuth();
+  const takes = can(access, 'attendance.write');
   const { phase, isPast, readOnly } = useYear();
   const q = useSchoolDay('/today');
   useSheetsAhead(isPast ? undefined : q.data?.data);
@@ -96,7 +98,7 @@ export default function TodayPage() {
         const dayOff = noSchool || isDayOff(data.holiday);
         // What waits comes first, and the first of it is what the greeting asks for (one at a time).
         const sections = dayOff ? data.sections : [...data.sections].sort((a, b) => Number(isWaiting(b)) - Number(isWaiting(a)));
-        const waiting = dayOff ? [] : sections.filter(isWaiting);
+        const waiting = dayOff || !takes ? [] : sections.filter(isWaiting);
         const next = waiting[0];
         const several = sections.length > 1;
         const note = next
@@ -141,7 +143,7 @@ export default function TodayPage() {
                       asked={!several && s === next}
                       dayOff={dayOff}
                       noSchool={noSchool}
-                      onNote={readOnly || isPast ? undefined : setDiary}
+                      onNote={readOnly || isPast || !can(access, 'diary.write') ? undefined : setDiary}
                     />
                   ))}
                   {!sections.length && <EmptyState icon="classes" title={t('today.noClasses')} text={t('today.noClassesText')} />}

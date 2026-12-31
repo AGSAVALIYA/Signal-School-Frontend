@@ -74,10 +74,10 @@ const MenuLink = styled(Link)(({ theme: th }) => {
 // What one adds most, from every page.
 function NewButton({ small }) {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { readOnly } = useYear();
   const [anchor, setAnchor] = useState(null);
-  const items = newFor(role, readOnly);
+  const items = newFor(access, readOnly);
   if (!items.length) return null;
   return (
     <Box sx={{ px: 1.5, pt: 1, pb: 1 }}>

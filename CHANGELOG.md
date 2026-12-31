@@ -5,6 +5,12 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Roles, and files for health check-ups
+
+- **Teachers & staff → Roles and permissions** (trust owner): ticks for what principal, office and teacher may do, and roles of your own.
+- Every screen shows what this person may do, not what the role usually may. A change arrives also on phones where the app stays open.
+- **Add photo or PDF** in a health check-up: camera, gallery or a PDF, also later.
+
 ### The school's own report card (गुणपत्रिका)
 
 - **Marks → Report card** for Senior KG and Std 8–10: अ, ब, क for every line and term, with one tap for all empty lines or the same as last term, and on to the next child.

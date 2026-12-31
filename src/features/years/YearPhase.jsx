@@ -13,7 +13,7 @@ import { I } from '../../theme/icons';
 // prepare the new year when nobody has. Nothing on a normal school day.
 export function YearPhase() {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { phase, current, next, isPast } = useYear();
   if (isPast || !phase || phase === 'running') return null;
   if (phase === 'before') return <Alert severity="info">{t('year.before', { name: current.name, date: fmtDate(current.startDate) })}</Alert>;
@@ -24,7 +24,7 @@ export function YearPhase() {
         {ended} {t('year.nextStarts', { name: next.name, date: fmtDate(next.startDate) })}
       </Alert>
     );
-  if (!can(role, 'years.manage'))
+  if (!can(access, 'years.manage'))
     return (
       <Alert severity="info">
         {ended} {t('year.nextMissing')}

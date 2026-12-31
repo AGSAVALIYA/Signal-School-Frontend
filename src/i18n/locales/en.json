@@ -632,6 +632,62 @@
     "deactivateSupport": "Make {{name}} inactive?",
     "activateSupport": "Make {{name}} active again?"
   },
+  "roles": {
+    "title": "Roles and permissions",
+    "add": "Add a role",
+    "own": "Your own roles",
+    "ownNone": "None yet. For example: coordinator, assistant teacher, accountant.",
+    "usual": "Usual roles",
+    "ownerAll": "The trust owner may always do everything, so that nobody is locked out.",
+    "name": "Name of the role",
+    "nameExample": "Coordinator",
+    "where": "Works with",
+    "changed": "changed",
+    "scope": {
+      "classes": "Own classes",
+      "school": "Whole school"
+    },
+    "scopeText": {
+      "classes": "What is ticked below counts for the classes this person is given.",
+      "school": "What is ticked below counts for all classes of the school."
+    },
+    "rights_one": "{{count}} permission",
+    "rights_other": "{{count}} permissions",
+    "noRights": "Can only look",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "concerns_one": "{{count}} person has this role. A change counts at once.",
+    "concerns_other": "{{count}} people have this role. A change counts for all of them at once.",
+    "reset": "Back to the usual permissions",
+    "inUse_one": "{{count}} person still has this role. Give them another one first.",
+    "inUse_other": "{{count}} people still have this role. Give them another one first.",
+    "deleteConfirm": "Delete the role {{name}}?",
+    "groups": {
+      "children": "Children",
+      "lessons": "Lessons",
+      "look": "See and print",
+      "run": "Run the school"
+    },
+    "can": {
+      "students_write": "Add children and change their details",
+      "health_write": "Enter health check-ups",
+      "students_leave": "School leaving, coming back, certificates",
+      "students_import": "Add many children from Excel",
+      "attendance_write": "Take attendance",
+      "attendance_override": "Change attendance of old, locked days",
+      "diary_write": "Write the diary",
+      "syllabus_complete": "Tick taught topics",
+      "syllabus_edit": "Change the plan of the syllabus",
+      "marks_write": "Enter marks and report cards",
+      "books_manage": "Add, change and delete books",
+      "reports_view": "See and print overview, results and registers",
+      "audit_view": "See the activity log: who changed what",
+      "structure_manage": "Classes, subjects, activities and holidays",
+      "years_manage": "Academic years",
+      "users_manage": "Teachers and staff, their classes and passwords",
+      "school_manage": "School settings, logo and colours"
+    }
+  },
   "years": {
     "add": "Add academic year",
     "edit": "Edit academic year",
@@ -919,7 +975,12 @@
       "year.start": "The new year began by itself",
       "year.lock": "Closed a year for changes",
       "section.numbers": "Gave roll numbers to a class",
-      "report_form.save": "Filled in a report card"
+      "report_form.save": "Filled in a report card",
+      "role.create": "Added a role",
+      "role.update": "Changed a role",
+      "role.delete": "Deleted a role",
+      "health.add_file": "Added a file to a check-up",
+      "health.delete_file": "Deleted a file of a check-up"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -965,7 +1026,8 @@
     "rollover": "This copies classes, subjects, syllabus and teachers into the new year and moves students up. Nothing is deleted from the old year.",
     "results": "Choose a class and a term, or the whole year. Orange means that marks are still missing. Tap a child for the report card, or print all report cards of the class at once.",
     "marks": "Type the grade or the marks of each child, then press Save. 'Results' adds them up and prints the report cards.",
-    "cards": "Choose a term and tap a child. Tap अ, ब or क for every line. Name, photo, attendance, weight and height come onto the card by themselves."
+    "cards": "Choose a term and tap a child. Tap अ, ब or क for every line. Name, photo, attendance, weight and height come onto the card by themselves.",
+    "roles": "A role says what somebody may do. Change the usual roles, or add your own: give it a name, choose own classes or whole school, and tick what is allowed. Then give it to people under Teachers & staff."
   },
   "days": {
     "0": "Sunday",
@@ -1019,7 +1081,8 @@
     "notFoundText": "It may have been deleted, or belong to another school.",
     "offlineTitle": "No internet",
     "offlineText": "This screen was not opened on this phone before. Try again when there is internet.",
-    "BOOK_INCOMPLETE": "Some pages of this book are missing. Choose the same PDF again to finish it."
+    "BOOK_INCOMPLETE": "Some pages of this book are missing. Choose the same PDF again to finish it.",
+    "TOO_MANY_FILES": "This has as many files as it can hold. Delete one first"
   },
   "fieldErrors": {
     "REQUIRED": "Required",
@@ -1065,7 +1128,14 @@
     "followUpsAlert_one": "{{count}} child needs to see a doctor again (from the last health camp).",
     "followUpsAlert_other": "{{count}} children need to see a doctor again (from the last health camp).",
     "range": "Enter a number from {{min}} to {{max}}",
-    "whatFor": "Write what the doctor should look at again"
+    "whatFor": "Write what the doctor should look at again",
+    "addFile": "Add photo or PDF",
+    "choosePdf": "Choose a PDF",
+    "openFile": "Open {{name}}",
+    "openAlone": "Open alone",
+    "deleteFile": "Delete {{name}}?",
+    "filesMissing_one": "The check-up is saved, but {{count}} file did not arrive. Add it again there.",
+    "filesMissing_other": "The check-up is saved, but {{count}} files did not arrive. Add them again there."
   },
   "certificate": {
     "title": "School Leaving Certificate",
@@ -1280,7 +1350,9 @@
       "help": "problem, support, how to use, guide, question",
       "logout": "sign out, exit, log off, leave app, another user",
       "results": "result sheet, total, percentage, class result, rank, average, missing marks, broadsheet",
-      "rollNumbers": "roll no, numbering, renumber, serial number, arrange"
+      "rollNumbers": "roll no, numbering, renumber, serial number, arrange",
+      "roles": "rights, access, who may do what, allow, permission, custom role, coordinator",
+      "schoolCard": "printed card, card of skills, gunpatrika, grades of skills"
     },
     "tabs": {
       "students": {

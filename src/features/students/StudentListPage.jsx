@@ -163,7 +163,7 @@ const SORTS = ['name', 'gr', 'class'];
 export default function StudentListPage() {
   const { t } = useTranslation();
   const notify = useNotify();
-  const { role } = useAuth();
+  const { role, access } = useAuth();
   const { readOnly, isPast } = useYear();
   const { ids, none, mine, loading: findingClass } = useMyClasses();
   const run = useAction();
@@ -224,7 +224,7 @@ export default function StudentListPage() {
   // The rows follow the tapped filter a moment later, so that the filter itself answers at once.
   const showToday = useDeferredValue(!allYears && !isPast);
   const studying = useDeferredValue(status === 'active');
-  const canAdd = can(role, 'students.write') && !readOnly && !none;
+  const canAdd = can(access, 'students.write') && !readOnly && !none;
   // Sent again after a lost answer, the server returns the child it already added. What was corrected in the form
   // meanwhile is then saved as a change.
   const lost = useRef({});
@@ -247,7 +247,7 @@ export default function StudentListPage() {
   // An empty list has its buttons in the middle of the screen; the floating one would cover them.
   const floating = canAdd && !(query.data && !query.data.data.length);
   const excel = [
-    can(role, 'students.import') && !readOnly && { key: 'import', icon: 'upload', label: t('import.title'), component: RouterLink, to: '/students/import' },
+    can(access, 'students.import') && !readOnly && { key: 'import', icon: 'upload', label: t('import.title'), component: RouterLink, to: '/students/import' },
     role !== 'teacher' && {
       key: 'export',
       'data-find': 'excel',

@@ -124,7 +124,7 @@ export const ListSkeleton = ({ rows = 5 }) => (
 // A new school has no year yet: nothing went wrong, it is the first thing to set up.
 function NoYear() {
   const { t } = useTranslation();
-  const mine = can(useAuth()?.role, 'years.manage');
+  const mine = can(useAuth()?.access, 'years.manage');
   return (
     <EmptyState
       icon="years"
@@ -142,7 +142,7 @@ function NoYear() {
 }
 
 // Asking again would not find it either, so this leads back.
-function NotFound() {
+export function NotFound() {
   const { t } = useTranslation();
   const goBack = useBack();
   return (

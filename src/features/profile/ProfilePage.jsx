@@ -13,6 +13,7 @@ import { useAction } from '../../shared/hooks/useNotify';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { PageHeader } from '../../shared/components/ui';
 import { Row, Rows, Section } from '../../shared/components/pieces';
+import { roleName } from '../../shared/utils/permissions';
 import { useQueueCount } from '../attendance/offlineQueue';
 import useTextSize, { setTextSize, TEXT_SIZES } from '../../shared/hooks/useTextSize';
 import { I } from '../../theme/icons';
@@ -35,7 +36,7 @@ export default function ProfilePage() {
       <PageHeader
         title={me.name}
         tabTitle={t('nav.me')}
-        subtitle={[t(`staff.roles.${school?.role}`), school?.name].filter(Boolean).join(', ')}
+        subtitle={[roleName(t, school), school?.name].filter(Boolean).join(', ')}
         lead={
           <div data-find="my-photo">
             <PhotoPicker size={64} url={me.photoUrl} name={me.name} onUpload={upload} />

@@ -11,9 +11,9 @@ import TrustSchools from './TrustSchools';
 
 export default function SchoolPage() {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const [params, setParams] = useSearchParams();
-  const tabs = ['school', 'look', ...(can(role, 'org.manage') ? ['organization'] : [])];
+  const tabs = ['school', 'look', ...(can(access, 'org.manage') ? ['organization'] : [])];
   const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'school';
   const q = useGet('/school');
   return (

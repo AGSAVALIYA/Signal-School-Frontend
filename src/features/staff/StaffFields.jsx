@@ -2,6 +2,9 @@ import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Field } from '../../shared/components/fields';
 import { useAuth } from '../../app/AuthContext';
+import { useGet } from '../../api/hooks';
+import { roleName } from '../../shared/utils/permissions';
+import { keyOf } from './roles';
 
 const ROLES = ['teacher', 'clerk', 'admin', 'support', 'owner'];
 export const NO_PERSON = { name: '', phone: '', email: '', username: '', role: 'teacher' };
@@ -35,13 +38,20 @@ export function showStaffErrors(err, setError) {
 }
 
 // Name, role (which decides what is needed below), contact and login name: the same boxes when adding a person and on their page.
-export default function StaffFields({ control, disabled, self, autoFocus }) {
+// `person`: whom the form is about, when they are there already.
+export default function StaffFields({ control, person, disabled, self, autoFocus }) {
   const { t } = useTranslation();
   const { role: myRole } = useAuth();
   const role = useWatch({ control, name: 'role' });
   const username = useWatch({ control, name: 'username' });
   const login = logsIn({ role });
-  const roles = ROLES.filter((r) => r !== 'owner' || myRole === 'owner' || disabled);
+  // The usual roles and those of the trust, as far as this person may give them.
+  const { data } = useGet(disabled || self ? null : '/roles');
+  const usual = ROLES.filter((r) => (data ? data.data.roles.find((x) => !x.id && x.role === r)?.mayGive : r !== 'owner' || myRole === 'owner'));
+  const own = (data?.data.roles ?? []).filter((x) => x.id && x.mayGive);
+  const options = [...usual.map((r) => ({ value: r, label: t(`staff.roles.${r}`) })), ...own.map((x) => ({ value: `r${x.id}`, label: x.name }))];
+  // The role somebody has stands there also while the list is on its way.
+  if (person && !options.some((o) => o.value === keyOf(person))) options.push({ value: keyOf(person), label: roleName(t, person) });
   return (
     <>
       <Field control={control} name="name" label={t('common.name')} required disabled={disabled} autoFocus={autoFocus} />
@@ -52,7 +62,7 @@ export default function StaffFields({ control, disabled, self, autoFocus }) {
         select
         disabled={disabled || self}
         helperText={self ? t('staff.ownRole') : undefined}
-        options={roles.map((r) => ({ value: r, label: t(`staff.roles.${r}`) }))}
+        options={options}
       />
       <Field
         control={control}

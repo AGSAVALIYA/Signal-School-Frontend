@@ -17,6 +17,7 @@ const MORE = {
   'year.promotions': (t, a) => [a.count !== undefined && t('students.count', { count: a.count })],
   'year.start': (t, a) => [a.count > 0 && t('students.count', { count: a.count })],
   'marks.save': (t, a) => [a.term && t(`marks.terms.${a.term}`)],
+  'role.update': (t, a) => [a.role && t(`staff.roles.${a.role}`)],
   'user.create': (t, a) => [a.role && t(`staff.roles.${a.role}`)],
   'holiday.create': (t, a) => [a.date && range(a.date, a.endDate)],
   'holiday.delete': (t, a) => [a.date && fmtDate(a.date), a.count > 1 && t('holidays.days', { count: a.count })],

@@ -190,7 +190,7 @@ const linkOf = (key, to, sections = []) => {
 };
 
 // First-time setup. The steps build on each other, so the first open one is the one to do now; the others wait below it.
-function Setup({ setup, sections, role }) {
+function Setup({ setup, sections, access }) {
   const { t } = useTranslation();
   const [next, to, perm] = SETUP.find(([k]) => !setup[k]);
   return (
@@ -202,7 +202,7 @@ function Setup({ setup, sections, role }) {
         note={t('dashboard.setupNext')}
         badge={<Badge value={`${SETUP.findIndex(([k]) => k === next) + 1}/${SETUP.length}`} size="5.6rem" />}
       >
-        {can(role, perm) && (
+        {can(access, perm) && (
           <HeroButton component={RouterLink} to={linkOf(next, to, sections)}>
             {t('dashboard.doThis')}
           </HeroButton>
@@ -212,7 +212,7 @@ function Setup({ setup, sections, role }) {
         {SETUP.filter(([k]) => k !== next).map(([k, link, need]) => (
           <Row
             key={k}
-            to={!setup[k] && can(role, need) ? linkOf(k, link, sections) : undefined}
+            to={!setup[k] && can(access, need) ? linkOf(k, link, sections) : undefined}
             face={<span className="icon">{setup[k] ? <I.done color="success" titleAccess={t('common.done')} /> : <I.todo color="disabled" />}</span>}
             title={t(`dashboard.setup.${k}`)}
           />
@@ -225,9 +225,9 @@ function Setup({ setup, sections, role }) {
 // What else wants to be done: one line each, the line opens the screen for it.
 function ToDo({ data, birthdays, settingUp }) {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { current, next, phase } = useYear();
-  const manage = can(role, 'years.manage') && phase === 'running';
+  const manage = can(access, 'years.manage') && phase === 'running';
   const ends = manage && dayjs(current.endDate).diff(dayjs(todayISO()), 'day');
   const forgotten = data.today?.sections.filter((s) => s.missed?.length) ?? [];
   const lines = [
@@ -241,7 +241,7 @@ function ToDo({ data, birthdays, settingUp }) {
         detail={forgotten.map((s) => s.name).join(', ')}
       />
     ),
-    data.counts.withoutClass > 0 && can(role, 'years.manage') && (
+    data.counts.withoutClass > 0 && can(access, 'years.manage') && (
       <Row
         key="class"
         to={`/years/${data.year.id}/children`}
@@ -252,10 +252,10 @@ function ToDo({ data, birthdays, settingUp }) {
       />
     ),
     // Nobody takes the attendance of a class without a class teacher, and nobody can enter marks without subjects.
-    !settingUp && can(role, 'structure.manage') && data.counts.withoutTeacher > 0 && (
+    !settingUp && can(access, 'structure.manage') && data.counts.withoutTeacher > 0 && (
       <Row key="teacher" to="/classes" icon="staff" wait title={t('dashboard.withoutTeacher', { count: data.counts.withoutTeacher })} />
     ),
-    !settingUp && can(role, 'structure.manage') && data.counts.withoutSubjects > 0 && (
+    !settingUp && can(access, 'structure.manage') && data.counts.withoutSubjects > 0 && (
       <Row key="subjects" to="/classes" icon="classes" wait title={t('dashboard.withoutSubjects', { count: data.counts.withoutSubjects })} />
     ),
     settingUp && data.counts.healthFollowUps > 0 && (
@@ -290,7 +290,7 @@ function ToDo({ data, birthdays, settingUp }) {
 // Who is greeted, how the school stands in one sentence, and what the office does most.
 function Welcome({ day, today, running, settingUp }) {
   const { t } = useTranslation();
-  const { me, role } = useAuth();
+  const { me, access } = useAuth();
   const { readOnly } = useYear();
   const holiday = today?.holiday;
   const note = settingUp
@@ -313,7 +313,7 @@ function Welcome({ day, today, running, settingUp }) {
         </Action>
       )}
       {!settingUp &&
-        newFor(role, readOnly)
+        newFor(access, readOnly)
           .filter((n) => QUICK.includes(n.to))
           .map((n) => (
             <Action key={n.to} to={n.to} icon={n.icon} small={n.to !== QUICK[0]}>
@@ -327,9 +327,9 @@ function Welcome({ day, today, running, settingUp }) {
 export default function DashboardPage() {
   const { t } = useTranslation();
   const q = useGet('/dashboard');
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { isPast, selected, phase } = useYear();
-  const link = (perm, to) => (can(role, perm) ? to : undefined);
+  const link = (perm, to) => (can(access, perm) ? to : undefined);
   return (
     <>
       {isPast && <PageHeader title={selected.name} />}
@@ -357,7 +357,7 @@ export default function DashboardPage() {
                 }}
               >
                 <Stack sx={{ gap: 4 }}>
-                  {settingUp && <Setup setup={data.setup} sections={today?.sections} role={role} />}
+                  {settingUp && <Setup setup={data.setup} sections={today?.sections} access={access} />}
                   {!settingUp && <YearPhase />}
                   {running && <Today today={today} day={day} />}
                   {data.trend.length > 0 && (

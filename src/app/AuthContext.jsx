@@ -10,6 +10,7 @@ import { clearKept } from '../shared/utils/kept';
 import { useLook } from '../theme/LookContext';
 
 const AuthContext = createContext(null);
+const AGAIN = 5 * 60000;
 
 // Shared phones: nothing of one user's school stays readable for the next one.
 const forgetData = () => {
@@ -71,6 +72,23 @@ export function AuthProvider({ children }) {
     else if (missing) api.get('/me').then(({ data }) => applyMine(data), setError);
   }, [s.accessToken, missing, applyMine]);
 
+  // What somebody may do can change while the app stays open for days on a phone: asked again when it is looked at after a while.
+  const known = Boolean(me);
+  useEffect(() => {
+    if (!known) return undefined;
+    let asked = Date.now();
+    const look = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - asked < AGAIN) return;
+      asked = Date.now();
+      api.get('/me').then(
+        ({ data }) => applyMine(data),
+        () => {},
+      ); // no internet: next time
+    };
+    document.addEventListener('visibilitychange', look);
+    return () => document.removeEventListener('visibilitychange', look);
+  }, [known, applyMine]);
+
   const login = useCallback(
     async (identifier, password) => {
       const { data } = await api.post('/auth/login', { identifier, password });
@@ -107,7 +125,8 @@ export function AuthProvider({ children }) {
     return {
       me,
       school,
-      role: school?.role,
+      role: school?.role, // what kind of work: always a built-in one
+      access: school && { role: school.role, permissions: school.permissions }, // what this person may do: can(access, 'marks.write')
       loading: missing && !error,
       error: missing ? error : null,
       login,

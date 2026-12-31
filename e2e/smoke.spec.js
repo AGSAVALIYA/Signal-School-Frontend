@@ -18,6 +18,8 @@ const PAGES = {
     '/classes?tab=grades',
     '/classes?tab=activities',
     '/staff',
+    '/staff/roles',
+    '/staff/roles/admin',
     '/years',
     '/years/new',
     '/years/3/children',

@@ -10,7 +10,7 @@ import { Blocks, Topics } from '../../shared/components/pieces';
 import { EmptyState, PageHeader, Query } from '../../shared/components/ui';
 import { useAction } from '../../shared/hooks/useNotify';
 import { monthName, todayISO } from '../../shared/utils/format';
-import { can, isStaff } from '../../shared/utils/permissions';
+import { can } from '../../shared/utils/permissions';
 import { I } from '../../theme/icons';
 import { useBookLinks } from '../books/links';
 import PlanEditor from './PlanEditor';
@@ -21,9 +21,8 @@ export default function SubjectPlanPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const find = useLocation().state?.find; // `topic-12`: what was found by the search
-  const { me, role } = useAuth();
+  const { me, role, access } = useAuth();
   const { readOnly } = useYear();
-  const staff = isStaff(role);
   const [editing, setEditing] = useState(false);
   const run = useAction();
   const q = useGet(`/syllabus/subjects/${id}`);
@@ -34,8 +33,8 @@ export default function SubjectPlanPage() {
   // A teacher ticks topics of their own subjects, or of every subject of the class whose class teacher they are.
   const subject = q.data?.data.subject;
   const own = useGet(role === 'teacher' && subject ? '/assignments' : null, { userId: me.id, classSectionId: subject?.classSectionId });
-  const teachesIt = staff || (own.data?.data ?? []).some((a) => a.role === 'class_teacher' || a.subjectId === subject?.id);
-  const mayTick = can(role, 'syllabus.complete') && !readOnly;
+  const teachesIt = role !== 'teacher' || (own.data?.data ?? []).some((a) => a.role === 'class_teacher' || a.subjectId === subject?.id);
+  const mayTick = can(access, 'syllabus.complete') && !readOnly;
   const mine = mayTick && teachesIt;
   const thisMonth = Number(todayISO().slice(5, 7));
   return (
@@ -53,7 +52,7 @@ export default function SubjectPlanPage() {
               subtitle={[className, data.topics.length > 0 && t('syllabus.progressText', data.progress)].filter(Boolean).join(', ')}
               aside={
                 !editing &&
-                can(role, 'marks.write') &&
+                can(access, 'marks.write') &&
                 teachesIt && (
                   <Button startIcon={<I.marks />} component={RouterLink} to={`/marks?sectionId=${data.subject.classSectionId}&subjectId=${data.subject.id}`}>
                     {t('nav.marks')}
@@ -61,7 +60,8 @@ export default function SubjectPlanPage() {
                 )
               }
               actions={
-                can(role, 'syllabus.edit') &&
+                can(access, 'syllabus.edit') &&
+                teachesIt &&
                 !readOnly &&
                 !editing && (
                   <Button startIcon={<I.edit />} variant="tonal" onClick={() => setEditing(true)}>
@@ -116,9 +116,9 @@ export default function SubjectPlanPage() {
               <EmptyState
                 icon="syllabus"
                 title={t('syllabus.empty')}
-                text={can(role, 'syllabus.edit') ? undefined : t('syllabus.emptyText')}
+                text={can(access, 'syllabus.edit') ? undefined : t('syllabus.emptyText')}
                 action={
-                  can(role, 'syllabus.edit') &&
+                  can(access, 'syllabus.edit') &&
                   !readOnly && (
                     <Button variant="contained" onClick={() => setEditing(true)}>
                       {t('syllabus.addTopics')}

@@ -1,10 +1,10 @@
-import { can, isStaff } from '../shared/utils/permissions';
+import { can, roleOf } from '../shared/utils/permissions';
 
 // Navigation is data, filtered by permission: add a page by adding one entry. `group` orders the side menu. The words are in the texts:
 // `nav.<key>`, and `nav.hints.<key>` says in a few words what is inside.
 export const NAV = [
-  { to: '/', key: 'today', icon: 'today', group: 'daily', show: (r) => !isStaff(r) && r !== 'clerk' },
-  { to: '/dashboard', key: 'today', icon: 'today', group: 'daily', show: (r) => can(r, 'reports.view') && r !== 'teacher' },
+  { to: '/', key: 'today', icon: 'today', group: 'daily', show: (r) => roleOf(r) === 'teacher' },
+  { to: '/dashboard', key: 'today', icon: 'today', group: 'daily', show: (r) => can(r, 'reports.view') && roleOf(r) !== 'teacher' },
   { to: '/attendance', key: 'attendance', icon: 'attendance', group: 'daily', show: () => true },
   { to: '/students', key: 'students', icon: 'students', group: 'daily', show: () => true },
   { to: '/syllabus', key: 'syllabus', icon: 'syllabus', group: 'daily', show: () => true },
@@ -33,4 +33,4 @@ export const NEW = [
   { to: '/classes', key: 'classes.addSection', icon: 'classes', perm: 'structure.manage', writes: true },
   { to: '/students/import', key: 'import.title', icon: 'upload', perm: 'students.import', writes: true },
 ];
-export const newFor = (role, readOnly) => NEW.filter((n) => can(role, n.perm) && !(n.writes && readOnly));
+export const newFor = (who, readOnly) => NEW.filter((n) => can(who, n.perm) && !(n.writes && readOnly));

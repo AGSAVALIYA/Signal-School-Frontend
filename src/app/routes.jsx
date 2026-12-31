@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { Navigate } from 'react-router';
-import { can, isStaff } from '../shared/utils/permissions';
+import { can, roleOf } from '../shared/utils/permissions';
 
 // Every page is lazy-loaded; `perm` hides routes the role cannot use.
 const page = (load) => lazy(load);
@@ -27,6 +27,8 @@ const P = {
   Classes: page(() => import('../features/classes/ClassesPage')),
   Section: page(() => import('../features/classes/SectionPage')),
   Staff: page(() => import('../features/staff/StaffPage')),
+  Roles: page(() => import('../features/staff/RolesPage')),
+  Role: page(() => import('../features/staff/RolePage')),
   StaffDetail: page(() => import('../features/staff/StaffDetailPage')),
   Years: page(() => import('../features/years/YearsPage')),
   Rollover: page(() => import('../features/years/RolloverWizard')),
@@ -38,9 +40,9 @@ const P = {
   MyLook: page(() => import('../features/look/MyLookPage')),
 };
 
-export const routes = (role) =>
+export const routes = (who) =>
   [
-    { path: '/', element: isStaff(role) || role === 'clerk' ? <Navigate to="/dashboard" replace /> : <P.Today /> },
+    { path: '/', element: roleOf(who) === 'teacher' ? <P.Today /> : <Navigate to={can(who, 'reports.view') ? '/dashboard' : '/students'} replace /> },
     { path: '/dashboard', element: <P.Dashboard />, perm: 'reports.view' },
     { path: '/follow-ups', element: <P.FollowUps />, perm: 'reports.view' },
     { path: '/attendance', element: <P.Attendance /> },
@@ -62,6 +64,8 @@ export const routes = (role) =>
     { path: '/classes', element: <P.Classes />, perm: 'structure.manage' },
     { path: '/classes/:id', element: <P.Section />, perm: 'structure.manage' },
     { path: '/staff', element: <P.Staff />, perm: 'users.manage' },
+    { path: '/staff/roles', element: <P.Roles />, perm: 'org.manage' },
+    { path: '/staff/roles/:key', element: <P.Role />, perm: 'org.manage' },
     { path: '/staff/:id', element: <P.StaffDetail />, perm: 'users.manage' },
     { path: '/years', element: <P.Years />, perm: 'years.manage' },
     { path: '/years/new', element: <P.Rollover />, perm: 'years.manage' },
@@ -71,4 +75,4 @@ export const routes = (role) =>
     { path: '/audit', element: <P.Audit />, perm: 'audit.view' },
     { path: '/me', element: <P.Profile /> },
     { path: '/me/look', element: <P.MyLook /> },
-  ].filter((r) => !r.perm || can(role, r.perm));
+  ].filter((r) => !r.perm || can(who, r.perm));

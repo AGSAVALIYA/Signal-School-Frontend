@@ -110,7 +110,7 @@ const SearchPill = styled('button')(({ theme: th }) => ({
 export default function AppLayout() {
   const { t } = useTranslation();
   const desktop = useDesktop();
-  const { role, school, me } = useAuth();
+  const { role, access, school, me } = useAuth();
   const [more, setMore] = useState(false);
   const [small, setSmall] = useSmallMenu();
   const { pathname } = useLocation();
@@ -148,7 +148,7 @@ export default function AppLayout() {
   useEffect(() => () => void (session.get().accessToken || forgetRecent()), []); // logged out
   const { count: pending, failed } = useQueue();
   const online = useOnline();
-  const items = NAV.filter((n) => n.show(role));
+  const items = NAV.filter((n) => n.show(access));
   const teacher = role === 'teacher';
   const tabs = items.filter((n) => n.group === 'daily').slice(0, teacher ? TABS + 1 : TABS);
   const rest = teacher ? [] : items.filter((n) => !tabs.includes(n));

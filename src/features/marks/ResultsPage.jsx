@@ -33,7 +33,7 @@ const sameMax = (students, id) => {
 function ClassResults({ data, term }) {
   const { t } = useTranslation();
   const desktop = useDesktop();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { readOnly, selected } = useYear();
   const { section, subjects, students } = data;
   const card = (s) => `/report-card/${s.studentId}?term=${term}`;
@@ -68,7 +68,7 @@ function ClassResults({ data, term }) {
   if (!subjects.length) return <EmptyState icon="marks" title={t('marks.noSubjects')} />;
   if (!students.length) return <EmptyState icon="students" title={t('marks.noChildren')} />;
   const missing = subjects.filter((x) => x.missing);
-  const enters = can(role, 'marks.write') && !readOnly && term !== 'YEAR';
+  const enters = can(access, 'marks.write') && !readOnly && term !== 'YEAR';
   const paper = (
     <RegisterSheet
       title={`${section.name}, ${t(`marks.terms.${term}`)} ${selected?.name ?? ''}`}
@@ -172,7 +172,7 @@ function AllClasses({ data, term }) {
 // way to the report cards of the whole class.
 export default function ResultsPage() {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { role, access } = useAuth();
   const run = useAction();
   const classes = useSections();
   const { mine, loading: mineLoading } = useMyClasses();
@@ -190,7 +190,7 @@ export default function ResultsPage() {
   const q = useGet(!loading && '/results', ask);
   const term = asked ?? q.data?.data.term ?? 'S1';
   const show = (patch) => setParams({ sectionId: section?.id ?? 'all', term, ...patch }, { replace: true, preventScrollReset: true });
-  const teaches = can(role, 'marks.write');
+  const teaches = can(access, 'marks.write');
   useTitle([t('results.tabs.results'), section?.name].filter(Boolean).join(', '));
   const some = section && q.data?.data.students?.length > 0 && q.data.data.subjects.length > 0;
   return (

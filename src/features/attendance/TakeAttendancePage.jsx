@@ -99,7 +99,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
   const help = useHelp();
   const notify = useNotify();
   const qc = useQueryClient();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { items } = useQueue();
   // Saved on this phone, waiting for internet: these marks are newer than what the server knows.
   const queued = findQueued(items, { sectionId, date });
@@ -184,7 +184,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
           sx={{ alignItems: 'center', py: 0.25, '& .MuiAlert-action': { pt: 0 } }}
           // Next step after attendance: one note for every child who was not absent.
           action={
-            can(role, 'diary.write') &&
+            can(access, 'diary.write') &&
             sheet.editable && (
               <Button color="inherit" size="small" variant="tonal" onClick={() => setNoting(true)} sx={{ whiteSpace: 'nowrap' }}>
                 {t('today.classNote')}
@@ -286,7 +286,7 @@ function Sheet({ sheet, sectionId, date, forgotten, hint: [hint, closeHint] }) {
 export default function TakeAttendancePage() {
   const { t } = useTranslation();
   const { sectionId } = useParams();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { selected } = useYear();
   const [params, setParams] = useSearchParams();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date')) ? params.get('date') : dayIn(selected);
@@ -303,7 +303,7 @@ export default function TakeAttendancePage() {
     retry: false,
   });
   const q = noSheet && old.data ? { ...loaded, data: old.data, isError: false } : loaded;
-  const mine = useGet(can(role, 'attendance.write') ? '/today' : null);
+  const mine = useGet(can(access, 'attendance.write') ? '/today' : null);
   const hint = useHint('attendance');
   const help = useHelp();
   const section = q.data?.data.section;

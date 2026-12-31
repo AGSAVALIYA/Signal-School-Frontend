@@ -44,7 +44,7 @@ function DayLine({ day, sheet }) {
 // One child's month as a calendar: which days the child came. A tapped day says more.
 export default function MonthAttendance({ student: s, enrollments = [] }) {
   const { t } = useTranslation();
-  const { role } = useAuth();
+  const { access } = useAuth();
   const { selected, readOnly } = useYear();
   const { mine } = useMyClasses();
   const [range] = useState(() => childMonths(enrollments, selected));
@@ -80,7 +80,7 @@ export default function MonthAttendance({ student: s, enrollments = [] }) {
     has((d) => d.off) && ['off', '', t('students.dayOff')],
   ].filter(Boolean);
   const day = days.find((d) => d.date === chosen);
-  const sheet = day && can(role, 'attendance.write') && !readOnly && day.date <= today && placeOf(day);
+  const sheet = day && can(access, 'attendance.write') && !readOnly && day.date <= today && placeOf(day);
   return (
     <Block as="section" aria-label={t('students.monthOf', { month: dayjs(`${month}-01`).format('MMMM YYYY') })} sx={{ maxWidth: 440, px: { xs: 0.5, sm: 2 } }}>
       <MonthCalendar
