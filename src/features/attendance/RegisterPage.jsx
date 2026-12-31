@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { Alert, Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { useGet } from '../../api/hooks';
+import { useGet, useGetEach } from '../../api/hooks';
 import { api } from '../../api/client';
 import { EmptyState, Loading, PageHeader, Query, wholeYears } from '../../shared/components/ui';
 import { useSections } from '../../shared/components/SectionSelect';
@@ -10,6 +10,7 @@ import { fmtDate } from '../../shared/utils/format';
 import { useAction } from '../../shared/hooks/useNotify';
 import { I } from '../../theme/icons';
 import useMyClasses from '../students/useMyClasses';
+import EveryClass from './EveryClass';
 import RegisterFilter from './RegisterFilter';
 import RegisterView from './RegisterViews';
 import { hasRows } from './registerCounts';
@@ -54,6 +55,13 @@ export default function RegisterPage() {
   });
   const shown = ask && !q.isPlaceholderData ? q.data?.data : null;
   const empty = Boolean(shown) && !hasRows(shown);
+  // For all classes: the register of each of them under the lines of the whole school.
+  const each = all && shown ? shown.sections.filter((s) => s.children > 0) : [];
+  const registers = useGetEach(
+    '/attendance/register',
+    each.map((s) => ({ sectionId: s.id, ...time.ask })),
+  );
+  const waiting = registers.some((x) => !x.data);
   return (
     <>
       {/* On a phone both buttons stand in one line. */}
@@ -66,7 +74,7 @@ export default function RegisterPage() {
           back="/attendance"
           actions={
             <>
-              <Button data-find="print" startIcon={<I.print />} onClick={() => window.print()} variant="tonal" disabled={!shown || empty}>
+              <Button data-find="print" startIcon={<I.print />} onClick={() => window.print()} variant="tonal" disabled={!shown || empty || waiting}>
                 {t('common.print')}
               </Button>
               <Button
@@ -104,6 +112,11 @@ export default function RegisterPage() {
                   sx={{ transition: 'opacity .2s', ...(q.isPlaceholderData && { opacity: 0.45, transitionDelay: '.15s' }) }}
                 >
                   <RegisterView data={data} linkOf={(id) => `${PATH}?${changed(params, { section: id })}`} />
+                  {each.length > 0 && (
+                    <EveryClass classes={each} registers={registers}>
+                      {(one) => <RegisterView data={one} />}
+                    </EveryClass>
+                  )}
                 </Box>
               )}
             </Query>

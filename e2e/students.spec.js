@@ -4,6 +4,8 @@ import { isAadhaar } from '../src/features/students/aadhaar.js';
 
 // Children these tests add. The number keeps two runs on the same database apart.
 const newName = (what) => `Fork A ${what} ${Date.now().toString(36)}`;
+// The button turned into a green tick: not "Saving…" any more.
+const saved = (page) => expect(page.locator('main form').getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
 const rows = (page) => page.locator('main a:is(.row, .open)');
 
 async function choose(page, scope, label, option) {
@@ -181,7 +183,7 @@ test('office marks a child as left, corrects the record and re-admits the child'
   await page.getByRole('tab', { name: 'Details' }).click();
   await page.getByLabel('Parent / guardian name').fill('Test Guardian');
   await page.getByRole('button', { name: 'Save student' }).click();
-  await expect(page.getByRole('button', { name: 'Save student' })).toHaveCount(0);
+  await saved(page);
   await expect(page.getByLabel('Parent / guardian name')).toHaveValue('Test Guardian');
 
   await page.getByRole('button', { name: 'Re-admit' }).click();
@@ -203,7 +205,7 @@ test('a child who left in an earlier year can be edited, and shows the right mon
   await expect(page.getByRole('combobox', { name: /^Class/ })).toHaveCount(0);
   await page.getByLabel('Address').fill('Kopri');
   await page.getByRole('button', { name: 'Save student' }).click();
-  await expect(page.getByRole('button', { name: 'Save student' })).toHaveCount(0);
+  await saved(page);
 
   // The calendar opens at the last month in school, not at an empty one.
   await page.getByRole('tab', { name: 'Studies' }).click();
@@ -469,7 +471,7 @@ test('the whole Aadhaar number: entered once, hidden, shown on request to the of
   // Another change leaves it alone.
   await page.getByLabel('Address').fill('Teen Hath Naka');
   await page.getByRole('button', { name: 'Save student' }).click();
-  await expect(page.getByRole('button', { name: 'Save student' })).toHaveCount(0);
+  await saved(page);
   await page.reload();
   await expect(page.getByLabel('Address')).toHaveValue('Teen Hath Naka');
   await page.getByRole('button', { name: 'Show whole number' }).click();
@@ -623,7 +625,7 @@ test('the register number: changed by the office, and a number that is taken say
   await expect(gr).toHaveAttribute('aria-invalid', 'true');
   await gr.fill(`${own}-X`);
   await save.click();
-  await expect(save).toHaveCount(0);
+  await saved(page);
   await page.reload();
   await expect(gr).toHaveValue(`${own}-X`);
   expect(errors.filter((e) => !/409/.test(e))).toEqual([]);

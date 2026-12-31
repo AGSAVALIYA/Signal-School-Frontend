@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQueries, useQuery } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { api, inYear } from './client';
 import { invalidate } from './queryClient';
@@ -15,6 +15,14 @@ export function useGet(url, params, { enabled = true, year, ...options } = {}) {
     queryFn: () => api.get(url, params, inYear(year)),
     ...options,
     enabled: Boolean(url) && enabled,
+  });
+}
+
+// The same address asked with several params, e.g. for every class; each answer is the one that useGet with these params has.
+export function useGetEach(url, list) {
+  const { schoolId, yearId } = useSession();
+  return useQueries({
+    queries: list.map((params) => ({ queryKey: [url, params, schoolId ?? null, yearId ?? null], queryFn: () => api.get(url, params) })),
   });
 }
 

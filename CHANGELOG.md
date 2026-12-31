@@ -12,6 +12,7 @@ versions: [Semantic Versioning](https://semver.org/).
 - **Details of a child** are changed on the page itself, all of them, also the empty ones; no window any more. A number that another child has says whose it is.
 - **Name in other languages** for children, suggested on the phone; every list, the search and the printed card use it.
 - **Documents**: photos and PDFs of a child's papers.
+- **Attendance register, all classes**: under the lines of the school stands the whole register of each class, on the screen and on paper (a page for each class).
 - **Comments** beside अ, ब, क on the printed card, made smaller until they fit.
 - A page that loads for long says so and offers to try again. The report card no longer shows the box for the term before it knows which card it is.
 
