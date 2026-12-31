@@ -5,6 +5,8 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Marks → Report card lists every class. One without the school's own card says so and leads to its card with marks, instead of missing in the list.
+
 ### Roles, and files for health check-ups
 
 - **Teachers & staff → Roles and permissions** (trust owner): ticks for what principal, office and teacher may do, and roles of your own.

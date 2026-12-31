@@ -85,6 +85,17 @@ test('opens also when the school year comes later than the class', async ({ page
   await expect(page.getByText('Something went wrong')).toHaveCount(0);
 });
 
+test('a class without this card can be chosen too: it says so and leads to its card with marks', async ({ page }) => {
+  await login(page, 'principal@demo.test');
+  await page.goto('/marks/cards');
+  await main(page).getByRole('combobox', { name: 'Class' }).click();
+  await page.getByRole('option', { name: 'Std 5 A' }).click();
+  await expect(main(page).getByText('Std 5 A does not have this card')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await main(page).getByRole('link', { name: 'Open the card with marks' }).click();
+  await expect(main(page).getByRole('article').first()).toBeVisible();
+});
+
 test('teachers of other classes do not see it', async ({ page }) => {
   await login(page, 'sunita@demo.test');
   await page.goto('/marks');

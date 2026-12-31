@@ -28,9 +28,11 @@ export default function CardsPage() {
   const [params, setParams] = useSearchParams();
   const [chosen, setTerm] = useState(null);
   const term = chosen ?? termNow(selected, todayISO());
-  const sections = all.filter((s) => s.reportForm && mine(s.id));
-  const section = sections.find((s) => s.id === Number(params.get('sectionId'))) ?? sections[0];
-  const q = useGet(section && '/report-forms', { sectionId: section?.id });
+  // Every class can be chosen, so that nobody wonders where the others are; one without this card says so.
+  const sections = all.filter((s) => mine(s.id));
+  const first = sections.find((s) => s.reportForm);
+  const section = first && (sections.find((s) => s.id === Number(params.get('sectionId'))) ?? first);
+  const q = useGet(section?.reportForm && '/report-forms', { sectionId: section?.id });
   const { children = [] } = q.data?.data ?? {};
   const at = children.findIndex((c) => c.studentId === Number(params.get('child')));
   const child = children[at];
@@ -89,49 +91,67 @@ export default function CardsPage() {
               filter={(s) => sections.some((x) => x.id === s.id)}
               value={section.id}
               onChange={(id) => setParams({ sectionId: id }, { replace: true })}
-              sx={{ minWidth: 200 }}
+              sx={{ width: { sm: 320 } }}
             />
-            <Button
-              variant="tonal"
-              startIcon={<I.print />}
-              component={RouterLink}
-              to={`/marks/results/cards?sectionId=${section.id}`}
-              disabled={!children.length}
-            >
-              {t('results.cards')}
-            </Button>
+            {form && (
+              <Button
+                sx={{ whiteSpace: 'nowrap', flex: 'none' }}
+                variant="tonal"
+                startIcon={<I.print />}
+                component={RouterLink}
+                to={`/marks/results/cards?sectionId=${section.id}`}
+                disabled={!children.length}
+              >
+                {t('results.cards')}
+              </Button>
+            )}
           </Stack>
-          <Box sx={{ mb: 2 }}>
-            <Segments
-              aria-label={t('marks.term')}
-              items={TERMS.map((x) => ({ value: x, label: TERM_NAMES[x - 1], lang: 'mr' }))}
-              value={term}
-              onChange={setTerm}
+          {!form ? (
+            <EmptyState
+              icon="marks"
+              title={t('cards.notThis', { name: section.name })}
+              text={t('cards.noneText')}
+              action={
+                <Button variant="contained" component={RouterLink} to={`/marks/results/cards?sectionId=${section.id}&term=YEAR`}>
+                  {t('cards.withMarks')}
+                </Button>
+              }
             />
-          </Box>
-          <Query q={q}>
-            {() =>
-              children.length ? (
-                <Rows>
-                  {children.map((c) => {
-                    const { done, total } = progress(form, c.answers, term);
-                    return (
-                      <Row
-                        key={c.enrollmentId}
-                        to={`/marks/cards?sectionId=${section.id}&child=${c.studentId}`}
-                        face={<Face name={c.name} src={c.thumbUrl} />}
-                        title={`${c.rollNumber ? `${c.rollNumber}. ` : ''}${c.name}`}
-                        detail={done === total ? t('cards.full') : done ? undefined : t('cards.empty')}
-                        end={t('common.of', { done, total })}
-                      />
-                    );
-                  })}
-                </Rows>
-              ) : (
-                <EmptyState icon="students" title={t('marks.noChildren')} />
-              )
-            }
-          </Query>
+          ) : (
+            <>
+              <Box sx={{ mb: 2 }}>
+                <Segments
+                  aria-label={t('marks.term')}
+                  items={TERMS.map((x) => ({ value: x, label: TERM_NAMES[x - 1], lang: 'mr' }))}
+                  value={term}
+                  onChange={setTerm}
+                />
+              </Box>
+              <Query q={q}>
+                {() =>
+                  children.length ? (
+                    <Rows>
+                      {children.map((c) => {
+                        const { done, total } = progress(form, c.answers, term);
+                        return (
+                          <Row
+                            key={c.enrollmentId}
+                            to={`/marks/cards?sectionId=${section.id}&child=${c.studentId}`}
+                            face={<Face name={c.name} src={c.thumbUrl} />}
+                            title={`${c.rollNumber ? `${c.rollNumber}. ` : ''}${c.name}`}
+                            detail={done === total ? t('cards.full') : done ? undefined : t('cards.empty')}
+                            end={t('common.of', { done, total })}
+                          />
+                        );
+                      })}
+                    </Rows>
+                  ) : (
+                    <EmptyState icon="students" title={t('marks.noChildren')} />
+                  )
+                }
+              </Query>
+            </>
+          )}
         </>
       )}
     </>

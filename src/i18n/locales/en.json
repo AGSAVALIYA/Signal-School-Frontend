@@ -1418,7 +1418,9 @@
     "none": "No class with this card",
     "noneText": "The school's printed card is for Senior KG and Std 8 to 10.",
     "pages_one": "{{count}} child, 6 pages",
-    "pages_other": "{{count}} children, 6 pages each"
+    "pages_other": "{{count}} children, 6 pages each",
+    "notThis": "{{name}} does not have this card",
+    "withMarks": "Open the card with marks"
   },
   "rolls": {
     "button": "Give roll numbers",
