@@ -38,7 +38,7 @@ test('a machine is connected, its people are linked, and the times of the day ap
   await expect(page.getByText('Connected', { exact: true })).toBeVisible({ timeout: 15000 });
 
   await page.getByRole('tab', { name: /Who is who \(2\)/ }).click();
-  await page.getByRole('button', { name: 'Imran Shaikh on the machine is Imran Shaikh' }).click();
+  await page.getByRole('button', { name: 'This is Imran Shaikh: Imran Shaikh' }).click();
   await expect(page.getByRole('combobox', { name: 'Who is Imran Shaikh?' })).toBeHidden();
   await page.getByRole('combobox', { name: 'Who is Visitor card?' }).click();
   await page.getByRole('option', { name: 'Not one of the staff' }).click();

@@ -1660,7 +1660,6 @@
     "notStaff": "कर्मचाऱ्यांपैकी नाही",
     "whoIs": "{{name}} कोण आहेत?",
     "isThis": "हे {{name}} आहेत",
-    "linkAs": "मशीनवरील {{name}} म्हणजे {{teacher}}",
     "linkedWith": "मशीनवरील {{name}} म्हणजे {{teacher}}",
     "linkSaved": "सेव्ह झाले",
     "open_one": "मशीनवरील {{count}} व्यक्ती अजून निवडलेली नाही",

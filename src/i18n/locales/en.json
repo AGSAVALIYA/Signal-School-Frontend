@@ -1660,7 +1660,6 @@
     "notStaff": "Not one of the staff",
     "whoIs": "Who is {{name}}?",
     "isThis": "This is {{name}}",
-    "linkAs": "{{name}} on the machine is {{teacher}}",
     "linkedWith": "{{name}} on the machine is {{teacher}}",
     "linkSaved": "Saved",
     "open_one": "{{count}} person on the machine is not chosen yet",

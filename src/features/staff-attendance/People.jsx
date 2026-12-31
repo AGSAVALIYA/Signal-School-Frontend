@@ -100,7 +100,7 @@ export default function People({ several }) {
                         variant="tonal"
                         disabled={link.isPending}
                         onClick={() => choose(p, String(p.suggestion.id))}
-                        aria-label={t('staffAttendance.linkAs', { name: nameOf(p), teacher: p.suggestion.name })}
+                        aria-label={`${t('staffAttendance.isThis', { name: p.suggestion.name })}: ${nameOf(p)}`}
                         sx={{ flex: { xs: '1 1 100%', sm: '0 1 auto' } }}
                       >
                         {t('staffAttendance.isThis', { name: p.suggestion.name })}

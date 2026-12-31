@@ -1660,7 +1660,6 @@
     "notStaff": "स्टाफ में से नहीं",
     "whoIs": "{{name}} कौन हैं?",
     "isThis": "यह {{name}} हैं",
-    "linkAs": "मशीन पर {{name}} यानी {{teacher}}",
     "linkedWith": "मशीन पर {{name}} यानी {{teacher}}",
     "linkSaved": "सेव हो गया",
     "open_one": "मशीन का {{count}} व्यक्ति अभी चुना नहीं गया",
