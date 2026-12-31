@@ -136,6 +136,7 @@ test('all classes in one table; a class opens with the same time, and Back retur
   await expect(main(page).getByText('Whole school').locator('visible=true')).toBeVisible();
   await expectNoHorizontalScroll(page);
   await link.click();
+  await expect(main(page).locator('[data-section]')).toHaveCount(0); // one class, no longer all
   await expect(grid(page)).toBeVisible();
   expect(query(page)).toMatchObject({ section: String(section.id), month });
   await page.goBack();
@@ -217,6 +218,8 @@ test('a day and a week are printed upright, on one page', async ({ page }) => {
   await onPaper(page, 186);
   await page.goto(`${PATH}?section=all&period=day`);
   await expect(main(page).locator(`a[href*="section=${section.id}"]`)).toBeVisible();
-  expect(await print(page)).toEqual({ pages: 1, lies: false });
+  await expect(main(page).getByRole('button', { name: /^Print/ })).toBeEnabled();
+  // The whole school, then a page for each class.
+  expect(await print(page)).toEqual({ pages: 1 + (await main(page).locator('[data-section]:not(.no-print)').count()), lies: false });
   await onPaper(page, 186);
 });
