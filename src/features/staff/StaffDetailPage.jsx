@@ -18,10 +18,10 @@ import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { fmtDateTime } from '../../shared/utils/format';
 import { auditDetail } from '../audit/detail';
 import TempPasswordDialog from './TempPasswordDialog';
-import StaffFields, { contactBody, showStaffErrors } from './StaffFields';
+import StaffFields, { contactBody, logsIn, showStaffErrors, staffProblem } from './StaffFields';
 import { I } from '../../theme/icons';
 
-const toForm = (u) => ({ name: u.name, phone: u.phone || '', email: u.email || '', role: u.role });
+const toForm = (u) => ({ name: u.name, phone: u.phone || '', email: u.email || '', username: u.username || '', role: u.role });
 
 function Profile({ u }) {
   const { t } = useTranslation();
@@ -45,13 +45,14 @@ function Profile({ u }) {
   const locked = u.role === 'owner' && myRole !== 'owner';
   const submit = handleSubmit(async (values) => {
     setDuplicate(false);
-    if (!values.name.trim()) return setError('name', { message: 'REQUIRED' }, { shouldFocus: true });
-    if (!values.phone.trim() && !values.email.trim()) return setError('phone', { message: 'REQUIRED' }, { shouldFocus: true });
+    const wrong = staffProblem(values);
+    if (wrong) return setError(wrong[0], { message: wrong[1] }, { shouldFocus: true });
     try {
       const { data } = await save.mutateAsync({ ...contactBody(values), ...(values.role !== u.role && { role: values.role }) });
       reset(toForm(data));
       if (self) refreshMe();
-      return notify.success(t('common.saved'));
+      // Who did not log in until now has no password yet.
+      return notify.success(!logsIn(u) && logsIn(values) ? t('staff.nowLogin', { name: data.name }) : t('common.saved'));
     } catch (err) {
       const r = showStaffErrors(err, setError);
       setDuplicate(r.duplicate);
@@ -64,9 +65,12 @@ function Profile({ u }) {
         {locked && <Alert severity="info">{t('staff.ownerOnly')}</Alert>}
         {duplicate && <Alert severity="error">{t('staff.alreadyRegistered')}</Alert>}
         <StaffFields control={control} disabled={locked} self={self} />
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {t('staff.lastLogin', { when: u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : t('staff.never') })}
-        </Typography>
+        {logsIn(u) && (
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            {!locked && !u.phone && !u.email && `${t('staff.addPhone')} `}
+            {t('staff.lastLogin', { when: u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : t('staff.never') })}
+          </Typography>
+        )}
         {!locked && (
           <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
             <Button type="submit" variant="contained" disabled={!isDirty || save.isPending}>
@@ -78,7 +82,7 @@ function Profile({ u }) {
               </Button>
             ) : (
               <>
-                {active && (
+                {active && logsIn(u) && (
                   <Button
                     data-find="reset-password"
                     disabled={resetPassword.isPending}
@@ -103,7 +107,7 @@ function Profile({ u }) {
                   disabled={toggle.isPending}
                   onClick={async () =>
                     (await confirm({
-                      title: t(active ? 'staff.deactivateConfirm' : 'staff.activateConfirm', { name: u.name }),
+                      title: t(`staff.${active ? 'deactivate' : 'activate'}${logsIn(u) ? 'Confirm' : 'Support'}`, { name: u.name }),
                       danger: active,
                       confirmLabel: t(active ? 'staff.deactivate' : 'staff.activate'),
                     })) && run(() => toggle.mutateAsync(), t('common.saved'))
@@ -116,7 +120,7 @@ function Profile({ u }) {
           </Stack>
         )}
       </Box>
-      {temp && <TempPasswordDialog name={u.name} phone={u.phone} email={u.email} password={temp} onClose={() => setTemp(null)} />}
+      {temp && <TempPasswordDialog name={u.name} phone={u.phone} email={u.email} username={u.username} password={temp} onClose={() => setTemp(null)} />}
     </>
   );
 }
@@ -273,28 +277,31 @@ export default function StaffDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
-  const tab = Object.hasOwn(TABS, params.get('tab')) ? params.get('tab') : 'profile';
-  const Panel = TABS[tab];
   const q = useGet(`/users/${id}`);
   return (
     <Query q={q}>
-      {({ data: u }) => (
-        <>
-          <PageHeader
-            back="/staff"
-            title={u.name}
-            subtitle={[t(`staff.roles.${u.role}`), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')}
-          />
-          <Segments
-            aria-label={u.name}
-            value={tab}
-            onChange={(v) => setParams({ tab: v }, { replace: true })}
-            items={Object.keys(TABS).map((k) => ({ value: k, label: t(`staff.tabs.${k}`) }))}
-            sx={{ mb: 2.5 }}
-          />
-          <Panel key={u.id} u={u} />
-        </>
-      )}
+      {({ data: u }) => {
+        const tabs = Object.keys(TABS).filter((k) => k !== 'assignments' || logsIn(u));
+        const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'profile';
+        const Panel = TABS[tab];
+        return (
+          <>
+            <PageHeader
+              back="/staff"
+              title={u.name}
+              subtitle={[t(`staff.roles.${u.role}`), u.status !== 'active' && t(`staff.${u.status}`)].filter(Boolean).join(', ')}
+            />
+            <Segments
+              aria-label={u.name}
+              value={tab}
+              onChange={(v) => setParams({ tab: v }, { replace: true })}
+              items={tabs.map((k) => ({ value: k, label: t(`staff.tabs.${k}`) }))}
+              sx={{ mb: 2.5 }}
+            />
+            <Panel key={u.id} u={u} />
+          </>
+        );
+      }}
     </Query>
   );
 }

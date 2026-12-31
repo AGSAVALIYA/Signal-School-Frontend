@@ -113,7 +113,7 @@ test('one tap on the link from the office logs a new teacher in', async ({ page,
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
   const phone = await context.newPage();
   await phone.goto(`/${link.hash}`);
-  await expect(phone.getByLabel(/^Mobile number or email/)).toHaveValue('9800000001');
+  await expect(phone.getByLabel(/^Mobile number, email/)).toHaveValue('9800000001');
   await expect(phone.getByLabel(/^Password/)).toHaveValue('Abc&=#12+x');
   expect(new URL(phone.url()).hash).toBe('');
   // Used before: its password is no longer right.

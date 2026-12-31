@@ -42,7 +42,7 @@ export default function ProfilePage() {
           </div>
         }
       />
-      <Typography sx={{ color: 'text.secondary', mb: 2 }}>{[me.phone, me.email].filter(Boolean).join(', ')}</Typography>
+      <Typography sx={{ color: 'text.secondary', mb: 2 }}>{[me.phone, me.email, me.username].filter(Boolean).join(', ')}</Typography>
       <Stack sx={{ gap: 4 }}>
         <Box data-find="install" sx={{ '&:empty': { display: 'none' } }}>
           <InstallCard />

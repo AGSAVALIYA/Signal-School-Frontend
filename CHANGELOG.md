@@ -5,6 +5,16 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Books
+
+- **Every topic of the syllabus opens the textbook at its page.** A small book beside the topic; Back leads to the topic again.
+- **A reader like a book of paper**: the page follows the finger and folds over, two pages beside each other on a computer. Also a tap at the edge, the arrow
+  keys, a slider, or the number of the page, as it is printed in the book. Contents by month and topic, all pages small, zoom with two fingers.
+- **Only what is read is loaded**: the pages around the open one, small on a phone, with more detail when somebody zooms. **Make available offline** gets the whole
+  book. Pages are painted, not shown as pictures, and copies on the phone are locked.
+- **Principals add a book from its PDF**, also one of hundreds of MB: the browser makes a picture of each page and sends it, and goes on after a lost connection.
+- **Login names** for staff without a phone or email, and **non-teaching staff** in the list without a login.
+
 ### Syllabus by month
 
 - **The syllabus follows the plan of the school: topics for every month.** At the top is the year, one box per month: green when all is taught, orange when

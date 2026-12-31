@@ -57,6 +57,7 @@
     "choose": "Choose your language"
   },
   "nav": {
+    "books": "Books",
     "today": "Today",
     "attendance": "Attendance",
     "students": "Students",
@@ -78,6 +79,7 @@
     "followUps": "Health follow-ups",
     "new": "New",
     "hints": {
+      "books": "Read, also without internet",
       "marks": "Tests, exams and report cards",
       "today": "How the school stands today",
       "attendance": "Who came, class by class",
@@ -97,8 +99,8 @@
   },
   "auth": {
     "title": "Log in",
-    "identifier": "Mobile number or email",
-    "identifierHelp": "Use the mobile number or email the school office gave you",
+    "identifier": "Mobile number, email or login name",
+    "identifierHelp": "Use the mobile number, email or login name the school office gave you",
     "password": "Password",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -565,13 +567,14 @@
     "inactive": "Inactive",
     "phone": "Mobile number",
     "email": "Email",
-    "contactHelp": "Mobile number or email is needed to log in",
+    "contactHelp": "Mobile number, email or login name is needed to log in",
     "role": "Role",
     "roles": {
       "owner": "Trust owner",
       "admin": "Principal / admin",
       "clerk": "Office clerk",
-      "teacher": "Teacher"
+      "teacher": "Teacher",
+      "support": "Non-teaching staff"
     },
     "tempPasswordTitle": "Login details",
     "tempPasswordText": "Copy the message and give it to this person now: the password is shown only once. One tap on its link opens the app with everything filled in.",
@@ -603,7 +606,7 @@
     "noMatchText": "Check the spelling, or look in the other list (Active / Inactive).",
     "count_one": "{{count}} person",
     "count_other": "{{count}} people",
-    "alreadyRegistered": "Someone already uses this mobile number or email. Look for them in the Active and Inactive lists.",
+    "alreadyRegistered": "Someone already uses this mobile number, email or login name. Look for them in the Active and Inactive lists.",
     "ownerOnly": "Only a trust owner can change this account.",
     "ownRole": "You cannot change your own role",
     "ownPassword": "Change my password",
@@ -619,7 +622,15 @@
     "removeAssignmentText": "They can no longer enter anything for it. What they saved before stays.",
     "remove": "Take away",
     "noSubjects": "This class has no more subjects to give",
-    "lastLoginTitle": "Last login"
+    "lastLoginTitle": "Last login",
+    "username": "Login name",
+    "usernameHelp": "For somebody without a mobile number or email, for example sunita.patil",
+    "contactHelpSupport": "Not needed: non-teaching staff do not log in",
+    "addPhone": "You can add a mobile number. It is easier to remember for logging in.",
+    "supportAdded": "{{name}} is on the list",
+    "nowLogin": "Saved. Press \"Reset password\" to get a first password for {{name}}.",
+    "deactivateSupport": "Make {{name}} inactive?",
+    "activateSupport": "Make {{name}} active again?"
   },
   "years": {
     "add": "Add academic year",
@@ -940,6 +951,7 @@
     "textSample": "Aa"
   },
   "help": {
+    "books": "Tap a book to open it. Turn the page with your finger or type a page number. “Make available offline” lets the whole book open without internet, only in this app.",
     "today": "The big button shows what to do now. Tap 'Take attendance' every morning. Below it you find your children, the class diary and the topics of this month.",
     "attendance": "Everyone starts as Present. Tap A for absent, L for leave, then save.",
     "attendanceWords": "Everyone starts as Present. Tap Absent or Leave for those who did not come, then save.",
@@ -963,11 +975,12 @@
     "6": "Saturday"
   },
   "errors": {
+    "BEYOND_LAST_PAGE": "That page is after the last page",
     "NETWORK": "No internet connection. Please check and try again.",
     "VALIDATION": "Some fields need attention",
     "UNAUTHENTICATED": "Please log in",
     "SESSION_EXPIRED": "Your session has ended, please log in again",
-    "INVALID_CREDENTIALS": "Wrong mobile number/email or password",
+    "INVALID_CREDENTIALS": "Wrong mobile number, email, login name or password",
     "ACCOUNT_INACTIVE": "This account is inactive. Contact the school office.",
     "ACCOUNT_LOCKED": "Too many wrong attempts. Try again after 15 minutes.",
     "FORBIDDEN": "You are not allowed to do this",
@@ -1003,7 +1016,8 @@
     "OTHER_CLASS": "This is not your class. You can see its attendance, but not change it.",
     "notFoundText": "It may have been deleted, or belong to another school.",
     "offlineTitle": "No internet",
-    "offlineText": "This screen was not opened on this phone before. Try again when there is internet."
+    "offlineText": "This screen was not opened on this phone before. Try again when there is internet.",
+    "BOOK_INCOMPLETE": "Some pages of this book are missing. Choose the same PDF again to finish it."
   },
   "fieldErrors": {
     "REQUIRED": "Required",
@@ -1029,7 +1043,8 @@
     "ALREADY_THERE": "Already in this class",
     "BEFORE_ADMISSION": "Before the child was admitted",
     "KNOWN_CHILD": "This child is already in the school records",
-    "TWICE_IN_FILE": "Twice in this file"
+    "TWICE_IN_FILE": "Twice in this file",
+    "USERNAME": "3 to 40 small English letters, numbers, dots or dashes, with at least one letter"
   },
   "health": {
     "add": "Add health check-up",
@@ -1169,6 +1184,7 @@
     "kinds": "class, std, standard, grade, section, division, div, student, students, child, children, boy, girl, teacher, sir, madam, mam, miss, subject, topic, lesson, name, kaksha, iyatta, dhoran",
     "same": "mathematics=math, maths=math, arithmetic=math, ganit=math, sst=social, vigyan=science, computers=computer",
     "words": {
+      "books": "book, books, e-book, PDF, read, story, guide",
       "today": "home, start, main page, first page, dashboard",
       "attendance": "present, absent, roll call, came, hajri, hajeri, haziri, muster",
       "students": "children, child, kids, pupils, boys, girls, list of names, roll number",
@@ -1330,5 +1346,81 @@
     "done_one": "{{count}} child got a roll number",
     "done_other": "{{count}} children got a roll number",
     "nobody": "Every child has a roll number already"
+  },
+  "books": {
+    "contents": "Contents",
+    "list": "By topic",
+    "noContents": "No contents yet.",
+    "openTopic": "Open the book: {{name}}",
+    "addEntry": "Say what is on page {{n}}",
+    "entryTitle": "What is on this page",
+    "entryMonth": "Month (if it is the plan of a month)",
+    "entryTopics": "Topics that are explained here",
+    "entryTopicsHelp": "One per line, written as in the syllabus. Teachers then get from the topic to this page with one tap.",
+    "removeEntry": "Remove “{{name}}” from the contents?",
+    "all": "All books",
+    "add": "Add a book",
+    "none": "No books here yet",
+    "page": "Page {{n}}",
+    "pageWord": "Page",
+    "ofPages": "of {{count}}",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "lastAt": "You stopped at page {{n}}",
+    "unfinished": "Not all pages are there yet",
+    "allPages": "All pages",
+    "larger": "Larger",
+    "smaller": "Smaller",
+    "fullscreen": "Full screen",
+    "previous": "Previous page",
+    "next": "Next page",
+    "hint": "Pull the page over with your finger, or tap at the edge. Tap twice to make it larger.",
+    "notHere": "Page {{n}} is not on this phone. It needs internet.",
+    "keep": "Make available offline ({{size}} MB)",
+    "keeping": "Offline: {{percent}}%",
+    "stop": "Stop",
+    "kept": "Available offline",
+    "drop": "Remove the offline copy",
+    "dropTitle": "Remove the offline copy of this book?",
+    "dropText": "You can still read it with internet.",
+    "noSpace": "The phone is full. Make some space and try again.",
+    "keepFailed": "The internet stopped. What is already here stays; tap again to get the rest.",
+    "form": {
+      "add": "Add a book",
+      "edit": "Change the book",
+      "continue": "Finish the book",
+      "addText": "Choose the PDF of the book. Its pages are made into pictures here and sent one by one.",
+      "continueText": "Some pages of \"{{title}}\" are missing. Choose the same PDF again, and it goes on where it stopped.",
+      "choosePdf": "Choose a PDF",
+      "otherPdf": "Choose another PDF",
+      "reading": "Opening the PDF…",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
+      "title": "Name of the book",
+      "classes": "For which classes?",
+      "allClasses": "All classes",
+      "forAll": "For all our schools",
+      "addButton": "Add the book",
+      "begun": "You began this book before. It goes on where it stopped.",
+      "goOn": "Go on",
+      "progress": "Page {{page}} of {{pages}}",
+      "stayOpen": "Keep this page open until the book is ready.",
+      "waiting": "The internet is away. It goes on by itself.",
+      "laterText": "The pages sent so far are kept. You can go on later: choose the same PDF again.",
+      "stop": "Stop and delete",
+      "stopTitle": "Stop adding this book?",
+      "stopText": "The pages sent so far are deleted.",
+      "added": "\"{{title}}\" is ready to read",
+      "delete": "Delete this book",
+      "deleteTitle": "Delete \"{{title}}\"?",
+      "deleteText": "Nobody can read it any more. To get it back, it has to be added again from its PDF.",
+      "deleted": "Book deleted",
+      "problems": {
+        "pdfLocked": "This PDF is locked with a password. Save a copy without a password and choose that.",
+        "pdfBroken": "This file cannot be read. Check that it is a PDF and opens on this device.",
+        "pdfTooLong": "This PDF has {{count}} pages. A book can have {{max}} at most.",
+        "otherPdf": "This is not the same PDF. \"{{title}}\" has {{count}} pages; choose the file you began with."
+      }
+    }
   }
 }

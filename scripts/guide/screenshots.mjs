@@ -14,6 +14,16 @@ const PHONE = { width: 360, height: 720 };
 const DESK = { width: 1280, height: 800 };
 let failed = 0;
 
+// A page of a book that is just being turned, held at this part of the width.
+async function turning(page, from, to) {
+  const box = await page.getByTestId('book-stage').boundingBox();
+  const y = box.y + box.height * 0.8;
+  await page.mouse.move(box.x + box.width * from, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * to, y - 12, { steps: 15 });
+  await page.waitForTimeout(400);
+}
+
 async function as(user, viewport, work) {
   const context = await browser.newContext({
     baseURL: process.env.APP_URL || 'http://localhost:5173',
@@ -142,6 +152,22 @@ const teacher = async ({ page, context, shot, go, tap, part, rest }) => {
     await page.mouse.wheel(0, -80);
     await rest();
     await shot('syllabus-topics');
+  });
+  await part('book', async () => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); // otherwise no page is turned
+    await go('/syllabus');
+    const open = page.locator('main').getByRole('link', { name: 'Open the book: Numbers up to 100' });
+    await open.evaluate((x) => x.scrollIntoView({ block: 'center' }));
+    await rest();
+    await shot('book-topic');
+    await open.click();
+    await rest(1200);
+    await turning(page, 0.93, 0.35);
+    await page.screenshot({ path: path('img/book-turn.jpg'), type: 'jpeg', quality: 68 });
+    console.log('book-turn');
+    await page.mouse.up();
+    await rest(900);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
   });
   await part('marks', async () => {
     await go('/marks');
@@ -296,6 +322,19 @@ const principal = async ({ page, shot, print, go, tap, part, rest }) => {
   await part('followups', async () => {
     await go('/follow-ups');
     await shot('follow-ups');
+  });
+  await part('book', async () => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); // otherwise no page is turned
+    await go('/books');
+    await shot('books');
+    await go('/books/1?page=4');
+    await rest(1200);
+    await turning(page, 0.8, 0.62);
+    await page.screenshot({ path: path('img/book-two.jpg'), type: 'jpeg', quality: 68 });
+    console.log('book-two');
+    await page.mouse.up();
+    await rest(900);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
   });
   await part('syllabus', async () => {
     await go('/syllabus');

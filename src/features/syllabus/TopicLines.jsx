@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { MenuItem, Stack, TextField } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
+import { IconButton, MenuItem, Stack, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
@@ -99,6 +100,10 @@ const Line = styled('div')(({ theme: th }) => ({
     background: 'none',
     overflowWrap: 'anywhere',
   },
+  '& .first': { display: 'flex', alignItems: 'center' },
+  '& .first .topic': { flex: 1, minWidth: 0 },
+  // Into the book, at the page about this topic.
+  '& .open': { flexShrink: 0, marginInlineEnd: 6, color: th.md.primary },
   '& button.topic': {
     ...layer,
     position: 'relative',
@@ -140,7 +145,7 @@ const Line = styled('div')(({ theme: th }) => ({
 
 // One topic. The whole line is the tick; with several classes it is for all of them, and every class has a small one below.
 //   line: { key, content, items: [{ id, sectionName, mine, completedOn, completedBy, teacherName }] }
-function TopicLine({ line, ticks, find }) {
+function TopicLine({ line, ticks, find, page }) {
   const { t } = useTranslation();
   const { items } = line;
   const done = items.filter(ticks.isDone);
@@ -160,22 +165,29 @@ function TopicLine({ line, ticks, find }) {
   );
   return (
     <Line data-find={find}>
-      {can ? (
-        <button
-          type="button"
-          className="topic"
-          role="checkbox"
-          aria-checked={all || (done.length ? 'mixed' : false)}
-          data-done={state}
-          onClick={() => ticks.set(items, !all)}
-        >
-          {text}
-        </button>
-      ) : (
-        <div className="topic" data-done={state}>
-          {text}
-        </div>
-      )}
+      <div className="first">
+        {can ? (
+          <button
+            type="button"
+            className="topic"
+            role="checkbox"
+            aria-checked={all || (done.length ? 'mixed' : false)}
+            data-done={state}
+            onClick={() => ticks.set(items, !all)}
+          >
+            {text}
+          </button>
+        ) : (
+          <div className="topic" data-done={state}>
+            {text}
+          </div>
+        )}
+        {page && (
+          <IconButton className="open" component={RouterLink} to={page} aria-label={t('books.openTopic', { name: line.content })}>
+            <I.syllabus />
+          </IconButton>
+        )}
+      </div>
       {items.length > 1 && (
         <div className="classes">
           {items.map((x) => {
@@ -204,11 +216,11 @@ function TopicLine({ line, ticks, find }) {
   );
 }
 
-export default function TopicLines({ lines, ticks }) {
+export default function TopicLines({ lines, ticks, pageOf }) {
   return (
     <Blocks>
       {lines.map((line) => (
-        <TopicLine key={line.key} line={line} ticks={ticks} find={line.items.length === 1 ? `topic-${line.items[0].id}` : undefined} />
+        <TopicLine key={line.key} line={line} ticks={ticks} page={pageOf?.(line)} find={line.items.length === 1 ? `topic-${line.items[0].id}` : undefined} />
       ))}
     </Blocks>
   );

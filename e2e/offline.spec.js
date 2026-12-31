@@ -98,3 +98,30 @@ test('the language chosen last is the one the app starts with when there is no i
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.waitForTimeout(500);
 });
+
+test('a book made available offline opens without internet, and its files are locked', async ({ page, context }) => {
+  await login(page, 'sunita@demo.test');
+  await workerReady(page);
+  await page.reload();
+  await page.goto('/books');
+  const book = page.locator('main li').filter({ hasText: 'Fun with Numbers' });
+  await book.getByRole('button', { name: /^Make available offline/ }).click();
+  await expect(book.getByRole('button', { name: 'Available offline', exact: true })).toBeVisible({ timeout: 20000 });
+  await page.waitForTimeout(500);
+  const start = await page.evaluate(async () => {
+    const cache = await caches.open('books');
+    return [...new Uint8Array(await (await cache.match((await cache.keys())[0])).arrayBuffer())]
+      .slice(0, 4)
+      .map((x) => String.fromCharCode(x))
+      .join('');
+  });
+  expect(start).not.toBe('RIFF'); // how a picture would begin
+  await context.setOffline(true);
+  await page.goto('/books');
+  await book.getByRole('link').click();
+  const number = page.getByRole('textbox', { name: 'Page' });
+  await number.fill('9');
+  await number.press('Enter');
+  await expect(page.getByRole('img', { name: 'Page 10', exact: true })).toHaveAttribute('data-painted', '');
+  await context.setOffline(false);
+});

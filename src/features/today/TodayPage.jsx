@@ -150,6 +150,7 @@ export default function TodayPage() {
                 <Stack sx={{ gap: 3 }}>
                   {!noSchool && data.subjects.length > 0 && <TopicsThisMonth subjects={data.subjects} several={several} />}
                   <Rows>
+                    <Row to="/books" icon="books" title={t('nav.books')} />
                     <Row to="/follow-ups" icon="health" title={t('nav.followUps')} />
                   </Rows>
                 </Stack>

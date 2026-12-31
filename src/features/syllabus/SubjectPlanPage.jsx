@@ -12,6 +12,7 @@ import { useAction } from '../../shared/hooks/useNotify';
 import { monthName, todayISO } from '../../shared/utils/format';
 import { can, isStaff } from '../../shared/utils/permissions';
 import { I } from '../../theme/icons';
+import { useBookLinks } from '../books/links';
 import PlanEditor from './PlanEditor';
 import TopicLines, { TaughtFields, useTicks } from './TopicLines';
 
@@ -29,6 +30,7 @@ export default function SubjectPlanPage() {
   const save = useSend((body) => api.put(`/syllabus/subjects/${id}`, body), { invalidate: ['/syllabus', '/today', '/dashboard'] });
   const [taught, setTaught] = useState({ date: todayISO(), teacherId: '' });
   const ticks = useTicks(taught);
+  const link = useBookLinks();
   // A teacher ticks topics of their own subjects, or of every subject of the class whose class teacher they are.
   const subject = q.data?.data.subject;
   const own = useGet(role === 'teacher' && subject ? '/assignments' : null, { userId: me.id, classSectionId: subject?.classSectionId });
@@ -99,7 +101,11 @@ export default function SubjectPlanPage() {
                           </Typography>
                         </AccordionSummary>
                         <AccordionDetails sx={{ px: 0 }}>
-                          <TopicLines lines={items.map((x) => ({ key: x.id, content: x.content, items: [x] }))} ticks={ticks} />
+                          <TopicLines
+                            lines={items.map((x) => ({ key: x.id, content: x.content, items: [x] }))}
+                            ticks={ticks}
+                            pageOf={(line) => link({ sectionId: data.subject.classSectionId, subject: data.subject.name, month: m, content: line.content })}
+                          />
                         </AccordionDetails>
                       </Accordion>
                     );

@@ -9,12 +9,12 @@ import { I } from '../../theme/icons';
 
 // Shown once after creating a user or resetting a password. Nothing but "Done" (or a second question) closes it,
 // because the password cannot be shown again.
-export default function TempPasswordDialog({ name, phone, email, password, onClose }) {
+export default function TempPasswordDialog({ name, phone, email, username, password, onClose }) {
   const { t } = useTranslation();
   const notify = useNotify();
   const confirm = useConfirm();
   const [failed, setFailed] = useState(false);
-  const login = phone || email;
+  const login = phone || email || username;
   const message = t('staff.shareMessage', { name, login, password, url: inviteLink(login, password) });
   const copy = async () => {
     try {

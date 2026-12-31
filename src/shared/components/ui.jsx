@@ -22,11 +22,11 @@ export const wholeYears = (text) =>
     ),
   );
 
-// One page back, or to the page `to`. Opened from a link or a new tab, there is no page to go back to inside the app.
-function useBack(to) {
+// One page back, or to the page `to`. Opened from a link or a new tab, there is no page to go back to inside the app: then `first`.
+export function useBack(to, first = '/') {
   const navigate = useNavigate();
   const { key } = useLocation();
-  return () => (typeof to === 'string' ? navigate(to) : key === 'default' ? navigate('/') : navigate(-1));
+  return () => (typeof to === 'string' ? navigate(to) : key === 'default' ? navigate(first) : navigate(-1));
 }
 
 // `aside`: something small that stays beside the title, also on a phone (the date of a sheet).

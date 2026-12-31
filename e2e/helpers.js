@@ -6,7 +6,7 @@ export const PASSWORD = 'password123';
 export async function login(page, identifier) {
   await page.goto('/');
   await page.getByRole('radio', { name: 'English' }).click();
-  await page.getByLabel(/Mobile number or email/i).fill(identifier);
+  await page.getByLabel(/Mobile number, email/i).fill(identifier);
   await page.getByLabel(/^Password/i).fill(PASSWORD);
   await page.getByRole('button', { name: /^Log in$/i }).click();
   await expect(page.locator('main')).toBeVisible();

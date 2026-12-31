@@ -135,6 +135,67 @@ test.describe('teachers and staff', () => {
     await expect(dialog(page).getByRole('button', { name: 'Copy message' })).toBeVisible();
   });
 
+  // A person is never deleted; these two are made inactive at the end.
+  test('a teacher gets a login name, and somebody who does not teach needs only a name', async ({ page, browser }) => {
+    const id = `${Date.now().toString(36)}x`;
+    const add = async (name) => {
+      await page.goto('/staff');
+      await page.getByRole('button', { name: 'Add teacher or staff' }).click();
+      await dialog(page).getByLabel(/^Name/).fill(name);
+    };
+    const send = () => dialog(page).getByRole('button', { name: 'Add' }).click();
+    const deactivate = async () => {
+      await main(page).getByRole('button', { name: 'Make inactive' }).click();
+      await dialog(page).getByRole('button', { name: 'Make inactive' }).click();
+      await expect(main(page).getByRole('button', { name: 'Make active again' })).toBeVisible();
+    };
+    const open = async (name) => {
+      await page.goto('/staff');
+      await page.getByLabel('Search', { exact: true }).fill(name);
+      await main(page)
+        .getByRole('link', { name: new RegExp(name) })
+        .click();
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    };
+    await login(page, 'principal@demo.test');
+
+    const teacher = `Fork H teacher ${id}`;
+    await add(teacher);
+    await dialog(page).getByLabel('Login name').fill('no spaces');
+    await send();
+    await expect(dialog(page).getByText(/3 to 40 small English letters/)).toBeVisible();
+    await dialog(page).getByLabel('Login name').fill(`Fork.${id}`);
+    await send();
+    await expect(dialog(page).getByText(`fork.${id}`)).toBeVisible();
+    const password = await dialog(page).locator('b').nth(1).textContent();
+    await dialog(page).getByRole('button', { name: 'Done' }).click();
+
+    const phone = await (await browser.newContext()).newPage();
+    await phone.goto('/');
+    await phone.getByRole('radio', { name: 'English' }).click();
+    await phone.getByLabel(/login name/).fill(`FORK.${id}`);
+    await phone.getByLabel(/^Password/).fill(password);
+    await phone.getByRole('button', { name: 'Log in' }).click();
+    await expect(phone.getByText(`Welcome, ${teacher}`)).toBeVisible();
+    await phone.context().close();
+
+    await open(teacher);
+    await expect(main(page).getByText(/You can add a mobile number/)).toBeVisible();
+    await deactivate();
+
+    const helper = `Fork H helper ${id}`;
+    await add(helper);
+    await choose(page, dialog(page), 'Role', 'Non-teaching staff');
+    await expect(dialog(page).getByLabel('Login name')).toHaveCount(0);
+    await send();
+    await expect(page.getByText(`${helper} is on the list`)).toBeVisible();
+    await expect(dialog(page)).toHaveCount(0);
+    await open(helper);
+    await expect(page.getByRole('tab', { name: 'Classes' })).toHaveCount(0);
+    await expect(main(page).getByRole('button', { name: 'Reset password' })).toHaveCount(0);
+    await deactivate();
+  });
+
   test('a principal cannot change a trust owner or their own role', async ({ page }) => {
     await login(page, 'principal@demo.test');
     await page.goto('/staff');

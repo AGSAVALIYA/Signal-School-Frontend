@@ -9,7 +9,7 @@ const FILES = {}; /* FILES */
 const APP = 'app-files';
 const FONTS = 'fonts';
 const ANSWERS = 'api-read'; // also read by features/attendance/schoolDay.js, deleted at logout by app/AuthContext.jsx
-const READS = /\/api\/v1\/(today|me|attendance\/today|attendance\/sections\/.+|sections|academic-years)$/;
+const READS = /\/api\/v1\/(today|me|attendance\/today|attendance\/sections\/.+|sections|academic-years|books(\/\d+)?)$/;
 const PATIENCE = 8000;
 const WEEK = 7 * 86400000;
 

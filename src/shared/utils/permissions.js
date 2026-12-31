@@ -1,4 +1,5 @@
 // Mirrors backend src/config/permissions.js for showing/hiding UI. The server stays the authority.
+// The role `support` (staff who do not teach) has no permission and no login.
 const P = {
   'org.manage': ['owner'],
   'school.manage': ['owner', 'admin'],
@@ -15,6 +16,7 @@ const P = {
   'syllabus.edit': ['owner', 'admin'],
   'syllabus.complete': ['owner', 'admin', 'teacher'],
   'marks.write': ['owner', 'admin', 'teacher'],
+  'books.manage': ['owner', 'admin'], // a book of all schools: owner only
   'reports.view': ['owner', 'admin', 'clerk', 'teacher'],
   'audit.view': ['owner', 'admin'],
 };

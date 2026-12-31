@@ -245,6 +245,30 @@ export const PARTS = [
         ],
       },
       {
+        id: 'books',
+        title: 'Books',
+        lead: 'The textbooks of the school, to read like books of paper. From a topic straight to its page.',
+        who: [T, P],
+        body: [
+          flow([
+            ['Topic of the day', 'In the syllabus, with a small book beside it'],
+            ['Tap the book', 'It opens at the page about this topic'],
+            ['Turn the page', 'With the finger, at the edge, or by number'],
+            ['Back', 'To the topic, to mark it as taught'],
+          ]),
+          row([
+            phones(['book-topic', 'A book beside every topic'], ['book-turn', 'The page follows the finger']),
+            screens(['book-two', 'Two pages on a computer'], ['books', 'All books, and adding one from a PDF']),
+            notes('Good to know', [
+              '“Make available offline”: the whole book opens without internet.',
+              'Only the pages that are read are loaded, so it is quick and cheap.',
+              'The list at the top: contents by month and topic.',
+              'Pages cannot be saved or printed, and copies are locked.',
+            ]),
+          ]),
+        ],
+      },
+      {
         id: 'child',
         title: 'The page of a child',
         lead: 'Everything the school knows about one child, on one page with five tabs.',

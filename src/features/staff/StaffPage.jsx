@@ -18,23 +18,27 @@ import useDesktop from '../../shared/hooks/useDesktop';
 import { fmtDateTime } from '../../shared/utils/format';
 import { useNotify } from '../../shared/hooks/useNotify';
 import TempPasswordDialog from './TempPasswordDialog';
-import StaffFields, { contactBody, showStaffErrors } from './StaffFields';
+import StaffFields, { NO_PERSON, contactBody, logsIn, showStaffErrors, staffProblem } from './StaffFields';
 import { I } from '../../theme/icons';
 
 function AddDialog({ onClose, onCreated }) {
   const { t } = useTranslation();
   const notify = useNotify();
   const [duplicate, setDuplicate] = useState(false);
-  const { control, handleSubmit, setError, formState } = useForm({ defaultValues: { name: '', email: '', phone: '', role: 'teacher' } });
+  const { control, handleSubmit, setError, formState } = useForm({ defaultValues: NO_PERSON });
   // Sent again after a lost answer, the person is still added once.
   const [once] = useState(keyring);
   const create = useSend((body) => api.post('/users', body, withKey(once.keyFor(body))), { invalidate: ['/users', '/dashboard', '/organization'] });
   const submit = handleSubmit(async (values) => {
     setDuplicate(false);
-    if (!values.name.trim()) return setError('name', { message: 'REQUIRED' }, { shouldFocus: true });
-    if (!values.phone.trim() && !values.email.trim()) return setError('phone', { message: 'REQUIRED' }, { shouldFocus: true });
+    const wrong = staffProblem(values);
+    if (wrong) return setError(wrong[0], { message: wrong[1] }, { shouldFocus: true });
     try {
       const { data } = await create.mutateAsync({ ...contactBody(values), role: values.role });
+      if (!logsIn(values)) {
+        notify.success(t('staff.supportAdded', { name: data.user.name }));
+        return onClose();
+      }
       return onCreated(data);
     } catch (err) {
       const r = showStaffErrors(err, setError);
@@ -82,12 +86,13 @@ function StaffTable({ rows }) {
         { key: 'role', title: t('staff.role'), cell: (u) => t(`staff.roles.${u.role}`) },
         { key: 'phone', title: t('staff.phone'), short: true, cell: (u) => u.phone },
         { key: 'email', title: t('staff.email'), cell: (u) => u.email },
+        ...(rows.some((u) => u.username) ? [{ key: 'username', title: t('staff.username'), cell: (u) => u.username }] : []),
         {
           key: 'login',
           title: t('staff.lastLoginTitle'),
           short: true,
           quiet: true,
-          cell: (u) => (u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : t('staff.never')),
+          cell: (u) => (u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : logsIn(u) && t('staff.never')),
         },
       ]}
     />
@@ -156,7 +161,7 @@ export default function StaffPage() {
                       to={`/staff/${u.id}`}
                       face={<Face name={u.name} src={u.thumbUrl} />}
                       title={u.name}
-                      detail={[t(`staff.roles.${u.role}`), u.phone || u.email].filter(Boolean).join(', ')}
+                      detail={[t(`staff.roles.${u.role}`), u.phone || u.email || u.username].filter(Boolean).join(', ')}
                     />
                   ))}
                 </Rows>
@@ -185,6 +190,7 @@ export default function StaffPage() {
             name={created.user.name}
             phone={created.user.phone}
             email={created.user.email}
+            username={created.user.username}
             password={created.tempPassword}
             onClose={() => setCreated(null)}
           />

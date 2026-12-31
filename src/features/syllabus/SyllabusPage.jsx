@@ -14,6 +14,8 @@ import { useConfirm } from '../../shared/hooks/useConfirm';
 import { monthName, todayISO } from '../../shared/utils/format';
 import { can, isStaff } from '../../shared/utils/permissions';
 import { I } from '../../theme/icons';
+import Shelf from '../books/Shelf';
+import { useBookLinks } from '../books/links';
 import ClassProgress from './ClassProgress';
 import { byClass, together } from './plan';
 import TopicLines, { TaughtFields, useTicks } from './TopicLines';
@@ -22,7 +24,7 @@ import YearMonths from './YearMonths';
 const inOneRow = { gridColumn: '1 / -1' };
 
 // One subject in this month: its topics to tick, for one class or for several taught together.
-function SubjectBlock({ group, ticks, mayTick }) {
+function SubjectBlock({ group, ticks, mayTick, month, link }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const several = group.classes.length > 1;
@@ -44,7 +46,11 @@ function SubjectBlock({ group, ticks, mayTick }) {
       }
     >
       <Stack sx={{ gap: 1 }}>
-        <TopicLines lines={group.lines} ticks={ticks} />
+        <TopicLines
+          lines={group.lines}
+          ticks={ticks}
+          pageOf={(line) => line.items.map((x) => link({ sectionId: x.sectionId, subject: group.name, month, content: line.content })).find(Boolean)}
+        />
         {mayTick && openLines.length > 1 && (
           <Button size="small" onClick={markAll} startIcon={<I.tick />} sx={{ alignSelf: 'flex-start' }}>
             {t('syllabus.markAll')}
@@ -82,6 +88,7 @@ export default function SyllabusPage() {
   const plan = useGet(overview ? null : '/syllabus/plan', { month, sectionId: sectionId ?? undefined }, { placeholderData: keepPreviousData });
   const [taught, setTaught] = useState({ date: todayISO(), teacherId: '' });
   const ticks = useTicks(taught);
+  const link = useBookLinks();
   const head = (at, months, { total, done }) => (
     <>
       <YearMonths months={months} month={at} onPick={(m) => change({ month: m })} />
@@ -143,7 +150,7 @@ export default function SyllabusPage() {
                 {visible
                   .filter((g) => g.lines.length)
                   .map((g) => (
-                    <SubjectBlock key={g.key} group={g} ticks={shown} mayTick={mayTick} />
+                    <SubjectBlock key={g.key} group={g} ticks={shown} mayTick={mayTick} month={data.month} link={link} />
                   ))}
                 {idle.length > 0 && (
                   <Section title={t('syllabus.nothingIn', { month: monthName(data.month) })} sx={inOneRow}>
@@ -159,6 +166,7 @@ export default function SyllabusPage() {
           }}
         </Query>
       )}
+      <Shelf sectionId={sectionId} sx={{ mt: 4 }} />
     </>
   );
 }
