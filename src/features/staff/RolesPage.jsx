@@ -15,7 +15,7 @@ export default function RolesPage() {
   const detail = (r) =>
     [
       t(`roles.scope.${r.scope}`),
-      r.permissions.length ? t('roles.rights', { count: r.permissions.length }) : t('roles.noRights'),
+      r.scope !== 'trust' && (r.permissions.length ? t('roles.rights', { count: r.permissions.length }) : t('roles.noRights')),
       r.standard && !same(r.standard, r.permissions) && t('roles.changed'),
     ]
       .filter(Boolean)
@@ -43,7 +43,14 @@ export default function RolesPage() {
                 {own.length ? (
                   <Rows>
                     {own.map((r) => (
-                      <Row key={r.id} to={`/staff/roles/${r.id}`} icon="staff" title={r.name} detail={detail(r)} end={people(r)} />
+                      <Row
+                        key={r.id}
+                        to={`/staff/roles/${r.id}`}
+                        icon="staff"
+                        title={roleName(t, { roleName: r.name, roleNames: r.nameTranslations })}
+                        detail={detail(r)}
+                        end={people(r)}
+                      />
                     ))}
                   </Rows>
                 ) : (

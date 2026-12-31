@@ -14,13 +14,15 @@ import useDraft from '../../shared/hooks/useDraft';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { discardUnsaved, useUnsaved } from '../../shared/hooks/useUnsaved';
 import { roleName } from '../../shared/utils/permissions';
-import { GROUPS, same, toggle, wordOf } from './roles';
+import OtherLanguages from './OtherLanguages';
+import { GROUPS, othersThan, same, toggle, wordOf } from './roles';
 
-const NEW = { id: null, name: '', scope: 'classes', permissions: ['reports.view'], people: 0 };
+const nameOf = (r) => ({ role: r.role, roleName: r.name, roleNames: r.nameTranslations });
+const NEW = { id: null, name: '', nameTranslations: {}, scope: 'classes', permissions: ['reports.view'], people: 0 };
 
 // One role: its name, whether it is about the own classes or the whole school, and a tick for everything it may do.
 function RoleForm({ role, offered }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const confirm = useConfirm();
   const run = useAction();
@@ -31,6 +33,9 @@ function RoleForm({ role, offered }) {
   const [once] = useState(keyring); // sent again after a lost answer, the role is still made once
   const inv = { invalidate: ['/roles', '/users', '/audit'] };
   const permissions = draft.permissions.filter((p) => offered[draft.scope].includes(p));
+  // Only the boxes that are on the screen: a name typed anew in Marathi has no other Marathi name.
+  const names = Object.fromEntries(othersThan(draft.name, i18n.language).map((l) => [l, draft.nameTranslations?.[l]?.trim() || null]));
+  const everything = draft.scope === 'trust';
   const save = useSend(
     (body) =>
       role.id ? api.patch(`/roles/${role.id}`, body) : own ? api.post('/roles', body, withKey(once.keyFor(body))) : api.put(`/roles/${role.role}`, body),
@@ -46,10 +51,11 @@ function RoleForm({ role, offered }) {
     e.preventDefault();
     if (own && !draft.name.trim()) return setWrong('REQUIRED');
     try {
-      await save.mutateAsync({ ...(own && { name: draft.name.trim(), scope: draft.scope }), permissions });
+      await save.mutateAsync({ ...(own && { name: draft.name.trim(), nameTranslations: names, scope: draft.scope }), permissions });
       notify.success(t('common.saved'));
       return leave();
     } catch (err) {
+      if (err.code === 'IN_USE') return notify.error(t('roles.inUse', { count: role.people }));
       return err.fields?.name ? setWrong(err.fields.name) : notify.error(err);
     }
   };
@@ -70,13 +76,18 @@ function RoleForm({ role, offered }) {
             }}
             slotProps={{ htmlInput: { maxLength: 60 } }}
           />
+          <OtherLanguages
+            name={draft.name}
+            names={draft.nameTranslations ?? {}}
+            onChange={(next) => setDraft((d) => ({ ...d, nameTranslations: next(d.nameTranslations ?? {}) }))}
+          />
           <Section title={t('roles.where')} note={t(`roles.scopeText.${draft.scope}`)}>
             <Segments
               kind="choice"
               aria-label={t('roles.where')}
               value={draft.scope}
               onChange={(scope) => setDraft((d) => ({ ...d, scope }))}
-              items={['classes', 'school'].map((k) => ({ value: k, label: t(`roles.scope.${k}`) }))}
+              items={['classes', 'school', 'trust'].map((k) => ({ value: k, label: t(`roles.scope.${k}`) }))}
             />
           </Section>
         </Stack>
@@ -84,7 +95,7 @@ function RoleForm({ role, offered }) {
         <Typography>{t(`roles.scopeText.${role.scope}`)}</Typography>
       )}
       {role.people > 0 && <Alert severity="info">{t('roles.concerns', { count: role.people })}</Alert>}
-      {Object.entries(GROUPS).map(([group, all]) => {
+      {(everything ? [] : Object.entries(GROUPS)).map(([group, all]) => {
         const here = all.filter((p) => offered[draft.scope].includes(p));
         return (
           here.length > 0 && (
@@ -118,7 +129,8 @@ function RoleForm({ role, offered }) {
             disabled={remove.isPending}
             onClick={async () => {
               if (role.people) return notify.error(t('roles.inUse', { count: role.people }));
-              if (!(await confirm({ title: t('roles.deleteConfirm', { name: role.name }), danger: true, confirmLabel: t('common.delete') }))) return undefined;
+              if (!(await confirm({ title: t('roles.deleteConfirm', { name: roleName(t, nameOf(role)) }), danger: true, confirmLabel: t('common.delete') })))
+                return undefined;
               return (await run(() => remove.mutateAsync().then(() => true))) && leave();
             }}
           >
@@ -151,7 +163,7 @@ export default function RolePage() {
         if (!role) return <NotFound />;
         return (
           <>
-            <PageHeader back="/staff/roles" title={key === 'new' ? t('roles.add') : roleName(t, { role: role.role, roleName: role.name })} />
+            <PageHeader back="/staff/roles" title={key === 'new' ? t('roles.add') : roleName(t, nameOf(role))} />
             <RoleForm key={key} role={role} offered={data.offered} />
           </>
         );

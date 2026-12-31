@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../i18n/locales/en.json';
 import { can, isStaff, roleName } from '../../shared/utils/permissions';
-import { GROUPS, keyOf, roleBody, same, toggle, wordOf } from './roles';
+import i18n from '../../i18n';
+import { GROUPS, othersThan, keyOf, roleBody, same, toggle, wordOf } from './roles';
 
 describe('what somebody may do', () => {
   it('is what the server says, else the standard of the role', () => {
@@ -39,5 +40,21 @@ describe('the ticks of a role', () => {
   it('turn a role into the one word of the form, and back', () => {
     expect([keyOf({ role: 'clerk', staffRoleId: 7 }), keyOf({ role: 'clerk', staffRoleId: null })]).toEqual(['r7', 'clerk']);
     expect([roleBody('r7'), roleBody('clerk')]).toEqual([{ staffRoleId: 7 }, { role: 'clerk' }]);
+  });
+});
+
+describe('the name of a role in other languages', () => {
+  it('is shown in the language of the app, when the trust has written it', async () => {
+    const head = { role: 'owner', roleName: 'Project Head', roleNames: { mr: 'प्रकल्प प्रमुख' } };
+    const before = i18n.language;
+    await i18n.changeLanguage('mr');
+    expect(roleName((k) => k, head)).toBe('प्रकल्प प्रमुख');
+    await i18n.changeLanguage('gu');
+    expect(roleName((k) => k, head)).toBe('Project Head');
+    await i18n.changeLanguage(before);
+  });
+  it('can be written in the languages in which it is not written yet', () => {
+    const others = [othersThan('Coordinator', 'mr'), othersThan('समन्वयक', 'en'), othersThan('समन्वयक', 'hi'), othersThan('સંયોજક', 'en')];
+    expect(others.map((x) => x.join())).toEqual(['mr,hi,gu', 'hi,gu,en', 'mr,gu,en', 'mr,hi,en']);
   });
 });

@@ -645,11 +645,13 @@
     "changed": "changed",
     "scope": {
       "classes": "Own classes",
-      "school": "Whole school"
+      "school": "Whole school",
+      "trust": "All schools"
     },
     "scopeText": {
       "classes": "What is ticked below counts for the classes this person is given.",
-      "school": "What is ticked below counts for all classes of the school."
+      "school": "What is ticked below counts for all classes of the school.",
+      "trust": "May do everything in all schools, like the trust owner. For example: Project Head."
     },
     "rights_one": "{{count}} permission",
     "rights_other": "{{count}} permissions",
@@ -686,7 +688,12 @@
       "years_manage": "Academic years",
       "users_manage": "Teachers and staff, their classes and passwords",
       "school_manage": "School settings, logo and colours"
-    }
+    },
+    "otherLanguages": "Name in other languages",
+    "fillNames": "Fill in",
+    "checkNames": "These are suggestions. Please read them before you save.",
+    "namesHint": "Empty boxes show the name above.",
+    "noTranslation": "Not every language could be translated now. Please type the missing ones."
   },
   "years": {
     "add": "Add academic year",

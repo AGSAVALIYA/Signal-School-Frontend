@@ -21,3 +21,9 @@ export const roleBody = (key) => (/^r\d+$/.test(key) ? { staffRoleId: Number(key
 
 // The same rights, in whatever order.
 export const same = (a, b) => a.length === b.length && a.every((p) => b.includes(p));
+
+// The languages in which a name still can be written: not the one it is written in, which its letters tell (Marathi and Hindi share theirs).
+export function othersThan(name, reads) {
+  const own = /\p{Script=Gujarati}/u.test(name) ? 'gu' : /\p{Script=Devanagari}/u.test(name) ? (reads === 'hi' ? 'hi' : 'mr') : 'en';
+  return ['mr', 'hi', 'gu', 'en'].filter((l) => l !== own);
+}

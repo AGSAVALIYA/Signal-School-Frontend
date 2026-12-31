@@ -45,11 +45,16 @@ export default function StaffFields({ control, person, disabled, self, autoFocus
   const role = useWatch({ control, name: 'role' });
   const username = useWatch({ control, name: 'username' });
   const login = logsIn({ role });
+  // Owners can change what their own role is called (Project Head), not what it is.
+  const renames = self && myRole === 'owner';
   // The usual roles and those of the trust, as far as this person may give them.
-  const { data } = useGet(disabled || self ? null : '/roles');
+  const { data } = useGet(disabled || (self && !renames) ? null : '/roles');
   const usual = ROLES.filter((r) => (data ? data.data.roles.find((x) => !x.id && x.role === r)?.mayGive : r !== 'owner' || myRole === 'owner'));
-  const own = (data?.data.roles ?? []).filter((x) => x.id && x.mayGive);
-  const options = [...usual.map((r) => ({ value: r, label: t(`staff.roles.${r}`) })), ...own.map((x) => ({ value: `r${x.id}`, label: x.name }))];
+  const own = (data?.data.roles ?? []).filter((x) => x.id && x.mayGive && (!renames || x.role === 'owner'));
+  const options = [
+    ...usual.filter((r) => !renames || r === 'owner').map((r) => ({ value: r, label: t(`staff.roles.${r}`) })),
+    ...own.map((x) => ({ value: `r${x.id}`, label: roleName(t, { roleName: x.name, roleNames: x.nameTranslations }) })),
+  ];
   // The role somebody has stands there also while the list is on its way.
   if (person && !options.some((o) => o.value === keyOf(person))) options.push({ value: keyOf(person), label: roleName(t, person) });
   return (
@@ -60,8 +65,8 @@ export default function StaffFields({ control, person, disabled, self, autoFocus
         name="role"
         label={t('staff.role')}
         select
-        disabled={disabled || self}
-        helperText={self ? t('staff.ownRole') : undefined}
+        disabled={disabled || (self && !renames)}
+        helperText={self && !renames ? t('staff.ownRole') : undefined}
         options={options}
       />
       <Field

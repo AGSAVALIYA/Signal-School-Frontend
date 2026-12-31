@@ -98,3 +98,53 @@ test('a principal gives roles but does not change them', async ({ page }) => {
   ).toBeVisible();
   await expect(main(page).getByRole('link', { name: 'Roles and permissions' })).toHaveCount(0);
 });
+
+test('the head of the project: names in every language, filled in by themselves, saved only on Save', async ({ page }) => {
+  test.skip(phone(), 'once is enough: a name is given once');
+  const errors = watchErrors(page);
+  await login(page, 'owner@demo.test');
+  await page.goto('/staff/roles/new');
+  await main(page).getByRole('textbox', { name: 'Name of the role' }).fill('Project Head');
+  await main(page).getByRole('button', { name: 'Name in other languages' }).click();
+  await expect(main(page).getByRole('textbox', { name: 'मराठी' })).toHaveValue('प्रकल्प प्रमुख');
+  await expect(main(page).getByText('These are suggestions. Please read them before you save.')).toBeVisible();
+  await main(page).getByRole('textbox', { name: 'ગુજરાતી' }).fill('પ્રોજેક્ટ હેડ'); // the own word wins
+  await main(page).getByRole('radio', { name: 'All schools' }).click();
+  await expect(main(page).getByRole('checkbox')).toHaveCount(0);
+  await save(page);
+  await expect(main(page).getByRole('link', { name: /Project Head.*All schools/ })).toBeVisible();
+
+  // The owner takes the name; it stands there in the language of the app.
+  await page.goto('/staff');
+  await main(page)
+    .getByRole('link', { name: /Meera Kulkarni/ })
+    .click();
+  await main(page).getByRole('combobox', { name: 'Role' }).click();
+  await expect(page.getByRole('option')).toHaveCount(2); // never less than an owner by accident
+  await page.getByRole('option', { name: 'Project Head' }).click();
+  await save(page);
+  await expect(main(page).getByText('Project Head').first()).toBeVisible();
+  await page.goto('/me');
+  await main(page).getByRole('radio', { name: 'मराठी' }).click();
+  await expect(main(page).getByText(/प्रकल्प प्रमुख/)).toBeVisible();
+  await main(page).getByRole('radio', { name: 'ગુજરાતી' }).click();
+  await expect(main(page).getByText(/પ્રોજેક્ટ હેડ/)).toBeVisible();
+  await main(page).getByRole('radio', { name: 'English' }).click();
+  expect(errors).toEqual([]);
+});
+
+test('without a translation the names are typed', async ({ page }) => {
+  await login(page, 'owner@demo.test');
+  await page.route('**/api/v1/roles/translate', (route) => route.fulfill({ json: { data: { mr: 'योग शिक्षक' } } }));
+  await page.goto('/staff/roles/new');
+  await main(page).getByRole('textbox', { name: 'Name of the role' }).fill('Yoga Teacher');
+  await main(page).getByRole('button', { name: 'Name in other languages' }).click();
+  await expect(main(page).getByRole('textbox', { name: 'मराठी' })).toHaveValue('योग शिक्षक');
+  await expect(
+    main(page)
+      .getByRole('textbox', { name: 'हिन्दी' })
+      .or(main(page).getByRole('textbox', { name: 'हिंदी' })),
+  ).toHaveValue('');
+  await expect(page.getByText('Not every language could be translated now.', { exact: false })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});

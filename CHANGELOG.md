@@ -9,6 +9,8 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ### Roles, and files for health check-ups
 
+- **Name in other languages** of a role: one button, filled with suggestions, saved only on Save. **Project Head** and other roles for all schools; owners choose what
+  their own role is called.
 - **Teachers & staff → Roles and permissions** (trust owner): ticks for what principal, office and teacher may do, and roles of your own.
 - Every screen shows what this person may do, not what the role usually may. A change arrives also on phones where the app stays open.
 - **Add photo or PDF** in a health check-up: camera, gallery or a PDF, also later.
