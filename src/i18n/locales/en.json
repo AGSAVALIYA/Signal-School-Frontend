@@ -1464,7 +1464,7 @@
     "full": "All lines are filled",
     "empty": "Not started yet",
     "none": "No class with this card",
-    "noneText": "The school's printed cards are for Junior KG to Std 10.",
+    "noneText": "The school's printed cards are for Nursery to Std 10.",
     "pages_one": "{{count}} child, 6 pages",
     "pages_other": "{{count}} children, 6 pages each",
     "notThis": "{{name}} does not have this card",

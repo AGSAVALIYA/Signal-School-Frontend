@@ -69,7 +69,14 @@ describe('the term of today', () => {
 
 describe('what stands on the paper', () => {
   it('names the class as the card does', () => {
-    expect(['Std 8', 'Std 10 B', 'Senior KG', 'Junior KG', 'Balwadi'].map(classOnCard)).toEqual(['८ वी', '१० वी B', 'मोठा शिशु', 'छोटा शिशु', 'Balwadi']);
+    expect(['Std 8', 'Std 10 B', 'Senior KG', 'Junior KG', 'Nursery', 'Balwadi'].map(classOnCard)).toEqual([
+      '८ वी',
+      '१० वी B',
+      'मोठा शिशु',
+      'छोटा शिशु',
+      'नर्सरी',
+      'Balwadi',
+    ]);
     expect(['Std 1', 'Std 2 A', 'Std 3', 'Std 4', 'Std 5'].map(classOnCard)).toEqual(['१ ली', '२ री A', '३ री', '४ थी', '५ वी']);
   });
   it('writes age and birthday, or the year when only that is known', () => {

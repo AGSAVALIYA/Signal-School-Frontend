@@ -5,6 +5,7 @@ export const deva = (n) => String(n).replace(/\d/g, (d) => '०१२३४५�
 export function classOnCard(name) {
   if (/^(senior|sr\.?|upper)\s*kg$/i.test(name)) return 'मोठा शिशु';
   if (/^(junior|jr\.?|lower)\s*kg$/i.test(name)) return 'छोटा शिशु';
+  if (/^nursery$/i.test(name)) return 'नर्सरी';
   const std = name.match(/^(?:std|class)\.?\s*(\d+)\s*(.*)$/i);
   return std ? [`${deva(std[1])} ${{ 1: 'ली', 2: 'री', 3: 'री', 4: 'थी' }[std[1]] ?? 'वी'}`, std[2]].filter(Boolean).join(' ') : name;
 }
