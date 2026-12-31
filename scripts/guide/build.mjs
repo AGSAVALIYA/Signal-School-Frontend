@@ -23,7 +23,7 @@ const COOKIE = (() => {
 })();
 
 const cover = `<section class="page cover blue">
-  <div class="left"><img src="../../public/sslogo.png" alt=""><h1>Signal School, from start to end</h1>
+  <div class="left"><div class="logos"><img src="../../public/signal-shala.svg" alt="Signal Shala"><img src="../../public/samarth-bharat.webp" alt="Samarth Bharat Vyaspeeth"></div><h1>Signal School, from start to end</h1>
     <p class="lead">What the system does, who does what, and how a day, a semester and a school year run through it.</p>
     <p class="langs">English, हिंदी, मराठी, ગુજરાતી</p></div>
   <div class="right"><svg viewBox="0 0 200 200"><path d="${COOKIE}Z" fill="#c9d9f7"/></svg><img src="img/today.jpg" alt=""><img src="img/take.jpg" alt=""></div>

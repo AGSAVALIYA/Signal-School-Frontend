@@ -5,6 +5,7 @@ import { useAuth } from '../../app/AuthContext';
 import { useSession } from '../../api/hooks';
 import { Badge } from '../../shared/components/cards';
 import LanguagePicker from '../../shared/components/LanguagePicker';
+import { MARK, ParentLogo, SchoolLogo } from '../../shared/components/Logo';
 import { Shape } from '../../shared/components/Shape';
 import useDesktop from '../../shared/hooks/useDesktop';
 import { ROUNDED } from '../../theme/theme';
@@ -42,6 +43,7 @@ function Welcome() {
       <Box aria-hidden sx={{ position: 'relative', display: 'grid', placeItems: 'center', alignSelf: 'center', width: SIZE, height: SIZE, my: 'auto' }}>
         <Shape name="cookie" points={240} size={SIZE} className="turn-in" sx={{ ...ring, color: 'primary.main', opacity: 0.16 }} />
         <Shape name="cookie" points={240} size={`calc(${SIZE} * .42)`} className="turn-in" sx={{ ...ring, position: 'relative', color: 'primary.light' }} />
+        <Box component="img" src={MARK} alt="" sx={{ ...ring, position: 'relative', width: `calc(${SIZE} * .3)` }} />
         {SIGNS.map(({ icon, shape, tone, left, top }) => (
           <Box key={icon} sx={{ position: 'absolute', left: `${left}%`, top: `${top}%`, transform: 'translate(-50%, -50%)' }}>
             <Badge icon={icon} shape={shape} tone={tone} size="clamp(4.6rem, 8vw, 7.4rem)" />
@@ -90,13 +92,11 @@ export default function LoginPage() {
     <Box sx={{ minHeight: '100%', display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.05fr) minmax(0, 1fr)' } }}>
       {desktop && <Welcome />}
       <Stack sx={{ gap: 3, width: '100%', maxWidth: 440, placeSelf: 'center', px: 2, py: 4 }}>
-        <Stack direction="row" sx={{ gap: 1.75, alignItems: 'center' }}>
-          <Box component="img" src="/sslogo.png" alt="" sx={{ height: 68, width: 68, borderRadius: '50%', bgcolor: '#fff' }} />
-          <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 700, color: 'text.secondary', lineHeight: 1.2 }}>{t('common.appName')}</Typography>
-            <Typography variant="h1">{t('auth.welcome')}</Typography>
-          </Box>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <SchoolLogo alt={t('common.appName')} sx={{ height: 116 }} />
+          <ParentLogo sx={{ height: 116 }} />
         </Stack>
+        <Typography variant="h1">{t('auth.welcome')}</Typography>
         <LanguagePicker />
         <Box component="form" onSubmit={submit} aria-label={t('auth.title')} sx={{ display: 'grid', gap: 2 }}>
           {logoutReason === 'SESSION_EXPIRED' && !error && <Alert severity="info">{t('auth.sessionEnded')}</Alert>}

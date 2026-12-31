@@ -6,6 +6,7 @@ import { useGet, useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { keyring, withKey } from '../../api/once';
 import { useAuth } from '../../app/AuthContext';
+import { ParentLogo } from '../../shared/components/Logo';
 import { Query } from '../../shared/components/ui';
 import { Fact, Facts, Section } from '../../shared/components/pieces';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
@@ -97,6 +98,7 @@ export default function TrustSchools() {
       <Query q={org}>
         {({ data }) => (
           <>
+            <ParentLogo sx={{ height: 104, alignSelf: 'flex-start' }} />
             <Section
               title={data.name}
               action={

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { api } from '../../api/client';
 import LanguagePicker from '../../shared/components/LanguagePicker';
+import { ParentLogo } from '../../shared/components/Logo';
 import InstallCard from '../../shared/components/InstallCard';
 import Segments from '../../shared/components/Segments';
 import PhotoPicker from '../../shared/components/PhotoPicker';
@@ -119,6 +120,7 @@ export default function ProfilePage() {
         >
           {t('auth.logout')}
         </Button>
+        <ParentLogo sx={{ height: 104, alignSelf: 'center', mt: 1 }} />
       </Stack>
     </Box>
   );

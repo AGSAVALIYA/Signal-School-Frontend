@@ -348,7 +348,8 @@ export const PARTS = [
             html('<figure class="paper"><img src="img/card-year.jpg" alt=""><figcaption>Report card of a whole year</figcaption></figure>'),
             screens(['cards', 'Before printing: all cards of the class']),
             notes('What stands on it', [
-              'School with logo and address, child, class, roll number, parent.',
+              'Logo, name and address of the school, and the logo of Samarth Bharat Vyaspeeth.',
+              'Child, class, roll number, parent.',
               'Every subject with grade or marks, remarks, total and percent.',
               'Attendance of the year.',
               'Places for the class teacher, the principal and a parent to sign.',

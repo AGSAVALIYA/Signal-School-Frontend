@@ -5,6 +5,13 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### New logo, and the parent organisation
+
+- **The new Signal Shala logo everywhere**: login, the bar at the top, report cards, leaving certificate, home screen and browser tab. In Marathi with
+  Marathi letters. It is a drawing, so it stays sharp at any size. The two old logos are gone.
+- **Samarth Bharat Vyaspeeth** stands beside it at the login, at the top of report cards and certificates, under Me and above All schools.
+- A school without an own logo has the Signal Shala logo on report cards and certificates; before, there was none.
+
 ### Results of a class, and a year change without loose ends
 
 - **Marks → Results**: every child with every subject, total, percent and attendance. Orange shows which marks are missing and leads to them. The principal

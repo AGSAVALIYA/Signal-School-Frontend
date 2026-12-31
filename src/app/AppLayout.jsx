@@ -22,9 +22,9 @@ import MoreSheet from './MoreSheet';
 import SchoolName from './SchoolName';
 import { session } from '../api/session';
 import { forgetRecent } from './search/recent';
+import { SchoolMark } from '../shared/components/Logo';
 
 const loadSearch = () => import('./SearchDialog');
-const LOGO = '/sslogo.png';
 const KEYS = /Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
 const BAR = { xs: 60, sm: 68 };
 // Phones: what is done every day sits in the bottom bar. For a teacher that is everything (Today leads to the health
@@ -183,17 +183,7 @@ export default function AppLayout() {
               {small ? <I.menu /> : <I.menuOpen />}
             </IconButton>
           )}
-          <Box
-            component="img"
-            // The school's own logo, once it has one (its address is valid for some hours, a copy without internet longer).
-            key={school?.logoUrl}
-            src={school?.logoUrl || LOGO}
-            onError={(e) => {
-              if (!e.currentTarget.src.endsWith(LOGO)) e.currentTarget.src = LOGO;
-            }}
-            alt=""
-            sx={{ height: { xs: 36, sm: 44 }, width: { xs: 36, sm: 44 }, borderRadius: '50%', bgcolor: '#fff', p: '2px', flexShrink: 0, objectFit: 'contain' }}
-          />
+          <SchoolMark src={school?.logoUrl} sx={{ height: { xs: 36, sm: 44 }, width: { xs: 36, sm: 44 } }} />
           <SchoolName />
           {desktop && (
             <>

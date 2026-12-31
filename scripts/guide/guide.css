@@ -814,16 +814,20 @@ tbody th {
   display: flex;
   flex-direction: column;
 }
-.cover .left > img {
-  width: 27mm;
-  height: 27mm;
+.cover .logos {
+  display: flex;
+  align-items: center;
+  gap: 10mm;
+}
+.cover .logos img {
+  height: 36mm;
 }
 .cover h1 {
   font:
     800 44pt/1.02 'Google Sans Rounded',
     'Google Sans';
   color: #0b4a8f;
-  margin-top: 14mm;
+  margin-top: 12mm;
 }
 .cover .lead {
   font-size: 16pt;

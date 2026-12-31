@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "Signal School",
+    "parentOrg": "Samarth Bharat Vyaspeeth",
     "add": "Add",
     "addPhoto": "Add photo",
     "all": "All",

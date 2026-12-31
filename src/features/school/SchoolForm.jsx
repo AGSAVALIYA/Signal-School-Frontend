@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { Avatar, Box, Button, Checkbox, FormControlLabel, FormGroup, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Checkbox, FormControlLabel, FormGroup, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useSend } from '../../api/hooks';
 import { api } from '../../api/client';
 import { useAuth } from '../../app/AuthContext';
+import { SchoolMark } from '../../shared/components/Logo';
 import { PhotoInput } from '../../shared/components/PhotoPicker';
 import { LANGUAGES } from '../../i18n';
 import { useAction } from '../../shared/hooks/useNotify';
 import useDraft from '../../shared/hooks/useDraft';
 import { useUnsaved } from '../../shared/hooks/useUnsaved';
 import { typedNumber } from '../../shared/utils/number';
-import { I } from '../../theme/icons';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0]; // a school week starts on Monday
 const PHONE = /^(?!1\d{9}$)\+?[\d\s-]{8,16}$/; // as on the server
@@ -77,9 +77,7 @@ export default function SchoolForm({ school }) {
   return (
     <Box component="form" onSubmit={submit} noValidate sx={{ display: 'grid', gap: 2.5, maxWidth: 820 }}>
       <Stack data-find="logo" direction="row" sx={{ gap: 2, alignItems: 'center' }}>
-        <Avatar src={school.logoUrl || undefined} alt="" variant="rounded" sx={{ width: 72, height: 72 }}>
-          <I.classes fontSize="large" />
-        </Avatar>
+        <SchoolMark src={school.logoUrl} sx={{ width: 80, height: 80 }} />
         <PhotoInput onFile={async (file) => (await run(() => logo.mutateAsync(file), t('common.saved'))) && refreshMe()}>
           {(open) => (
             <Button onClick={open} disabled={logo.isPending} variant="tonal">

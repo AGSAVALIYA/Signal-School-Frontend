@@ -1,6 +1,7 @@
-import { Box, Grid, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Grid, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { wholeYears } from '../../shared/components/ui';
+import { Letterhead } from '../../shared/components/Logo';
 import { Sheet, TableBox } from '../../shared/components/pieces';
 import { fmtDate } from '../../shared/utils/format';
 import { showResult } from './marks';
@@ -34,15 +35,7 @@ export default function ReportCard({ data }) {
   const { total } = data;
   return (
     <Sheet className="print-portrait print-page" aria-label={t('marks.reportCardOf', { name: data.student.name })}>
-      <Stack direction="row" sx={{ gap: 2, alignItems: 'center', mb: 3 }}>
-        {data.school.logoUrl && <Box component="img" src={data.school.logoUrl} alt="" sx={{ height: 64 }} />}
-        <Box sx={{ flex: 1 }}>
-          <Typography variant="h1" component="p">
-            {data.school.name}
-          </Typography>
-          <Typography sx={{ color: 'text.secondary' }}>{data.school.address}</Typography>
-        </Box>
-      </Stack>
+      <Letterhead school={data.school} text={data.school.address} component="p" />
       <Typography variant="h2" gutterBottom sx={{ textAlign: 'center' }}>
         {t('marks.reportCard')}, {t(`marks.terms.${data.term}`)} {wholeYears(data.year.name)}
       </Typography>

@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { join, relative, resolve, sep } from 'node:path';
 
 // Fonts are left to their first use (a phone needs only the letters of its language), big icons to the installation.
-const WANTED = /\.(js|css|html|png|ico|webmanifest)$/;
-const NOT = ['/sw.js', '/logo512.png', '/logo-maskable.png'];
+const WANTED = /\.(js|css|html|png|svg|webp|ico|webmanifest)$/;
+const NOT = ['/sw.js', '/icon-512.png', '/icon-maskable.png'];
 
 // Vite plugin: after a build it writes dist/sw.js, the worker with the list of this build's files.
 export default function offline() {

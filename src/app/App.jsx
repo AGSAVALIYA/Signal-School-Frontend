@@ -9,6 +9,7 @@ import { routes } from './routes';
 import LoginPage from '../features/auth/LoginPage';
 // The first-login form brings the form libraries (react-hook-form, zod): load them only for new users.
 const FirstLoginPage = lazy(() => import('../features/auth/FirstLoginPage'));
+import { SchoolLogo } from '../shared/components/Logo';
 import { EmptyState, ErrorState, Loading } from '../shared/components/ui';
 import UpdatePrompt from './UpdatePrompt';
 import ErrorBoundary from './ErrorBoundary';
@@ -23,7 +24,7 @@ export default function App() {
     return (
       <Box component="main" sx={{ maxWidth: 480, mx: 'auto', px: 2, py: 8 }}>
         <Stack sx={{ gap: 3, alignItems: 'center' }}>
-          <Box component="img" src="/sslogo.png" alt={t('common.appName')} sx={{ height: 88, width: 88, borderRadius: '50%', bgcolor: '#fff', p: 0.5 }} />
+          <SchoolLogo alt={t('common.appName')} sx={{ height: 104 }} />
           <ErrorState error={error} />
           <Button size="large" variant="contained" onClick={refreshMe}>
             {t('common.retry')}

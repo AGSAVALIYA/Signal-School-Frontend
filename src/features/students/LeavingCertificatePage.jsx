@@ -3,6 +3,7 @@ import { Alert, Box, Button, Stack, Table, TableBody, TableCell, TableRow, Typog
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { ErrorState, Loading, PageHeader, useTitle } from '../../shared/components/ui';
+import { Letterhead } from '../../shared/components/Logo';
 import { Sheet, TableBox } from '../../shared/components/pieces';
 import { fmtDate, todayISO } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
@@ -85,13 +86,7 @@ function Certificate({ s, sc, history }) {
   ];
   return (
     <Sheet className="print-portrait">
-      <Stack direction="row" sx={{ gap: 2, alignItems: 'center', mb: 2 }}>
-        {sc.logoUrl && <Box component="img" src={sc.logoUrl} alt="" sx={{ height: 64 }} />}
-        <Box sx={{ flex: 1 }}>
-          <Typography variant="h1">{sc.name}</Typography>
-          <Typography sx={{ color: 'text.secondary' }}>{[sc.address, sc.udiseCode && `UDISE ${sc.udiseCode}`].filter(Boolean).join(', ')}</Typography>
-        </Box>
-      </Stack>
+      <Letterhead school={sc} text={[sc.address, sc.udiseCode && `UDISE ${sc.udiseCode}`].filter(Boolean).join(', ')} />
       <Typography variant="h2" sx={{ textAlign: 'center', my: 2, textDecoration: 'underline' }}>
         {t('certificate.title')}
       </Typography>
