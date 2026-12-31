@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoHorizontalScroll, login, watchErrors } from './helpers';
 
 // The school's own report card (गुणपत्रिका): filled in child by child, printed as the school designed it. Every class of the demo has one.
+test.use({ serviceWorkers: 'block' }); // its answers would pass by the changed ones below
 const main = (page) => page.locator('main');
 const phone = () => test.info().project.name !== 'desktop';
 const rows = (page) => main(page).locator('a.row');
@@ -142,7 +143,9 @@ test('the final report puts all four terms on one sheet, also what is not saved 
   await first.getByRole('textbox', { name: 'Comment' }).fill('W'.repeat(60));
   await main(page).getByRole('tab', { name: 'अंतिम' }).click();
   const sheet = main(page).getByRole('article', { name: `Final report of ${name}` });
-  await expect(sheet.getByText('W'.repeat(60))).toBeVisible();
+  // In the table of all comments near the top, and at its line.
+  await expect(sheet.getByRole('row', { name: `आवाजातील फरक ओळखतो वार्षिक ${'W'.repeat(60)}` })).toBeVisible();
+  await expect(sheet.locator('.notes').getByText('W'.repeat(60))).toBeVisible();
   await expect(sheet.getByRole('row', { name: /ऐकणे व बोलणे/ }).getByRole('cell')).toHaveCount(5);
   await expect(
     sheet

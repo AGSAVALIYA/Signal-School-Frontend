@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FORMS, changes, fillIn, linesOf, progress, progressOfYear, termNow } from './forms';
-import { average, summaryOf } from './final';
+import { average, commentsOf, summaryOf } from './final';
 import { classOnCard, coverOf, monthRows } from './paper';
 
 describe('the five cards', () => {
@@ -55,6 +55,32 @@ describe('the final report', () => {
     ]);
     expect(progressOfYear(form, answers)).toEqual({ done: 116, total: 232 });
   });
+});
+
+it('collects every comment: about the child first, then line by line', () => {
+  const answers = {
+    '1.2.4.note': 'last',
+    '1.2.1.note': 'first',
+    '3.1.2': 'B',
+    'home.4.2.note': 'parents',
+    'care.1.1.note': 'clean',
+    'remark.2': 'A',
+    'remark.1.note': 'only words',
+    'about.2': 'cheerful',
+    skills: 'draws',
+    'skills.x': null,
+  };
+  expect(commentsOf(FORMS.low, answers).map((c) => [c.place, c.term, c.text])).toEqual([
+    ['remark.1', 'सहामाही', 'only words'],
+    ['remark.2', 'वार्षिक', 'अ (उत्तम)'],
+    ['about.2', 'वार्षिक', 'cheerful'],
+    ['skills', '', 'draws'],
+    ['1.2.1', 'तिमाही', 'first'],
+    ['1.2.4', 'वार्षिक', 'last'],
+    ['care.1.1', 'सहामाही', 'clean'],
+    ['home.4.2', 'वार्षिक', 'parents'],
+  ]);
+  expect(commentsOf(FORMS.low, {})).toEqual([]);
 });
 
 describe('the term of today', () => {

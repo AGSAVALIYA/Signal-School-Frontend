@@ -1,4 +1,4 @@
-import { GRADES, TERMS, linesOf } from './forms';
+import { CARE, GRADES, GRADE_NAMES, HOME, TERMS, TERM_NAMES, TITLES, linesOf, noteOf } from './forms';
 
 // The tab beside the four terms: all of them together.
 export const FINAL = 'final';
@@ -26,4 +26,27 @@ export function summaryOf(form, answers) {
     whole: row(all),
     counts: Object.keys(GRADES).map((grade) => ({ grade, terms: TERMS.map((term) => of(all, term).filter((g) => g === grade).length) })),
   };
+}
+
+// Every word somebody wrote on a card, as { place, about, term, text }: about the child as a whole first, then line by line.
+export function commentsOf(form, answers) {
+  const halves = [1, 2].map((half) => [half, TERM_NAMES[half * 2 - 1]]); // सहामाही, वार्षिक
+  const remark = (half) => {
+    const grade = answers[`remark.${half}`];
+    return [grade && `${GRADES[grade]} (${GRADE_NAMES[grade]})`, answers[noteOf(`remark.${half}`)]].filter(Boolean).join(', ');
+  };
+  const twice = (what, names) =>
+    names.flatMap((about, i) =>
+      halves.map(([half, term]) => ({ place: `${what}.${i + 1}.${half}`, about, term, text: answers[noteOf(`${what}.${i + 1}.${half}`)] })),
+    );
+  return [
+    ...halves.map(([half, term]) => ({ place: `remark.${half}`, about: TITLES.remark, term, text: remark(half) })),
+    ...halves.map(([half, term]) => ({ place: `about.${half}`, about: TITLES.about, term, text: answers[`about.${half}`] })),
+    { place: 'skills', about: TITLES.skills, term: '', text: answers.skills },
+    ...linesOf(form).flatMap(({ id, text: about }) =>
+      TERMS.map((term) => ({ place: `${id}.${term}`, about, term: TERM_NAMES[term - 1], text: answers[noteOf(`${id}.${term}`)] })),
+    ),
+    ...twice('care', CARE),
+    ...twice('home', HOME),
+  ].filter((c) => c.text);
 }

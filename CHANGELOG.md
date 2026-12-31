@@ -6,7 +6,7 @@ versions: [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 - **Report cards for every class**: the school's own cards for Nursery and Junior KG, Std 1–4 and Std 5–7 as well, exactly as designed.
-- **Final report** (अंतिम) beside the four terms: the whole year of a child on one report, with averages per section, attendance, marks, behaviour and remarks; printed for a child or a class.
+- **Final report** (अंतिम) beside the four terms: the whole year of a child on one report, with all comments in one table at the top, averages per section, attendance, marks, behaviour and remarks; printed for a child or a class.
 
 - **Marking a topic as done asks for photos**: one to three, from the camera or the phone, for one or all classes at once. They are sent while the rest is filled in. A tap on a
   topic that is done shows them. "Mark all as taught" is gone, as every activity has photos of its own.
