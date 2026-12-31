@@ -80,7 +80,7 @@ const MarkRow = memo(function MarkRow({ r, i, phone, readOnly, term, onSet }) {
     />
   );
   const card = (
-    <IconButton component={RouterLink} to={`/report-card/${r.studentId}?term=${term}`} aria-label={t('marks.reportCardOf', { name: r.name })}>
+    <IconButton component={RouterLink} to={`/report-card/${r.studentId}?term=${term}&kind=marks`} aria-label={t('marks.reportCardOf', { name: r.name })}>
       <I.print />
     </IconButton>
   );

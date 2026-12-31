@@ -10,7 +10,30 @@ import useJustNow from '../../shared/hooks/useJustNow';
 import { discardUnsaved, useUnsaved } from '../../shared/hooks/useUnsaved';
 import { kept } from '../../shared/utils/kept';
 import { I } from '../../theme/icons';
-import { CARE, GRADES, GRADE_NAMES, HOME, NOTE, REMARK_NOTE, TERMS, TERM_NAMES, TITLES, WHO, changes, fillIn, halfOf, noteOf, progress } from './forms';
+import FinalTab from './FinalTab';
+import { FINAL } from './final';
+import {
+  CARE,
+  GRADES,
+  GRADE_NAMES,
+  FINAL_NAME,
+  HOME,
+  NOTE,
+  REMARK_NOTE,
+  TERMS,
+  TERM_NAMES,
+  TITLES,
+  WHO,
+  changes,
+  fillIn,
+  halfOf,
+  noteOf,
+  progress,
+  progressOfYear,
+} from './forms';
+
+// The four terms, and all of them together.
+export const TERM_ITEMS = [...TERMS.map((x) => ({ value: x, label: TERM_NAMES[x - 1], lang: 'mr' })), { value: FINAL, label: FINAL_NAME, lang: 'mr' }];
 
 // Three big buttons: अ, ब, क. Another tap on the chosen one empties the line.
 const Choice = styled('div')(({ theme: th }) => ({
@@ -148,7 +171,7 @@ export default function CardForm({ form, child, term, onTerm, readOnly, onSave, 
     }
   };
   const half = halfOf(term);
-  const { done, total } = progress(form, answers, term);
+  const { done, total } = term === FINAL ? progressOfYear(form, answers) : progress(form, answers, term);
   const field = { answers, readOnly, onSet: set };
   const lines = (list, max) => (
     <Blocks>
@@ -159,80 +182,86 @@ export default function CardForm({ form, child, term, onTerm, readOnly, onSave, 
   );
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3 }}>
-      <Segments aria-label={t('marks.term')} items={TERMS.map((x) => ({ value: x, label: TERM_NAMES[x - 1], lang: 'mr' }))} value={term} onChange={onTerm} />
-      {!readOnly && done < total && (
-        <Block sx={{ display: 'grid', gap: 1.25 }}>
-          <Typography sx={{ fontWeight: 600 }}>{t('cards.fillEmpty', { count: total - done })}</Typography>
-          <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
-            {Object.keys(GRADES).map((grade) => (
-              <Button key={grade} variant="tonal" onClick={() => setAnswers((a) => fillIn(form, a, term, grade))}>
-                <span lang="mr">{`${GRADES[grade]} – ${GRADE_NAMES[grade]}`}</span>
-              </Button>
-            ))}
-            {term > 1 && progress(form, answers, term - 1).done > 0 && (
-              <Button variant="tonal" onClick={() => setAnswers((a) => fillIn(form, a, term, null))}>
-                {t('cards.likeBefore')}
-              </Button>
-            )}
-          </Stack>
-        </Block>
-      )}
-      {form.sections.map(([letter, title, list], s) => (
-        <Section key={letter} title={<Marathi letter={letter}>{title}</Marathi>}>
-          {lines(list.map((words, n) => [`${s + 1}.${n + 1}.${term}`, words]))}
-        </Section>
-      ))}
-      {form.nature && (
-        <Section title={<Marathi>{TITLES.nature}</Marathi>} note={t('cards.natureHint')}>
-          <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }} lang="mr">
-            {form.nature.map((trait, n) => {
-              const place = `nature.${n + 1}.${term}`;
-              const on = answers[place] === 'Y';
-              return (
-                <Button key={trait} variant={on ? 'contained' : 'tonal'} aria-pressed={on} disabled={readOnly} onClick={() => set(place, on ? null : 'Y')}>
-                  {trait}
-                </Button>
-              );
-            })}
-          </Stack>
-        </Section>
-      )}
-      {half && (
+      <Segments aria-label={t('marks.term')} items={TERM_ITEMS} value={term} onChange={onTerm} />
+      {term === FINAL ? (
+        <FinalTab studentId={child.studentId} answers={answers} changed={changed} />
+      ) : (
         <>
-          <Section title={<Marathi>{TITLES.care}</Marathi>}>{lines(CARE.map((words, c) => [`care.${c + 1}.${half}`, words]))}</Section>
-          <Section title={<Marathi>{TITLES.home}</Marathi>}>{lines(HOME.map((words, c) => [`home.${c + 1}.${half}`, words]))}</Section>
-          <Section title={<Marathi>{TITLES.about}</Marathi>} form>
+          {!readOnly && done < total && (
+            <Block sx={{ display: 'grid', gap: 1.25 }}>
+              <Typography sx={{ fontWeight: 600 }}>{t('cards.fillEmpty', { count: total - done })}</Typography>
+              <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+                {Object.keys(GRADES).map((grade) => (
+                  <Button key={grade} variant="tonal" onClick={() => setAnswers((a) => fillIn(form, a, term, grade))}>
+                    <span lang="mr">{`${GRADES[grade]} – ${GRADE_NAMES[grade]}`}</span>
+                  </Button>
+                ))}
+                {term > 1 && progress(form, answers, term - 1).done > 0 && (
+                  <Button variant="tonal" onClick={() => setAnswers((a) => fillIn(form, a, term, null))}>
+                    {t('cards.likeBefore')}
+                  </Button>
+                )}
+              </Stack>
+            </Block>
+          )}
+          {form.sections.map(([letter, title, list], s) => (
+            <Section key={letter} title={<Marathi letter={letter}>{title}</Marathi>}>
+              {lines(list.map((words, n) => [`${s + 1}.${n + 1}.${term}`, words]))}
+            </Section>
+          ))}
+          {form.nature && (
+            <Section title={<Marathi>{TITLES.nature}</Marathi>} note={t('cards.natureHint')}>
+              <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }} lang="mr">
+                {form.nature.map((trait, n) => {
+                  const place = `nature.${n + 1}.${term}`;
+                  const on = answers[place] === 'Y';
+                  return (
+                    <Button key={trait} variant={on ? 'contained' : 'tonal'} aria-pressed={on} disabled={readOnly} onClick={() => set(place, on ? null : 'Y')}>
+                      {trait}
+                    </Button>
+                  );
+                })}
+              </Stack>
+            </Section>
+          )}
+          {half && (
+            <>
+              <Section title={<Marathi>{TITLES.care}</Marathi>}>{lines(CARE.map((words, c) => [`care.${c + 1}.${half}`, words]))}</Section>
+              <Section title={<Marathi>{TITLES.home}</Marathi>}>{lines(HOME.map((words, c) => [`home.${c + 1}.${half}`, words]))}</Section>
+              <Section title={<Marathi>{TITLES.about}</Marathi>} form>
+                <Stack sx={{ gap: 2 }}>
+                  <Words place={`about.${half}`} label={<Marathi>{TERM_NAMES[term - 1]}</Marathi>} max={180} {...field} />
+                  {lines([[`remark.${half}`, TITLES.remark]], REMARK_NOTE)}
+                </Stack>
+              </Section>
+            </>
+          )}
+          <Section title={<Marathi>{TITLES.meet}</Marathi>} note={t('cards.wholeYear')} form>
             <Stack sx={{ gap: 2 }}>
-              <Words place={`about.${half}`} label={<Marathi>{TERM_NAMES[term - 1]}</Marathi>} max={180} {...field} />
-              {lines([[`remark.${half}`, TITLES.remark]], REMARK_NOTE)}
+              {[1, 2, 3].map((n) => (
+                <Box key={n} sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) 240px' } }}>
+                  <Words place={`meet.${n}.topic`} label={<Marathi letter={n}>{TITLES.topic}</Marathi>} max={80} {...field} />
+                  <TextField
+                    select
+                    label={<Marathi letter={n}>{TITLES.who}</Marathi>}
+                    value={answers[`meet.${n}.who`] ?? ''}
+                    disabled={readOnly}
+                    onChange={(e) => set(`meet.${n}.who`, e.target.value || null)}
+                  >
+                    <MenuItem value="">–</MenuItem>
+                    {Object.entries(WHO).map(([who, word]) => (
+                      <MenuItem key={who} value={who} lang="mr">
+                        {word}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Box>
+              ))}
+              <Words place="skills" label={<Marathi>{TITLES.skills}</Marathi>} max={180} {...field} />
             </Stack>
           </Section>
         </>
       )}
-      <Section title={<Marathi>{TITLES.meet}</Marathi>} note={t('cards.wholeYear')} form>
-        <Stack sx={{ gap: 2 }}>
-          {[1, 2, 3].map((n) => (
-            <Box key={n} sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) 240px' } }}>
-              <Words place={`meet.${n}.topic`} label={<Marathi letter={n}>{TITLES.topic}</Marathi>} max={80} {...field} />
-              <TextField
-                select
-                label={<Marathi letter={n}>{TITLES.who}</Marathi>}
-                value={answers[`meet.${n}.who`] ?? ''}
-                disabled={readOnly}
-                onChange={(e) => set(`meet.${n}.who`, e.target.value || null)}
-              >
-                <MenuItem value="">–</MenuItem>
-                {Object.entries(WHO).map(([who, word]) => (
-                  <MenuItem key={who} value={who} lang="mr">
-                    {word}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
-          ))}
-          <Words place="skills" label={<Marathi>{TITLES.skills}</Marathi>} max={180} {...field} />
-        </Stack>
-      </Section>
       {!readOnly && (
         <BottomBar>
           <SaveButton saving={saving} saved={!changed && just} disabled={saving} onClick={() => save(onNext)} sx={{ width: { sm: 280 } }}>

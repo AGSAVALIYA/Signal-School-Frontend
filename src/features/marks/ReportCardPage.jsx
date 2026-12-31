@@ -7,6 +7,7 @@ import { EmptyState, PageHeader, Query, useTitle } from '../../shared/components
 import { I } from '../../theme/icons';
 import CardPaper, { usePicturesReady } from '../cards/CardPaper';
 import CardKind, { kindOf } from '../cards/CardKind';
+import FinalReport from '../cards/FinalReport';
 import ReportCard from './ReportCard';
 import TermSelect from './TermSelect';
 import { RESULT_TERMS } from './marks';
@@ -18,12 +19,14 @@ export default function ReportCardPage() {
   const { selected } = useYear();
   const [params, setParams] = useSearchParams();
   const term = RESULT_TERMS.includes(params.get('term')) ? params.get('term') : 'S1';
-  const q = useGet(`/report-cards/${studentId}`, { term });
+  const kind = kindOf(params);
+  const q = useGet(`/report-cards/${studentId}`, { term: kind === 'final' ? 'YEAR' : term });
   const data = q.data?.data;
   const name = data?.student.name;
   // A class with the school's own card: that one first, and the marks on their own beside it.
-  const own = Boolean(data?.form) && kindOf(params) === 'school';
-  const ready = usePicturesReady(own && data.form, [data?.photoUrl]);
+  const own = Boolean(data?.form) && kind !== 'marks';
+  const ready = usePicturesReady(own && kind === 'school' ? data.form : null, own ? [data.photoUrl] : []);
+  const Card = !own ? ReportCard : kind === 'final' ? FinalReport : CardPaper;
   // Also the file name when it is saved as PDF.
   useTitle(name ? `${t('marks.reportCard')}, ${name}` : t('marks.reportCard'));
   // The child was not in this school in the year that is open.
@@ -40,7 +43,7 @@ export default function ReportCardPage() {
             </Button>
           }
         />
-        {data?.form && <CardKind value={own ? 'school' : 'marks'} onChange={(kind) => setParams({ term, kind }, { replace: true })} />}
+        {data?.form && <CardKind value={kind} onChange={(x) => setParams({ term, kind: x }, { replace: true })} />}
         {/* Only when it is clear which card it is: the school's own one has all terms on it. */}
         {!own && (data || q.isError) && (
           <TermSelect
@@ -54,7 +57,7 @@ export default function ReportCardPage() {
       {notHere ? (
         <EmptyState icon="marks" title={t('students.noClassThisYear', { year: selected?.name })} />
       ) : (
-        <Query q={q}>{() => (own ? <CardPaper data={data} /> : <ReportCard data={data} />)}</Query>
+        <Query q={q}>{() => <Card data={data} />}</Query>
       )}
     </>
   );

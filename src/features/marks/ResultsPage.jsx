@@ -36,11 +36,11 @@ function ClassResults({ data, term }) {
   const { access } = useAuth();
   const { readOnly, selected } = useYear();
   const { section, subjects, students } = data;
-  const card = (s) => `/report-card/${s.studentId}?term=${term}`;
+  const card = (s) => `/report-card/${s.studentId}?term=${term}&kind=marks`;
   const columns = useMemo(
     () => [
       { key: 'roll', title: '#', hint: t('students.fields.rollNumber'), className: 'roll', width: 8, cell: (s) => s.rollNumber ?? '' },
-      { key: 'name', title: t('common.name'), className: 'name', to: (s) => `/report-card/${s.studentId}?term=${term}` },
+      { key: 'name', title: t('common.name'), className: 'name', to: (s) => `/report-card/${s.studentId}?term=${term}&kind=marks` },
       ...subjects.map((x) => {
         const max = sameMax(students, x.id);
         return {
@@ -211,7 +211,7 @@ export default function ResultsPage() {
                 variant="contained"
                 startIcon={<I.print />}
                 component={RouterLink}
-                to={`/marks/results/cards?sectionId=${section.id}&term=${term}`}
+                to={`/marks/results/cards?sectionId=${section.id}&term=${term}${some ? '&kind=marks' : ''}`}
               >
                 {t('results.cards')}
               </Button>

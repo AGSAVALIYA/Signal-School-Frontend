@@ -28,11 +28,56 @@ function columnsOf(t, { terms, subjects }) {
   ].filter(Boolean);
 }
 
-// One printed page: what GET /report-cards/:id says about a child. The browser renders and prints every Indian script correctly.
-export default function ReportCard({ data }) {
+// The subjects with what they come to.
+export function ResultTable({ data }) {
   const { t } = useTranslation();
   const columns = columnsOf(t, data);
   const { total } = data;
+  return (
+    <TableBox>
+      <Table size="small" sx={{ '& th, & td': { px: { xs: 0.75, sm: 2 } }, '& .sum': { whiteSpace: 'nowrap' } }}>
+        <TableHead>
+          <TableRow>
+            <TableCell>{t('marks.subject')}</TableCell>
+            {columns.map((c) => (
+              <TableCell key={c.key}>{c.title}</TableCell>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {data.subjects.map((s) => (
+            <TableRow key={s.subject}>
+              <TableCell>{s.subject}</TableCell>
+              {columns.map((c) => (
+                <TableCell
+                  key={c.key}
+                  className={c.key === 'remarks' ? undefined : 'sum'}
+                  sx={{ overflowWrap: c.key === 'remarks' ? 'anywhere' : 'break-word' }}
+                >
+                  {c.cell(s)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+          {total && (
+            <TableRow sx={{ '& > *': { fontWeight: 700 } }}>
+              <TableCell>{t('results.total')}</TableCell>
+              {columns.map((c) => (
+                <TableCell key={c.key} className="sum">
+                  {c.sum && `${showResult(total)} (${total.percent}%)`}
+                </TableCell>
+              ))}
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    </TableBox>
+  );
+}
+
+// One printed page: what GET /report-cards/:id says about a child. The browser renders and prints every Indian script correctly.
+export default function ReportCard({ data }) {
+  const { t } = useTranslation();
   return (
     <Sheet className="print-portrait print-page" aria-label={t('marks.reportCardOf', { name: data.student.name })}>
       <Letterhead school={data.school} text={data.school.address} component="p" />
@@ -56,44 +101,7 @@ export default function ReportCard({ data }) {
           </Grid>
         ))}
       </Grid>
-      <TableBox>
-        <Table size="small" sx={{ '& th, & td': { px: { xs: 0.75, sm: 2 } }, '& .sum': { whiteSpace: 'nowrap' } }}>
-          <TableHead>
-            <TableRow>
-              <TableCell>{t('marks.subject')}</TableCell>
-              {columns.map((c) => (
-                <TableCell key={c.key}>{c.title}</TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {data.subjects.map((s) => (
-              <TableRow key={s.subject}>
-                <TableCell>{s.subject}</TableCell>
-                {columns.map((c) => (
-                  <TableCell
-                    key={c.key}
-                    className={c.key === 'remarks' ? undefined : 'sum'}
-                    sx={{ overflowWrap: c.key === 'remarks' ? 'anywhere' : 'break-word' }}
-                  >
-                    {c.cell(s)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-            {total && (
-              <TableRow sx={{ '& > *': { fontWeight: 700 } }}>
-                <TableCell>{t('results.total')}</TableCell>
-                {columns.map((c) => (
-                  <TableCell key={c.key} className="sum">
-                    {c.sum && `${showResult(total)} (${total.percent}%)`}
-                  </TableCell>
-                ))}
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableBox>
+      <ResultTable data={data} />
       <Typography sx={{ mt: 3 }}>{data.attendance.total ? t('marks.attendanceLine', data.attendance) : t('students.noAttendance')}</Typography>
       <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
         <Typography>{t('marks.classTeacherSign')}</Typography>

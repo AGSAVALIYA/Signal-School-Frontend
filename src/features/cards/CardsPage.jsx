@@ -15,8 +15,9 @@ import { todayISO } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
 import MarksTabs from '../marks/MarksTabs';
 import useMyClasses from '../students/useMyClasses';
-import CardForm from './CardForm';
-import { FORMS, TERMS, TERM_NAMES, progress, termNow } from './forms';
+import CardForm, { TERM_ITEMS } from './CardForm';
+import { FINAL } from './final';
+import { FORMS, progress, progressOfYear, termNow } from './forms';
 
 // The school's own report card, filled in child by child: a class with how far each card is, then one child after the other.
 export default function CardsPage() {
@@ -49,7 +50,11 @@ export default function CardsPage() {
           tabTitle={`${t('cards.tab')}, ${child.name}`}
           subtitle={section.name}
           aside={
-            <IconButton component={RouterLink} to={`/report-card/${child.studentId}`} aria-label={t('marks.openReportCard')}>
+            <IconButton
+              component={RouterLink}
+              to={`/report-card/${child.studentId}${term === FINAL ? '?kind=final' : ''}`}
+              aria-label={t('marks.openReportCard')}
+            >
               <I.print />
             </IconButton>
           }
@@ -99,7 +104,7 @@ export default function CardsPage() {
                 variant="tonal"
                 startIcon={<I.print />}
                 component={RouterLink}
-                to={`/marks/results/cards?sectionId=${section.id}`}
+                to={`/marks/results/cards?sectionId=${section.id}${term === FINAL ? '&kind=final' : ''}`}
                 disabled={!children.length}
               >
                 {t('results.cards')}
@@ -120,19 +125,14 @@ export default function CardsPage() {
           ) : (
             <>
               <Box sx={{ mb: 2 }}>
-                <Segments
-                  aria-label={t('marks.term')}
-                  items={TERMS.map((x) => ({ value: x, label: TERM_NAMES[x - 1], lang: 'mr' }))}
-                  value={term}
-                  onChange={setTerm}
-                />
+                <Segments aria-label={t('marks.term')} items={TERM_ITEMS} value={term} onChange={setTerm} />
               </Box>
               <Query q={q}>
                 {() =>
                   children.length ? (
                     <Rows>
                       {children.map((c) => {
-                        const { done, total } = progress(form, c.answers, term);
+                        const { done, total } = term === FINAL ? progressOfYear(form, c.answers) : progress(form, c.answers, term);
                         return (
                           <Row
                             key={c.enrollmentId}

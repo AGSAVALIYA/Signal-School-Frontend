@@ -6,6 +6,7 @@ import { EmptyState, PageHeader, Query, useTitle } from '../../shared/components
 import { I } from '../../theme/icons';
 import CardPaper, { usePicturesReady } from '../cards/CardPaper';
 import CardKind, { kindOf } from '../cards/CardKind';
+import FinalReport from '../cards/FinalReport';
 import ReportCard from './ReportCard';
 import TermSelect from './TermSelect';
 import { RESULT_TERMS } from './marks';
@@ -16,15 +17,13 @@ export default function ReportCardsPage() {
   const [params, setParams] = useSearchParams();
   const sectionId = Number(params.get('sectionId')) || null;
   const term = RESULT_TERMS.includes(params.get('term')) ? params.get('term') : 'S1';
-  const q = useGet(sectionId && '/report-cards', { sectionId, term });
+  const kind = kindOf(params);
+  const q = useGet(sectionId && '/report-cards', { sectionId, term: kind === 'final' ? 'YEAR' : term });
   const { cards = [], ...sheet } = q.data?.data ?? {};
   const name = cards[0]?.section;
-  const own = Boolean(sheet.form) && kindOf(params) === 'school';
-  const ready = usePicturesReady(
-    own && sheet.form,
-    cards.map((c) => c.photoUrl),
-  );
-  const Card = own ? CardPaper : ReportCard;
+  const own = Boolean(sheet.form) && kind !== 'marks';
+  const ready = usePicturesReady(own && kind === 'school' ? sheet.form : null, own ? cards.map((c) => c.photoUrl) : []);
+  const Card = !own ? ReportCard : kind === 'final' ? FinalReport : CardPaper;
   useTitle(name ? t('results.cardsOf', { name }) : t('results.cards'));
   return (
     <>
@@ -32,14 +31,14 @@ export default function ReportCardsPage() {
         <PageHeader
           back={`/marks/results${sectionId ? `?sectionId=${sectionId}&term=${term}` : ''}`}
           title={name ? t('results.cardsOf', { name }) : t('results.cards')}
-          subtitle={cards.length ? t(own ? 'cards.pages' : 'results.pages', { count: cards.length }) : undefined}
+          subtitle={cards.length ? t(!own ? 'results.pages' : kind === 'final' ? 'cards.children' : 'cards.pages', { count: cards.length }) : undefined}
           actions={
             <Button startIcon={<I.print />} variant="contained" disabled={!cards.length || (own && !ready)} onClick={() => window.print()}>
               {t('common.print')}
             </Button>
           }
         />
-        {sheet.form && <CardKind value={own ? 'school' : 'marks'} onChange={(kind) => setParams({ sectionId, term, kind }, { replace: true })} />}
+        {sheet.form && <CardKind value={kind} onChange={(x) => setParams({ sectionId, term, kind: x }, { replace: true })} />}
         {!own && (
           <TermSelect
             terms={RESULT_TERMS}

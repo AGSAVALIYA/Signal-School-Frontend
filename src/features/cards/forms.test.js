@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FORMS, changes, fillIn, linesOf, progress, termNow } from './forms';
+import { FORMS, changes, fillIn, linesOf, progress, progressOfYear, termNow } from './forms';
+import { average, summaryOf } from './final';
 import { classOnCard, coverOf, monthRows } from './paper';
 
-describe('the two cards', () => {
+describe('the five cards', () => {
   it('have a place on the paper for every line, from top to bottom', () => {
     for (const form of Object.values(FORMS)) {
       const rows = Object.values(form.rows);
@@ -12,7 +13,13 @@ describe('the two cards', () => {
   });
   it('keep their numbers: what schools have saved belongs to them', () => {
     const counts = Object.fromEntries(Object.entries(FORMS).map(([k, f]) => [k, f.sections.map(([, , lines]) => lines.length)]));
-    expect(counts).toEqual({ kg: [8, 5, 6, 5, 4, 3, 4, 2, 2, 4, 4, 4, 3], high: [5, 5, 6, 6, 4, 3, 5, 5, 5, 4, 6] });
+    expect(counts).toEqual({
+      jkg: [8, 5, 8, 6, 3, 2, 3, 4, 3, 3, 4, 4, 2],
+      low: [8, 6, 8, 6, 3, 6, 3, 3, 3, 3, 4, 5],
+      mid: [10, 7, 7, 7, 4, 6, 2, 3, 3, 4, 4, 5],
+      kg: [8, 5, 6, 5, 4, 3, 4, 2, 2, 4, 4, 4, 3],
+      high: [5, 5, 6, 6, 4, 3, 5, 5, 5, 4, 6],
+    });
   });
 });
 
@@ -29,6 +36,27 @@ describe('filling in', () => {
   });
 });
 
+describe('the final report', () => {
+  it('takes the average of grades, the better one in the middle', () => {
+    expect([['A', 'B'], ['B', 'C'], ['A', 'C'], ['C', 'C', 'B'], [undefined, 'A', ''], [], [null]].map(average)).toEqual(['A', 'B', 'B', 'C', 'A', null, null]);
+  });
+  it('puts all terms together: by section, for the whole card, and how many lines have which grade', () => {
+    const form = FORMS.low;
+    let answers = fillIn(form, { '1.1.1': 'C', '1.1.1.note': 'more practice' }, 1, 'A');
+    answers = fillIn(form, answers, 2, 'C');
+    const { sections, whole, counts } = summaryOf(form, answers);
+    expect(sections).toHaveLength(12);
+    expect(sections[0]).toEqual({ letter: 'अ', title: 'ऐकणे व बोलणे', terms: ['A', 'C', null, null], year: 'B' });
+    expect(whole).toEqual({ terms: ['A', 'C', null, null], year: 'B' });
+    expect(counts.map((c) => c.terms)).toEqual([
+      [57, 0, 0, 0],
+      [0, 0, 0, 0],
+      [1, 58, 0, 0],
+    ]);
+    expect(progressOfYear(form, answers)).toEqual({ done: 116, total: 232 });
+  });
+});
+
 describe('the term of today', () => {
   const year = { startDate: '2026-06-15', endDate: '2027-04-30' };
   it('goes with the school year', () => {
@@ -41,7 +69,8 @@ describe('the term of today', () => {
 
 describe('what stands on the paper', () => {
   it('names the class as the card does', () => {
-    expect(['Std 8', 'Std 10 B', 'Senior KG', 'Balwadi'].map(classOnCard)).toEqual(['८ वी', '१० वी B', 'मोठा शिशु', 'Balwadi']);
+    expect(['Std 8', 'Std 10 B', 'Senior KG', 'Junior KG', 'Balwadi'].map(classOnCard)).toEqual(['८ वी', '१० वी B', 'मोठा शिशु', 'छोटा शिशु', 'Balwadi']);
+    expect(['Std 1', 'Std 2 A', 'Std 3', 'Std 4', 'Std 5'].map(classOnCard)).toEqual(['१ ली', '२ री A', '३ री', '४ थी', '५ वी']);
   });
   it('writes age and birthday, or the year when only that is known', () => {
     const year = { name: '2026-27', endDate: '2027-04-30' };

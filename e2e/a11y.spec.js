@@ -21,6 +21,7 @@ const PAGES = {
     '/marks/results?sectionId=18&term=S1',
     '/marks/results/cards?sectionId=18&term=S1',
     '/marks/cards',
+    '/marks/results/cards?sectionId=18&kind=final',
     '/staff/roles',
     '/staff/roles/new',
     '/staff/roles/teacher',

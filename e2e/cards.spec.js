@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalScroll, login, watchErrors } from './helpers';
 
-// The school's own report card (गुणपत्रिका): filled in child by child, printed as the school designed it. In the demo Balwadi has one.
+// The school's own report card (गुणपत्रिका): filled in child by child, printed as the school designed it. Every class of the demo has one.
 const main = (page) => page.locator('main');
 const phone = () => test.info().project.name !== 'desktop';
 const rows = (page) => main(page).locator('a.row');
@@ -90,6 +90,7 @@ test('opens also when the school year comes later than the class', async ({ page
 });
 
 test('a class without this card can be chosen too: it says so and leads to its card with marks', async ({ page }) => {
+  await without(page, 'Std 5 A');
   await login(page, 'principal@demo.test');
   await page.goto('/marks/cards');
   await main(page).getByRole('combobox', { name: 'Class' }).click();
@@ -100,13 +101,121 @@ test('a class without this card can be chosen too: it says so and leads to its c
   await expect(main(page).getByRole('article').first()).toBeVisible();
 });
 
-test('teachers of other classes do not see it', async ({ page }) => {
+test('teachers see the cards of their own classes', async ({ page }) => {
+  await login(page, 'sunita@demo.test');
+  await page.goto('/marks/cards');
+  await main(page).getByRole('combobox', { name: 'Class' }).click();
+  await expect(page.getByRole('option')).toHaveText(['Std 1 A']);
+});
+
+test('without a class that has a card there is no tab for it', async ({ page }) => {
+  await without(page);
   await login(page, 'sunita@demo.test');
   await page.goto('/marks');
   await expect(main(page).getByRole('tab', { name: 'Results' })).toBeVisible();
   await expect(main(page).getByRole('tab', { name: 'Report card' })).toHaveCount(0);
   await page.goto('/marks/cards');
   await expect(main(page).getByText('No class with this card')).toBeVisible();
+});
+
+// Classes that are named in another way have no card.
+const without = (page, name) =>
+  page.route('**/api/v1/sections*', async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    for (const x of body.data) if (!name || x.name === name) x.reportForm = null;
+    await route.fulfill({ response: res, json: body });
+  });
+
+test('the final report puts all four terms on one sheet, also what is not saved yet', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page, 'sunita@demo.test');
+  await page.goto('/marks/cards');
+  await main(page).getByRole('tab', { name: 'सहामाही' }).click();
+  const row = rows(page).filter({ hasText: '58 of 58' }).first();
+  const name = (await row.locator('b').first().textContent()).replace(/^\d+\. /, '');
+  await row.click();
+  await main(page).getByRole('tab', { name: 'वार्षिक' }).click();
+  const first = line(page, 'आवाजातील फरक ओळखतो');
+  await first.getByRole('button', { name: /^क,/ }).click();
+  await first.getByRole('button', { name: 'Comment' }).click();
+  await first.getByRole('textbox', { name: 'Comment' }).fill('W'.repeat(60));
+  await main(page).getByRole('tab', { name: 'अंतिम' }).click();
+  const sheet = main(page).getByRole('article', { name: `Final report of ${name}` });
+  await expect(sheet.getByText('W'.repeat(60))).toBeVisible();
+  await expect(sheet.getByRole('row', { name: /ऐकणे व बोलणे/ }).getByRole('cell')).toHaveCount(5);
+  await expect(
+    sheet
+      .getByRole('row', { name: /ऐकणे व बोलणे/ })
+      .getByRole('cell')
+      .nth(3),
+  ).toHaveText('क');
+  await expect(
+    sheet
+      .getByRole('row', { name: /ऐकणे व बोलणे/ })
+      .getByRole('cell')
+      .nth(2),
+  ).toHaveText('–');
+  await expect(
+    sheet
+      .getByRole('row', { name: /^सराव आवश्यक|क – सराव/ })
+      .getByRole('cell')
+      .nth(3),
+  ).toHaveText('१');
+  await expect(sheet.getByRole('row', { name: /हजर दिवस/ }).first()).toBeVisible();
+  await expect(sheet.locator('.line:not(.head)')).toHaveCount(58);
+  await expect(main(page).getByText('117 of 232')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await main(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await main(page)
+    .getByRole('link', { name: /^Print/ })
+    .click();
+  await expect(sheet).toBeVisible();
+  await expect(main(page).getByRole('tab', { name: 'Final report' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: /^Print/ })).toBeEnabled();
+  if (!phone()) {
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length).toBeLessThanOrEqual(3);
+  }
+  // The same for the whole class.
+  await page.goto('/marks/cards');
+  await main(page).getByRole('tab', { name: 'अंतिम' }).click();
+  await expect(rows(page).filter({ hasText: name })).toContainText('117 of 232');
+  await main(page).getByRole('link', { name: 'All report cards' }).click();
+  await expect(
+    main(page)
+      .getByRole('article', { name: /^Final report of/ })
+      .nth(3),
+  ).toBeVisible();
+  await expect(main(page).getByText(/^\d+ children$/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('each class has the card of its age', async ({ page }) => {
+  await login(page, 'principal@demo.test');
+  for (const [name, lines, words] of [
+    ['Balwadi A', 54, 'पूर्ण वाक्यात बोलतो'],
+    ['Std 4 A', 58, '२ ते २० पाढे म्हणतो'],
+    ['Std 5 A', 62, 'सम व विषम संख्या ओळखतो'],
+  ]) {
+    await page.goto('/marks/cards');
+    await main(page).getByRole('combobox', { name: 'Class' }).click();
+    await page.getByRole('option', { name, exact: true }).click();
+    await rows(page)
+      .filter({ hasText: `of ${lines}` })
+      .first()
+      .click();
+    await expect(line(page, words)).toBeVisible();
+    await main(page).getByRole('link', { name: 'Open report card' }).click();
+    await expect(main(page).locator('img.page')).toHaveCount(6);
+    await expect
+      .poll(() =>
+        main(page)
+          .locator('img.page')
+          .evaluateAll((all) => all.every((x) => x.complete && x.naturalWidth > 1000)),
+      )
+      .toBe(true);
+  }
 });
 
 // The longest that can be written: in broad letters, in one word without a gap, and in many short words.

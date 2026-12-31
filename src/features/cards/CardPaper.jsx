@@ -179,7 +179,7 @@ const LastPage = ({ form, answers: a }) => (
   <>
     {form.nature?.map((name, n) =>
       NATURE.map((col, i) => (
-        <At key={`${name}${i + 1}`} className="mid" {...col} y={34.85 + n * 2.315} h={2.3}>
+        <At key={`${name}${i + 1}`} className="mid" {...col} y={form.natureTop + n * 2.315} h={2.3}>
           {a[`nature.${n + 1}.${i + 1}`] && <Tick />}
         </At>
       )),
@@ -229,8 +229,9 @@ export default function CardPaper({ data }) {
 
 // Printing before the pictures have come would give empty pages. `photos`: links of the children's photos.
 export function usePicturesReady(form, photos = []) {
+  // `form` null: only the photos.
   const [ready, setReady] = useState(null);
-  const all = form ? [...PAGES.map((page) => picture(form, page)), ...photos.filter(Boolean)] : [];
+  const all = [...(form ? PAGES.map((page) => picture(form, page)) : []), ...photos.filter(Boolean)];
   const key = all.map((x) => x.split('?')[0]).join();
   useEffect(() => {
     let here = true;
