@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import { typedNumber } from '../../shared/utils/number';
+import { isAadhaar, masked } from './aadhaar';
 
 // The student form's fields, their rules, and the translation between form and API.
 export const RELATIONS = ['father', 'mother', 'grandfather', 'grandmother', 'uncle', 'aunt', 'sibling', 'other']; // as in the API
@@ -36,11 +37,7 @@ const base = z.object({
   motherName: text,
   address: z.string().max(500, 'TOO_BIG').nullish(),
   bloodGroup: z.string().trim().max(5, 'TOO_BIG').nullish(),
-  aadhaarLast4: z
-    .string()
-    .regex(/^\d{4}$/, 'AADHAAR4')
-    .or(z.literal(''))
-    .nullish(),
+  aadhaar: text,
   grNumber: z.string().trim().max(30, 'TOO_BIG').nullish(),
   rollNumber: whole(1, 999),
   admissionDate: text,
@@ -48,7 +45,11 @@ const base = z.object({
 });
 
 // A child who left has no class this year: nothing to choose then (re-admission gives one).
-export const schemaFor = (hasClass) => (hasClass ? base : base.extend({ classSectionId: z.number().nullish() })).superRefine(dates);
+// A saved Aadhaar number stands in the form as XXXX XXXX 2346: that is no mistake as long as nobody changes it.
+export const schemaFor = (hasClass, student) =>
+  (hasClass ? base : base.extend({ classSectionId: z.number().nullish() }))
+    .extend({ aadhaar: z.string().refine((v) => !v.trim() || v === masked(student?.aadhaarLast4) || isAadhaar(v), 'AADHAAR') })
+    .superRefine(dates);
 
 // Fields under "More details": the section opens by itself when one of them has a problem.
 export const MORE_FIELDS = [
@@ -60,7 +61,7 @@ export const MORE_FIELDS = [
   'grNumber',
   'admissionDate',
   'bloodGroup',
-  'aadhaarLast4',
+  'aadhaar',
   'consentPhoto',
 ];
 
@@ -81,7 +82,7 @@ export const toForm = (s, sectionId) => ({
   motherName: s?.motherName ?? '',
   address: s?.address ?? '',
   bloodGroup: s?.bloodGroup ?? '',
-  aadhaarLast4: s?.aadhaarLast4 ?? '',
+  aadhaar: masked(s?.aadhaarLast4),
   grNumber: s?.grNumber ?? '',
   rollNumber: s?.enrollment?.rollNumber ?? null,
   admissionDate: s?.admissionDate ?? '',
@@ -95,6 +96,7 @@ export function toBody({ dobUnknown, approxAge, ...values }, student) {
     dobIsApproximate: dobUnknown,
     estimatedBirthYear: dobUnknown && approxAge ? thisYear() - approxAge : null,
   };
+  if (body.aadhaar === masked(student?.aadhaarLast4)) delete body.aadhaar;
   // The register number of a saved child can be changed, not removed.
   if (student && !body.grNumber) delete body.grNumber;
   if (student && !student.enrollment) ['classSectionId', 'rollNumber'].forEach((k) => delete body[k]);

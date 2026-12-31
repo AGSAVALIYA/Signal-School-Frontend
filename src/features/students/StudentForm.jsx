@@ -48,7 +48,7 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   const hasClass = !student || Boolean(student.enrollment);
   const [more, setMore] = useState(Boolean(student));
   const { control, getValues, handleSubmit, setError, setValue, formState } = useForm({
-    resolver: zodResolver(schemaFor(hasClass)),
+    resolver: zodResolver(schemaFor(hasClass, student)),
     // The class that is open in the list, or the teacher's only class.
     defaultValues: toForm(student, sectionId && mine(sectionId) ? sectionId : ids.length === 1 ? ids[0] : null),
     shouldFocusError: false, // done below: the field may be inside the closed section
@@ -213,7 +213,11 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
                 {g('grNumber', t('students.fields.grNumber'), { helperText: student ? undefined : t('students.grAuto') })}
                 {g('admissionDate', t('students.fields.admissionDate'), { type: 'date' })}
                 {g('bloodGroup', t('students.fields.bloodGroup'))}
-                {g('aadhaarLast4', t('students.fields.aadhaarLast4'), { slotProps: { htmlInput: { inputMode: 'numeric', maxLength: 4 } } })}
+                {g('aadhaar', t('students.fields.aadhaar'), {
+                  helperText: student?.aadhaarLast4 ? t('students.aadhaarChange') : undefined,
+                  onFocus: (e) => e.target.select(),
+                  slotProps: { htmlInput: { inputMode: 'numeric', maxLength: 14, autoComplete: 'off' } },
+                })}
                 <Grid size={{ xs: 12 }}>
                   <CheckField control={control} name="consentPhoto" label={t('students.fields.consentPhoto')} />
                 </Grid>

@@ -1,7 +1,7 @@
 // What a role may do, in the groups and the order in which the page shows it. The words are `roles.can.<permission>`; which of them a
 // role can get comes from the API (`offered`).
 export const GROUPS = {
-  children: ['students.write', 'health.write', 'students.leave', 'students.import'],
+  children: ['students.write', 'students.aadhaar', 'health.write', 'students.leave', 'students.import'],
   lessons: ['attendance.write', 'attendance.override', 'diary.write', 'syllabus.complete', 'syllabus.edit', 'marks.write', 'books.manage'],
   look: ['reports.view', 'audit.view'],
   run: ['structure.manage', 'years.manage', 'users.manage', 'school.manage'],

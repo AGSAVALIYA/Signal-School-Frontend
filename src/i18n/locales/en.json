@@ -288,7 +288,7 @@
       "motherName": "Mother's name",
       "address": "Address",
       "bloodGroup": "Blood group",
-      "aadhaarLast4": "Aadhaar (last 4 digits only)",
+      "aadhaar": "Aadhaar number",
       "admissionDate": "Admission date",
       "grNumber": "Register number (GR)",
       "rollNumber": "Roll no.",
@@ -379,7 +379,10 @@
     "typedBefore": "What you typed before is still here.",
     "parent": "Parent",
     "gr": "GR no.",
-    "rollAuto": "Leave empty for the next number"
+    "rollAuto": "Leave empty for the next number",
+    "aadhaarChange": "To change it, type all 12 digits. Empty the box to remove it.",
+    "aadhaarShow": "Show",
+    "aadhaarHide": "Hide"
   },
   "import": {
     "title": "Import from Excel",
@@ -687,7 +690,8 @@
       "structure_manage": "Classes, subjects, activities and holidays",
       "years_manage": "Academic years",
       "users_manage": "Teachers and staff, their classes and passwords",
-      "school_manage": "School settings, logo and colours"
+      "school_manage": "School settings, logo and colours",
+      "students_aadhaar": "See whole Aadhaar numbers"
     },
     "otherLanguages": "Name in other languages",
     "fillNames": "Fill in",
@@ -987,7 +991,8 @@
       "role.update": "Changed a role",
       "role.delete": "Deleted a role",
       "health.add_file": "Added a file to a check-up",
-      "health.delete_file": "Deleted a file of a check-up"
+      "health.delete_file": "Deleted a file of a check-up",
+      "student.aadhaar": "Looked at an Aadhaar number"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -1089,14 +1094,16 @@
     "offlineTitle": "No internet",
     "offlineText": "This screen was not opened on this phone before. Try again when there is internet.",
     "BOOK_INCOMPLETE": "Some pages of this book are missing. Choose the same PDF again to finish it.",
-    "TOO_MANY_FILES": "This has as many files as it can hold. Delete one first"
+    "TOO_MANY_FILES": "This has as many files as it can hold. Delete one first",
+    "AADHAAR_TAKEN": "This Aadhaar number already belongs to {{name}} (GR {{gr}})",
+    "AADHAAR_UNREADABLE": "This Aadhaar number cannot be read any more. Please enter it again"
   },
   "fieldErrors": {
     "REQUIRED": "Required",
     "INVALID": "Please check this",
     "DUPLICATE": "Already used",
     "PHONE": "Enter a valid mobile number",
-    "AADHAAR4": "Enter 4 digits",
+    "AADHAAR": "This is not a correct Aadhaar number. Check all 12 digits",
     "MIN_8": "At least 8 characters",
     "PASSWORD_MISMATCH": "Passwords do not match",
     "WRONG": "Wrong",

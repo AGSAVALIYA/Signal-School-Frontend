@@ -29,6 +29,7 @@ const FIELD = {
   address: 'students.fields.address',
   gr_number: 'students.fields.grNumber',
   admission_date: 'students.fields.admissionDate',
+  aadhaar: 'students.fields.aadhaar',
 };
 const AFFECTED = ['/students', '/sections', '/attendance', '/today', '/dashboard', '/marks'];
 const PAGE = 50;

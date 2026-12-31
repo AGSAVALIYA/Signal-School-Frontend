@@ -14,6 +14,7 @@ import Segments from '../../shared/components/Segments';
 import PhotoPicker from '../../shared/components/PhotoPicker';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { fmtDate, localName, todayISO } from '../../shared/utils/format';
+import AadhaarFact from './AadhaarFact';
 import StudentForm from './StudentForm';
 import LeaveDialog from './LeaveDialog';
 import DiaryList from '../diary/DiaryList';
@@ -76,7 +77,7 @@ function Studies({ s, history, year }) {
 }
 
 // The child's line in the register. Nothing is said twice: name, class and roll number stand at the top of the page.
-function Details({ s, children }) {
+function Details({ s, own, children }) {
   const { t, i18n } = useTranslation();
   const f = (k) => t(`students.fields.${k}`);
   const age =
@@ -103,7 +104,7 @@ function Details({ s, children }) {
           <Fact label={f('gender')}>{s.gender && t(`students.gender.${s.gender}`)}</Fact>
           <Fact label={f('admissionDate')}>{fmtDate(s.admissionDate)}</Fact>
           <Fact label={f('bloodGroup')}>{s.bloodGroup}</Fact>
-          <Fact label={f('aadhaarLast4')}>{s.aadhaarLast4 && `XXXX-XXXX-${s.aadhaarLast4}`}</Fact>
+          <Fact label={f('aadhaar')}>{s.aadhaarLast4 && <AadhaarFact key={s.aadhaarLast4} s={s} own={own} />}</Fact>
           <Fact label={t('classes.tabs.activities')}>{s.activities?.map((a) => localName(a, i18n.language)).join(', ')}</Fact>
         </Facts>
       </Section>
@@ -234,7 +235,7 @@ export default function StudentProfilePage() {
               />
               {tab === 'studies' && <Studies s={s} history={history} year={selected} />}
               {tab === 'details' && (
-                <Details s={s}>
+                <Details s={s} own={own}>
                   {canLeave && active && !readOnly && (
                     <Button color="warning" variant="tonal" onClick={() => setOpen('leave')} sx={{ justifySelf: 'start' }}>
                       {t('students.markLeft')}

@@ -12,6 +12,7 @@ const P = {
   'students.write': ['owner', 'admin', 'clerk', 'teacher'],
   'students.leave': ['owner', 'admin', 'clerk'],
   'students.import': ['owner', 'admin', 'clerk'],
+  'students.aadhaar': ['owner', 'admin', 'clerk'],
   'attendance.write': ['owner', 'admin', 'teacher'],
   'attendance.override': ['owner', 'admin'],
   'diary.write': ['owner', 'admin', 'teacher'],

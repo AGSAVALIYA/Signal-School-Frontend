@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalScroll, login, watchErrors } from './helpers.js';
+import { isAadhaar } from '../src/features/students/aadhaar.js';
 
 // Children these tests add. The number keeps two runs on the same database apart.
 const newName = (what) => `Fork A ${what} ${Date.now().toString(36)}`;
@@ -39,6 +40,12 @@ async function addChild(page, name, className = 'Std 1 A') {
   await rows(page).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
+
+// A made-up number that no child has yet, with the last digit that makes it right.
+const newAadhaar = () => {
+  const start = `2${String(Date.now()).slice(-6)}${String(Math.random()).slice(2, 6)}`;
+  return [...'0123456789'].map((d) => start + d).find(isAadhaar);
+};
 
 test('the list keeps its filters, and says what to do when nothing matches', async ({ page }) => {
   const errors = watchErrors(page);
@@ -132,10 +139,10 @@ test('a problem hidden under "More details" is shown, and pressing Enter twice a
   await dialog.getByRole('button', { name: 'Save student' }).click();
   await expect(aadhaar).toBeFocused();
   await expect(aadhaar).toBeInViewport();
-  await expect(dialog.getByText('Enter 4 digits')).toBeVisible();
+  await expect(dialog.getByText('This is not a correct Aadhaar number', { exact: false })).toBeVisible();
   expect(sent).toHaveLength(0);
 
-  await aadhaar.fill('1234');
+  await aadhaar.fill(newAadhaar());
   await dialog.getByLabel(/^Full name/).press('Enter');
   const anyway = dialog.getByRole('button', { name: 'No, add as a new child' });
   await expect(anyway.or(page.getByText(name, { exact: false }))).toBeVisible();
@@ -426,5 +433,55 @@ test('certificate and report card say what is wrong instead of showing an empty 
   const left = await rows(page).first().getAttribute('href');
   await page.goto(`/report-card/${left.split('/').at(-1)}?term=nonsense`);
   await expect(page.getByText(/^This child is not in any class in /)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the whole Aadhaar number: entered once, hidden, shown on request to the office only', async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  const number = newAadhaar();
+  await login(page, 'clerk@demo.test');
+  await page.goto('/students');
+  await page.getByRole('button', { name: 'Add student' }).click();
+  const dialog = page.getByRole('dialog');
+  const name = newName('Aadhaar');
+  await dialog.getByLabel(/^Full name/).fill(name);
+  await choose(page, dialog, /^Class/, 'Std 1 A');
+  await dialog.getByRole('button', { name: /^More details/ }).click();
+  await dialog.getByLabel('Aadhaar number').fill(number);
+  await dialog.getByRole('button', { name: 'Save student' }).click();
+  const anyway = dialog.getByRole('button', { name: 'No, add as a new child' });
+  await expect(anyway.or(page.getByText(name, { exact: false })).first()).toBeVisible();
+  if (await anyway.isVisible()) await anyway.click();
+  await expect(dialog).toBeHidden();
+  await page.getByLabel('Search', { exact: true }).fill(name);
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  const hidden = page.getByText(`XXXX XXXX ${number.slice(-4)}`);
+  await expect(hidden).toBeVisible();
+  await page.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(page.getByText(number.replace(/(\d{4})(?=\d)/g, '$1 '))).toBeVisible();
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
+  await expect(hidden).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  // Another change leaves it alone.
+  await page.getByRole('button', { name: 'Edit student' }).click();
+  await expect(dialog.getByLabel('Aadhaar number')).toHaveValue(`XXXX XXXX ${number.slice(-4)}`);
+  await dialog.getByLabel('Address').fill('Teen Hath Naka');
+  await dialog.getByRole('button', { name: 'Save student' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Teen Hath Naka')).toBeVisible();
+  await page.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(page.getByText(number.replace(/(\d{4})(?=\d)/g, '$1 '))).toBeVisible();
+
+  // Their class teacher sees the last 4 digits only.
+  const context = await browser.newContext();
+  const teacher = await context.newPage();
+  await login(teacher, 'sunita@demo.test');
+  await teacher.goto(page.url());
+  await expect(teacher.getByText(`XXXX XXXX ${number.slice(-4)}`)).toBeVisible();
+  await expect(teacher.getByRole('button', { name: 'Show', exact: true })).toHaveCount(0);
+  await context.close();
   expect(errors).toEqual([]);
 });

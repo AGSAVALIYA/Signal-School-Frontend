@@ -7,6 +7,10 @@ versions: [Semantic Versioning](https://semver.org/).
 
 - Marks → Report card lists every class. One without the school's own card says so and leads to its card with marks, instead of missing in the list.
 
+### Aadhaar numbers
+
+- All 12 digits instead of the last 4: checked while typing, shown as XXXX XXXX 1234, and whole for a minute on **Show** (office, principal, owner; a tick in **Roles**).
+
 ### Roles, and files for health check-ups
 
 - **Name in other languages** of a role: one button, filled with suggestions, saved only on Save. **Project Head** and other roles for all schools; owners choose what

@@ -290,7 +290,7 @@ export const PARTS = [
               'Green came, orange was on leave, red was absent. A tap on a day says more.',
               'The arrows lead to the months before.',
               'The phone number of a family is only here, never in a list.',
-              'Of Aadhaar only the last 4 digits are kept.',
+              'The Aadhaar number is hidden. The office can show it.',
               'The record of a child is never deleted, also when the child leaves.',
             ]),
           ]),
@@ -856,7 +856,7 @@ export const PARTS = [
                   'Links to photos stop working after a short time.',
                 ]),
                 notes('Only what is needed', [
-                  'No full Aadhaar number, no bank data.',
+                  'Aadhaar numbers are encrypted and hidden. No bank data.',
                   'Phone numbers only on the child’s own page.',
                   'Parents say whether photos are allowed.',
                 ]),
