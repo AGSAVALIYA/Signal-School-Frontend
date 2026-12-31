@@ -19,7 +19,7 @@ export function Stars({ value, size = 18, blank }) {
       sx={{ display: 'inline-flex', verticalAlign: 'middle', gap: '1px', flexShrink: 0 }}
     >
       {[1, 2, 3, 4, 5].map((n) => {
-        const part = Math.round(Math.max(0, Math.min(1, value - n + 1)) * 100);
+        const part = Math.round(Math.max(0, Math.min(1, (value ?? 0) - n + 1)) * 100);
         return (
           <svg key={n} width={size} height={size} viewBox="0 0 24 24" aria-hidden>
             <linearGradient id={`${id}${n}`}>

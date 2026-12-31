@@ -32,6 +32,7 @@ const PAGES = {
     '/staff-attendance',
     '/teacher-work',
     '/teacher-work/4',
+    '/teacher-work/points',
     '/staff-attendance?tab=people',
     '/staff-attendance?tab=machines',
     '/years',

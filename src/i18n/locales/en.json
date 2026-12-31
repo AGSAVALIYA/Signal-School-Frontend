@@ -1013,7 +1013,8 @@
       "machine.link": "Linked people of the machine with the staff",
       "work.update": "Changed photos or the note of an activity",
       "work.review": "Rated an activity of a teacher",
-      "work.review_month": "Rated the month of a teacher"
+      "work.review_month": "Rated the month of a teacher",
+      "work.points": "Changed the points of the monthly review"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -1399,7 +1400,8 @@
       "staffLink": "link teacher, machine users, machine names, who is who",
       "staffMonth": "teachers muster, monthly teachers attendance, salary days, working hours, working days",
       "teacherWork": "teacher report, activity photos, rating, stars, remarks, performance, what teachers did, proof",
-      "myWork": "my photos, my activities, what I taught, my report"
+      "myWork": "my photos, my activities, what I taught, my report",
+      "reviewPoints": "review points, parameters, criteria, add a point, teacher evaluation"
     },
     "tabs": {
       "students": {
@@ -1758,6 +1760,17 @@
       "parents": "Contact with parents",
       "programmes": "Part in the programmes of the organisation",
       "goals": "Commitment to the goals of Signal Shala"
-    }
+    },
+    "pointsTitle": "Points of the monthly review",
+    "changePoints": "Change points",
+    "pointsHelp": "A month of every teacher is judged on these points, in all schools of the trust. A changed name also shows in earlier months.",
+    "pointName": "Point",
+    "addPoint": "Add a point",
+    "removePoint": "Remove",
+    "removedPoints": "Removed points",
+    "removedPointsNote": "Months that were already rated still show them. Nothing is lost.",
+    "bringBack": "Bring back",
+    "pointEmpty": "Write a name for every point, or remove it.",
+    "pointTwice": "Two points have the same name."
   }
 }

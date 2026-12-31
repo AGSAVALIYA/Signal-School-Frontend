@@ -139,3 +139,65 @@ test('teachers cannot open the work of the others, and the report stands on the 
   await page.goto('/teacher-work');
   await expect(main(page).getByRole('heading', { name: "Teachers' work" })).toHaveCount(0);
 });
+
+test('the trust owner changes the points of the monthly review; what was rated before stays', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page, 'owner@demo.test');
+  await page.goto('/teacher-work');
+  await main(page)
+    .getByRole('link', { name: /Rahul Verma/ })
+    .click();
+  const review = main(page)
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: /^Monthly review/ }) });
+  await expect(review.getByRole('heading', { level: 3 })).toHaveCount(8);
+  const report = page.url();
+  await review.getByRole('link', { name: 'Change points' }).click();
+  const field = (n) => main(page).getByRole('textbox', { name: `Point ${n}`, exact: true });
+  const save = main(page).getByRole('button', { name: 'Save', exact: true });
+  await expect(field(7)).toHaveValue('Commitment to the goals of Signal Shala');
+  await expect(save).toBeDisabled();
+  await expectNoHorizontalScroll(page);
+
+  // Another name, one removed, one added and moved up. Without a name it cannot be saved, nor twice with the same.
+  await field(1).fill('Topics done on time');
+  await main(page).getByRole('button', { name: 'Remove: Innovation' }).click();
+  await main(page).getByRole('button', { name: 'Add a point' }).click();
+  await expect(field(7)).toBeFocused();
+  await save.click();
+  await expect(main(page).getByRole('alert')).toHaveText('Write a name for every point, or remove it.');
+  await field(7).fill('Quality of teaching');
+  await save.click();
+  await expect(main(page).getByRole('alert')).toHaveText('Two points have the same name.');
+  await field(7).fill('Comes on time');
+  await main(page).getByRole('button', { name: 'Move up: Comes on time' }).click();
+  await save.click();
+  await expect(main(page).getByText('Saved')).toBeVisible();
+
+  // Rated before, so the removed one is still in this month.
+  await page.goto(report);
+  await expect(review.getByRole('heading', { level: 3 })).toHaveText([
+    'Topics done on time',
+    'Quality of teaching',
+    'Bond with the children',
+    'Contact with parents',
+    'Part in the programmes of the organisation',
+    'Comes on time',
+    'Commitment to the goals of Signal Shala',
+    'Innovation',
+    'Remark for the whole month',
+  ]);
+  await review.locator('label').filter({ hasText: 'Comes on time: 5, Very good' }).click();
+  await expect(review.getByText('Saved')).toBeVisible();
+
+  // Back to the seven.
+  await page.goto('/teacher-work/points');
+  await main(page).getByRole('button', { name: 'Remove: Comes on time' }).click();
+  await main(page).getByRole('button', { name: 'Bring back: Innovation' }).click();
+  await save.click();
+  await expect(main(page).getByText('Saved')).toBeVisible();
+  await page.reload();
+  await expect(field(7)).toHaveValue('Innovation');
+  await expect(main(page).getByRole('button', { name: 'Bring back: Comes on time' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

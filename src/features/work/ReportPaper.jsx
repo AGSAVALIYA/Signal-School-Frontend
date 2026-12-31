@@ -7,7 +7,7 @@ import { fmtDate, todayISO } from '../../shared/utils/format';
 import { roleName } from '../../shared/utils/permissions';
 import { timeText } from '../attendance/registerTime';
 import { figuresOf } from './figures';
-import { POINTS } from './points';
+import { pointName, pointsFor } from './points';
 import { Stars } from './Stars';
 
 const INK = '#1b1f27';
@@ -126,9 +126,9 @@ export default function ReportPaper({ data, judged, large }) {
           <h2>{t('work.monthReview', { month: dayjs(`${r.month}-01`).format('MMMM YYYY') })}</h2>
           <table>
             <tbody>
-              {POINTS.map((key) => (
+              {pointsFor(data.points, r).map(({ key, name }) => (
                 <tr key={key}>
-                  <th scope="row">{t(`work.points.${key}`)}</th>
+                  <th scope="row">{pointName(t, { key, name })}</th>
                   <td>
                     <Stars value={r.points[key]?.rating} size={16} blank />
                   </td>

@@ -175,6 +175,7 @@ const PARTS = [
   },
   // Teachers and staff
   { id: 'addStaff', name: 'staff.add', icon: 'addPerson', at: ['nav.staff'], to: '/staff?new=1', perm: 'users.manage' },
+  { id: 'reviewPoints', name: 'work.pointsTitle', icon: 'edit', at: ['nav.teacherWork'], to: '/teacher-work/points', perm: 'org.manage' },
   { id: 'roles', name: 'roles.title', icon: 'lock', at: ['nav.staff'], to: '/staff/roles', perm: 'org.manage' },
   {
     id: 'staffMachine',
