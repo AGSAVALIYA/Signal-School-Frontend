@@ -14,8 +14,9 @@ import useDraft from '../../shared/hooks/useDraft';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { discardUnsaved, useUnsaved } from '../../shared/hooks/useUnsaved';
 import { roleName } from '../../shared/utils/permissions';
-import OtherLanguages from './OtherLanguages';
-import { GROUPS, othersThan, same, toggle, wordOf } from './roles';
+import OtherLanguages from '../../shared/components/OtherLanguages';
+import { namesToSend } from '../../shared/utils/otherNames';
+import { GROUPS, same, toggle, wordOf } from './roles';
 
 const nameOf = (r) => ({ role: r.role, roleName: r.name, roleNames: r.nameTranslations });
 const NEW = { id: null, name: '', nameTranslations: {}, scope: 'classes', permissions: ['reports.view'], people: 0 };
@@ -34,7 +35,7 @@ function RoleForm({ role, offered }) {
   const inv = { invalidate: ['/roles', '/users', '/audit'] };
   const permissions = draft.permissions.filter((p) => offered[draft.scope].includes(p));
   // Only the boxes that are on the screen: a name typed anew in Marathi has no other Marathi name.
-  const names = Object.fromEntries(othersThan(draft.name, i18n.language).map((l) => [l, draft.nameTranslations?.[l]?.trim() || null]));
+  const names = namesToSend(draft.name, draft.nameTranslations, i18n.language);
   const everything = draft.scope === 'trust';
   const save = useSend(
     (body) =>
@@ -79,6 +80,7 @@ function RoleForm({ role, offered }) {
           <OtherLanguages
             name={draft.name}
             names={draft.nameTranslations ?? {}}
+            suggest={(name, language) => api.post('/roles/translate', { name, language }).then((x) => x.data)}
             onChange={(next) => setDraft((d) => ({ ...d, nameTranslations: next(d.nameTranslations ?? {}) }))}
           />
           <Section title={t('roles.where')} note={t(`roles.scopeText.${draft.scope}`)}>

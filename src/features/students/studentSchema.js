@@ -1,6 +1,8 @@
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import { typedNumber } from '../../shared/utils/number';
+import i18n from '../../i18n';
+import { namesToSend } from '../../shared/utils/otherNames';
 import { isAadhaar, masked } from './aadhaar';
 
 // The student form's fields, their rules, and the translation between form and API.
@@ -25,6 +27,7 @@ const dates = (v, ctx) => {
 const base = z.object({
   name: z.string().trim().min(1, 'REQUIRED').max(150, 'TOO_BIG'),
   classSectionId: z.number({ error: 'REQUIRED' }),
+  nameTranslations: z.record(z.string(), z.string().max(150, 'TOO_BIG').nullish()),
   gender: text,
   dob: text,
   dobUnknown: z.boolean(),
@@ -49,10 +52,15 @@ const base = z.object({
 export const schemaFor = (hasClass, student) =>
   (hasClass ? base : base.extend({ classSectionId: z.number().nullish() }))
     .extend({ aadhaar: z.string().refine((v) => !v.trim() || v === masked(student?.aadhaarLast4) || isAadhaar(v), 'AADHAAR') })
-    .superRefine(dates);
+    .superRefine((v, ctx) => {
+      dates(v, ctx);
+      // Given once, a child keeps a register number: it can be changed, not taken away.
+      if (student?.grNumber && !v.grNumber?.trim()) ctx.addIssue({ code: 'custom', path: ['grNumber'], message: 'REQUIRED' });
+    });
 
 // Fields under "More details": the section opens by itself when one of them has a problem.
 export const MORE_FIELDS = [
+  'nameTranslations',
   'guardianPhone2',
   'fatherName',
   'motherName',
@@ -70,6 +78,7 @@ const thisYear = () => new Date().getFullYear();
 export const toForm = (s, sectionId) => ({
   name: s?.name ?? '',
   classSectionId: s?.enrollment?.classSectionId ?? sectionId ?? null,
+  nameTranslations: { mr: '', hi: '', gu: '', en: '', ...s?.nameTranslations },
   gender: s?.gender ?? '',
   dob: s?.dob ?? '',
   dobUnknown: Boolean(s && !s.dob && s.estimatedBirthYear),
@@ -92,6 +101,7 @@ export const toForm = (s, sectionId) => ({
 export function toBody({ dobUnknown, approxAge, ...values }, student) {
   const body = {
     ...values,
+    nameTranslations: namesToSend(values.name, values.nameTranslations, i18n.language),
     dob: dobUnknown ? null : values.dob,
     dobIsApproximate: dobUnknown,
     estimatedBirthYear: dobUnknown && approxAge ? thisYear() - approxAge : null,

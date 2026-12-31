@@ -19,7 +19,7 @@ function ageOn(day, { dob, estimatedBirthYear }) {
 export function coverOf({ student, section, year, today }) {
   const age = ageOn(today < year.endDate ? today : year.endDate, student);
   return {
-    name: student.name,
+    name: student.marathiName || student.name,
     class: classOnCard(section),
     year: deva(year.name),
     age: age > 0 ? `${deva(age)} वर्षे` : '',

@@ -51,7 +51,8 @@
     "skipToContent": "Skip to the page",
     "takePhoto": "Take a photo",
     "choosePhoto": "Choose from phone",
-    "of": "{{done}} of {{total}}"
+    "of": "{{done}} of {{total}}",
+    "slow": "This is taking longer than usual."
   },
   "lang": {
     "choose": "Choose your language"
@@ -321,7 +322,8 @@
     },
     "sections": {
       "child": "Child",
-      "family": "Family and contact"
+      "family": "Family and contact",
+      "school": "School"
     },
     "tabs": {
       "details": "Details",
@@ -382,7 +384,10 @@
     "rollAuto": "Leave empty for the next number",
     "aadhaarChange": "To change it, type all 12 digits. Empty the box to remove it.",
     "aadhaarShow": "Show",
-    "aadhaarHide": "Hide"
+    "aadhaarHide": "Hide",
+    "call": "Call {{number}}",
+    "aadhaarWhole": "Show whole number",
+    "grFixed": "Only the office can change this number."
   },
   "import": {
     "title": "Import from Excel",
@@ -691,7 +696,8 @@
       "years_manage": "Academic years",
       "users_manage": "Teachers and staff, their classes and passwords",
       "school_manage": "School settings, logo and colours",
-      "students_aadhaar": "See whole Aadhaar numbers"
+      "students_aadhaar": "See whole Aadhaar numbers and Aadhaar cards",
+      "students_gr": "Change register (GR) numbers"
     },
     "otherLanguages": "Name in other languages",
     "fillNames": "Fill in",
@@ -992,7 +998,11 @@
       "role.delete": "Deleted a role",
       "health.add_file": "Added a file to a check-up",
       "health.delete_file": "Deleted a file of a check-up",
-      "student.aadhaar": "Looked at an Aadhaar number"
+      "student.aadhaar": "Looked at an Aadhaar number",
+      "student.add_document": "Added a document of a child",
+      "student.open_document": "Opened a document of a child",
+      "student.delete_document": "Deleted a document of a child",
+      "student.names": "Added names in other languages"
     },
     "person": "Person",
     "area": "Kind of change",
@@ -1373,7 +1383,7 @@
         "studies": "marks, results, attendance, calendar, percentage",
         "diary": "notes, homework",
         "health": "doctor, height, weight, medical",
-        "details": "phone, mobile, contact, address, parents, father, mother, guardian, birthday, aadhaar, blood group",
+        "details": "phone, mobile, contact, address, parents, father, mother, guardian, birthday, aadhaar, blood group, documents, papers, upload, aadhaar card, birth certificate",
         "history": "old, previous, history, last year",
         "reportCard": "result card, progress card, marksheet, print"
       },
@@ -1434,7 +1444,8 @@
     "pages_one": "{{count}} child, 6 pages",
     "pages_other": "{{count}} children, 6 pages each",
     "notThis": "{{name}} does not have this card",
-    "withMarks": "Open the card with marks"
+    "withMarks": "Open the card with marks",
+    "comment": "Comment"
   },
   "rolls": {
     "button": "Give roll numbers",
@@ -1528,6 +1539,30 @@
         "pdfTooLong": "This PDF has {{count}} pages. A book can have {{max}} at most.",
         "otherPdf": "This is not the same PDF. \"{{title}}\" has {{count}} pages; choose the file you began with."
       }
+    }
+  },
+  "documents": {
+    "heading": "Documents",
+    "note": "Photos or PDFs of papers, for example the Aadhaar card.",
+    "add": "Add document",
+    "type": "Which document?",
+    "title": "Name of the document",
+    "none": "No documents yet",
+    "locked": "only the office can open it",
+    "openPdf": "Open PDF",
+    "deleteConfirm": "Delete {{name}}?",
+    "types": {
+      "aadhaar": "Aadhaar card",
+      "birth_certificate": "Birth certificate",
+      "transfer_certificate": "Transfer / leaving certificate",
+      "caste_certificate": "Caste certificate",
+      "income_certificate": "Income certificate",
+      "domicile_certificate": "Domicile certificate",
+      "ration_card": "Ration card",
+      "bank_passbook": "Bank passbook",
+      "disability_certificate": "Disability certificate",
+      "parent_id": "Parent's ID",
+      "other": "Other document"
     }
   }
 }

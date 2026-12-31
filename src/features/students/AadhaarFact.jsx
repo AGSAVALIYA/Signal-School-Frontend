@@ -10,8 +10,8 @@ import { inFours, masked } from './aadhaar';
 const SECONDS = 60;
 
 // The last 4 digits, and the whole number for a minute when somebody who may see it asks. It is kept nowhere: not with the other
-// answers, not on the phone.
-export default function AadhaarFact({ s, own }) {
+// answers, not on the phone. `bare`: the last 4 digits stand in a box beside it already.
+export default function AadhaarFact({ s, own, bare }) {
   const { t } = useTranslation();
   const { access } = useAuth();
   const notify = useNotify();
@@ -35,10 +35,10 @@ export default function AadhaarFact({ s, own }) {
   };
   return (
     <Box component="span" sx={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1 }}>
-      <span role="status">{number ? inFours(number) : masked(s.aadhaarLast4)}</span>
+      <span role="status">{number ? inFours(number) : !bare && masked(s.aadhaarLast4)}</span>
       {s.hasAadhaar && own && can(access, 'students.aadhaar') && (
-        <Button size="small" disabled={busy} onClick={number ? () => setNumber(null) : show} sx={{ my: -1 }}>
-          {t(number ? 'students.aadhaarHide' : 'students.aadhaarShow')}
+        <Button size="small" disabled={busy} onClick={number ? () => setNumber(null) : show} sx={bare ? undefined : { my: -1 }}>
+          {t(number ? 'students.aadhaarHide' : bare ? 'students.aadhaarWhole' : 'students.aadhaarShow')}
         </Button>
       )}
     </Box>

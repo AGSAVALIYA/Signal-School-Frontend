@@ -100,11 +100,29 @@ export function HelpTip({ text }) {
   );
 }
 
-export const Loading = () => (
-  <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}>
-    <Loader />
-  </Box>
-);
+const PATIENCE = 8000;
+export function Loading() {
+  const { t } = useTranslation();
+  // Without a word nobody knows whether it is slow or broken.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), PATIENCE);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <Box sx={{ display: 'grid', placeItems: 'center', py: 6, gap: 2, textAlign: 'center' }}>
+      <Loader />
+      {slow && (
+        <Box role="status" sx={{ display: 'grid', gap: 1.5, justifyItems: 'center' }}>
+          <Typography>{t('common.slow')}</Typography>
+          <Button variant="tonal" onClick={() => window.location.reload()}>
+            {t('common.retry')}
+          </Button>
+        </Box>
+      )}
+    </Box>
+  );
+}
 
 // Placeholder rows while a list loads (feels faster than a spinner on slow networks).
 export const ListSkeleton = ({ rows = 5 }) => (

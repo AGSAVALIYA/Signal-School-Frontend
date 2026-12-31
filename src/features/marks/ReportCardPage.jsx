@@ -41,7 +41,8 @@ export default function ReportCardPage() {
           }
         />
         {data?.form && <CardKind value={own ? 'school' : 'marks'} onChange={(kind) => setParams({ term, kind }, { replace: true })} />}
-        {!own && (
+        {/* Only when it is clear which card it is: the school's own one has all terms on it. */}
+        {!own && (data || q.isError) && (
           <TermSelect
             terms={RESULT_TERMS}
             value={term}

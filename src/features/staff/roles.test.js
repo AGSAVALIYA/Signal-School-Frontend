@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import en from '../../i18n/locales/en.json';
 import { can, isStaff, roleName } from '../../shared/utils/permissions';
 import i18n from '../../i18n';
-import { GROUPS, othersThan, keyOf, roleBody, same, toggle, wordOf } from './roles';
+import { othersThan } from '../../shared/utils/otherNames';
+import { GROUPS, keyOf, roleBody, same, toggle, wordOf } from './roles';
 
 describe('what somebody may do', () => {
   it('is what the server says, else the standard of the role', () => {

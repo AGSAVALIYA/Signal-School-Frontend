@@ -7,6 +7,14 @@ versions: [Semantic Versioning](https://semver.org/).
 
 - Marks → Report card lists every class. One without the school's own card says so and leads to its card with marks, instead of missing in the list.
 
+### Names, papers and comments
+
+- **Details of a child** are changed on the page itself, all of them, also the empty ones; no window any more. A number that another child has says whose it is.
+- **Name in other languages** for children, suggested on the phone; every list, the search and the printed card use it.
+- **Documents**: photos and PDFs of a child's papers.
+- **Comments** beside अ, ब, क on the printed card, made smaller until they fit.
+- A page that loads for long says so and offers to try again. The report card no longer shows the box for the term before it knows which card it is.
+
 ### Aadhaar numbers
 
 - All 12 digits instead of the last 4: checked while typing, shown as XXXX XXXX 1234, and whole for a minute on **Show** (office, principal, owner; a tick in **Roles**).

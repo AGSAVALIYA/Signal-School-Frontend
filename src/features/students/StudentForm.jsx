@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Alert,
@@ -22,12 +22,12 @@ import { newKey } from '../../api/once';
 import { session } from '../../api/session';
 import { useTranslation } from 'react-i18next';
 import AppDialog, { DialogCancel } from '../../shared/components/AppDialog';
-import { CheckField, Field, applyServerErrors } from '../../shared/components/fields';
+import { applyServerErrors } from '../../shared/components/fields';
 import { useSections } from '../../shared/components/SectionSelect';
 import { useNotify } from '../../shared/hooks/useNotify';
-import { todayISO } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
-import { MORE_FIELDS, RELATIONS, formErrors, schemaFor, toBody, toForm } from './studentSchema';
+import useStudentFields from './studentFields';
+import { MORE_FIELDS, formErrors, schemaFor, toBody, toForm } from './studentSchema';
 import { AdmissionYear, useAdmissionYear } from '../years/AdmissionYear';
 import useMyClasses from './useMyClasses';
 
@@ -35,39 +35,38 @@ import useMyClasses from './useMyClasses';
 // next "Add student". In memory only: names are not written to a shared phone.
 let aside = null;
 
-// One form for teachers, clerks and admins: essentials first, everything else under "More details".
-export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
+// Adding a child, for teachers, clerks and admins: essentials first, everything else under "More details". Later it is changed on the
+// child's page (StudentDetails).
+export default function StudentForm({ sectionId, onSubmit, onClose }) {
   const { t } = useTranslation();
   const notify = useNotify();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const { year, choice } = useAdmissionYear();
-  const { sections, isSuccess } = useSections(student ? undefined : year);
+  const { sections, isSuccess } = useSections(year);
   const { mine, ids } = useMyClasses();
   const classes = sections.filter((s) => mine(s.id));
-  const hasClass = !student || Boolean(student.enrollment);
-  const [more, setMore] = useState(Boolean(student));
+  const [more, setMore] = useState(false);
   const { control, getValues, handleSubmit, setError, setValue, formState } = useForm({
-    resolver: zodResolver(schemaFor(hasClass, student)),
+    resolver: zodResolver(schemaFor(true)),
     // The class that is open in the list, or the teacher's only class.
-    defaultValues: toForm(student, sectionId && mine(sectionId) ? sectionId : ids.length === 1 ? ids[0] : null),
+    defaultValues: toForm(null, sectionId && mine(sectionId) ? sectionId : ids.length === 1 ? ids[0] : null),
     shouldFocusError: false, // done below: the field may be inside the closed section
   });
-  const dobUnknown = useWatch({ control, name: 'dobUnknown' });
+  const f = useStudentFields({ control, classes, noClasses: isSuccess && !classes.length });
 
   // Returning children (migrant families) should be re-admitted, not added twice: check before the first save, and
   // again when the name or phone was changed after the warning.
   const [matches, setMatches] = useState([]);
   const checked = useRef(null);
   const [owner] = useState(() => `${session.get().userId}.${session.get().schoolId}`);
-  const [back] = useState(() => (!student && aside?.owner === owner ? aside : null));
+  const [back] = useState(() => (aside?.owner === owner ? aside : null));
   useEffect(() => {
-    if (student) return;
     aside = null;
     if (!back) return;
     checked.current = back.checked;
     Object.entries(back.values).forEach(([k, v]) => setValue(k, v, { shouldDirty: true }));
-  }, [back, student, setValue]);
+  }, [back, setValue]);
   const warning = useRef(null);
   useEffect(() => {
     if (matches.length) warning.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -89,24 +88,22 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
   };
 
   const save = async (values) => {
-    if (!student) {
-      const who = JSON.stringify([values.name, values.guardianPhone]);
-      if (checked.current !== who) {
-        const found = await api
-          .get('/students/possible-duplicates', { name: values.name, guardianPhone: values.guardianPhone || undefined })
-          .then((r) => r.data)
-          .catch(() => []);
-        checked.current = who;
-        setMatches(found);
-        if (found.length) return;
-      }
+    const who = JSON.stringify([values.name, values.guardianPhone]);
+    if (checked.current !== who) {
+      const found = await api
+        .get('/students/possible-duplicates', { name: values.name, guardianPhone: values.guardianPhone || undefined })
+        .then((r) => r.data)
+        .catch(() => []);
+      checked.current = who;
+      setMatches(found);
+      if (found.length) return;
     }
     try {
-      await onSubmit(toBody(values, student), key.current, year);
+      await onSubmit(toBody(values), key.current, year);
       onClose();
     } catch (e) {
       const err = formErrors(e);
-      applyServerErrors(err, setError);
+      applyServerErrors(err, setError, t);
       notify.error(e);
       if (Object.keys(err.fields).length) showFirstError(err.fields);
     }
@@ -126,16 +123,9 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
     }
   };
 
-  const g = (name, label, { half = true, ...props } = {}) => (
-    <Grid size={{ xs: 12, sm: half ? 6 : 12 }}>
-      <Field control={control} name={name} label={label} {...props} />
-    </Grid>
-  );
-  const max = { slotProps: { htmlInput: { max: todayISO() } } };
-
   return (
     <AppDialog onClose={onClose} unsaved={formState.isDirty} maxWidth="md" fullScreen={phone} aria-labelledby="student-form-title">
-      <DialogTitle id="student-form-title">{student ? t('students.edit') : t('students.add')}</DialogTitle>
+      <DialogTitle id="student-form-title">{t('students.add')}</DialogTitle>
       <DialogContent dividers>
         {matches.length > 0 && (
           <Alert severity="warning" sx={{ mb: 2 }} ref={warning}>
@@ -168,31 +158,19 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
           </Alert>
         )}
         <Grid container spacing={2} component="form" id="student-form" ref={form} onSubmit={submit} noValidate>
-          {!student && choice && (
+          {choice && (
             <Grid size={{ xs: 12 }}>
               <AdmissionYear choice={choice} onChange={() => setValue('classSectionId', null)} />
             </Grid>
           )}
-          {g('name', t('students.fields.name'), { required: true, autoFocus: !student })}
-          {hasClass &&
-            g('classSectionId', t('students.fields.class'), {
-              required: true,
-              select: true,
-              options: classes.map((s) => ({ value: s.id, label: s.name })),
-              helperText: isSuccess && !classes.length ? t('classes.noSections') : undefined,
-              type: 'number',
-            })}
-          {g('gender', t('students.fields.gender'), { select: true, options: ['F', 'M', 'O'].map((v) => ({ value: v, label: t(`students.gender.${v}`) })) })}
-          {dobUnknown ? g('approxAge', t('students.fields.approxAge'), { type: 'number' }) : g('dob', t('students.fields.dob'), { type: 'date', ...max })}
-          <Grid size={{ xs: 12 }} sx={{ mt: -1 }}>
-            <CheckField control={control} name="dobUnknown" label={t('students.fields.dobUnknown')} />
-          </Grid>
-          {g('guardianName', t('students.fields.guardianName'))}
-          {g('guardianRelation', t('students.fields.guardianRelation'), {
-            select: true,
-            options: RELATIONS.map((v) => ({ value: v, label: t(`students.relations.${v}`) })),
-          })}
-          {g('guardianPhone', t('students.fields.guardianPhone'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
+          {f.name}
+          {f.classSectionId}
+          {f.gender}
+          {f.dob}
+          {f.dobUnknown}
+          {f.guardianName}
+          {f.guardianRelation}
+          {f.guardianPhone}
           <Grid size={{ xs: 12 }}>
             <Button
               onClick={() => setMore((m) => !m)}
@@ -205,22 +183,17 @@ export default function StudentForm({ student, sectionId, onSubmit, onClose }) {
           <Grid size={{ xs: 12 }}>
             <Collapse in={more} onEntered={() => waiting.current && goToError()}>
               <Grid container spacing={2} sx={{ pt: 1 }}>
-                {g('guardianPhone2', t('students.fields.guardianPhone2'), { type: 'tel', slotProps: { htmlInput: { inputMode: 'tel' } } })}
-                {g('fatherName', t('students.fields.fatherName'))}
-                {g('motherName', t('students.fields.motherName'))}
-                {hasClass && g('rollNumber', t('students.fields.rollNumber'), { type: 'number', helperText: student ? undefined : t('students.rollAuto') })}
-                {g('address', t('students.fields.address'), { half: false, multiline: true, minRows: 2 })}
-                {g('grNumber', t('students.fields.grNumber'), { helperText: student ? undefined : t('students.grAuto') })}
-                {g('admissionDate', t('students.fields.admissionDate'), { type: 'date' })}
-                {g('bloodGroup', t('students.fields.bloodGroup'))}
-                {g('aadhaar', t('students.fields.aadhaar'), {
-                  helperText: student?.aadhaarLast4 ? t('students.aadhaarChange') : undefined,
-                  onFocus: (e) => e.target.select(),
-                  slotProps: { htmlInput: { inputMode: 'numeric', maxLength: 14, autoComplete: 'off' } },
-                })}
-                <Grid size={{ xs: 12 }}>
-                  <CheckField control={control} name="consentPhoto" label={t('students.fields.consentPhoto')} />
-                </Grid>
+                {f.otherNames}
+                {f.guardianPhone2}
+                {f.fatherName}
+                {f.motherName}
+                {f.rollNumber}
+                {f.address}
+                {f.grNumber}
+                {f.admissionDate}
+                {f.bloodGroup}
+                {f.aadhaar}
+                {f.consentPhoto}
               </Grid>
             </Collapse>
           </Grid>

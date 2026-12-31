@@ -245,6 +245,11 @@ export const FORMS = {
   },
 };
 
+// A few words beside a grade: their place is that of the grade with ".note". As many letters as fit on the paper (CardPaper.jsx).
+export const noteOf = (place) => `${place}.note`;
+export const NOTE = 60;
+export const REMARK_NOTE = 120;
+
 // All lines of a card: { id: '3.2', text }.
 export const linesOf = (form) => form.sections.flatMap(([, , lines], s) => lines.map((text, n) => ({ id: `${s + 1}.${n + 1}`, text })));
 

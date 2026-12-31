@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { api } from '../../api/client';
 import { LANGUAGES } from '../../i18n';
-import { useNotify } from '../../shared/hooks/useNotify';
+import { useNotify } from '../hooks/useNotify';
 import { I } from '../../theme/icons';
-import { othersThan } from './roles';
+import { othersThan } from '../utils/otherNames';
 
-// The name of a role in the other languages, behind one button. Opening it fills the empty boxes with suggestions, which somebody reads
-// and corrects: nothing is saved before Save. `onChange(names)` gets a function, as an answer can come after more was typed.
-export default function OtherLanguages({ name, names, onChange }) {
+// A name (of a role, of a child) in the other languages, behind one button. Opening it fills the empty boxes with suggestions, which somebody reads
+// and corrects: nothing is saved before Save. `suggest(name, language)`
+// answers { mr: '…', … }; `onChange(names)` gets a function, as an answer can come after more was typed.
+export default function OtherLanguages({ name, names, suggest, max = 60, onChange }) {
   const { t, i18n } = useTranslation();
   const notify = useNotify();
   const [open, setOpen] = useState(Object.values(names).some(Boolean));
@@ -20,7 +20,7 @@ export default function OtherLanguages({ name, names, onChange }) {
     if (!name.trim()) return;
     setBusy(true);
     try {
-      const { data } = await api.post('/roles/translate', { name: name.trim(), language: i18n.language });
+      const data = await suggest(name.trim(), i18n.language);
       const missing = others.filter((l) => !names[l]);
       onChange((now) => ({ ...now, ...Object.fromEntries(missing.filter((l) => data[l] && !now[l]).map((l) => [l, data[l]])) }));
       setFilled(missing.some((l) => data[l]));
@@ -52,7 +52,7 @@ export default function OtherLanguages({ name, names, onChange }) {
           label={LANGUAGES.find((x) => x.code === l).native}
           value={names[l] ?? ''}
           onChange={(e) => onChange((now) => ({ ...now, [l]: e.target.value }))}
-          slotProps={{ htmlInput: { maxLength: 60, lang: l } }}
+          slotProps={{ htmlInput: { maxLength: max, lang: l } }}
         />
       ))}
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>

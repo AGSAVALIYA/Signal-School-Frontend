@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState } from 'react';
-import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import SaveButton from '../../shared/components/SaveButton';
@@ -9,7 +9,8 @@ import useDraft from '../../shared/hooks/useDraft';
 import useJustNow from '../../shared/hooks/useJustNow';
 import { discardUnsaved, useUnsaved } from '../../shared/hooks/useUnsaved';
 import { kept } from '../../shared/utils/kept';
-import { CARE, GRADES, GRADE_NAMES, HOME, TERMS, TERM_NAMES, TITLES, WHO, changes, fillIn, halfOf, progress } from './forms';
+import { I } from '../../theme/icons';
+import { CARE, GRADES, GRADE_NAMES, HOME, NOTE, REMARK_NOTE, TERMS, TERM_NAMES, TITLES, WHO, changes, fillIn, halfOf, noteOf, progress } from './forms';
 
 // Three big buttons: अ, ब, क. Another tap on the chosen one empties the line.
 const Choice = styled('div')(({ theme: th }) => ({
@@ -37,15 +38,18 @@ const Choice = styled('div')(({ theme: th }) => ({
 }));
 
 // Memoised: a tap draws one line anew, not all sixty.
-const Line = memo(function Line({ place, text, value, readOnly, onSet }) {
+const Line = memo(function Line({ place, text, value, note, max = NOTE, readOnly, onSet }) {
+  const { t } = useTranslation();
+  const [writing, setWriting] = useState(false);
+  const open = writing || Boolean(note);
   return (
     <Block
       role="group"
       aria-label={text}
       lang="mr"
-      sx={{ display: 'grid', gap: 1, alignItems: 'center', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) 260px' }, py: 1.25 }}
+      sx={{ display: 'grid', gap: 1, alignItems: 'center', gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', sm: 'minmax(0, 1fr) 260px auto' }, py: 1.25 }}
     >
-      <Typography>{text}</Typography>
+      <Typography sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}>{text}</Typography>
       <Choice>
         {Object.entries(GRADES).map(([grade, letter]) => (
           <button
@@ -60,6 +64,31 @@ const Line = memo(function Line({ place, text, value, readOnly, onSet }) {
           </button>
         ))}
       </Choice>
+      <IconButton
+        aria-label={t('cards.comment')}
+        aria-expanded={open}
+        disabled={readOnly || Boolean(note)}
+        onClick={() => setWriting((w) => !w)}
+        sx={{ color: open ? 'primary.main' : 'text.secondary' }}
+      >
+        <I.comment />
+      </IconButton>
+      {open && (
+        <TextField
+          label={t('cards.comment')}
+          value={note ?? ''}
+          disabled={readOnly}
+          autoFocus={writing && !note}
+          multiline
+          onChange={(e) => {
+            setWriting(true); // an emptied box stays until the next visit
+            onSet(noteOf(place), e.target.value.replace(/\n/g, ' '));
+          }}
+          helperText={(note?.length ?? 0) > max * 0.7 ? `${note.length} / ${max}` : undefined}
+          slotProps={{ htmlInput: { maxLength: max, lang: 'mr' } }}
+          sx={{ gridColumn: '1 / -1' }}
+        />
+      )}
     </Block>
   );
 });
@@ -121,10 +150,10 @@ export default function CardForm({ form, child, term, onTerm, readOnly, onSave, 
   const half = halfOf(term);
   const { done, total } = progress(form, answers, term);
   const field = { answers, readOnly, onSet: set };
-  const lines = (list) => (
+  const lines = (list, max) => (
     <Blocks>
       {list.map(([place, words]) => (
-        <Line key={place} place={place} text={words} value={answers[place]} readOnly={readOnly} onSet={set} />
+        <Line key={place} place={place} text={words} value={answers[place]} note={answers[noteOf(place)]} max={max} readOnly={readOnly} onSet={set} />
       ))}
     </Blocks>
   );
@@ -175,7 +204,7 @@ export default function CardForm({ form, child, term, onTerm, readOnly, onSave, 
           <Section title={<Marathi>{TITLES.about}</Marathi>} form>
             <Stack sx={{ gap: 2 }}>
               <Words place={`about.${half}`} label={<Marathi>{TERM_NAMES[term - 1]}</Marathi>} max={180} {...field} />
-              {lines([[`remark.${half}`, TITLES.remark]])}
+              {lines([[`remark.${half}`, TITLES.remark]], REMARK_NOTE)}
             </Stack>
           </Section>
         </>

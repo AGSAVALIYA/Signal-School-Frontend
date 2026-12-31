@@ -32,6 +32,9 @@ test('a teacher fills in a card and goes on to the next child', async ({ page })
   await expect(main(page).getByText('54 of 54')).toBeVisible();
   await main(page).getByRole('button', { name: 'आनंदी' }).click();
   await line(page, 'शेरा').getByRole('button', { name: /^अ,/ }).click();
+  // A few words beside a grade.
+  await first.getByRole('button', { name: 'Comment' }).click();
+  await first.getByRole('textbox', { name: 'Comment' }).fill('अजून सराव हवा');
   await main(page).getByRole('textbox', { name: 'वार्षिक' }).fill('अभ्यासात चांगली प्रगती.');
   await expectNoHorizontalScroll(page);
 
@@ -51,6 +54,7 @@ test('a teacher fills in a card and goes on to the next child', async ({ page })
   const card = main(page).getByRole('article', { name: `Report card of ${name}` });
   await expect(card.getByText('क', { exact: true })).toHaveCount(1);
   await expect(card.getByText('अभ्यासात चांगली प्रगती.')).toBeVisible();
+  await expect(card.getByText('अजून सराव हवा')).toBeVisible();
   await expect(card.getByText(name)).toBeVisible();
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
@@ -103,4 +107,64 @@ test('teachers of other classes do not see it', async ({ page }) => {
   await expect(main(page).getByRole('tab', { name: 'Report card' })).toHaveCount(0);
   await page.goto('/marks/cards');
   await expect(main(page).getByText('No class with this card')).toBeVisible();
+});
+
+// The longest that can be written: in broad letters, in one word without a gap, and in many short words.
+const FULL = { broad: 'क्ष्मऔ', word: 'W', words: 'छान प्रगती ' };
+for (const [kind, piece] of Object.entries(FULL))
+  test(`the longest comments fit into their boxes, on the screen and on paper: ${kind}`, async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    const long = (n) => piece.repeat(n).slice(0, n).trim();
+    await page.route('**/api/v1/report-cards/*', async (route) => {
+      const res = await route.fetch();
+      const body = await res.json();
+      const a = {};
+      for (let s = 1; s <= 13; s += 1)
+        for (let n = 1; n <= 9; n += 1) for (const t of [1, 2, 3, 4]) Object.assign(a, { [`${s}.${n}.${t}`]: 'B', [`${s}.${n}.${t}.note`]: long(60) });
+      for (const what of ['care', 'home'])
+        for (const c of [1, 2, 3, 4]) for (const h of [1, 2]) Object.assign(a, { [`${what}.${c}.${h}`]: 'A', [`${what}.${c}.${h}.note`]: long(60) });
+      for (const n of [1, 2, 3]) a[`meet.${n}.topic`] = long(80);
+      for (const h of [1, 2]) Object.assign(a, { [`about.${h}`]: long(180), [`remark.${h}`]: 'C', [`remark.${h}.note`]: long(120) });
+      a.skills = long(180);
+      body.data.answers = a;
+      body.data.student.marathiName = long(150);
+      await route.fulfill({ response: res, json: body });
+    });
+    await page.goto('/marks/cards');
+    await main(page).getByRole('tab', { name: 'तिमाही' }).click();
+    await rows(page).first().click();
+    await main(page).getByRole('link', { name: 'Open report card' }).click();
+    await expect(main(page).locator('.fit').first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const tooBig = () =>
+      page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('.fit')];
+        const out = boxes.filter((box) => {
+          const text = box.firstElementChild.getBoundingClientRect();
+          const room = (box.classList.contains('at') ? box : box.parentElement).getBoundingClientRect();
+          return text.height > room.height + 0.6 || text.right > room.right + 0.6 || box.firstElementChild.scrollWidth > box.firstElementChild.clientWidth + 1;
+        });
+        return { boxes: boxes.length, out: out.map((x) => `${x.className}: ${x.style.cssText}`).slice(0, 5) };
+      });
+    const screen = await tooBig();
+    expect(screen.boxes).toBeGreaterThan(200);
+    expect(screen.out).toEqual([]);
+    await page.emulateMedia({ media: 'print' });
+    expect((await tooBig()).out).toEqual([]);
+    if (process.env.CARD_PDF && !phone()) await page.pdf({ path: `${process.env.CARD_PDF}-${kind}.pdf`, preferCSSPageSize: true, printBackground: true });
+  });
+
+test('a slow answer says so, and does not show the wrong card meanwhile', async ({ page }) => {
+  await login(page, 'principal@demo.test');
+  await page.goto('/marks/cards');
+  await rows(page).first().click();
+  const link = await main(page).getByRole('link', { name: 'Open report card' }).getAttribute('href');
+  let answer;
+  await page.route('**/api/v1/report-cards/*', (route) => (answer = route));
+  await page.goto(link);
+  await expect(main(page).getByText('This is taking longer than usual.')).toBeVisible({ timeout: 12000 });
+  await expect(main(page).getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(main(page).getByRole('combobox')).toHaveCount(0);
+  await answer.continue();
+  await expect(main(page).getByRole('article')).toBeVisible();
 });

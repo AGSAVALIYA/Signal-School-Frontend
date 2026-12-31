@@ -116,7 +116,7 @@ test('a child whose saving seemed to fail is added once, with the last correctio
   await expect(rows(page)).toHaveCount(1);
   await rows(page).click();
   await page.getByRole('tab', { name: 'Details' }).click();
-  await expect(page.getByText('Corrected Guardian', { exact: false }).first()).toBeVisible();
+  await expect(page.getByLabel('Parent / guardian name')).toHaveValue('Corrected Guardian');
 });
 
 test('a problem hidden under "More details" is shown, and pressing Enter twice adds one child', async ({ page }) => {
@@ -178,11 +178,11 @@ test('office marks a child as left, corrects the record and re-admits the child'
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/^Left school, .*, Family moved away$/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit student' }).click();
-  await dialog.getByLabel('Parent / guardian name').fill('Test Guardian');
-  await dialog.getByRole('button', { name: 'Save student' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.locator('main').getByText('Test Guardian').first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await page.getByLabel('Parent / guardian name').fill('Test Guardian');
+  await page.getByRole('button', { name: 'Save student' }).click();
+  await expect(page.getByRole('button', { name: 'Save student' })).toHaveCount(0);
+  await expect(page.getByLabel('Parent / guardian name')).toHaveValue('Test Guardian');
 
   await page.getByRole('button', { name: 'Re-admit' }).click();
   await choose(page, dialog, 'Class', 'Std 3 A');
@@ -198,13 +198,15 @@ test('a child who left in an earlier year can be edited, and shows the right mon
   await login(page, 'clerk@demo.test');
   await page.goto('/students?q=Aarav+Shaikh&allYears=true&status=left');
   await rows(page).first().click();
-  await page.getByRole('button', { name: 'Edit student' }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('combobox', { name: /^Class/ })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Save student' }).click();
-  await expect(dialog).toBeHidden();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await expect(page.getByLabel('Address')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: /^Class/ })).toHaveCount(0);
+  await page.getByLabel('Address').fill('Kopri');
+  await page.getByRole('button', { name: 'Save student' }).click();
+  await expect(page.getByRole('button', { name: 'Save student' })).toHaveCount(0);
 
   // The calendar opens at the last month in school, not at an empty one.
+  await page.getByRole('tab', { name: 'Studies' }).click();
   const month = page.getByRole('region', { name: /^Attendance in April \d{4}$/ });
   await expect(month).toBeVisible();
   await expect(month.getByRole('button', { name: /: Present$/ }).first()).toBeVisible();
@@ -457,22 +459,20 @@ test('the whole Aadhaar number: entered once, hidden, shown on request to the of
   await expect(rows(page)).toHaveCount(1);
   await rows(page).click();
   await page.getByRole('tab', { name: 'Details' }).click();
-  const hidden = page.getByText(`XXXX XXXX ${number.slice(-4)}`);
-  await expect(hidden).toBeVisible();
-  await page.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(page.getByLabel('Aadhaar number')).toHaveValue(`XXXX XXXX ${number.slice(-4)}`);
+  await page.getByRole('button', { name: 'Show whole number' }).click();
   await expect(page.getByText(number.replace(/(\d{4})(?=\d)/g, '$1 '))).toBeVisible();
   await page.getByRole('button', { name: 'Hide', exact: true }).click();
-  await expect(hidden).toBeVisible();
+  await expect(page.getByText(number.replace(/(\d{4})(?=\d)/g, '$1 '))).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
   // Another change leaves it alone.
-  await page.getByRole('button', { name: 'Edit student' }).click();
-  await expect(dialog.getByLabel('Aadhaar number')).toHaveValue(`XXXX XXXX ${number.slice(-4)}`);
-  await dialog.getByLabel('Address').fill('Teen Hath Naka');
-  await dialog.getByRole('button', { name: 'Save student' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.getByText('Teen Hath Naka')).toBeVisible();
-  await page.getByRole('button', { name: 'Show', exact: true }).click();
+  await page.getByLabel('Address').fill('Teen Hath Naka');
+  await page.getByRole('button', { name: 'Save student' }).click();
+  await expect(page.getByRole('button', { name: 'Save student' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByLabel('Address')).toHaveValue('Teen Hath Naka');
+  await page.getByRole('button', { name: 'Show whole number' }).click();
   await expect(page.getByText(number.replace(/(\d{4})(?=\d)/g, '$1 '))).toBeVisible();
 
   // Their class teacher sees the last 4 digits only.
@@ -480,8 +480,161 @@ test('the whole Aadhaar number: entered once, hidden, shown on request to the of
   const teacher = await context.newPage();
   await login(teacher, 'sunita@demo.test');
   await teacher.goto(page.url());
-  await expect(teacher.getByText(`XXXX XXXX ${number.slice(-4)}`)).toBeVisible();
-  await expect(teacher.getByRole('button', { name: 'Show', exact: true })).toHaveCount(0);
+  await expect(teacher.getByLabel('Aadhaar number')).toHaveValue(`XXXX XXXX ${number.slice(-4)}`);
+  await expect(teacher.getByRole('button', { name: /^Show/ })).toHaveCount(0);
   await context.close();
   expect(errors).toEqual([]);
+});
+
+test('all details stand on the page and are changed there; nothing typed is lost by accident', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page, 'clerk@demo.test');
+  await page.goto('/students');
+  await rows(page)
+    .nth(test.info().project.name === 'desktop' ? 3 : 4)
+    .click();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  // Also what is not known yet.
+  for (const label of ['Blood group', 'Aadhaar number', 'Second mobile number', 'Address', 'Admission date', 'Roll no.'])
+    await expect(page.getByLabel(label, { exact: false }).first()).toBeVisible();
+  const save = page.getByRole('button', { name: 'Save student' });
+  await expect(save).toHaveCount(0);
+  await page.getByLabel('Aadhaar number').fill('2341 2341 2345');
+  await save.click();
+  await expect(page.getByText('This is not a correct Aadhaar number', { exact: false })).toBeVisible();
+  await page.getByRole('tab', { name: 'Diary' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Stay here' }).click();
+  await expect(page.getByLabel('Aadhaar number')).toHaveValue('2341 2341 2345');
+  await page.getByRole('tab', { name: 'Diary' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave without saving' }).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await expect(page.getByLabel('Aadhaar number')).not.toHaveValue('2341 2341 2345');
+  await expectNoHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});
+
+test('a child has a name in every language, suggested on the phone, and lists use it', async ({ page }) => {
+  const errors = watchErrors(page);
+  const outside = [];
+  page.on('request', (r) => !r.url().startsWith(new URL(page.url()).origin) && /translat/.test(r.url()) && outside.push(r.url()));
+  await login(page, 'clerk@demo.test');
+  await page.goto('/students');
+  await page.getByRole('button', { name: 'Add student' }).click();
+  const dialog = page.getByRole('dialog');
+  const surname = Array.from({ length: 5 }, () => 'bdgklmnprst'[Math.floor(Math.random() * 11)]).join('a');
+  await dialog.getByLabel(/^Full name/).fill(`Sunita ${surname}`);
+  await choose(page, dialog, /^Class/, 'Std 2 A');
+  await dialog.getByRole('button', { name: /^More details/ }).click();
+  await dialog.getByRole('button', { name: 'Name in other languages' }).click();
+  await expect(dialog.getByLabel('मराठी')).toHaveValue(/^सुनीता /);
+  // A corrected name takes the suggestion along; what somebody wrote stays.
+  await dialog.getByLabel('ગુજરાતી').fill('મારું નામ');
+  await dialog.getByLabel(/^Full name/).fill(`Kavita ${surname}`);
+  await expect(dialog.getByLabel('मराठी')).toHaveValue(/^कविता /);
+  await expect(dialog.getByLabel('ગુજરાતી')).toHaveValue('મારું નામ');
+  await dialog.getByRole('button', { name: 'Save student' }).click();
+  const anyway = dialog.getByRole('button', { name: 'No, add as a new child' });
+  await expect(anyway.or(page.getByText(`Kavita ${surname} added`, { exact: false })).first()).toBeVisible();
+  if (await anyway.isVisible()) await anyway.click();
+  await expect(dialog).toBeHidden();
+  await page.getByLabel('Search', { exact: true }).fill(surname);
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).click();
+  const child = page.url();
+  await page.goto('/me');
+  await page.locator('main').getByRole('radio', { name: 'मराठी' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
+  await page.goto(child);
+  await expect(page.getByRole('heading', { level: 1, name: /^कविता / })).toBeVisible();
+  await page.goto('/students');
+  await page.locator('main').getByRole('searchbox').or(page.locator('main input[type=text]')).first().fill(surname);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page)).toContainText('कविता');
+  await page.goto('/me');
+  await page.locator('main').getByRole('radio', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect([errors, outside]).toEqual([[], []]);
+});
+
+test('papers of a child: added by the teacher, an Aadhaar card opened by the office only', async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  await login(page, 'sunita@demo.test');
+  await page.goto('/students');
+  await rows(page)
+    .nth(test.info().project.name === 'desktop' ? 1 : 2)
+    .click();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  const papers = page.getByRole('region', { name: 'Documents' });
+  const add = async (type, file) => {
+    await papers.getByRole('button', { name: 'Add document' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await choose(page, dialog, 'Which document?', type);
+    await dialog.getByTestId('health-files').setInputFiles(file);
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toBeHidden();
+  };
+  const picture = await page.screenshot({ type: 'jpeg', quality: 50 });
+  await add('Aadhaar card', { name: 'card.jpg', mimeType: 'image/jpeg', buffer: picture });
+  await add('Birth certificate', { name: 'birth.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 made up') });
+  await expect(papers.getByText('only the office can open it', { exact: false })).toBeVisible();
+  await expect(papers.getByRole('button', { name: /^Aadhaar card/ })).toHaveCount(0);
+  await papers.getByRole('button', { name: /^Birth certificate/ }).click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Open PDF' })).toHaveAttribute('href', /files\/documents/);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expectNoHorizontalScroll(page);
+
+  const context = await browser.newContext();
+  const office = await context.newPage();
+  await login(office, 'clerk@demo.test');
+  await office.goto(page.url());
+  const theirs = office.getByRole('region', { name: 'Documents' });
+  await theirs.getByRole('button', { name: /^Aadhaar card/ }).click();
+  const image = office.getByRole('dialog').getByRole('img', { name: 'Aadhaar card' });
+  await expect.poll(() => image.evaluate((x) => x.naturalWidth)).toBeGreaterThan(100);
+  await office.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await office.getByRole('dialog').last().getByRole('button', { name: 'Delete' }).click();
+  await expect(theirs.getByText('Aadhaar card')).toHaveCount(0);
+  await context.close();
+  expect(errors).toEqual([]);
+});
+
+test('the register number: changed by the office, and a number that is taken says whose it is', async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  await login(page, 'clerk@demo.test');
+  await page.goto('/students');
+  const at = test.info().project.name === 'desktop' ? 5 : 6;
+  const other = (await rows(page).nth(0).locator('b').first().textContent()).trim();
+  await rows(page).nth(0).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  const gr = page.getByLabel(/^Register number/);
+  const taken = await gr.inputValue();
+  await page.goto('/students');
+  await rows(page).nth(at).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
+  const own = await gr.inputValue();
+  const save = page.getByRole('button', { name: 'Save student' });
+  await gr.fill(taken.toLowerCase());
+  await save.click();
+  await expect(gr).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('form').getByText(`Register number ${taken} already belongs to ${other}`)).toBeVisible();
+  await gr.fill('');
+  await save.click();
+  await expect(gr).toHaveAttribute('aria-invalid', 'true');
+  await gr.fill(`${own}-X`);
+  await save.click();
+  await expect(save).toHaveCount(0);
+  await page.reload();
+  await expect(gr).toHaveValue(`${own}-X`);
+  expect(errors.filter((e) => !/409/.test(e))).toEqual([]);
+
+  const context = await browser.newContext();
+  const teacher = await context.newPage();
+  await login(teacher, 'sunita@demo.test');
+  await teacher.goto('/students');
+  await teacher.locator('main a:is(.row, .open)').nth(3).click();
+  await teacher.getByRole('tab', { name: 'Details' }).click();
+  await expect(teacher.getByLabel('Address')).toBeEnabled();
+  await expect(teacher.getByLabel(/^Register number/)).toBeDisabled();
+  await context.close();
 });

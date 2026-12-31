@@ -71,7 +71,11 @@ export default function ReportCard({ data }) {
               <TableRow key={s.subject}>
                 <TableCell>{s.subject}</TableCell>
                 {columns.map((c) => (
-                  <TableCell key={c.key} className={c.key === 'remarks' ? undefined : 'sum'} sx={{ overflowWrap: 'break-word' }}>
+                  <TableCell
+                    key={c.key}
+                    className={c.key === 'remarks' ? undefined : 'sum'}
+                    sx={{ overflowWrap: c.key === 'remarks' ? 'anywhere' : 'break-word' }}
+                  >
                     {c.cell(s)}
                   </TableCell>
                 ))}

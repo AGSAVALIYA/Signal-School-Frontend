@@ -5,13 +5,13 @@ import { useGet } from '../../api/hooks';
 import { ErrorState, Loading, PageHeader, useTitle } from '../../shared/components/ui';
 import { Letterhead } from '../../shared/components/Logo';
 import { Sheet, TableBox } from '../../shared/components/pieces';
-import { fmtDate, todayISO } from '../../shared/utils/format';
+import { fmtDate, todayISO, localName } from '../../shared/utils/format';
 import { I } from '../../theme/icons';
 
 // School leaving certificate, printed by the browser so every Indian script prints correctly.
 // Families need it to admit the child to the next (mainstream) school.
 export default function LeavingCertificatePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const student = useGet(`/students/${id}`);
   const history = useGet(`/students/${id}/history`);
@@ -21,7 +21,7 @@ export default function LeavingCertificatePage() {
   const failed = all.find((q) => q.isError && !q.data);
   const s = student.data?.data;
   // Also the file name when it is saved as PDF.
-  useTitle(s ? `${t('certificate.title')}, ${s.name}` : t('certificate.title'));
+  useTitle(s ? `${t('certificate.title')}, ${localName(s, i18n.language)}` : t('certificate.title'));
   const left = s && s.status !== 'active';
   return (
     <>
@@ -61,12 +61,12 @@ export default function LeavingCertificatePage() {
 }
 
 function Certificate({ s, sc, history }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // The class the child really sat in, not a place prepared for next year.
   const last = history.find((h) => h.yearStatus !== 'planned') || history[0];
   const rows = [
     [t('students.fields.grNumber'), s.grNumber],
-    [t('students.fields.name'), s.name],
+    [t('students.fields.name'), localName(s, i18n.language)],
     [t('students.fields.fatherName'), s.fatherName],
     [t('students.fields.motherName'), s.motherName],
     [t('students.fields.guardianName'), s.guardianName],
@@ -104,7 +104,7 @@ function Certificate({ s, sc, history }) {
           </TableBody>
         </Table>
       </TableBox>
-      <Typography sx={{ mt: 3 }}>{t('certificate.statement', { name: s.name, school: sc.name })}</Typography>
+      <Typography sx={{ mt: 3 }}>{t('certificate.statement', { name: localName(s, i18n.language), school: sc.name })}</Typography>
       <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 8, gap: 2 }}>
         <Typography>{t('certificate.date', { date: fmtDate(todayISO()) })}</Typography>
         <Typography>{t('certificate.clerkSign')}</Typography>

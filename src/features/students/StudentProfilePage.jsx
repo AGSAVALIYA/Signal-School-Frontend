@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { Alert, Box, Button, IconButton, Stack, Typography } from '@mui/material';
-import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useGet, useSend } from '../../api/hooks';
 import { api, inYear } from '../../api/client';
@@ -9,13 +8,13 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { can } from '../../shared/utils/permissions';
 import { PageHeader, Query } from '../../shared/components/ui';
-import { Fact, Facts, Row, Rows, Section } from '../../shared/components/pieces';
+import { Row, Rows, Section } from '../../shared/components/pieces';
 import Segments from '../../shared/components/Segments';
 import PhotoPicker from '../../shared/components/PhotoPicker';
 import { useAction, useNotify } from '../../shared/hooks/useNotify';
 import { fmtDate, localName, todayISO } from '../../shared/utils/format';
-import AadhaarFact from './AadhaarFact';
-import StudentForm from './StudentForm';
+import StudentDetails from './StudentDetails';
+import StudentDocuments from './StudentDocuments';
 import LeaveDialog from './LeaveDialog';
 import DiaryList from '../diary/DiaryList';
 import HealthTab from '../health/HealthTab';
@@ -42,9 +41,6 @@ const Columns = ({ left = '1fr', children }) => (
     {children}
   </Box>
 );
-
-// A number to call, big enough for a thumb.
-const TapLink = styled('a')({ display: 'inline-block', padding: '10px 0', margin: '-10px 0', minWidth: 44 });
 
 // How the child is doing: the month as a calendar, then the year's attendance, the results per subject and the report card.
 function Studies({ s, history, year }) {
@@ -76,49 +72,12 @@ function Studies({ s, history, year }) {
   );
 }
 
-// The child's line in the register. Nothing is said twice: name, class and roll number stand at the top of the page.
-function Details({ s, own, children }) {
-  const { t, i18n } = useTranslation();
-  const f = (k) => t(`students.fields.${k}`);
-  const age =
-    s.age !== null && s.age !== undefined ? `${t('students.ageYears', { count: s.age })}${s.dobIsApproximate ? ` (${t('students.approx')})` : ''}` : null;
-  const phone = (n) => n && <TapLink href={`tel:${n}`}>{n}</TapLink>;
-  const relation = s.guardianRelation && t(`students.relations.${s.guardianRelation}`);
-  return (
-    <Columns>
-      <Section title={t('students.sections.family')}>
-        <Facts>
-          <Fact label={relation || f('guardianName')}>{s.guardianName}</Fact>
-          <Fact label={f('guardianPhone')}>{phone(s.guardianPhone)}</Fact>
-          <Fact label={f('guardianPhone2')}>{phone(s.guardianPhone2)}</Fact>
-          {s.fatherName !== s.guardianName && <Fact label={f('fatherName')}>{s.fatherName}</Fact>}
-          {s.motherName !== s.guardianName && <Fact label={f('motherName')}>{s.motherName}</Fact>}
-          <Fact label={f('address')}>{s.address}</Fact>
-          <Fact label={f('consentPhoto')}>{s.consentPhoto ? t('common.yes') : t('common.no')}</Fact>
-        </Facts>
-      </Section>
-      <Section title={t('students.sections.child')}>
-        <Facts>
-          <Fact label={f('grNumber')}>{s.grNumber}</Fact>
-          <Fact label={f('dob')}>{[fmtDate(s.dob), age].filter(Boolean).join(', ')}</Fact>
-          <Fact label={f('gender')}>{s.gender && t(`students.gender.${s.gender}`)}</Fact>
-          <Fact label={f('admissionDate')}>{fmtDate(s.admissionDate)}</Fact>
-          <Fact label={f('bloodGroup')}>{s.bloodGroup}</Fact>
-          <Fact label={f('aadhaar')}>{s.aadhaarLast4 && <AadhaarFact key={s.aadhaarLast4} s={s} own={own} />}</Fact>
-          <Fact label={t('classes.tabs.activities')}>{s.activities?.map((a) => localName(a, i18n.language)).join(', ')}</Fact>
-        </Facts>
-      </Section>
-      {children}
-    </Columns>
-  );
-}
-
 // The tabs with their pictures; the first one opens by itself.
 const TABS = { studies: 'marks', diary: 'note', health: 'health', details: 'details', history: 'history' };
 const FIRST = 'studies';
 
 export default function StudentProfilePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const { role, access } = useAuth();
   const { readOnly, selected, setYear } = useYear();
@@ -129,7 +88,7 @@ export default function StudentProfilePage() {
   const [params, setParams] = useSearchParams();
   const tab = Object.hasOwn(TABS, params.get('tab')) ? params.get('tab') : FIRST;
   const setTab = (v) => setParams(v === FIRST ? {} : { tab: v }, { replace: true, preventScrollReset: true });
-  const [open, setOpen] = useState(null); // 'edit' | 'leave' | 'readmit'
+  const [open, setOpen] = useState(null); // 'leave' | 'readmit'
   const close = () => setOpen(null);
   const q = useGet(`/students/${id}`);
   const history = useGet(`/students/${id}/history`); // months of the calendar, results
@@ -149,6 +108,7 @@ export default function StudentProfilePage() {
       {!q.data && <PageHeader back title={t('nav.students')} />}
       <Query q={q}>
         {({ data: s }) => {
+          const name = localName(s, i18n.language);
           // The new-year wizard notes already in spring who will leave or finish; until that day they are in class.
           const soon = s.status !== 'active' && s.leftOn > todayISO();
           const active = s.status === 'active' || soon;
@@ -163,7 +123,7 @@ export default function StudentProfilePage() {
             <>
               <PageHeader
                 back
-                title={s.name}
+                title={name}
                 subtitle={
                   inClass &&
                   (s.enrollment.rollNumber
@@ -174,14 +134,15 @@ export default function StudentProfilePage() {
                   <PhotoPicker
                     size={64}
                     url={s.photoUrl}
-                    name={s.name}
+                    name={name}
                     disabled={!canWrite}
                     onUpload={(file) => run(() => photo.mutateAsync(file), t('common.saved'))}
                   />
                 }
                 aside={
-                  canWrite && (
-                    <IconButton color="primary" aria-label={t('students.edit')} onClick={() => setOpen('edit')}>
+                  canWrite &&
+                  tab !== 'details' && (
+                    <IconButton color="primary" aria-label={t('students.edit')} onClick={() => setTab('details')}>
                       <I.edit />
                     </IconButton>
                   )
@@ -227,7 +188,7 @@ export default function StudentProfilePage() {
                 </Alert>
               )}
               <Segments
-                aria-label={s.name}
+                aria-label={name}
                 value={tab}
                 onChange={setTab}
                 items={Object.entries(TABS).map(([value, icon]) => ({ value, icon, label: t(`students.tabs.${value}`) }))}
@@ -235,13 +196,14 @@ export default function StudentProfilePage() {
               />
               {tab === 'studies' && <Studies s={s} history={history} year={selected} />}
               {tab === 'details' && (
-                <Details s={s} own={own}>
+                <StudentDetails s={s} own={own} canWrite={canWrite} onSave={(body) => update.mutateAsync(body).then((x) => x.data)}>
+                  <StudentDocuments studentId={s.id} canAdd={can(access, 'students.write') && own} />
                   {canLeave && active && !readOnly && (
-                    <Button color="warning" variant="tonal" onClick={() => setOpen('leave')} sx={{ justifySelf: 'start' }}>
+                    <Button color="warning" variant="tonal" onClick={() => setOpen('leave')} sx={{ alignSelf: 'flex-start' }}>
                       {t('students.markLeft')}
                     </Button>
                   )}
-                </Details>
+                </StudentDetails>
               )}
               {tab === 'diary' && <DiaryList studentId={s.id} canWrite={can(access, 'diary.write') && !readOnly && active && inClass && own} />}
               {tab === 'history' && (
@@ -256,12 +218,9 @@ export default function StudentProfilePage() {
               )}
               {tab === 'health' && <HealthTab studentId={s.id} canWrite={can(access, 'health.write') && active && !readOnly && own} />}
 
-              {open === 'edit' && (
-                <StudentForm student={s} onClose={close} onSubmit={(body) => update.mutateAsync(body).then(() => notify.success(t('common.saved')))} />
-              )}
               {open === 'leave' && (
                 <LeaveDialog
-                  name={s.name}
+                  name={name}
                   since={[s.admissionDate, s.dob].filter(Boolean).sort().at(-1)}
                   onClose={close}
                   onSubmit={(body) => run(() => leave.mutateAsync(body), t('common.saved'))}
@@ -269,12 +228,12 @@ export default function StudentProfilePage() {
               )}
               {open === 'readmit' && (
                 <ReadmitDialog
-                  name={s.name}
+                  name={name}
                   sectionId={s.enrollment?.classSectionId}
                   onClose={close}
                   onSubmit={async (section, year) => {
                     const ok = await run(() => readmit.mutateAsync({ classSectionId: section.id, year }));
-                    if (ok) notify.success(t('students.readmitted', { name: s.name, class: section.name }));
+                    if (ok) notify.success(t('students.readmitted', { name, class: section.name }));
                     return ok;
                   }}
                 />

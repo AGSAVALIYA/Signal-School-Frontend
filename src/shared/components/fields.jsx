@@ -33,7 +33,9 @@ export function Field({ control, name, label, select, options = [], type = 'text
           type={type === 'number' ? 'text' : type}
           select={select}
           error={Boolean(fieldState.error)}
-          helperText={fieldState.error ? t(`fieldErrors.${fieldState.error.message}`, { defaultValue: t('fieldErrors.INVALID') }) : helperText}
+          helperText={
+            fieldState.error ? fieldState.error.text || t(`fieldErrors.${fieldState.error.message}`, { defaultValue: t('fieldErrors.INVALID') }) : helperText
+          }
           {...rest}
           slotProps={{
             ...slotProps,
@@ -53,9 +55,13 @@ export function Field({ control, name, label, select, options = [], type = 'text
   );
 }
 
-// Copies server field errors ({ field: CODE }) onto a react-hook-form instance.
-export function applyServerErrors(err, setError) {
-  Object.entries(err?.fields || {}).forEach(([field, code]) => setError(field, { message: code }));
+// Copies server field errors ({ field: CODE }) onto a react-hook-form instance. With `t`, a number that somebody else has says whose it
+// is, at the box: "Register number SS-12 already belongs to Asha".
+export function applyServerErrors(err, setError, t) {
+  const text = t && err?.params?.name ? t(`errors.${err.code}`, { ...err.params, defaultValue: '' }) : undefined;
+  Object.entries(err?.fields || {}).forEach(([field, code]) =>
+    setError(field, { message: code, ...(code === 'DUPLICATE' && text && { text }) }, { shouldFocus: true }),
+  );
 }
 
 // Checkbox bound to react-hook-form.

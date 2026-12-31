@@ -180,7 +180,7 @@ export function buildTheme(c, { strong = false } = {}) {
             minHeight: 54,
             transition: `background-color ${SPRING.fade}`,
             '&.MuiInputBase-sizeSmall': { minHeight: 44, '& > .MuiInputBase-input': { padding: '9px 14px' } },
-            '&.MuiInputBase-multiline': { minHeight: 0 },
+            '&.MuiInputBase-multiline': { minHeight: 0, padding: 0 }, // the text has its own room, as in a box of one line
             // No line around it, but for "easier to read"; a strong one while it is used.
             '& .MuiOutlinedInput-notchedOutline': {
               top: 0,
