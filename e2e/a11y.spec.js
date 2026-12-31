@@ -103,6 +103,7 @@ test('the pages of a child, a class and a person have no accessibility violation
   const found = [];
   for (const tab of ['Studies', 'Diary', 'Health', 'Details', 'Past years']) {
     await page.getByRole('tab', { name: tab }).click();
+    await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });
     for (const v of await scan(page)) found.push(`${tab}: ${v}`);
   }
@@ -114,6 +115,7 @@ test('the pages of a child, a class and a person have no accessibility violation
   await page.locator('main a:is(.row, .open)[href^="/staff/"]').first().click();
   for (const tab of ['Profile', 'Classes', 'Activity']) {
     await page.getByRole('tab', { name: tab }).click();
+    await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15000 });
     for (const v of await scan(page)) found.push(`staff ${tab}: ${v}`);
   }
