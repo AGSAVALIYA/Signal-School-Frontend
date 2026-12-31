@@ -1,77 +1,164 @@
-import { useSearchParams } from 'react-router';
 import { useState } from 'react';
-import { Box, Button } from '@mui/material';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
+import { Alert, Box, Button, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useGet } from '../../api/hooks';
 import { useAuth } from '../../app/AuthContext';
+import { useYear } from '../../app/YearContext';
+import { Link as RouterLink } from 'react-router';
 import SectionSelect, { useSections } from '../../shared/components/SectionSelect';
 import { EmptyState, ListSkeleton, PageHeader, Query } from '../../shared/components/ui';
-import { Section } from '../../shared/components/pieces';
-import SubjectRows from '../../shared/components/SubjectRows';
+import { Row, Rows, Section, Topics } from '../../shared/components/pieces';
+import { useConfirm } from '../../shared/hooks/useConfirm';
+import { monthName, todayISO } from '../../shared/utils/format';
+import { can, isStaff } from '../../shared/utils/permissions';
+import { I } from '../../theme/icons';
+import ClassProgress from './ClassProgress';
+import { byClass, together } from './plan';
+import TopicLines, { TaughtFields, useTicks } from './TopicLines';
+import YearMonths from './YearMonths';
 
-// Teachers see their own subjects; the rest of the school is one tap away. The office sees every class.
+const inOneRow = { gridColumn: '1 / -1' };
+
+// One subject in this month: its topics to tick, for one class or for several taught together.
+function SubjectBlock({ group, ticks, mayTick }) {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
+  const several = group.classes.length > 1;
+  const items = group.lines.flatMap((l) => l.items);
+  const open = items.filter((x) => x.mine && !ticks.isDone(x));
+  const openLines = group.lines.filter((l) => l.items.some((x) => x.mine && !ticks.isDone(x)));
+  const markAll = async () => {
+    if (await confirm({ title: t('syllabus.markAllConfirm', { count: openLines.length, name: group.name }), confirmLabel: t('syllabus.markAll') }))
+      ticks.set(open, true);
+  };
+  return (
+    <Section
+      title={group.name}
+      note={several ? group.classes.map((c) => c.name).join(', ') : undefined}
+      action={
+        <Button size="small" endIcon={<I.chevron />} component={RouterLink} to={`/syllabus/subjects/${group.classes[0].subjectId}`}>
+          {t('syllabus.wholeYear')}
+        </Button>
+      }
+    >
+      <Stack sx={{ gap: 1 }}>
+        <TopicLines lines={group.lines} ticks={ticks} />
+        {mayTick && openLines.length > 1 && (
+          <Button size="small" onClick={markAll} startIcon={<I.tick />} sx={{ alignSelf: 'flex-start' }}>
+            {t('syllabus.markAll')}
+          </Button>
+        )}
+      </Stack>
+    </Section>
+  );
+}
+
+// The plan of a month. Teachers tick what they taught, in their own subjects; the principal and the office see first how far
+// every class is, and a tap on a class opens its month.
 export default function SyllabusPage() {
   const { t } = useTranslation();
   const { role } = useAuth();
-  const progress = useGet('/syllabus/progress');
-  const mine = useGet(role === 'teacher' ? '/today' : null);
-  const mineIds = new Set((mine.data?.data.subjects || []).map((s) => s.id));
-  const [others, showOthers] = useState(false);
+  const { readOnly } = useYear();
+  const office = isStaff(role) || role === 'clerk';
   const [params, setParams] = useSearchParams();
-  // A class of another year or school in the address: all classes, as the box above the list says.
+  const change = (values) =>
+    setParams(
+      (old) => {
+        const now = new URLSearchParams(old);
+        for (const [k, v] of Object.entries(values)) v ? now.set(k, String(v)) : now.delete(k);
+        return now;
+      },
+      { replace: true },
+    );
+  // A class of another year or school in the address: as if none was chosen.
   const { sections, isSuccess } = useSections();
   const wanted = Number(params.get('sectionId')) || null;
   const sectionId = isSuccess && !sections.some((s) => s.id === wanted) ? null : wanted;
+  const month = Number(params.get('month')) || undefined;
+  const overview = office && !sectionId;
+  const progress = useGet(overview ? '/syllabus/progress' : null, { month }, { placeholderData: keepPreviousData });
+  const plan = useGet(overview ? null : '/syllabus/plan', { month, sectionId: sectionId ?? undefined }, { placeholderData: keepPreviousData });
+  const [taught, setTaught] = useState({ date: todayISO(), teacherId: '' });
+  const ticks = useTicks(taught);
+  const head = (at, months, { total, done }) => (
+    <>
+      <YearMonths months={months} month={at} onPick={(m) => change({ month: m })} />
+      <Box aria-live="polite">
+        <Box component="h2" sx={{ m: 0, typography: 'h2' }}>
+          {monthName(at)}
+        </Box>
+        <Box sx={{ color: 'text.secondary', mb: 1 }}>{total ? t('syllabus.monthText', { done, total }) : t('syllabus.nothing')}</Box>
+        {total > 0 && <Topics aria-hidden done={done} total={total} />}
+      </Box>
+    </>
+  );
   return (
     <>
-      <PageHeader title={t('nav.syllabus')} help={t('help.syllabus')} />
+      <PageHeader title={t('nav.syllabus')} help={t(office ? 'help.syllabusOffice' : 'help.syllabus')} />
       <SectionSelect
         allowAll
+        allLabel={office ? undefined : t('syllabus.mySubjects')}
         value={sectionId}
-        onChange={(v) => setParams(v ? { sectionId: String(v) } : {}, { replace: true })}
+        onChange={(v) => change({ sectionId: v })}
         sx={{ mb: 2, maxWidth: { sm: 280 } }}
       />
-      <Query q={progress} loading={<ListSkeleton />}>
-        {({ data: all }) => {
-          if (role === 'teacher' && mine.isLoading) return <ListSkeleton />; // own subjects come first, without jumping there later
-          const onlyMine = role === 'teacher' && mineIds.size > 0 && !sectionId && !others;
-          const data = onlyMine ? all.filter((r) => mineIds.has(r.subjectId)) : sectionId ? all.filter((r) => r.sectionId === sectionId) : all;
-          if (!data.length) return <EmptyState icon="syllabus" title={t('syllabus.noSubjects')} />;
-          const severalClasses = new Set(data.filter((r) => mineIds.has(r.subjectId)).map((r) => r.sectionId)).size > 1;
-          const groups = [];
-          const sorted = role === 'teacher' ? [...data].sort((a, b) => Number(mineIds.has(b.subjectId)) - Number(mineIds.has(a.subjectId))) : data;
-          sorted.forEach((r) => {
-            const key = role === 'teacher' && mineIds.has(r.subjectId) ? 'mine' : r.sectionName;
-            let g = groups.find((x) => x.key === key);
-            if (!g) groups.push((g = { key, items: [] }));
-            g.items.push(r);
-          });
-          return (
-            // Computers: several classes side by side.
-            <Box
-              sx={{ display: 'grid', columnGap: 5, rowGap: 3, alignItems: 'start', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}
-            >
-              {groups.map((g) => (
-                <Section key={g.key} title={g.key === 'mine' ? t('syllabus.mySubjects') : g.key}>
-                  <SubjectRows
-                    subjects={g.items.map((r) => ({
-                      ...r,
-                      id: r.subjectId,
-                      name: r.subjectName,
-                      className: g.key === 'mine' && severalClasses ? r.sectionName : undefined,
-                    }))}
-                  />
-                </Section>
-              ))}
-              {onlyMine && all.length > data.length && (
-                <Button onClick={() => showOthers(true)} sx={{ gridColumn: '1 / -1', justifySelf: 'start', ml: -1 }}>
-                  {t('syllabus.showOthers')}
-                </Button>
-              )}
-            </Box>
-          );
-        }}
-      </Query>
+      {overview ? (
+        <Query q={progress} loading={<ListSkeleton />}>
+          {({ data, meta }) => {
+            const classes = byClass(data);
+            if (!classes.length) return <EmptyState icon="syllabus" title={t('syllabus.noSubjects')} />;
+            const sum = (k) => classes.reduce((n, c) => n + c[k], 0);
+            return (
+              <Stack sx={{ gap: 2.5 }}>
+                {head(meta.month, meta.months, { total: sum('monthTotal'), done: sum('monthDone') })}
+                <ClassProgress classes={classes} sections={sections} month={meta.month} />
+              </Stack>
+            );
+          }}
+        </Query>
+      ) : (
+        <Query q={plan} loading={<ListSkeleton />}>
+          {({ data }) => {
+            const groups = together(data.subjects);
+            if (!groups.length) return <EmptyState icon="syllabus" title={t('syllabus.noSubjects')} />;
+            const idle = groups.filter((g) => !g.lines.length);
+            const items = groups.flatMap((g) => g.lines.flatMap((l) => l.items));
+            const mine = data.subjects.some((s) => s.mine);
+            const mayTick = can(role, 'syllabus.complete') && !readOnly && mine;
+            const shown = mayTick ? ticks : { ...ticks, mayChange: () => false };
+            const visible = mayTick
+              ? groups
+              : groups.map((g) => ({ ...g, lines: g.lines.map((l) => ({ ...l, items: l.items.map((x) => ({ ...x, mine: false })) })) }));
+            return (
+              <Box
+                sx={{ display: 'grid', columnGap: 5, rowGap: 3, alignItems: 'start', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 380px), 1fr))' }}
+              >
+                <Stack sx={{ gap: 2.5, ...inOneRow }}>
+                  {head(data.month, data.months, { total: items.length, done: items.filter(ticks.isDone).length })}
+                  {can(role, 'syllabus.complete') && !readOnly && !mine && <Alert severity="info">{t('syllabus.notMine')}</Alert>}
+                  {mayTick && items.length > 0 && <TaughtFields value={taught} onChange={setTaught} />}
+                </Stack>
+                {visible
+                  .filter((g) => g.lines.length)
+                  .map((g) => (
+                    <SubjectBlock key={g.key} group={g} ticks={shown} mayTick={mayTick} />
+                  ))}
+                {idle.length > 0 && (
+                  <Section title={t('syllabus.nothingIn', { month: monthName(data.month) })} sx={inOneRow}>
+                    <Rows>
+                      {idle.map((g) => (
+                        <Row key={g.key} to={`/syllabus/subjects/${g.classes[0].subjectId}`} title={g.name} detail={g.classes.map((c) => c.name).join(', ')} />
+                      ))}
+                    </Rows>
+                  </Section>
+                )}
+              </Box>
+            );
+          }}
+        </Query>
+      )}
     </>
   );
 }

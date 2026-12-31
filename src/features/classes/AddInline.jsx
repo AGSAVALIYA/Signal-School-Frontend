@@ -7,7 +7,8 @@ import { I } from '../../theme/icons';
 
 // One box and an Add button. `onAdd(name)` returns a promise; what was typed stays until it is saved, and a problem is
 // explained under the box. `check()` may return a message about something else that is missing (e.g. no class level).
-export default function AddInline({ label, placeholder, helperText, onAdd, check, suggestion = '', children }) {
+// `children` stand before the box, `more` after it.
+export default function AddInline({ label, placeholder, helperText, onAdd, check, suggestion = '', children, more }) {
   const { t } = useTranslation();
   const notify = useNotify();
   const [typed, setTyped] = useState(null);
@@ -50,6 +51,7 @@ export default function AddInline({ label, placeholder, helperText, onAdd, check
         helperText={error || helperText}
         sx={{ flex: '1 1 160px' }}
       />
+      {more}
       <Button type="submit" variant="tonal" startIcon={<I.add />} disabled={saving} sx={BESIDE}>
         {saving ? t('common.saving') : t('common.add')}
       </Button>

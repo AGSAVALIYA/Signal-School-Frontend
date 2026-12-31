@@ -253,7 +253,7 @@ export default function SearchDialog({ onClose }) {
                 <Group key={g.kind} title={t(TITLES[g.kind])}>
                   {g.items.map((x, i) => (
                     <Result
-                      key={`${x.kind}-${x.chapter ? 'c' : ''}${x.id ?? x.name}`}
+                      key={`${x.kind}-${x.id ?? x.name}`}
                       x={x}
                       words={words}
                       who={who}

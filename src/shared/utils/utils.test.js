@@ -1,5 +1,9 @@
+import dayjs from 'dayjs';
+import 'dayjs/locale/gu';
+import 'dayjs/locale/hi';
+import 'dayjs/locale/mr';
 import { describe, expect, it } from 'vitest';
-import { initials, localName } from './format';
+import { initials, localName, monthName } from './format';
 import { can, isStaff } from './permissions';
 
 describe('format', () => {
@@ -21,6 +25,14 @@ describe('format', () => {
     expect(localName(item, 'mr')).toBe('गणित');
     expect(localName(item, 'gu')).toBe('Maths');
     expect(localName(null, 'mr')).toBe('');
+  });
+
+  it('names a month in the language on screen', () => {
+    const june = Object.fromEntries(['en', 'hi', 'mr', 'gu'].map((lng) => [lng, (dayjs.locale(lng), monthName(6))]));
+    dayjs.locale('en');
+    expect(june).toEqual({ en: 'June', hi: 'जून', mr: 'जून', gu: 'જૂન' });
+    expect([monthName(1), monthName(2), monthName(12)]).toEqual(['January', 'February', 'December']);
+    expect(monthName(undefined)).toBe('');
   });
 });
 

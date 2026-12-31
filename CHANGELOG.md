@@ -5,6 +5,15 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Syllabus by month
+
+- **The syllabus follows the plan of the school: topics for every month.** At the top is the year, one box per month: green when all is taught, orange when
+  topics are still open. Below are the topics of the month; a tap marks one as taught, another tap takes it back. The tick shows at once, also on slow internet.
+- **Several classes in one room**: a topic that is planned for all of them stands there once. One tap counts for all, small buttons for single classes.
+- **The principal sees every class in one table**: this month, what is open from earlier months, and the year.
+- **The plan of a subject is changed by month**, for all classes that share it in one go.
+- A new class can take over the subjects and the plan of another class, also in the new-year wizard. Today and the numbers of the school show this month.
+
 ### New logo, and the parent organisation
 
 - **The new Signal Shala logo everywhere**: login, the bar at the top, report cards, leaving certificate, home screen and browser tab. In Marathi with

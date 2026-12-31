@@ -135,9 +135,13 @@ const teacher = async ({ page, context, shot, go, tap, part, rest }) => {
   await part('syllabus', async () => {
     await go('/syllabus');
     await shot('syllabus');
-    await page.locator('main a[href^="/syllabus/subjects/"]').nth(1).click();
+    await page
+      .locator('main button.topic')
+      .first()
+      .evaluate((x) => x.closest('section, form').scrollIntoView({ block: 'start' }));
+    await page.mouse.wheel(0, -80);
     await rest();
-    await shot('syllabus-subject');
+    await shot('syllabus-topics');
   });
   await part('marks', async () => {
     await go('/marks');
@@ -293,13 +297,19 @@ const principal = async ({ page, shot, print, go, tap, part, rest }) => {
     await go('/follow-ups');
     await shot('follow-ups');
   });
-  await part('chapters', async () => {
+  await part('syllabus', async () => {
     await go('/syllabus');
-    await page.locator('main a[href^="/syllabus/subjects/"]').first().click();
+    await shot('syllabus-classes');
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /Std 5 A/ })
+      .click();
     await rest();
-    await tap('button', 'Edit chapters');
+    await page.getByRole('main').getByRole('link', { name: 'Whole year' }).first().click();
+    await rest();
+    await tap('button', 'Edit the plan');
     await rest(800);
-    await shot('chapters');
+    await shot('syllabus-plan');
   });
   await part('setup', async () => {
     await go('/classes/18');

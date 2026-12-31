@@ -125,8 +125,8 @@ const PARTS = [
     ['marksSecond', 'S2'],
     ['marksAnnual', 'ANNUAL'],
   ].map(([id, term]) => ({ id, name: `marks.terms.${term}`, icon: 'marks', at: ['nav.marks'], to: `/marks?term=${term}`, perm: 'marks.write' })),
-  { id: 'markTaught', name: 'syllabus.markTaught', icon: 'done', to: '/syllabus', perm: 'syllabus.complete', writes: true, first: 'subject' },
-  { id: 'editChapters', name: 'syllabus.edit', icon: 'edit', to: '/syllabus', perm: 'syllabus.edit', writes: true, first: 'subject' },
+  { id: 'markTaught', name: 'today.markTopics', icon: 'done', at: ['nav.syllabus'], to: '/syllabus', perm: 'syllabus.complete', writes: true },
+  { id: 'editPlan', name: 'syllabus.edit', icon: 'edit', to: '/syllabus', perm: 'syllabus.edit', writes: true, first: 'subject' },
   // Classes
   ...[
     ['classList', 'sections'],

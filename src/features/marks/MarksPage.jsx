@@ -255,7 +255,7 @@ export default function MarksPage() {
   const run = useAction();
   // Teachers only see the subjects they teach (the server refuses the rest anyway).
   const mine = useGet(role === 'teacher' ? '/today' : null);
-  const mySubjects = role === 'teacher' ? new Set((mine.data?.data.subjects || []).map((s) => s.id)) : null;
+  const mySubjects = role === 'teacher' ? new Set((mine.data?.data.subjects || []).map((s) => s.subjectId)) : null;
   const sections = mySubjects
     ? all.map((s) => ({ ...s, Subjects: (s.Subjects || []).filter((x) => mySubjects.has(x.id)) })).filter((s) => s.Subjects.length)
     : all;

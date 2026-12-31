@@ -184,6 +184,7 @@ const removeClass = async (page, name) => {
 const addClass = async (page, name, subjects) => {
   await page.goto('/classes');
   await choose(page, main(page), 'Class level', 'Std 7');
+  await choose(page, main(page), 'Subjects and plan like', 'Start empty');
   await page.getByLabel(/^Class name/).fill(name);
   await main(page).getByRole('button', { name: 'Add' }).click();
   await openClass(page, name);
@@ -230,6 +231,19 @@ test.describe('classes and activities', () => {
     await removeClass(page, `${name} B`);
   });
 
+  test('a new class takes over the subjects of a class of its level', async ({ page }) => {
+    const name = newName('like');
+    await login(page, 'principal@demo.test');
+    await page.goto('/classes');
+    await choose(page, main(page), 'Class level', 'Std 7');
+    await expect(main(page).getByRole('combobox', { name: 'Subjects and plan like' })).toHaveText('Std 7 A');
+    await page.getByLabel(/^Class name/).fill(name);
+    await main(page).getByRole('button', { name: 'Add' }).click();
+    await openClass(page, name);
+    await expect(main(page).getByText('Maths', { exact: true })).toBeVisible();
+    await removeClass(page, name);
+  });
+
   test('a new class gets a teacher and a syllabus, and a topic is marked as taught', async ({ page }) => {
     const name = newName('syllabus');
     await login(page, 'principal@demo.test');
@@ -256,21 +270,20 @@ test.describe('classes and activities', () => {
 
     await page.goto('/syllabus');
     await choose(page, main(page), 'Class', name);
-    await expect(main(page).getByRole('link', { name: /Maths/ })).toHaveCount(1);
     await main(page).getByRole('link', { name: /Maths/ }).click();
-    await main(page).getByRole('button', { name: 'Add chapter' }).click();
+    await main(page).getByRole('button', { name: 'Add topics' }).click();
+    // The month of today is open. Topics still in the box are saved too.
     await page.getByLabel('Add topics').fill('Counting\nAdding');
     await main(page).getByRole('button', { name: 'Save' }).click();
-    await expect(main(page).getByText(/Give this chapter a name/)).toBeVisible();
-    await page.getByLabel(/^Chapter name/).fill('Numbers');
-    // Topics still in the box are saved too.
-    await main(page).getByRole('button', { name: 'Save' }).click();
     await expect(main(page).getByText('0 of 2 topics taught (0%)')).toBeVisible();
-    await main(page)
-      .getByRole('button', { name: /Mark as taught/ })
-      .first()
-      .click();
+    await main(page).getByRole('checkbox', { name: 'Counting' }).click();
     await expect(main(page).getByText('1 of 2 topics taught (50%)')).toBeVisible();
+    // The class's own month shows the same, and one tap marks the rest.
+    await page.goto('/syllabus');
+    await choose(page, main(page), 'Class', name);
+    await expect(main(page).getByText('1 of 2 topics taught', { exact: true })).toBeVisible();
+    await main(page).getByRole('checkbox', { name: 'Adding' }).click();
+    await expect(main(page).getByText('2 of 2 topics taught', { exact: true })).toBeVisible();
     await removeClass(page, name);
   });
 
@@ -506,25 +519,36 @@ test('a changed school name is shown in the bar at once', async ({ page }) => {
 });
 
 test.describe('syllabus', () => {
-  test('typed chapters are not lost by leaving the page', async ({ page }) => {
-    await login(page, 'principal@demo.test');
+  const openPlan = async (page) => {
     await page.goto('/syllabus');
-    await main(page).getByRole('link', { name: /Maths/ }).first().click();
     await main(page)
-      .getByRole('link', { name: 'Edit chapters' })
-      .or(main(page).getByRole('button', { name: 'Edit chapters' }))
+      .getByRole('link', { name: /Std 5 A/ })
       .click();
-    await page.getByRole('button', { name: 'Add chapter' }).click();
-    await page
-      .getByLabel(/^Chapter name/)
-      .last()
-      .fill('Fork B chapter');
+    await main(page).getByRole('link', { name: 'Whole year' }).first().click();
+    await main(page).getByRole('button', { name: 'Edit the plan' }).click();
+  };
+
+  test('typed topics are not lost by leaving the page', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await openPlan(page);
+    await page.getByLabel('Add topics').fill('Fork B topic');
     await page.getByRole('button', { name: 'Back' }).first().click();
     await page.getByRole('button', { name: 'Stay here' }).click();
-    await expect(page.getByLabel(/^Chapter name/).last()).toHaveValue('Fork B chapter');
+    await expect(page.getByLabel('Add topics')).toHaveValue('Fork B topic');
     await page.getByRole('button', { name: 'Back' }).first().click();
     await page.getByRole('button', { name: 'Leave without saving' }).click();
-    await expect(page.getByLabel(/^Chapter name/)).toHaveCount(0);
+    await expect(page.getByLabel('Add topics')).toHaveCount(0);
+  });
+
+  test('a month of the year opens with a tap, and stays after a reload', async ({ page }) => {
+    await login(page, 'principal@demo.test');
+    await page.goto('/syllabus');
+    const june = main(page).getByRole('button', { name: /^June: / });
+    await june.click();
+    await expect(june).toHaveAttribute('aria-pressed', 'true');
+    await expect(main(page).getByRole('heading', { name: 'June' })).toBeVisible();
+    await page.reload();
+    await expect(main(page).getByRole('heading', { name: 'June' })).toBeVisible();
   });
 });
 

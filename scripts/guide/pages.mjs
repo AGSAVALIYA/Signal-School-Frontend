@@ -223,22 +223,23 @@ export const PARTS = [
       {
         id: 'syllabus',
         title: 'Syllabus',
-        lead: 'Which topics are taught, class by class. One tap after the lesson.',
+        lead: 'The plan of the year, month by month. One tap on a topic after the lesson.',
         who: [T, P],
         body: [
           flow([
-            ['Chapters and topics', 'The principal writes them once'],
-            ['Teach the topic', 'The next one stands on top'],
-            ['Mark as taught', 'With the date of today, or an earlier one'],
-            ['The bar fills', 'The principal sees every class'],
+            ['Plan of the year', 'Topics for every month, once for all classes that share it'],
+            ['This month', 'The teacher sees the topics of the month'],
+            ['Tap the topic', 'Taught: for one class, or for several classes together'],
+            ['The month turns green', 'The principal sees every class'],
           ]),
           row([
-            phones(['syllabus', 'My subjects'], ['syllabus-subject', 'The next topic']),
-            screens(['chapters', 'The principal edits the chapters of a subject']),
+            phones(['syllabus', 'The year and this month'], ['syllabus-topics', 'Topics to tick']),
+            screens(['syllabus-classes', 'The principal: every class in this month'], ['syllabus-plan', 'Changing the plan, also for other classes']),
             notes('Good to know', [
-              'Tapped by mistake? “Mark as not taught”.',
-              'A topic that is taught cannot be deleted from the syllabus.',
-              'Next year the chapters are taken over, with empty ticks.',
+              'Green month: all taught. Orange month: some topics are still open.',
+              'Tapped by mistake? Tap the topic again.',
+              'A topic that is taught cannot be deleted from the plan.',
+              'Next year the plan is taken over, with empty ticks.',
             ]),
           ]),
         ],
@@ -716,7 +717,7 @@ export const PARTS = [
           row(
             [
               html(`<div class="along">
-              <div class="yes"><h3>Taken over into the new year</h3><ul><li>Classes and class levels</li><li>Children, one class higher</li><li>Class teachers and subject teachers</li><li>Subjects, chapters and topics</li><li>Activities (their members are chosen anew)</li><li>Everything about a child: photo, family, health, diary</li></ul></div>
+              <div class="yes"><h3>Taken over into the new year</h3><ul><li>Classes and class levels</li><li>Children, one class higher</li><li>Class teachers and subject teachers</li><li>Subjects and the plan of the year</li><li>Activities (their members are chosen anew)</li><li>Everything about a child: photo, family, health, diary</li></ul></div>
               <div class="new"><h3>Begins anew</h3><ul><li>Attendance</li><li>Ticks of the syllabus</li><li>Marks and report cards</li><li>Roll numbers: given by name on the first day</li><li>Holidays: enter those of the new year</li></ul></div>
             </div>`),
               screens(['years', 'Academic years: the next one is ready and says when it starts']),
@@ -781,7 +782,7 @@ export const PARTS = [
               ['Add and change children, give roll numbers', 'own class', '✓', '✓', '✓'],
               ['Health check-ups', 'own class', '✓', '✓', '✓'],
               ['Import, a child leaves or comes back, certificate', '', '✓', '✓', '✓'],
-              ['Classes, subjects, chapters, holidays, activities', '', '', '✓', '✓'],
+              ['Classes, subjects, plan of the year, holidays, activities', '', '', '✓', '✓'],
               ['Teachers and staff, passwords, academic years', '', '', '✓', '✓'],
               ['School settings, colours of the school, activity log', '', '', '✓', '✓'],
               ['All schools of the trust', '', '', '', '✓'],

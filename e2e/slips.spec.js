@@ -38,24 +38,29 @@ test('what was typed for a new child is still there after a look at a child who 
   await expect(dialog(page).getByLabel(/^Full name/)).toHaveValue('');
 });
 
-test('a double tap on "Mark as taught" marks one topic', async ({ page }) => {
+test('a tick on a topic shows at once, is sent once, and can be taken back', async ({ page }) => {
   await login(page, 'sunita@demo.test');
   await page.goto('/syllabus');
-  await main(page).locator('a[href^="/syllabus/subjects/"]').first().click();
-  const button = page.getByRole('button', { name: 'Mark as taught' }).first(); // the big one: the next topic
-  await expect(button).toBeEnabled();
+  const topic = main(page).locator('button.topic[aria-checked=false]').first();
+  const name = await topic.textContent();
+  const same = main(page).locator('button.topic').filter({ hasText: name }).first();
   let sent = 0;
-  await page.route('**/api/v1/syllabus/topics/*/complete', async (route) => {
+  await page.route('**/api/v1/syllabus/taught', async (route) => {
     sent += 1;
+    await new Promise((resolve) => setTimeout(resolve, 400)); // slow internet
     await route.continue();
   });
-  const next = page.waitForResponse('**/api/v1/syllabus/topics/*/complete');
-  await button.dispatchEvent('click');
-  await next;
-  await page.waitForTimeout(250); // the next topic stands there now
-  await button.dispatchEvent('click');
-  await expect(button).toBeEnabled();
+  const saved = page.waitForResponse('**/api/v1/syllabus/taught');
+  await topic.click();
+  await expect(same).toHaveAttribute('aria-checked', 'true', { timeout: 300 });
+  await saved;
+  await expect(same).toContainText(/Taught on .+ by Sunita/);
   expect(sent).toBe(1);
+  const undone = page.waitForResponse('**/api/v1/syllabus/not-taught');
+  await same.click();
+  await undone;
+  await expect(same).toHaveAttribute('aria-checked', 'false');
+  await expect(same).not.toContainText('Taught on');
 });
 
 test('a child, a class or a year that does not exist says so and leads back', async ({ page }) => {

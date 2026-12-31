@@ -108,7 +108,7 @@ describe('what the server is asked', () => {
 });
 
 describe('what the server found', () => {
-  const topic = { id: 1, name: 'A visit', chapterId: 7, chapterName: 'Plants', subjectId: 3, subjectName: 'EVS', sectionName: 'Std 1 A' };
+  const topic = { id: 1, name: 'A visit', month: 6, subjectId: 3, subjectName: 'EVS', sectionName: 'Std 1 A' };
   const answer = {
     students: [
       { id: 1, name: 'Natasha More', grNumber: 'SS-1' },
@@ -126,11 +126,8 @@ describe('what the server found', () => {
     const groups = groupsOf(read({ ...answer, students: [] }, question('std 1 a')), [{ thing: { id: 'classes', name: 'x' }, rank: 1 }]);
     expect(groups.map((g) => g.kind)).toEqual(['sections', 'places']);
   });
-  it('shows one chapter instead of all its topics, and no lesson for the "a" of a class', () => {
-    expect(read(answer, question('plants')).topics.map((x) => [x.chapter, x.name])).toEqual([
-      [true, 'Plants'],
-      [undefined, 'Plants around us'],
-    ]);
+  it('shows a topic for a word of its own name, and no lesson for the "a" of a class', () => {
+    expect(read(answer, question('plants evs')).topics.map((x) => [x.id, x.month])).toEqual([[2, 6]]);
     expect(read(answer, question('1 a'))).toMatchObject({ subjects: [], topics: [] });
   });
   it('keeps to those who have the tab that was named', () => {

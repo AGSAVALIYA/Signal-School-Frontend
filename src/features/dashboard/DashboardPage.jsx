@@ -101,7 +101,8 @@ const dayOf = (today) => {
   };
 };
 
-function Numbers({ day, data, link }) {
+// `teaching`: the year is running, so that there is a plan for this month.
+function Numbers({ day, data, link, teaching }) {
   const { t } = useTranslation();
   const { counts, syllabus } = data;
   const [done, total] = ['done', 'total'].map((k) => syllabus.reduce((n, s) => n + s[k], 0));
@@ -154,14 +155,16 @@ function Numbers({ day, data, link }) {
         value={counts.healthFollowUps}
         detail={counts.healthFollowUps ? t('dashboard.figures.doctor') : t('dashboard.now.nothing')}
       />
-      <Figure
-        to="/syllabus"
-        icon="syllabus"
-        tone="tertiary"
-        label={t('today.topicsTaught')}
-        value={`${total ? Math.round((100 * done) / total) : 0}%`}
-        detail={t('common.of', { done, total })}
-      />
+      {teaching && (
+        <Figure
+          to="/syllabus"
+          icon="syllabus"
+          tone="tertiary"
+          label={t('today.topicsMonth')}
+          value={total ? `${Math.round((100 * done) / total)}%` : NONE}
+          detail={total ? t('syllabus.monthText', { done, total }) : t('syllabus.nothing')}
+        />
+      )}
     </Figures>
   );
 }
@@ -336,11 +339,12 @@ export default function DashboardPage() {
           const settingUp = !isPast && SETUP.some(([k]) => !data.setup[k]);
           const running = !isPast && phase === 'running' && today?.sections.length > 0;
           const day = running && dayOf(today);
-          const taught = data.syllabus.filter((s) => s.total > 0);
+          const teaching = !isPast && phase === 'running';
+          const planned = teaching ? data.syllabus.filter((s) => s.total > 0 || s.late > 0) : [];
           return (
             <>
               {!isPast && <Welcome day={day} today={today} running={running} settingUp={settingUp} />}
-              {!isPast && !settingUp && <Numbers day={day} data={data} link={link} />}
+              {!isPast && !settingUp && <Numbers day={day} data={data} link={link} teaching={teaching} />}
               {/* On a computer: the classes on the left, what to follow up on the right. */}
               <Box
                 sx={{
@@ -363,18 +367,26 @@ export default function DashboardPage() {
                       </div>
                     </Section>
                   )}
-                  {taught.length > 0 && (
+                  {planned.length > 0 && (
                     <Section title={t('dashboard.syllabusProgress')}>
                       <Rows
                         data-find="taught"
-                        sx={{ '& .row': { minHeight: 48 }, '& .main': { flex: '0 0 28%' }, '& .light': { flex: 1 }, '& .end': { minWidth: 44 } }}
+                        sx={{
+                          '& .row': { minHeight: 48, flexWrap: 'wrap', rowGap: 0 },
+                          '& .main': { flex: '0 0 28%' },
+                          '& .light': { flex: 1 },
+                          '& .end': { minWidth: 44 },
+                          // Under the line of the class, across the whole row.
+                          '& small': { order: 1, flex: '0 0 100%', color: 'warning.dark', fontWeight: 600 },
+                        }}
                       >
-                        {taught.map((s) => (
+                        {planned.map((s) => (
                           <Row key={s.sectionId} to={`/syllabus?sectionId=${s.sectionId}`} title={s.sectionName}>
                             <span className="light">
                               <Topics aria-hidden done={s.done} total={s.total} />
                             </span>
-                            <span className="end">{`${s.percent}%`}</span>
+                            <span className="end">{s.total ? `${s.percent}%` : NONE}</span>
+                            {s.late > 0 && <small>{t('syllabus.lateText', { count: s.late })}</small>}
                           </Row>
                         ))}
                       </Rows>

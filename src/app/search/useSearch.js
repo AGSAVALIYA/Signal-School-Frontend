@@ -39,7 +39,7 @@ export function useWho() {
     const now = { role, readOnly, yearId: selected?.id, schools: me.schools.length, canInstall };
     const classes = new Set(mine?.sections.map((s) => s.id));
     const taught = new Set(mine?.subjects.map((s) => s.sectionId));
-    const subjects = new Set(mine?.subjects.map((s) => s.id));
+    const subjects = new Set(mine?.subjects.map((s) => s.subjectId));
     return {
       ...now,
       tabs: (kind, x) => tabsOf(kind, { ...now, mine: classes.has(x.id), teaches: kind === 'subjects' ? subjects.has(x.id) : taught.has(x.id) }),

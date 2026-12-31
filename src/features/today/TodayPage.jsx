@@ -5,14 +5,14 @@ import { useAuth } from '../../app/AuthContext';
 import { useYear } from '../../app/YearContext';
 import { EmptyState, Query } from '../../shared/components/ui';
 import { Action, Badge, Greeting, Hero, Tile, Tiles, counted } from '../../shared/components/cards';
-import { Row, Rows, Section, SignalBar } from '../../shared/components/pieces';
+import { Row, Rows, SignalBar } from '../../shared/components/pieces';
 import InstallCard from '../../shared/components/InstallCard';
-import SubjectRows from '../../shared/components/SubjectRows';
 import { fmtDay, fmtTime, isDayOff } from '../../shared/utils/format';
 import ForgottenRow from '../attendance/ForgottenRow';
 import { isWaiting, useSchoolDay, useSheetsAhead } from '../attendance/schoolDay';
 import ClassNoteDialog from '../diary/ClassNoteDialog';
 import { YearPhase } from '../years/YearPhase';
+import TopicsThisMonth from './TopicsThisMonth';
 
 // What the school calendar says about today.
 export function HolidayNote({ holiday }) {
@@ -80,7 +80,7 @@ function MyClass({ s, onNote, asked, ...day }) {
   );
 }
 
-// The teacher's home: the greeting says what to do now and has the button for it, then the classes and the topics they teach.
+// The teacher's home: the greeting says what to do now and has the button for it, then the classes and the topics of this month.
 export default function TodayPage() {
   const { t } = useTranslation();
   const { me } = useAuth();
@@ -148,11 +148,7 @@ export default function TodayPage() {
                   <InstallCard dismissible />
                 </Stack>
                 <Stack sx={{ gap: 3 }}>
-                  {data.subjects.length > 0 && (
-                    <Section title={t('today.topicsTaught')}>
-                      <SubjectRows subjects={data.subjects.map((s) => ({ ...s, className: several ? s.sectionName : undefined }))} />
-                    </Section>
-                  )}
+                  {!noSchool && data.subjects.length > 0 && <TopicsThisMonth subjects={data.subjects} several={several} />}
                   <Rows>
                     <Row to="/follow-ups" icon="health" title={t('nav.followUps')} />
                   </Rows>

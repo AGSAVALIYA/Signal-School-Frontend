@@ -22,19 +22,12 @@ const KINDS = Object.keys(FITS);
 // The "a" of "std 1 a" begins many a lesson: something must be found by a real word of its own name.
 const meant = (words, name) => words.some((x) => x.length > 1 && !/\d/.test(x) && wordsOf(name).some((w) => w.startsWith(x)));
 
-// Topics found because their chapter is called so are one chapter.
-function lessons(topics, words) {
-  const own = topics.filter((x) => meant(words, x.name));
-  const chapters = new Map(topics.filter((x) => !own.includes(x) && meant(words, x.chapterName)).map((x) => [x.chapterId, x]));
-  return [...[...chapters.values()].map((x) => ({ ...x, id: x.chapterId, name: x.chapterName, chapter: true })), ...own];
-}
-
 // The answer to one question without what only looks like a match: { students: [{ …, rank, tab }], … }
 export function read(data, { words, tabs }, guessed) {
   const lists = {
     ...data,
     subjects: (data.subjects ?? []).filter((x) => meant(words, x.name)),
-    topics: lessons(data.topics ?? [], words),
+    topics: (data.topics ?? []).filter((x) => meant(words, x.name)),
   };
   const out = {};
   for (const kind of KINDS) {
@@ -56,12 +49,11 @@ export const isEmpty = (found) => KINDS.every((kind) => !found[kind].length);
 export function merge(answers) {
   const out = Object.fromEntries(KINDS.map((kind) => [kind, []]));
   for (const kind of KINDS)
-    for (const x of answers.flatMap((a) => a[kind]))
-      if (!out[kind].some((y) => (x.id ? y.id === x.id && y.chapter === x.chapter : y.name === x.name))) out[kind].push(x);
+    for (const x of answers.flatMap((a) => a[kind])) if (!out[kind].some((y) => (x.id ? y.id === x.id : y.name === x.name))) out[kind].push(x);
   return out;
 }
 
-// [{ kind, items }] with the best first. Lessons stand together: a subject, its chapters and topics.
+// [{ kind, items }] with the best first. Lessons stand together: subjects and topics.
 const ORDER = ['students', 'sections', 'places', 'lessons', 'staff', 'holidays', 'activities', 'years'];
 const EACH = 8;
 export function groupsOf(found, places) {

@@ -10,14 +10,18 @@ import DataTable from '../../shared/components/DataTable';
 import useDesktop from '../../shared/hooks/useDesktop';
 import { useNotify } from '../../shared/hooks/useNotify';
 import AddInline from './AddInline';
-import { INV } from './shared';
+import { INV, nearestClass } from './shared';
 
-function AddSection({ grades }) {
+// `classes`: those of the year, whose subjects and plan the new one can take over.
+function AddSection({ grades, classes }) {
   const { t } = useTranslation();
   const notify = useNotify();
   const [gradeId, setGradeId] = useState('');
+  const [chosen, setChosen] = useState(null); // null: what is suggested for the level, '': none
   const [missing, setMissing] = useState(false);
-  const add = useSend((name) => api.post('/sections', { gradeId, name }), { invalidate: INV });
+  const known = classes.filter((s) => s.Subjects.length);
+  const likeId = chosen ?? (gradeId && nearestClass(gradeId, known, grades)?.id) ?? '';
+  const add = useSend((name) => api.post('/sections', { gradeId, name, likeId: likeId || null }), { invalidate: INV });
   const grade = grades.find((g) => g.id === gradeId);
   return (
     <Section form title={t('classes.addSection')}>
@@ -34,6 +38,28 @@ function AddSection({ grades }) {
             await add.mutateAsync(name);
             notify.success(t('common.saved'));
           }}
+          more={
+            gradeId &&
+            known.length > 0 && (
+              <TextField
+                select
+                size="small"
+                label={t('classes.like')}
+                value={likeId}
+                onChange={(e) => setChosen(e.target.value)}
+                helperText={likeId ? t('classes.likeHelp') : undefined}
+                slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+                sx={{ flex: { xs: '1 1 100%', sm: '1 1 220px' } }}
+              >
+                <MenuItem value="">{t('classes.likeNone')}</MenuItem>
+                {known.map((s) => (
+                  <MenuItem key={s.id} value={s.id}>
+                    {s.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )
+          }
         >
           <TextField
             select
@@ -42,6 +68,7 @@ function AddSection({ grades }) {
             value={gradeId}
             onChange={(e) => {
               setGradeId(e.target.value);
+              setChosen(null);
               setMissing(false);
             }}
             error={missing}
@@ -119,7 +146,7 @@ export default function SectionsTab({ onOpenGrades }) {
           )
         }
       </Query>
-      {!readOnly && levels && <AddSection grades={levels} />}
+      {!readOnly && levels && <AddSection grades={levels} classes={sections.data?.data ?? []} />}
     </Stack>
   );
 }

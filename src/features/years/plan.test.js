@@ -10,8 +10,8 @@ const child = (enrollmentId, fromSectionId, targetKey) => ({ enrollmentId, fromS
 const preview = {
   sourceYearId: 7,
   sections: [
-    { key: 'src-10', gradeId: 1, name: 'Std 1', include: true },
-    { key: 'src-20', gradeId: 2, name: 'Std 2', include: true },
+    { key: 'src-10', sourceId: 10, gradeId: 1, name: 'Std 1', include: true },
+    { key: 'src-20', sourceId: 20, gradeId: 2, name: 'Std 2', include: true },
   ],
   promotions: [child(100, 10, 'src-20'), child(200, 20, null)],
 };
@@ -29,6 +29,9 @@ test('a class added by hand takes the children who had no next class', () => {
   const next = addClass(plan, { key: 'new-1', gradeId: 3, name: 'Std 3', include: true }, grades);
   expect(next.promotions.map((p) => p.targetKey)).toEqual(['src-20', 'new-1']);
   expect(withoutClass(next.promotions, next.sections)).toEqual([]);
+  // … and the subjects of the class they come from.
+  expect(next.sections.at(-1)).toMatchObject({ sourceId: null, likeId: 20 });
+  expect(addClass(next, { key: 'new-2', gradeId: 1, name: 'Std 1 B', include: true }, grades).sections.at(-1).likeId).toBe(10);
 });
 
 test('unticked classes count neither as a target nor as a double name', () => {
@@ -47,6 +50,16 @@ test('children who came or left meanwhile are merged without losing choices', ()
     [100, 'detain'],
     [300, 'promote'],
   ]);
+});
+
+test('a class that only the new children need is added, unless there is one of that level', () => {
+  const made = { key: 'new-3', sourceId: null, likeId: 20, gradeId: 3, name: 'Std 3', include: true };
+  const came = { ...preview, sections: [...preview.sections, made], promotions: [...preview.promotions, child(400, 20, 'new-3')] };
+  const fresh = withFreshChildren(plan, came);
+  expect(fresh.sections.at(-1)).toEqual(made);
+  expect(withoutClass(fresh.promotions, fresh.sections).map((p) => p.enrollmentId)).toEqual([200]);
+  const byHand = addClass(plan, { key: 'new-x', gradeId: 3, name: 'Std 3', include: true }, grades);
+  expect(withFreshChildren(byHand, came).sections).toHaveLength(3);
 });
 
 test('children without a class choose among the classes of the year', () => {

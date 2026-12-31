@@ -140,14 +140,13 @@ test('a setting on a long page comes into sight, lights up and has the cursor', 
   await expect(page.getByRole('dialog', { name: 'Add student' })).toBeVisible();
 });
 
-test('a topic opens its subject with the chapter unfolded', async ({ page }) => {
+test('a topic says its subject, class and month, and lights up in the plan', async ({ page }) => {
   await login(page, 'sunita@demo.test');
   await type(page, 'plants around');
-  await expect(first(page)).toContainText(/Std \d A, .+, chapter Plants and animals/);
+  await expect(first(page)).toContainText(/.+, Std \d A, [A-Z][a-z]+/);
   await first(page).click();
   await expect(lit(page)).toContainText('Plants around us');
   await expect(lit(page)).toBeInViewport();
-  await expect(page.getByRole('button', { name: /^Plants and animals/ })).toHaveAttribute('aria-expanded', 'true');
 });
 
 test('a found holiday lights up in the list', async ({ page }) => {

@@ -56,7 +56,7 @@ function Classes({ plan, setPlan, grades }) {
   const setSection = (i, patch) => setPlan({ ...plan, sections: plan.sections.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const add = (e) => {
     e.preventDefault();
-    setPlan(addClass(plan, { key: `new-${uid()}`, sourceId: null, gradeId, name: name.trim(), include: true }, grades));
+    setPlan(addClass(plan, { key: `new-${uid()}`, gradeId, name: name.trim(), include: true }, grades));
     setName('');
     setGradeId('');
   };
@@ -67,6 +67,8 @@ function Classes({ plan, setPlan, grades }) {
         {plan.sections.map((s, i) => {
           const problem = !s.include ? null : !s.name.trim() ? 'fieldErrors.REQUIRED' : twice.has(s.name.trim()) ? 'rollover.nameTwice' : null;
           const grade = grades.find((g) => g.id === s.gradeId)?.name;
+          // A class that did not exist until now: whose subjects it gets.
+          const like = s.include && s.likeId && plan.copy.subjects && plan.sections.find((x) => x.sourceId === s.likeId)?.name;
           return (
             <Stack key={s.key} direction="row" sx={{ gap: 1, alignItems: 'center', py: 0.75 }}>
               <Checkbox
@@ -79,7 +81,7 @@ function Classes({ plan, setPlan, grades }) {
                 value={s.name}
                 disabled={!s.include}
                 error={Boolean(problem)}
-                helperText={problem ? t(problem) : undefined}
+                helperText={problem ? t(problem) : like ? t('rollover.newLike', { name: like }) : undefined}
                 onChange={(e) => setSection(i, { name: e.target.value })}
                 slotProps={{ htmlInput: { 'aria-label': `${t('rollover.className')}: ${s.name}` } }}
               />

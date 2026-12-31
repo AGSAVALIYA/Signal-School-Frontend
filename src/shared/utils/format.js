@@ -7,6 +7,9 @@ export const fmtDay = (d) => (d ? dayjs(d).format('dddd, D MMMM') : '');
 export const fmtDateTime = (d) => (d ? dayjs(d).format('D MMM YYYY, HH:mm') : '');
 export const fmtTime = (d) => (d ? dayjs(d).format('HH:mm') : '');
 export const monthISO = (d = undefined) => dayjs(d).format('YYYY-MM');
+// The name of a month from its number: 6 → "June", in the language on screen.
+export const monthName = (month) => (month ? dayjs(new Date(2000, month - 1)).format('MMMM') : '');
+export const monthShort = (month) => dayjs(new Date(2000, month - 1)).format('MMM');
 
 // Master data may carry translations: { name, nameTranslations: { mr: '...' } }.
 export const localName = (item, lng) => (item ? item.nameTranslations?.[lng] || item.name : '');

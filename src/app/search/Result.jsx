@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Face, GAP } from '../../shared/components/LongList';
 import { Row } from '../../shared/components/pieces';
-import { fmtDate } from '../../shared/utils/format';
+import { fmtDate, monthName } from '../../shared/utils/format';
 import { layer, press } from '../../theme/theme';
 import { I } from '../../theme/icons';
 import { homeOf, whereIs } from '../places';
@@ -24,11 +24,11 @@ const VIEWS = {
   }),
   sections: (x, { t, tabs }) => ({ to: homeOf('sections', tabs)?.to(x), icon: 'classes', detail: [x.teacherName ?? t('classes.noClassTeacher')] }),
   subjects: (x) => ({ to: `/syllabus/subjects/${x.id}`, icon: 'syllabus', detail: [x.sectionName] }),
-  topics: (x, { t }) => ({
+  topics: (x) => ({
     to: `/syllabus/subjects/${x.subjectId}`,
-    find: `${x.chapter ? 'chapter' : 'topic'}-${x.id}`,
+    find: `topic-${x.id}`,
     icon: 'syllabus',
-    detail: [x.chapter && t('search.chapter'), x.sectionName, x.subjectName, !x.chapter && t('search.inChapter', { name: x.chapterName })],
+    detail: [x.subjectName, x.sectionName, monthName(x.month)],
     keep: `subjects:${x.subjectId}`,
   }),
   holidays: (x, { t }) => ({

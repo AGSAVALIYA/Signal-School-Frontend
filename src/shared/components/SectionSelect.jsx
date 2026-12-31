@@ -8,7 +8,7 @@ export const useSections = (year) => {
   return { ...q, sections: q.data?.data ?? [] };
 };
 
-export default function SectionSelect({ value, onChange, label, allowAll, filter, year, ...rest }) {
+export default function SectionSelect({ value, onChange, label, allowAll, allLabel, filter, year, ...rest }) {
   const { t } = useTranslation();
   const { sections: all } = useSections(year);
   const sections = filter ? all.filter(filter) : all;
@@ -22,7 +22,7 @@ export default function SectionSelect({ value, onChange, label, allowAll, filter
       {...(allowAll && { slotProps: { select: { displayEmpty: true }, inputLabel: { shrink: true } } })}
       {...rest}
     >
-      {allowAll && <MenuItem value="">{t('attendance.allClasses')}</MenuItem>}
+      {allowAll && <MenuItem value="">{allLabel || t('attendance.allClasses')}</MenuItem>}
       {sections.map((s) => (
         <MenuItem key={s.id} value={s.id}>
           {s.name}

@@ -1,3 +1,5 @@
+import { nearestClass } from '../classes/shared';
+
 // The wizard's plan: the preview of the server plus the choices made so far.
 
 // crypto.randomUUID exists only on https and localhost; schools also open the app by the address of a PC in the office.
@@ -33,12 +35,18 @@ export function decide(p, patch) {
   return next;
 }
 
-// A class added by hand becomes the next class of the children who had none.
+// A class added by hand takes the subjects of the nearest class there is (`likeId`), and becomes the next class of the children
+// who had none.
 export function addClass(plan, section, grades) {
+  const like = nearestClass(
+    section.gradeId,
+    plan.sections.filter((s) => s.sourceId),
+    grades,
+  );
   const gradeOf = new Map(plan.sections.map((s) => [s.key, grades.find((g) => g.id === s.gradeId)]));
   return {
     ...plan,
-    sections: [...plan.sections, section],
+    sections: [...plan.sections, { ...section, sourceId: null, likeId: like?.sourceId ?? null }],
     promotions: plan.promotions.map((p) => {
       const grade = gradeOf.get(`src-${p.fromSectionId}`);
       if (p.nextKey || grade?.nextGradeId !== section.gradeId) return p;
@@ -53,8 +61,8 @@ export const sameNames = (sections) => {
   return new Set(names.filter((n, i) => names.indexOf(n) !== i));
 };
 
-// Somebody was admitted or left while the wizard was open: keeps every choice, adds the new children, drops the others.
-// Returns null when the list is unchanged.
+// Somebody was admitted or left while the wizard was open: keeps every choice, adds the new children (and a class for them, if
+// their next level has none yet), drops the others. Returns null when the list is unchanged.
 export function withFreshChildren(plan, preview) {
   const chosen = new Map(plan.promotions.map((p) => [p.enrollmentId, p]));
   const promotions = fromPreview(preview, {}).promotions.map((p) => {
@@ -62,5 +70,7 @@ export function withFreshChildren(plan, preview) {
     return old && old.fromSectionId === p.fromSectionId ? old : p;
   });
   const unchanged = promotions.length === plan.promotions.length && promotions.every((p) => chosen.get(p.enrollmentId) === p);
-  return unchanged ? null : { ...plan, promotions };
+  if (unchanged) return null;
+  const added = preview.sections.filter((s) => !plan.sections.some((x) => x.key === s.key || x.gradeId === s.gradeId));
+  return { ...plan, sections: [...plan.sections, ...added], promotions };
 }

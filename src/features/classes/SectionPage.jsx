@@ -66,7 +66,7 @@ function Subjects({ s, readOnly }) {
     },
     { invalidate: INV },
   );
-  const rename = useSend(({ id, name }) => api.patch(`/subjects/${id}`, { name }), { invalidate: [...INV, '/syllabus'] });
+  const rename = useSend(({ id, name }) => api.patch(`/subjects/${id}`, { name }), { invalidate: INV });
   const remove = useSend((id) => api.delete(`/subjects/${id}`), { invalidate: INV });
   const askRemove = async (sub) =>
     (await confirm({
