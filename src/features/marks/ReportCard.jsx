@@ -34,7 +34,7 @@ export function ResultTable({ data }) {
   const columns = columnsOf(t, data);
   const { total } = data;
   return (
-    <TableBox>
+    <TableBox role="region" aria-label={t('marks.marks')} tabIndex={0}>
       <Table size="small" sx={{ '& th, & td': { px: { xs: 0.75, sm: 2 } }, '& .sum': { whiteSpace: 'nowrap' } }}>
         <TableHead>
           <TableRow>
