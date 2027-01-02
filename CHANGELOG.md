@@ -11,6 +11,7 @@ versions: [Semantic Versioning](https://semver.org/).
 - **Marking a topic as done asks for photos**: one to three, from the camera or the phone, for one or all classes at once. They are sent while the rest is filled in. A tap on a
   topic that is done shows them. "Mark all as taught" is gone, as every activity has photos of its own.
 - **My work** (Me): everything a teacher did, with photos.
+- Marathi: the two tabs of a staff member that were both called "काम" are now "काम" and "नोंदी".
 - **Points of the monthly review** can be added, renamed, moved, removed and brought back by the trust owner (Teachers' work → a teacher → Change points).
 - **Monthly review** in the report of a teacher: seven points with stars and a remark each, on screen, in the PDF and in Excel.
 - **Teachers' work** (owner, principal): a report for each teacher with numbers, photos, stars and remarks that teachers never see; as PDF with all photos, and Excel.
